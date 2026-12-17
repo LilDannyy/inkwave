@@ -295,10 +295,10 @@ app.on('browser-window-created', (_, win) => {
           // a guard / watcher holding its spot on purpose; a bot fighting from a sprout pod's hedge top, or waiting out a
           // hedge that cuts its only route (pods.js sets perchUntil — not while it's trying to get off); a bot inking a
           // wall column to climb it, while the column's getting inked (bots.js _climb: not once it stalls)
-          const holding = !!((a.bot.zHoldUntil > a.bot.t && (!a.bot.path || a.bot.pi >= a.bot.path.length)) || a.bot.perchUntil > a.bot.t);
+          const holding = a.bot.holdingOnPurpose ? a.bot.holdingOnPurpose() : !!((a.bot.zHoldUntil > a.bot.t && (!a.bot.path || a.bot.pi >= a.bot.path.length)) || a.bot.perchUntil > a.bot.t);   // [b5-bluestone] the game's own rule (bots.js holdingOnPurpose, as the issue log and tower- / karp-match: a tower waiter's tHoldUntil, a Bazookarp spot's kHoldUntil too)
           if (holding && a.alive) holdS += 0.25;
           if (a.alive && a.bot.zRole) roleS[a.bot.zRole] = (roleS[a.bot.zRole] || 0) + 0.25;
-          const wants = a.alive && !a.superJumpState && !(a.weaponRunner && a.weaponRunner.charging) && !holding && !(a.specialActive && a.specialActive.pin);   // ([b5-zipcheer] pin: held up in the air by a Cheer Orb)
+          const wants = a.alive && !a.superJumpState && !(a.weaponRunner && a.weaponRunner.charging) && !holding && !(a.specialActive && a.specialActive.pin) && !(m.tower && m.tower.riderList && m.tower.riderList.includes(a)) && !(a.carry && a.carry.gun && a.carry.gun.charging);   // [b5-bluestone] (and, as the issue log: not riding the tower, not charging the Carp Shot)   // ([b5-zipcheer] pin: held up in the air by a Cheer Orb)
           samples++;
           const span = h.length > 1 ? Math.max(...h.map((p) => Math.hypot(p.x - a.pos.x, p.z - a.pos.z))) : 99;
           const stuck = wants && h.length >= 11 && span < 1.0;
@@ -307,7 +307,7 @@ app.on('browser-window-created', (_, win) => {
           if (a.alive && !a.superJumpState && !(a.weaponRunner && a.weaponRunner.charging) && !(a.specialActive && a.specialActive.pin) && h.length >= 11 && span < 1.0) stuckHoldS += 0.25;
           if (stuck) {
             stuckS += 0.25;
-            if (!open.has(a)) { const b = a.bot; const ep = { t: +simT.toFixed(1), name: a.name, w: a.weaponId, mode: b.mode, role: b.zRole || '-', pos: [+a.pos.x.toFixed(1), +a.pos.y.toFixed(2), +a.pos.z.toFixed(1)], path: !!b.path, hold: b.zHoldUntil > b.t, pod: b.podS ? b.podS.task || (b.podS.exit ? 'exit' : '-') : '-', dur: 0 }; if (plan) ep.diag = [plan(a)]; open.set(a, ep); eps.push(ep); }
+            if (!open.has(a)) { const b = a.bot; const ep = { t: +simT.toFixed(1), name: a.name, w: a.weaponId, mode: b.mode, role: b.zRole || b.kRole || '-', pos: [+a.pos.x.toFixed(1), +a.pos.y.toFixed(2), +a.pos.z.toFixed(1)], path: !!b.path, hold: b.zHoldUntil > b.t, pod: b.podS ? b.podS.task || (b.podS.exit ? 'exit' : '-') : '-', dur: 0 }; if (plan) ep.diag = [plan(a)]; open.set(a, ep); eps.push(ep); }
             const ep = open.get(a); ep.dur += 0.25;
             if (plan && ep.dur % ${DIAGDT} === 0) ep.diag.push(plan(a));
           } else open.delete(a);
