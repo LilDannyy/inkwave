@@ -1,4 +1,287 @@
-# Bluestone Junction — the art phase: the place, in three eras (LEAD-REPORT, after fix round 3)
+# Bluestone Junction — the acceptance phase: the polish list (LEAD-REPORT, 2026-12-17)
+
+Branch `b5-stage-bluestone` (worktree `st-b5-bluestone`), from new-stages 8e78f191 / the lead's 857d628a. The lead's scope,
+order and rules are LEAD-NOTES "The acceptance phase (the lead, 2026-12-17)". Everything ran on this machine (the Mac mini
+is gone), one Electron of mine at a time under the shared SLOTS=3 lock; the other stage's builder ran 1–2 Electrons beside
+mine the whole session (load 4–11). Timing and online runs waited for a 1-minute load under 6. Earlier reports follow this
+section unchanged (fix round 3 first). The stage stays **BETA** until the acceptance review.
+
+Scratch tools added (all in `tools/botlab/jobs/batch5/bluestone/`): `stall-loop.js`, `stall-diag.js` (item 2),
+`menu-tod.cjs`, `menu-start.cjs`, `menu-hitch.cjs` (item 6, the last copied from botlab-b5-bluestone for the record).
+Pictures: `tools/botlab/jobs/batch5/stages/bluestone/out/accept-polish/` (JPEG, under 300 KB). Logs: the scratchpad
+`bluestone-builder/` (not committed); the result lines are quoted here.
+
+## Summary, item by item
+
+| # | item | state |
+|---|------|-------|
+| 1 | missing lightmaps | **fixed and proven** — bluestone.bazookarp baked; stage-audit 13/13 "lightmap applied, not stale" in every mode and era |
+| 2 | the ~400 ms stall near the settle | **diagnosed, not fixed** — reproduced; it is the renderer blocked inside one ordinary GL call waiting on the GPU process; no game work in it (no compile, upload, GC, era update). Not removable from the stage's code; frames ×10 does NOT pass on this shared machine |
+| 3 | net-eras 13/14 (2 Iron Bridge cells) | **fixed and proven** — cause found (the painter judged its own splat on its unrounded clock, receivers on the 0.01 s record); net-eras 14/14 ×3, lagged 8/8 ×3, 0 cells differ |
+| 4 | bots onto jump 1's new ground | **fixed and proven** — 8/8, 7/8, 7/8, 8/8 within 30 s in four Turf War matches (review 3: 2/8), turf within the noise |
+| 5 | stuck bots > 5 s | **met by the modes' own harnesses** (turf ×6, zones ×2, tower-match ×2, karp-match ×2: 0 episodes over 5 s, 0 issue-log rows); the generic match.cjs in tower / bazookarp mode still shows 7.5–15 s "episodes" (tower riders at a checkpoint; one Bazookarp paint bot at the free zone's edge) — reported, not fixed |
+| 6 | load and menu | **proven behind the fade** — a start from the Bluestone menu at another time of day: no seen frame over 100 ms of Bluestone's (the one seen 250 ms frame is the start click's, Halyard 267 ms too); first-frames-cold 6/6; a forced live switch in the open menu still costs ~730 ms on Bluestone (Halyard ~500: the environment's own bake) — that switch does not exist in the game |
+| 7 | art residuals | **fixed and proven** — the 3000s names read like TODAY's (sweep, every era, day and dusk); eras-look (h) made robust |
+
+## 1. Missing lightmaps — fixed, proven
+
+`node tools/botlab/bake.cjs bluestone bluestone.zones bluestone.tower bluestone.bazookarp bluestone.boss` (run.sh):
+- `bluestone: done in 190.8 s (hash 22885, 1142/2048 rows used)` — byte-identical to the shipped PNG/JSON (not stale)
+- `bluestone.zones: this stage has no zones variant (built bluestone) — nothing to bake` (Zone Control builds the shared world)
+- `bluestone.tower: done in 302.0 s (hash 506dab2b, 1141/2048 rows used)` — byte-identical
+- `bluestone.bazookarp: done in 310.0 s (hash 53634355, 1161/2048 rows used)` — **new** (commit ad1bb491)
+- `bluestone.boss: done in 303.1 s (hash d472b6af, 1142/2048 rows used)` — byte-identical
+
+stage-audit per mode and era (the line it prints, all 13 runs; no "no lightmap" line in any log):
+```
+== stage-audit turf e1/e2/e3: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"turf","rows":1142} RESULT 3/3 (×3)
+== stage-audit zones e1/e2/e3: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"zones","rows":1142} RESULT 3/3 (×3)
+== stage-audit tower e1/e2/e3: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"tower","rows":1141} RESULT 4/4 (×3)
+== stage-audit bazookarp e1/e2/e3: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"bazookarp","rows":1161} RESULT 3/3 (×3)
+== stage-audit boss e2: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"boss","rows":1142} RESULT 1/1
+```
+No level face changed after the bake (item 7 changes the level shader only), so no re-bake was due; the final stage-audit /
+eras-bake lines are in "Final checks" below.
+
+## 2. The ~400 ms stall around the settle — diagnosed, not fixed
+
+What I measured (all with `--disable-gpu-shader-disk-cache`, cold, every page):
+1. **stall-loop.js** — 10 real jumps on one page (each with its 20 s pre-bell and warning, cycling 1→2→3→1, ink every frame,
+   EVERY WebGL and 2D-canvas call timed), `--js-flags=--trace-gc`: `PASS stall-loop: 10 real jumps … 3873 frames J − 0.5 …
+   done + 2: frames over 50 ms 0` (p50 4.5, p99 8.7, max 11.8 ms). V8 in the renderer: 918 collections, the longest pause
+   7.9 ms (an incremental Mark-Compact). **GC is ruled out.**
+2. **stall-diag.js** — the frames test's main jump replayed 4× per page, with and without `gl.finish()` after every frame:
+   0 frames over 50 ms in 8 jumps; `gl.finish` after each frame took 0.0–0.1 ms (the GPU finishes each frame inside it — no
+   backlog). The main jump's own front frame is 40–48 ms there, spent inside ONE GL call (`uniformMatrix4fv 40.9 ms`,
+   `bufferSubData 44.3 ms`).
+3. **eras-jump 'frames' ×10** (the lead's proof, unchanged test): 7/10 runs clean of the stall; f3 `459.3 ms at J + 0.92`
+   (main), f5 `67.6 ms at 2.45` (sunset 3→1, render 66.3), f8 `47.7 / 67.3 ms at 4.32` (render 46.8 / 66). The main jump's
+   own front frame 41–51 ms at J + 1.45–1.48.
+4. **'frames' ×10 again with the main loop split** (the test now records each frame's render ms and its slowest GL call):
+   f2 `716.2 ms at J + 3.55, render 714.6`; side-jump spikes 46–111 ms, all inside render.
+5. **'frames' ×8 with every GL call timed** (`PAGE_ARGS='only=frames glspy=1'`): f5 `716.3 ms at J + 2.2 — bindFramebuffer
+   710 ms`; f7 `273.7 ms at done + 0.5 — uniformMatrix4fv 270 ms`, the next frame `uniform3fv 97.3 ms`.
+6. **'frames' ×10 after 30 s of wall time idle** (`idle=30`: does the load's parallel shader compile still run when the test
+   starts? no): f4 `258.6 / 303.7 / 203.7 ms` (all three jumps of the run), f5 `443.1 ms at J + 0.07`, f8 `170.3 ms —
+   drawElements 167.6` and its side jumps 195.7 / 182.5; the other 7 runs clean.
+
+**Reading.** The long frame is the renderer stopped inside a single, ordinary GL call — `bindFramebuffer`, `uniformMatrix4fv`,
+`uniform3fv`, `drawElements` — calls that do no work of their own: the WebGL client is waiting for the GPU process. In that
+frame no program is compiled (`renderer.info.programs` +0), no texture or geometry is uploaded (+0), the era update is
+≤ 3 ms, the heap does not drop (no GC: item 1 of this list), and its moment is random (J + 0.07, 0.92, 2.2, 3.55, done + 0.5,
+the settle), clustered by run (f4 and f8 above: every jump of the run spiked). Every run was taken with another builder's
+Electron rendering on the same GPU (1–2 others in each run). It is NOT the settle's code (JOB-32/33's settle spike stays
+closed: no frame at done + 0.7 has a compile or bake) and nothing in the stage's frame can be made cheaper to avoid it. My
+reading is GPU-process contention on a shared GPU (or the GPU process's own housekeeping), which no game code can remove;
+the honest proof that it is absent on a quiet machine (frames ×10 with nobody else's Electron running) could not be run
+here. **Not fixed; frames ×10 does not pass on this machine (3 of 10 runs failed in each of the four batches).** The main
+jump's own front frame (40–53 ms here) is the lead's accepted exception.
+
+The 170 ms gap 0.2 s into play (JOB-34): first-frames-cold at the head (item 6): `worst gap between frames 65.3 ms
+(over 100: 0)` — not seen.
+
+## 3. net-eras 13/14 (2 Iron Bridge cells) — fixed, proven
+
+**Cause.** A replayed splat carries its painter's stage time on the wire as `r2(et)` (0.01 s); every receiver's ink guard
+judges it at that time. The painter itself judged its own splat at its unrounded clock (`SM.t`). A splat painted within
+5 ms of a flip's guard edge (flip + 0.5 s) was inked on one screen and guarded on the other: net-eras' guest paints the
+bridge every ~60 ms from flip − 0.42 to + 0.6, so a run crosses that edge — the few fringe cells no later splat covers stay
+different for good ("the same 2 cells in each of 6 tries" within a run; other runs pass).
+
+**Fix** (`src/net/netmatch.js` recSplat returns the time it sent; `src/world/paint.js` splat uses it before its own clock;
+2 lines, tagged `[b5-bluestone]`; commit 4af3dd39). Offline nothing changes (no record, no rounding).
+
+**Proof.**
+- eras-jump 'guard' (new check, the edge swept in 0.25 ms steps from flip + 0.494 to + 0.506 s with the real
+  `NetMatch.recSplat`): "the verdicts agree" — see Final checks (eras-jump c).
+- net-eras three times and the lagged run three times (load < 6 at each start):
+```
+== net-eras 1: RESULT 14/14  0 FAIL   "cells":368,"inked":93,"differ":0,"differPerTry":[0]
+== net-eras lagged 1: RESULT 8/8  0 FAIL   "cells":368,"inked":87,"differ":0,"differPerTry":[0]
+== net-eras 2: RESULT 14/14  0 FAIL   "cells":368,"inked":50,"differ":0,"differPerTry":[0]
+== net-eras lagged 2: RESULT 8/8  0 FAIL   "cells":368,"inked":90,"differ":0,"differPerTry":[0]
+== net-eras 3: RESULT 14/14  0 FAIL   "cells":368,"inked":91,"differ":0,"differPerTry":[0]
+== net-eras lagged 3: RESULT 8/8  0 FAIL   "cells":368,"inked":49,"differ":0,"differPerTry":[0]
+```
+
+## 4. Bots onto jump 1's new ground — fixed, proven
+
+- A new module hook `goalPick(a)` (stageMods.js R_HOOKS + StageRun.goalPick, tagged); bots.js `_pickPaintGoal` takes up to
+  14 of its 28 candidates from it (one tagged line); StageEras.goalPick answers a fresh node (new in this era, valid now,
+  within 38 m) for the 30 s after a done (the ×2 fresh weight was already there).
+- At a done every bot's paint goal falls due at once (`_replan`: `goalTimer = 0`), so a bot does not walk out its old 4–7 s
+  goal first. Commits e2eb9b78, 5f05ae6c.
+
+Turf War 180 s, Bluestone, era schedule (the match.cjs ERAS lines):
+```
+head 3: turf 39.4 / 27.6 | jump 1: 8/8 within 30 s (8 within 20 s), median 1.6 s  | jump 2: 8/8, median 4.8 s  | stuck 0 %
+head 4: turf 28.6 / 39.3 | jump 1: 7/8 (7 within 20 s), median 13.88 s           | jump 2: 8/8, median 8.81 s | stuck 0 %
+head 5: turf 29.3 / 41.8 | jump 1: 7/8 (7 within 20 s), median 9.35 s            | jump 2: 8/8, median 6.41 s | stuck 0 %
+head 6: turf 32.6 / 32.3 | jump 1: 8/8 (7 within 20 s), median 6.15 s            | jump 2: 7/8, median 9.6 s  | stuck 0.1 %
+before (4af3dd39) 1: turf 34.8 / 33.4 | jump 1: 6/8 | jump 2: 7/8
+before (4af3dd39) 2: turf 20.2 / 34.6 | jump 1: 5/8 | jump 2: 8/8
+(the first goalPick without the done reset: 3/8 and 7/8 — the reset is what makes it reliable)
+```
+Inked share (both teams) 67.0 / 67.9 / 71.1 / 64.9 % against 68.2 / 54.8 % before — within the noise (higher if
+anything); the winners split 2–2. Review 3 measured 2/8 for jump 1.
+
+## 5. Stuck bots — met by the modes' harnesses; two generic-harness cases reported
+
+DIAG=1 everywhere:
+- Turf War ×6 (match.cjs): `DIAG: 0 stuck episode(s) of 2 s or more` in all six.
+- Zone Control ×2 (match.cjs): 0 episodes of 2 s or more.
+- Tower Command ×2 (`tower-match.cjs`, the mode's harness): `STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this
+  match: 0` both; stuck 0 % / 0.1 %.
+- Bazookarp ×2 (`karp-match.cjs`): `STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0` both; carrier
+  stuck 0 s; 4 episodes of 2–2.75 s in run 2.
+- The generic `match.cjs` run with MODE=tower / bazookarp (2 each) does show longer ones: tower 7.5 s and 9.25 s at
+  (∓20.2, 1.6, ∓7.5) — a paint-mode bot standing on the tower deck at its checkpoint (19.5, 8): a tower rider, which the
+  in-game issue log and tower-match.cjs both exclude (match.cjs does not know the tower); Bazookarp 15 s at
+  (24.5, 1, 59.5) — a brush bot whose paint goal is the node it stands on at the edge of Bravo's free zone, and 5–5.75 s at
+  (−17.6, 0, −10.7) and (11.7, 1.2, 34.1). With the karp bots' own roles (karp-match) none of these occur. Bluestone's
+  Bazookarp data is still the stub (`routes: {}`, LEAD-NOTES: "the per-era Bazookarp checks run at integration"), so I did
+  not touch the bots' Bazookarp paint goals: **left for the Bazookarp integration**. No nav or collider fault was found.
+  (The desktop log's rows are from 2026-10-17, before the art phase.)
+
+## 6. Load and menu — proven behind the fade
+
+- `first-frames-cold.sh` (STAGES=bluestone,halyard): `RESULT 6/6`; Bluestone load 3884 ms, worst intro 21.9 ms, worst
+  play 9.1 ms, worst gap 65.3 ms (over 100: 0), warm 915 ms, no program compiled in the first frames or 20 s of play;
+  Halyard 3141 ms / 21.2 / 9.6 / 15.6, warm 175 ms.
+- **The real flow** (`menu-start.cjs`: the menu at day on Bluestone, START a dusk match, quit, START a day match; rAF in real
+  time; a frame counts as seen unless the fade overlay was black at both ends):
+  `bluestone day menu -> dusk match: seenOver100 1 (250 ms at 0.56 s, overlay 0 — the start click), seenWorst 100 (overlay
+  0.92→1), 50, 33.4 | black frames 633 / 583 ms` · `-> day match: seenOver100 0, seenWorst 66.7 (overlay 0.95→0.7)`.
+  Halyard, same tool: `seenWorst 266.6 ms at 0.57 s (the click), 83.3, 50 | black 917` · `-> day: seenWorst 100 (0.95→0.56)`.
+  The time-of-day change (setTheme, the eras' cloud and env-map bakes, gl.finish) all happens behind the black fade
+  (startMatch / startNetMatch / the practice swap all fade to black first, and _warmStage drains the GPU before the fade
+  lifts). The one seen frame over 100 ms is the START click's (~250 ms on both stages: audio init / menus closing,
+  before the fade begins) → beta round 2 (the menu), not the stage.
+- A live switch in the OPEN menu does not exist in the game (the theme only changes inside those three faded flows).
+  Forced anyway (`menu-tod.cjs`, setTheme as startMatch does, no fade): Bluestone `583 + 317 ms`, `617 + 300`, `967`;
+  without the slicing below one frame of `1000 / 850 / 1083 ms`; Halyard `483 + 317`, `550 + 200`, `533 + 333` — the
+  environment's own setTheme bake (clouds + PMREM + far reflection, shared by every stage) is ~800 ms of GPU on either. I
+  sliced Bluestone's share (eras.js `_warmClouds(slice)`: one bake, env map or look per frame when a theme switches while
+  the world is up, no gl.finish; the load path unchanged) — it halves the worst frame, but the bar (100 ms) is only met by
+  keeping the switch behind the loading screen, which the game does.
+
+## 7. Art residuals — fixed, proven
+
+**The 3000s shop names** (levelart.js, the 3000s branch only; commit 8c489ca1). They read softer because the name sat on a
+smaller panel (0.26 m, the word at hw × 1.05) of pale glass that glowed and let the room behind show through: light letters
+on light grey. Now the panel is TODAY's sign (gf − 0.5 … gf − 0.16, the word at hw × 1.15), opaque dark smart glass (no
+room through it, no glow of its own), the name in light: TODAY's contrast, inverted. The 3000s fascia band (cafe, news,
+tram stop, ferry, boat hire) was pale gold on near-white: now dark with the word in light. No atlas cell was needed (the
+45-word grid is unchanged).
+
+The sweep tool round the shopfront / fascia clusters (`ONLY='^(arcade-[a-z]+|terrace|hotel|hotel-[a-z]+|cafe|news-kiosk|
+tram-shelter|tram-shed|boathouse|ferry-office|boat-shed)\.'`), every era, day and dusk, before (4af3dd39) and after with
+BEFORE= (18 / 18 / 17 clusters per set, console 0 every run). CHANGED (a view > 1 %):
+- e3 day: hotel.0 2.4 %, boathouse.0 1.3, arcade-grille.0 1.1, arcade-grille.1 1.8, news-kiosk.0 3.7, cafe.0 1.8,
+  hotel-oriel.0 4.3, tram-shed.0 2.0 — the names; e3 dusk: the same seven, 1.4–4.1 %
+- e2 day, e2 dusk, e1 day: **none** (TODAY and the 1880s untouched); e1 dusk: ferry-office.0 1.2 % (a splash's phase in
+  view .1, not the art)
+
+I looked at every changed sheet and at the crops. Pictures:
+- `out/accept-polish/item7-names-today-vs-3000s.jpg` — the same sweep cameras, TODAY | 3000s before | 3000s after, day and
+  dusk: the 3000s "BAR" / "CAFE" now read at TODAY's size and contrast (before: a faint gold word floating on grey glass);
+- `out/accept-polish/item7-sweep-e{1,2,3}-{day,dusk}.jpg` — the six sets (the hotel, boathouse and arcade sheets, before
+  over after).
+One honest note: the panel moved up to TODAY's height, so from the sweep's 1.7 m eye right under an awning (boathouse.0.3)
+the name sits at the top edge of the frame, as TODAY's does.
+
+**eras-look (h)** flaked once (22/255 at the see-through window). The prepass pair through the window was grabbed with the
+local kid visible, and the kid's shading follows a sky snapshot refreshed by wall time (character.js skyColors, every
+250 ms): on a slow machine the two grabs could fall either side of a refresh. The pair is now grabbed with the kid hidden
+(what shows through the window — the street behind the cart — still catches a prepass twin that wrote depth there); the
+window-opens check keeps the kid. Final result below.
+
+## Hard limits — before and after
+
+check-maps, the five variants, identical at the base (857d628a) and the head (diffed): `bluestone 712 pieces ok`,
+`bluestone.tower 706`, `bluestone.zones 712`, `bluestone.bazookarp 762`, `bluestone.boss 710`; per era 568 / 590 / 700
+(tower 562 / 584 / 694; bazookarp 618 / 640 / 750; boss 566 / 588 / 698). No layout, collider or level face changed in this
+round (the diff touches no layout.js / dress / props file). climb-audit, cover-map, spawn-mid and tower-check per era: see
+Final checks (before: review 3 / JOB-34 — 144 climbs 0 barred; floor cells 5006 / 5166 / 5688; tower 73.99 m, no holes).
+
+## Final checks at the head
+
+At the head (after every change of this round; `art-tests.sh` plus eras-bake and the guard part alone; load 4–7):
+```
+== check-maps: bluestone#1 568 · #2 590 · #3 700 · bluestone 712 pieces ok  (the five variants: see Hard limits)
+== eras-static: RESULT eras-static 23/23
+== eras-world-12: RESULT 12/12 · eras-world-34: RESULT 7/7 · eras-world-5: RESULT 3/3
+== eras-look: RESULT 22/22  0 FAIL            ((h) passes with the kid hidden for the prepass pair)
+== eras-jump-first: RESULT 1/1 · a (sched,flip,fall,shove): 8/8 · b (rescue,sjland,device,zip): 7/7 · c (guard,fx): 4/4
+== eras-jump-d (frames): RESULT 3/4  1 FAIL   — the main jump passes; the sunset side jump had one 123.6 ms frame at
+   done + 0.5, 122.9 ms of it inside render, programs 0, textures 0 (item 2's stall)
+== eras-jump-e (sky,freeze,modes): RESULT 7/7
+== eras-jump guard (alone): RESULT 2/2 — "PASS step 8 (acceptance item 3): online, a splat at the guard's edge is judged
+   on the painter's screen as its record is judged everywhere … the verdicts agree {"disagree":[]}"
+   (the same test on the base code 857d628a: RESULT 1/2, FAIL — disagree at flip + 0.500 … 0.501 s, want false / got true)
+== eras-hud: RESULT 12/12 · eras-modes: RESULT 6/6
+== stage-mods (MAP=testbox): RESULT 36/36 · world-build halyard 5/5, bluestone 5/5
+== climb-audit e1/e2/e3: PASS climb edges barred by a railing {"climbs":144,"bad":[],"n":0} (each)
+== cover-map e1/e2/e3: floorCells 5006 / 5166 / 5688, within 5 m 99.6 %, largest open radius 7 m (identical to review 3)
+== spawn-mid e1/e2/e3: PASS spawn to mid {"t0":{"m":72.4,"s":6.13},"t1":{"m":76.2,"s":6.46}} (each)
+== tower-check e1/e2/e3: length 73.99 / 73.99 m, holes none, clearance clean (each)
+== eras-bake: RESULT 3/3
+== net-eras 14/14 ×3, lagged 8/8 ×3 (item 3)
+```
+stage-audit at the head (every mode and era, after item 7):
+```
+== stage-audit turf e1: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"turf","rows":1142} RESULT 3/3
+== stage-audit turf e2: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"turf","rows":1142} RESULT 3/3
+== stage-audit turf e3: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"turf","rows":1142} RESULT 3/3
+== stage-audit zones e1: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"zones","rows":1142} RESULT 3/3
+== stage-audit zones e2: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"zones","rows":1142} RESULT 3/3
+== stage-audit zones e3: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"zones","rows":1142} RESULT 3/3
+== stage-audit tower e1: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"tower","rows":1141} RESULT 4/4
+== stage-audit tower e2: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"tower","rows":1141} RESULT 4/4
+== stage-audit tower e3: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"tower","rows":1141} RESULT 4/4
+== stage-audit bazookarp e1: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"bazookarp","rows":1161} RESULT 3/3
+== stage-audit bazookarp e2: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"bazookarp","rows":1161} RESULT 3/3
+== stage-audit bazookarp e3: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"bazookarp","rows":1161} RESULT 3/3
+== stage-audit boss e2: PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"boss","rows":1142} RESULT 1/1
+```
+The GPU gate by method C was NOT re-run: it waited for a 1-minute load under 6 from 23:44 to 00:05 and the load rose to
+12–23 (the other builder's runs); measured under that load it would not be a gate number. This round adds no draw call,
+no program and no pass; the only shader change is a few ALU ops in the 3000s branch of the level art. JOB-34's record
+(×0.87–0.94 of Halyard) stands until the acceptance review re-measures.
+
+## Commits (b5-stage-bluestone, pushed to the fork)
+- ad1bb491 the Bazookarp variant's lightmap (item 1)
+- 4af3dd39 the painter judges its own splat on the time its record carries; eras-jump 'guard' edge sweep (item 3)
+- e2eb9b78 goalPick hook + StageEras.goalPick; `_warmClouds(slice)`; stall-loop / menu-tod / menu-hitch tools (items 4, 6, 2)
+- 909d2e93 eras-jump 'frames' split (render, slowest GL call, glspy); stall-diag.js; menu-start.cjs (items 2, 6)
+- 5f05ae6c the done's goal reset, 14 candidates (item 4)
+- 8c489ca1 the 3000s names; eras-look (h) robust (item 7)
+- 2320e461 eras-jump `idle=N` (item 2)
+- 14156ee0 (scratch) item 7 pictures; this report: the next (scratch) commit
+
+## Shared files touched (for the integrator; every hook tagged `[b5-bluestone]`)
+- `src/net/netmatch.js` recSplat: returns the time it sent (1 line).
+- `src/world/paint.js` splat: `sentEt` (3 lines).
+- `src/game/stageMods.js`: `goalPick` in R_HOOKS and StageRun.goalPick (2 lines).
+- `src/game/bots.js` _pickPaintGoal: candidates from `stage.goalPick` (2 lines).
+- Bluestone's own: `src/game/eras.js` (goalPick, the done's goal reset, `_warmClouds(slice)`), `src/world/stages/bluestone/
+  levelart.js` (the 3000s names), `assets/lightmaps/bluestone.bazookarp.{json,png}`.
+- Tests: `tools/botlab/tests/eras-jump.js` (guard: the net edge sweep; frames: render / GL split, `glspy=1`, `idle=N`),
+  `tools/botlab/tests/eras-look.js` ((h) the kid hidden for the prepass pair).
+
+## Unfinished, uncertain
+- **Item 2**: the stall is diagnosed (a GPU-process wait inside one GL call, no game work), not removed; frames ×10 fails
+  3 runs in 10 on this shared machine. A quiet-machine frames ×10 is owed to confirm it is contention.
+- **Item 5**: Bazookarp's paint bots under the generic harness (one 15 s episode at the free zone's edge) — the Bazookarp
+  integration's (the stage's karp data is the stub); the tower-rider "episodes" are match.cjs's accounting.
+- **Item 6**: a forced live time-of-day switch in the open menu costs ~730 ms (Halyard ~500); not reachable in the game.
+  The START click's ~250 ms frame (both stages) → beta round 2 (the menu).
+- **The GPU gate by method C was not re-run** (load 12–23 when it was due; see Final checks). Not re-run either: perf6 (no change to draw calls or programs except the 3000s branch
+  of the level art, a few ALU ops).
+
+---
+
+## The report after fix round 3 (kept as it was: Bluestone Junction — the art phase: the place, in three eras (LEAD-REPORT, after fix round 3))
 
 Branch `b5-stage-bluestone`, worktree `st-b5-bluestone`. Earlier reports are in git history: the engine phase at `12a57cc7`, the
 art phase's first at `f2e8c182`, fix round 1 at `8188097a`, fix round 2 at `cbdf1b0e`. Review 3 (`LEAD-REVIEW.json`,
