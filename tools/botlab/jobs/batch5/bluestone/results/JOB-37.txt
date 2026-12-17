@@ -1,0 +1,34 @@
+JOB-37 (Mac mini M4) baselines on new-stages 8e78f191 (pinned), 2026-12-17. Wall time 37 min.
+Machine noise: the load average was 22.8 at the start and 5-17 during the frames runs (not our processes: a VM and Codex), so frame times carry that noise. Full per-run lines are in JOB-37.raw.txt.
+
+BLUESTONE
+- eras-jump only=frames x10: 8/10 runs pass 4/4. 2 of 10 have frames of 100 ms or more:
+    frames-7 (load 5.1):
+      main jump 319.7 ms @J+4.13 (idle) and 310.5 ms @J+0.98 (jump).
+      bravo 2>3: 325.6 ms @J+4.77, with render 323.7, era update 0, rest 1.9.
+    frames-9 (load 6.9): main jump 384.6 ms @J+2.72 (jump).
+  Main-jump records have no render split; their fields are [ms, J+s, phase, programs, eraUpd, heapMB].
+  The clean runs' worst frames: main 26-37 ms, bravo 10-15 ms, sunset 13-21 ms.
+- net-eras x3: 13/14, 14/14, 14/14. lagged: 7/8.
+  The only FAILs are the Iron Bridge cells: 1 of 368 differs in net-1 and in the lagged run (on every try), 0 in net-2 and net-3.
+- Turf War 3:00: bots on new ground within 30 s: jump 1>2 5/8 (median 18.4 s), 2>3 8/8 (median 10.9 s). 0 shoves, 0 inside appearing pieces, stuck 0 %.
+- Zone Control: 1>2 4/8, 2>3 5/8. stuck 0.4 %, longest 1 s.
+- Tower: 1>2 0/8, 2>3 3/8. stuck 0 %; one side-stuck 0.75 s.
+- Bazookarp: stuck episodes longest 2 s (Pip, [13.6,0.25,28]).
+- No bot stuck over 5 s in any Bluestone match. No console warnings or errors.
+- Bazookarp load, console lines at every level: one line, "[debug] [inkwave] no lightmap for the mode variant bluestone.bazookarp (unlit until it is baked)".
+  stage-audit bazookarp: FAIL "lightmap applied" (there is no bluestone.bazookarp bake in assets/lightmaps). The other checks pass, 2/3.
+
+HIGHMARK
+- lava.js x6: 60, 60, 59, 60, 60, 59 of 60.
+    F8c failed 0 of 6. F10 failed 1 of 6 (claimants charger + blaster, neither reached its lookout).
+    New: F8b failed 1 of 6 (lavajs-6): a route hop was made from race1's stone within its first 0.3 s in cases A and D (0.033 s).
+- lava-match (turf 3:00, zones 5:00, tower 5:00, bazookarp 5:00): 0 lava deaths and 0 sea falls in all four. 0 drownings after a warning.
+    stuck: turf 0.28 % (none over 5 s), zones 0.65 % (longest 3 s).
+    tower 0.81 %, FAIL: Tako 10 s at [-0.3,2.8,22.9] on the tower (floor tower/noPaint, mode paint, no move, during a rise).
+    bazookarp 3.61 %, FAIL: episodes over 5 s:
+      Fizz 18 s at [-12.6,3.6,-45.6] (yard, paint, at its goal, no move)
+      Drip 7.75 s and 5 s, Juno 6.75 s at [14.5-14.9,4.3,54.5] (gallery-stair, paint, at the goal, no move)
+      Sprinkle 5.75 s at [-4.3,1.2,19.7] (causeway)
+      Kelp 5.25 s at [-10.1,6.78,-11.2] (on organL:1, fight)
+    zones also FAILs the Organ-lookout check: the only long kit was team A's bow, and it never held a lookout.
