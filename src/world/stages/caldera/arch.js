@@ -37,7 +37,7 @@ export function registerArch(D, H) {
     gold: '#e0ac32', red: '#c42822', orange: '#ff7818', lavaGlow: '#ff5a14',
     basalt: '#50545c', basaltDk: '#383b42', basaltLt: '#6e737c',
     scoria: '#5c3830', sulfur: '#d6b838', sand: '#ad9a82',
-    glass: '#a8d2d8', glassLit: '#ffe8c2', lampGlow: '#ffca88',
+    glass: '#a8d2d8', glassLit: '#eab47a', lampGlow: '#f2b878',   // (acceptance review 1: windows and lamps bloomed to white at dusk — warmer, lower)
   };
 
   // Cached template geometries for performance
@@ -159,7 +159,7 @@ export function registerArch(D, H) {
           const cx = xw + (w * (i + 0.5)) / nB;
           if (Math.abs(cx - mx) < 3.6) continue;
           const wy = 9.75, ww = Math.min(1.8, w / nB - 1.2), wh = 2.3;
-          pbox(B, 'glow', K.glassLit, ww, wh, 0.03, cx, wy, fz + 0.01, { glow: 1.05 });
+          pbox(B, 'glow', K.glassLit, ww, wh, 0.03, cx, wy, fz + 0.01, { glow: 0.63 });
           pbox(B, 'paint', '#b9ab96', ww + 0.3, 0.16, 0.07, cx, wy - wh / 2 - 0.08, fz + 0.035);
           pbox(B, 'paint', '#b9ab96', ww + 0.4, 0.26, 0.07, cx, wy + wh / 2 + 0.13, fz + 0.035);
           for (const s of [-1, 1]) pbox(B, NS('metal'), K.greenDk, 0.07, wh, 0.05, cx + s * (ww / 2 + 0.02), wy, fz + 0.025);
@@ -199,7 +199,7 @@ export function registerArch(D, H) {
         const zFront = z0 - 0.5 - b * bayD;
         // North-facing vertical glazed skylight
         pbox(B, 'paint', '#2e4854', w - 1.0, 2.2, 0.15, mx, h + 1.1, zFront - 0.1);
-        pbox(B, 'glow', K.glassLit, w - 1.4, 1.8, 0.08, mx, h + 1.1, zFront - 0.04, { glow: 1.4 });
+        pbox(B, 'glow', K.glassLit, w - 1.4, 1.8, 0.08, mx, h + 1.1, zFront - 0.04, { glow: 0.84 });
         // Mullions
         for (let x = xw + 1.5; x <= xe - 1.5; x += 1.8) {
           pbox(B, NS('metal'), K.iron, 0.08, 2.0, 0.18, x, h + 1.1, zFront - 0.02);
@@ -284,10 +284,10 @@ export function registerArch(D, H) {
         pbox(B, 'paint', K.greenDk, 1.4, 1.8, 0.04, cx + wx, wy, cz + d / 2 + 0.02);
         pbox(B, 'paint', K.white, 1.2, 1.6, 0.03, cx + wx, wy, cz + d / 2 + 0.03);
         // Illuminated interior glass
-        pbox(B, 'glow', K.glassLit, 1.1, 1.5, 0.02, cx + wx, wy, cz + d / 2 + 0.035, { glow: 1.6 });
+        pbox(B, 'glow', K.glassLit, 1.1, 1.5, 0.01, cx + wx, wy, cz + d / 2 + 0.044, { glow: 0.96 });   // (review 1: its face lay in the sash's — a z-fight read as blocks on the glass)
         // Timber glazing bars
-        pbox(B, NS('paint'), K.greenDk, 1.1, 0.04, 0.02, cx + wx, wy, cz + d / 2 + 0.04);
-        pbox(B, NS('paint'), K.greenDk, 0.04, 1.5, 0.02, cx + wx, wy, cz + d / 2 + 0.04);
+        pbox(B, NS('paint'), K.greenDk, 1.1, 0.04, 0.02, cx + wx, wy, cz + d / 2 + 0.052);
+        pbox(B, NS('paint'), K.greenDk, 0.04, 1.5, 0.02, cx + wx, wy, cz + d / 2 + 0.052);
         // Window sill
         pbox(B, NS('paint'), K.greenDk, 1.5, 0.1, 0.06, cx + wx, wy - 0.85, cz + d / 2 + 0.03);
       }
@@ -296,9 +296,9 @@ export function registerArch(D, H) {
       {
         const wy = y0 + 2.5;
         pbox(B, 'paint', K.greenDk, 0.04, 1.8, 1.4, cx + w / 2 + 0.02, wy, cz);
-        pbox(B, 'glow', K.glassLit, 0.02, 1.5, 1.1, cx + w / 2 + 0.03, wy, cz, { glow: 1.6 });
-        pbox(B, NS('paint'), K.greenDk, 0.02, 0.04, 1.1, cx + w / 2 + 0.04, wy, cz);
-        pbox(B, NS('paint'), K.greenDk, 0.02, 1.5, 0.04, cx + w / 2 + 0.04, wy, cz);
+        pbox(B, 'glow', K.glassLit, 0.01, 1.5, 1.1, cx + w / 2 + 0.045, wy, cz, { glow: 0.96 });
+        pbox(B, NS('paint'), K.greenDk, 0.02, 0.04, 1.1, cx + w / 2 + 0.056, wy, cz);
+        pbox(B, NS('paint'), K.greenDk, 0.02, 1.5, 0.04, cx + w / 2 + 0.056, wy, cz);
       }
 
       // Visible lit interior details through windows:
@@ -317,12 +317,12 @@ export function registerArch(D, H) {
         // Door surround
         pbox(B, 'paint', K.greenDk, 0.04, 2.4, 1.2, cx + w / 2 + 0.02, dy, dz);
         // Panelled door body
-        pbox(B, 'wood', K.woodDk, 0.02, 2.2, 1.0, cx + w / 2 + 0.03, dy - 0.1, dz);
+        pbox(B, 'wood', K.woodDk, 0.02, 2.2, 1.0, cx + w / 2 + 0.048, dy - 0.1, dz);   // (review 1: proud of the surround — they z-fought)
         // Brass handle & kickplate
-        pbox(B, NS('metal'), K.brass, 0.02, 0.08, 0.04, cx + w / 2 + 0.04, dy - 0.1, dz + 0.35);
-        pbox(B, NS('metal'), K.brass, 0.02, 0.25, 0.9, cx + w / 2 + 0.035, y0 + 0.72, dz);
+        pbox(B, NS('metal'), K.brass, 0.02, 0.08, 0.04, cx + w / 2 + 0.066, dy - 0.1, dz + 0.35);
+        pbox(B, NS('metal'), K.brass, 0.02, 0.25, 0.9, cx + w / 2 + 0.064, y0 + 0.72, dz);
         // Transom window with SURGE CONTROLLER lettering
-        pbox(B, 'glow', K.glassLit, 0.02, 0.4, 0.9, cx + w / 2 + 0.035, dy + 1.05, dz, { glow: 1.2 });
+        pbox(B, 'glow', K.glassLit, 0.01, 0.4, 0.9, cx + w / 2 + 0.046, dy + 1.05, dz, { glow: 0.72 });
       }
 
       // Overhanging Corrugated Iron Hipped Roof
@@ -491,7 +491,7 @@ export function registerArch(D, H) {
 
       // Multi-pane factory window on side (+X face, within 5 cm)
       pbox(B, 'paint', K.greenDk, 0.06, 1.2, 1.2, w / 2 + 0.03, 1.6, 0);
-      pbox(B, 'glow', K.glassLit, 0.04, 1.0, 1.0, w / 2 + 0.04, 1.6, 0, { glow: 1.4 });
+      pbox(B, 'glow', K.glassLit, 0.04, 1.0, 1.0, w / 2 + 0.04, 1.6, 0, { glow: 0.84 });
 
       // Compact cable winding drums mounted flush against the wall face (+Z, within 5 cm)
       B.push(0, 0.5, d / 2 + 0.02);
@@ -608,7 +608,7 @@ export function registerArch(D, H) {
         pbox(B, NS('metal'), K.greenDk, 0.06, 2.2, 0.06, sx, 1.1, sz);
       }
       // Illuminated factory window on south face (facing mid / Pour Floor)
-      pbox(B, 'glow', K.glassLit, 1.4, 1.0, 0.02, 0, 1.2, -2.01, { glow: 1.3 });
+      pbox(B, 'glow', K.glassLit, 1.4, 1.0, 0.02, 0, 1.2, -2.01, { glow: 0.78 });
       pbox(B, NS('metal'), K.greenDk, 1.44, 0.04, 0.04, 0, 1.2, -2.01);
       pbox(B, NS('metal'), K.greenDk, 0.04, 1.04, 0.04, 0, 1.2, -2.01);
       // Copper float-well counterweight cable and dial
@@ -662,7 +662,7 @@ export function registerArch(D, H) {
       // Workshop Windows with glowing warm interior on front face
       for (const wx of [-1.0, 1.0]) {
         pbox(B, 'metal', K.greenDk, 1.1, 1.3, 0.04, wx, 1.6, 0.88);
-        pbox(B, 'glow', K.glassLit, 0.95, 1.15, 0.02, wx, 1.6, 0.89, { glow: 1.4 });
+        pbox(B, 'glow', K.glassLit, 0.95, 1.15, 0.02, wx, 1.6, 0.89, { glow: 0.84 });
         pbox(B, NS('paint'), K.white, 0.02, 1.15, 0.04, wx, 1.6, 0.89);
         pbox(B, NS('paint'), K.white, 0.95, 0.02, 0.04, wx, 1.6, 0.89);
       }
@@ -762,35 +762,35 @@ export function registerArch(D, H) {
         const nx = Math.sign(px);
         B.push(px + nx * 0.58, 4.5, pz);
         pbox(B, 'metal', K.ironDk, 0.12, 0.22, 0.12, 0, 0, 0);
-        psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.85 });
+        psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.51 });
         B.pop();
       }
       // Casting Hall pilaster wall lamps
       for (const z of [-48.0, -54.0]) {
         B.push(-12.4 + 0.51, 5.2, z);
         pbox(B, 'metal', K.ironDk, 0.08, 0.18, 0.08, 0, 0, 0);
-        psph(B, 'glow', K.lampGlow, 0.045, 0, 0, 0, { glow: 0.85 });
+        psph(B, 'glow', K.lampGlow, 0.045, 0, 0, 0, { glow: 0.51 });
         B.pop();
       }
       // Pattern shop & porch bulkhead lamps
       B.push(-14.5, 5.2, -37.0);
       pbox(B, 'metal', K.ironDk, 0.12, 0.2, 0.12, 0, 0, 0);
-      psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.85 });
+      psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.51 });
       B.pop();
       B.push(-21.0, 5.2, -35.0);
       pbox(B, 'metal', K.ironDk, 0.12, 0.2, 0.12, 0, 0, 0);
-      psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.85 });
+      psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.51 });
       B.pop();
       // Winch house bulkhead lantern
       B.push(-23.1, 2.5, -20.8);
       pbox(B, 'metal', K.ironDk, 0.12, 0.2, 0.12, 0, 0, 0);
-      psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.85 });
+      psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.51 });
       B.pop();
       // Spawn gallery bulkhead lamps
       for (const gx of [-12.4, -21.0]) {
         B.push(gx, 5.8, -67.5);
         pbox(B, 'metal', K.ironDk, 0.12, 0.22, 0.12, 0, 0, 0);
-        psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.85 });
+        psph(B, 'glow', K.lampGlow, 0.05, 0, 0, 0, { glow: 0.51 });
         B.pop();
       }
 
@@ -867,7 +867,7 @@ export function registerArch(D, H) {
               pbox(B, NS('metal'), K.brass, 0.05, 0.12, 0.04, dx + dw * 0.35, pl + dh * 0.5, fz + 0.01);
               if (tag === 'pattern-bay' && h > 1.9 && span > 2.5) {   // (the machine house: no window — its faces stay a third clear)
                 const wy = Math.min(h - co - 0.45, pl + dh * 0.72), ww = Math.min(0.9, span * 0.22), wh = 0.55;
-                pbox(B, 'glow', K.glassLit, ww, wh, 0.02, span * 0.2, wy, fz, { glow: 0.9 });
+                pbox(B, 'glow', K.glassLit, ww, wh, 0.02, span * 0.2, wy, fz, { glow: 0.54 });
                 pbox(B, NS('metal'), trim, ww + 0.1, 0.05, 0.04, span * 0.2, wy - wh / 2 - 0.03, fz + 0.004);
                 pbox(B, NS('metal'), trim, ww + 0.1, 0.05, 0.04, span * 0.2, wy + wh / 2 + 0.03, fz + 0.004);
                 pbox(B, NS('metal'), trim, 0.04, wh, 0.04, span * 0.2, wy, fz + 0.004);

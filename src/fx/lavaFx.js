@@ -147,6 +147,10 @@ void main() {
   hot = mix(hot, uS3 * 2.3, core * core * (0.45 + 0.55 * rise + 0.2 * uS.y));
   float pulse = 0.88 + 0.12 * sin(t * 1.3 + e * 23.0);
   vec3 col = mix(crust, hot * (0.8 + 0.5 * rise + 0.2 * uS.y) * pulse, smoothstep(0.05, 0.75, seam));
+  // [b5-caldera] (acceptance review 1: a lava-heavy frame at HIGH had 9.9 % of its background as chromatic as the ink —
+  // all seams) the seams' weaker channels lifted toward the strongest: as bright and as hot (the brightest channel, the lit
+  // share, unchanged), an orange heat rather than a saturated scarlet, so the team ink stays the loudest colour
+  { float mx = max(col.r, max(col.g, col.b)), sm = smoothstep(0.05, 0.75, seam); col.g = mix(col.g, mx, 0.26 * sm); col.b = mix(col.b, mx, 0.13 * sm); }
   // warning bubbles: sparse bright pops
   float bub = step(0.985 - 0.02 * uS.y - 0.015 * rise, lh(floor(p * 1.5) + floor(t * 2.0))) * (0.5 + 0.5 * sin(t * 9.0 + lh(floor(p * 1.5)) * 6.28));
   col += uS1 * bub * 1.2 * (uS.y + rise);
@@ -179,9 +183,12 @@ varying vec2 vUv;
 void main() { vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`;
+const ORGAN_PIPE = '#55595f';   // [b5-caldera] the crown pipes' colour: the rock shader's key for them
 const PT_VS = /* glsl */`
 attribute float aSize; attribute float aA; attribute vec3 aCol; varying float vA; varying vec3 vCol;
-void main() { vA = aA; vCol = aCol; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * 320.0 / max(1.0, -mv.z); gl_Position = projectionMatrix * mv; }`;
+// [b5-caldera] (acceptance review 1: at dusk an ember or steam puff within a metre or two of the camera drew as a sprite
+// hundreds of pixels wide — additive, a white blob over a face) near the camera they fade out, and no sprite tops 48 px
+void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float d = -mv.z; vA = aA * smoothstep(1.5, 4.0, d); vCol = aCol; gl_PointSize = min(48.0, aSize * 320.0 / max(1.0, d)); gl_Position = projectionMatrix * mv; }`;
 const PT_FS = /* glsl */`
 varying float vA; varying vec3 vCol; uniform float uSoft;
 void main() { vec2 c = gl_PointCoord - 0.5; float r = length(c); if (r > 0.5) discard; float a = vA * (uSoft > 0.5 ? (1.0 - smoothstep(0.0, 0.5, r)) : (1.0 - smoothstep(0.3, 0.5, r))); gl_FragColor = vec4(vCol, a);
@@ -253,34 +260,43 @@ export class LavaLook {
     // the column's own frame so it rides with it — a tone per facet, rock grain, irregular cross-joint grooves and chipped,
     // darker arrises at the six edges: columnar basalt, not a flat grey prism
     {
-      const bc = new THREE.Color(LOOK.basalt);
+      const bc = new THREE.Color(LOOK.basalt), pc = new THREE.Color(ORGAN_PIPE);
       basalt.onBeforeCompile = (sh) => {
         sh.uniforms.uBasC = { value: new THREE.Vector3(bc.r, bc.g, bc.b) };
+        sh.uniforms.uPipC = { value: new THREE.Vector3(pc.r, pc.g, pc.b) };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vColP;')
           .replace('#include <begin_vertex>', '#include <begin_vertex>\nvColP = position;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vColP; uniform vec3 uBasC;
+varying vec3 vColP; uniform vec3 uBasC, uPipC;
 float cbH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float cbN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(cbH(i), cbH(i + vec2(1, 0)), f.x), mix(cbH(i + vec2(0, 1)), cbH(i + vec2(1, 1)), f.x), f.y); }`)
           .replace('#include <color_fragment>', `#include <color_fragment>
 #ifdef USE_COLOR
-{ float isB = 1.0 - step(0.03, distance(vColor.rgb, uBasC));
-  if (isB > 0.5) {
-    float ang = atan(vColP.z, vColP.x) + 3.14159265, sec = ang / 1.04719755, fi = floor(sec), fu = fract(sec);
+{ float isB = 1.0 - step(0.03, distance(vColor.rgb, uBasC)), isP = 1.0 - step(0.012, distance(vColor.rgb, uPipC));
+  if (isB > 0.5 || isP > 0.5) {
+    float ang = atan(vColP.z, vColP.x) + 3.14159265, sec = ang / 1.04719755, fi0 = floor(sec), fu0 = fract(sec);
+    // [b5-caldera] (acceptance review 1: Organ L read as a banded crate) a wide column (the lookout, r 2.5) is a cluster of
+    // columns: each facet split into four, dark vertical grooves between them, a tone and a joint rhythm of its own each
+    // (the cross-joints stagger from column to column), and a lighter, uneven cap course at the top
+    float rad = length(vColP.xz), N = (isB > 0.5 && rad > 1.8) ? 4.0 : 1.0;
+    float su = fu0 * N, sj = floor(su), sf = fract(su), fi = fi0 * 5.0 + sj, fu = N > 1.5 ? fu0 : fu0;
     vec2 q = vec2(ang * 1.1, vColP.y);
-    float tone = 0.8 + 0.34 * cbH(vec2(fi, 3.7));
+    float tone = N > 1.5 ? 0.68 + 0.5 * cbH(vec2(fi, 3.7)) : 0.78 + 0.38 * cbH(vec2(fi, 3.7));
     float grain = 0.74 + 0.3 * cbN(q * vec2(6.0, 4.0)) + 0.14 * cbN(q * vec2(31.0, 23.0));
     float ves = step(0.82, cbN(q * vec2(40.0, 34.0)));                     // vesicles: dark pits in the rock
     float streak = 0.9 + 0.12 * cbN(vec2(ang * 7.0, vColP.y * 0.6));       // weathering streaks down the facets
     grain *= (1.0 - 0.35 * ves) * streak;
-    float yj = vColP.y + 0.07 * sin(ang * 2.0 + fi * 1.7) + 0.05 * (cbN(vec2(ang * 3.0, fi)) - 0.5);
-    float pj = 0.62 + 0.16 * cbH(vec2(fi, 9.1)), jf = abs(fract(yj / pj) - 0.5) * pj;
+    float yj = vColP.y + 0.07 * sin(ang * 2.0 + fi * 1.7) + 0.05 * (cbN(vec2(ang * 3.0, fi)) - 0.5) + 0.45 * cbH(vec2(fi, 5.3));
+    float pj = N > 1.5 ? 1.3 + 1.0 * cbH(vec2(fi, 9.1)) : 0.62 + 0.22 * cbH(vec2(fi, 9.1)), jf = abs(fract(yj / pj) - 0.5) * pj;
     float joint = 1.0 - smoothstep(0.012, 0.03, jf);
     float edge = min(fu, 1.0 - fu) * 1.04719755;
     float chip = (1.0 - smoothstep(0.02, 0.06 + 0.05 * cbN(vec2(vColP.y * 4.0, fi)), edge));
     float light = 1.0 + 0.10 * smoothstep(0.03, 0.0, edge) * step(0.5, cbN(vec2(vColP.y * 6.0, fi * 2.0)));
-    diffuseColor.rgb *= tone * grain * (1.0 - 0.7 * joint) * (1.0 - 0.4 * chip) * light;
+    float vg = N > 1.5 ? 1.0 - smoothstep(0.025, 0.07, min(sf, 1.0 - sf) * rad * 1.04719755 / N) : 0.0;
+    float capH = 0.22 + 0.3 * cbH(vec2(fi, 1.3)), cap = isB > 0.5 && N > 1.5 ? smoothstep(-capH - 0.04, -capH, vColP.y) : 0.0;
+    diffuseColor.rgb *= tone * grain * (1.0 - 0.7 * joint) * (1.0 - 0.4 * chip) * light * (1.0 - 0.85 * vg);
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + 0.035, cap * (1.0 - vg));
   } }
 #endif`);
       };
@@ -328,8 +344,9 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
         colourGeo(new THREE.CylinderGeometry(r.r + 0.01, r.r + 0.01, 0.08, 6, 1, false, Math.PI / 2).translate(0, -0.04, 0), '#787e88'),
         colourGeo(new THREE.CylinderGeometry(r.r - 0.02, r.r - 0.02, 0.04, 6, 1, false, Math.PI / 2).translate(0, -0.01, 0), LOOK.basaltTop),
       ];
-      // Horizontal joint grooves every 0.9 m down the column
-      for (let jy = -0.9; -jy < r.depth - 0.3; jy -= 0.9) {
+      // Horizontal joint grooves every 0.9 m down the column ([b5-caldera] not on the lookout: rings all round it read as
+      // slabs stacked in a crate — its joints are the rock shader's, staggered column by column)
+      for (let jy = -0.9; r.look?.role !== 'lookout' && -jy < r.depth - 0.3; jy -= 0.9) {
         parts.push(colourGeo(new THREE.CylinderGeometry(r.r - 0.015, r.r - 0.015, 0.04, 6, 1, false, Math.PI / 2).translate(0, jy, 0), '#22252a'));
         parts.push(colourGeo(new THREE.CylinderGeometry(r.r + 0.008, r.r + 0.008, 0.02, 6, 1, false, Math.PI / 2).translate(0, jy + 0.03, 0), '#6c727c'));
       }
@@ -337,7 +354,7 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
       for (const q of r.parts) if (!q.body && q.pipe) {
         const rr = q.hx / Math.cos(Math.PI / 6), h = q.y1 - q.y0;
         parts.push(
-          colourGeo(new THREE.CylinderGeometry(rr, rr, h, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, (q.y0 + q.y1) / 2, q.oz), '#52565e'),
+          colourGeo(new THREE.CylinderGeometry(rr, rr, h, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, (q.y0 + q.y1) / 2, q.oz), ORGAN_PIPE),   // [b5-caldera] (the rock shader: grain, cross-joints)
           colourGeo(new THREE.CylinderGeometry(rr * 0.92, rr * 0.92, 0.05, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, q.y1 + 0.02, q.oz), '#8a909a'),
           colourGeo(new THREE.CylinderGeometry(rr + 0.02, rr + 0.02, 0.08, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, q.y0 + 0.04, q.oz), '#2b2e34')
         );
@@ -348,7 +365,7 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
       if (r.look?.type === 'caldera_organ') {
         const isLookout = r.look?.role === 'lookout';
         // 0. Columnar basalt masonry jointing: horizontal course lines & corner bevels
-        for (const jy of [-0.3, -1.1, -2.1]) {
+        for (const jy of isLookout ? [] : [-0.3, -1.1, -2.1]) {   // [b5-caldera] (the lookout: the shader's joints)
           if (-jy < r.depth) {
             parts.push(colourGeo(new THREE.CylinderGeometry(r.r + 0.012, r.r + 0.012, 0.035, 6, 1, false, Math.PI / 2).translate(0, jy, 0), '#24272c'));
           }
@@ -362,7 +379,7 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
           parts.push(colourGeo(new THREE.BoxGeometry(0.04, colH, 0.04).translate(Math.cos(ang) * (r.r + 0.005), -colH / 2, Math.sin(ang) * (r.r + 0.005)), '#32363d'));
         }
         // 1. Riveted hexagonal wrought-iron bands around column
-        for (const by of [-0.6, -1.6, -2.6]) {
+        for (const by of isLookout ? [-1.6] : [-0.6, -1.6, -2.6]) {   // [b5-caldera] (one iron band on the lookout)
           if (-by < r.depth) {
             parts.push(colourGeo(new THREE.CylinderGeometry(r.r + 0.035, r.r + 0.035, 0.12, 6, 1, false, Math.PI / 2).translate(0, by, 0), '#282b30'));
             for (let a = 0; a < 6; a++) {

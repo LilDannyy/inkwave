@@ -563,14 +563,17 @@ const LAYOUT_CALDERA = {
         grade: { uExposure: 1.16, uSat: 1.06, uContrast: 1.04 },
       },
       sunset: {
-        sunIntensity: 5.4, skySun: 4.4,
+        // (acceptance review 1: the low sun's glare off the iron plates and copings bloomed to white blobs at eye level —
+        // the Pour Floor, the Lakefront, the slag skip, the valve chest: 2–6 % of a frame at luma ≥ 225) a little less sun, a
+        // little more sky fill, and a bloom that takes only the real glows
+        sunIntensity: 4.1, skySun: 4.4,
         // (acceptance polish 5) the shade at dusk was a purple murk on the island and the Organs (the hemisphere's sky
         // colour, saturated violet, was all that lit a face turned from the sun): a greyer lilac sky term and a warmer,
         // stronger ground term — the lava's and the works' glow coming up off the floors
         // (acceptance polish 5b: still 20.7 % violet shade on the dusk-HIGH sweep — the sky term a warm grey now, a touch more of it)
-        hemiIntensity: 1.2, hemiSky: '#b4aaae', hemiGround: '#eca06a', hemiGroundK: 1.6, envK: 0.60,
+        hemiIntensity: 1.42, hemiSky: '#b4aaae', hemiGround: '#eca06a', hemiGroundK: 1.6, envK: 0.60,
         zenith: '#282f6e', skyMid: '#8265a8', horizon: '#ffa668',
-        grade: { uExposure: 1.34, uSat: 1.06, uContrast: 1.05, bloom: [0.65, 0.45, 1.2] },
+        grade: { uExposure: 1.34, uSat: 1.06, uContrast: 1.05, bloom: [0.42, 0.35, 1.9] },
       },
     },
   },

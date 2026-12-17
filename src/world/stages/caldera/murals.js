@@ -251,7 +251,9 @@ export function drawMurals(g, R, kit) {
     g.fillText('DISPATCH — INKOPOLIS MUNICIPAL CASTINGS', x + 24, y + 224);
     wear(x, y, w, h, 20);
     g.restore();
-    out.push({ id: MURAL.stencils, x, y, w, h, place: [0.9, 3.2, 4.1, 1.2], fx: [0, 0] });
+    // (acceptance review 1: at 4.1–5.3 m on the face it sat out of the eye-level views, and the window's and door's z-fights read
+    // as its glyphs) centred over the window and the door, on the clear weatherboard under the eaves: 4 × 1.6 m
+    out.push({ id: MURAL.stencils, x, y, w, h, place: [1.5, 4.0, 3.6, 1.6], fx: [0, 0] });
   }
 
   return out;

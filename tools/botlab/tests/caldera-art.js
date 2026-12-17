@@ -10,6 +10,9 @@
   const { SURF } = await import('./src/world/stages/caldera/surfaces.js');
   const { LAVA } = await import('./src/world/stages/caldera/lava.js');
   const { inMode } = await import('./src/world/variants.js');
+  // (acceptance review 1, blocker 1: the ghost checks ran on turf's placements whatever the level was) the placements of the
+  // mode this level was built in — run it with MODE=turf, zones, tower, bazookarp and boss
+  const MODE = (g.match && g.match.mode) || 'turf';
 
   // 1. Headless PropKit build - no colliders
   const kit = new PropKit(null, { headless: true });
@@ -91,7 +94,7 @@
   const { REGION_ALL, inPoly } = await import('./src/world/stages/caldera/geo.js');
 
   for (const it of placements) {
-    if (!inMode(it, 'turf')) continue;
+    if (!inMode(it, MODE)) continue;
     const k2 = new PropKit(null, { headless: true });
     k2.add(it.type, it);
     for (const [mat, parts] of k2._buckets.entries()) {
@@ -163,7 +166,7 @@
   // 6. Coplanar lids and covered paintable faces (Review 2 probe)
   const coverParts = [];
   for (const it of dressingFor('caldera')) {
-    if ((it.onlyIn && it.onlyIn !== 'turf') || it.notIn === 'turf') continue;
+    if (!inMode(it, MODE)) continue;
     const k = new PropKit(null, { headless: true }); k.add(it.type, it);
     for (const ps of k._buckets.values()) for (const p of ps) {
       p.g.computeBoundingBox(); const inv = p.m.clone().invert(); const bb = p.g.boundingBox.clone();
