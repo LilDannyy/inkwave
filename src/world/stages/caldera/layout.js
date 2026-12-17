@@ -536,6 +536,9 @@ const TAG_LOOK = {
   'moulding-floor': [PATTERN.planks, '#9a7b58'], 'pattern-bay': [PATTERN.weatherboard, '#7a5f45'],
   'surge-office': [PATTERN.weatherboard, '#e4dccb'], 'winch-house': [PATTERN.weatherboard, '#e3ddcf'],
   'gauge-machine-house': [PATTERN.container, '#6f7f78'],
+  // (the paint:false stand-ins drawn as what they are: timber flasks and pattern crates, iron chain bin and mould stack)
+  'flask-stack': [PATTERN.planks, '#7a6450'], 'pattern-crates': [PATTERN.planks, '#9a7b58'], 'chain-bin': [IRON_PLATE, '#4f5a52'],
+  'mould-stack': [IRON_PLATE, '#5d6268'],
 };
 for (const L of [HALF, SINGLE]) for (const b of L) { const k = b && TAG_LOOK[b.tag]; if (k) { b.pattern = k[0]; b.color = k[1]; } }
 
