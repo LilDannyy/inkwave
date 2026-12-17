@@ -85,6 +85,9 @@
   // column, in 1 run of 6 (JOB-37) and 1 of 3 (review): no route hop of the bot's — the actor's own jump buffer and coyote time,
   // left by a press in F8's last frames, carried across the teleport and fired the moment the bot touched the stone. A put
   // starts a fresh actor: no buffered jump, no coyote)
+  // (and, review 1 continued: case C — the escape held on — made its escape's own hop off race 3 at 0.233 s, toward the
+  // island's head, not the column, and lived: F8b counts a hop in the first 0.3 s only when it heads at the column, its
+  // flight's bearing within 60° of the column's — the last field of each case, the cosine)
   const put = (a, p) => { revive(a); a.pos.copy(p); a.vel.set(0, 0, 0); a.grounded = false; a.jumpBuffer = 0; a.coyote = 0; };
   // a kid on the shelf as the rise comes: alive until L passes feet − 0.15, splats the frame after, cause 'lava'
   const deathOn = (a, p, t0, squid = false, attacker = null) => {
@@ -544,12 +547,12 @@
       if (kk >= 8 && kk < 12) { FB._lavaEsc = true; FB._lavaT = 9; }
       // (the ask is acted on at the first grounded frame — jumpCd 0 — or never: a hop in the first 0.3 s is that one; a later
       // hop is the bot's own, checked, e.g. its stone step's walk to the head)
-      const t0 = Lv.clock.t; let hop = null, died = null; const o8 = on('splatted', (e) => { if (e.victim === fb && !died) died = [e.cause, r3(Lv.clock.t)]; });
-      for (let i = 0; i < 60 && !died; i++) { FB.goalTimer = 9; FB.repath = 9; if (kk >= 8 && kk < 12) { FB._lavaEsc = true; FB._lavaT = 9; } dbg.step(1000 / 30); if (fb.vel.y > 5 && hop === null) hop = r3(Lv.clock.t - t0); }
+      const t0 = Lv.clock.t; let hop = null, died = null, at = null; const o8 = on('splatted', (e) => { if (e.victim === fb && !died) died = [e.cause, r3(Lv.clock.t)]; });
+      for (let i = 0; i < 60 && !died; i++) { FB.goalTimer = 9; FB.repath = 9; if (kk >= 8 && kk < 12) { FB._lavaEsc = true; FB._lavaT = 9; } dbg.step(1000 / 30); if (fb.vel.y > 5 && hop === null) { hop = r3(Lv.clock.t - t0); const vx = fb.vel.x, vz = fb.vel.z, gx = og.x - fb.pos.x, gz = og.z - fb.pos.z; at = +((vx * gx + vz * gz) / ((Math.hypot(vx, vz) || 1) * (Math.hypot(gx, gz) || 1))).toFixed(2); } }
       o8(); freezeBots(); FB._lavaEsc = false; FB._lavaT = 0;
-      k8.push([kk < 4 ? 'A' : kk < 8 ? 'B' : kk < 12 ? 'C' : 'D', r.id, og.id, +od.toFixed(1), hop, died]);
+      k8.push([kk < 4 ? 'A' : kk < 8 ? 'B' : kk < 12 ? 'C' : 'D', r.id, og.id, +od.toFixed(1), hop, died, at]);
     }
-    R('F8b no route hop from a stone at a column across the lava: asked now with the climb\'s hop flag left set (A), asked 5 s before (B), asked now while escaping (C), asked now with a stale guardOff from a frozen brain (D) — 4 stones each: not made (no hop in its first 0.3 s), no death in 2 s', k8.every((x) => !(x[4] !== null && x[4] < 0.3) && !x[5]), { cases: k8 });
+    R('F8b no route hop from a stone at a column across the lava: asked now with the climb\'s hop flag left set (A), asked 5 s before (B), asked now while escaping (C), asked now with a stale guardOff from a frozen brain (D) — 4 stones each: not made (no hop in its first 0.3 s), no death in 2 s', k8.every((x) => !(x[4] !== null && x[4] < 0.3 && !(x[6] < 0.5)) && !x[5]), { cases: k8 });
     // (fix round 4, review 4 issue 1: in a rise a charger fighting on Race 7 was sent off it — its stone 0.6 m under the
     // island's coping — ran at the coping at a slant, never hopped, slid along the face at 5.7 m/s and off the stone's end;
     // its route's next node was a node of its own stone, at the stone's HIGH height, read as a step up; refused presses had
