@@ -399,3 +399,17 @@ committed probes (`review-tools/`: probe-props2, probe-cover2, probe-bare; `tool
 An independent reviewer judges the head with the sweep tool in all four sets, the probes, the ink measure, the engine's
 tests and matches, perf6 and GPU method C against Halyard. **Verdict pass = no blocker and no major; minors are listed for
 the lead and do not block.** On pass the lead removes `beta: true`.
+- **JOB-37, the Mac mini's BASELINE at new-stages 8e78f191 (2026-12-17; `git show
+  fork/botlab-b5-bluestone:tools/botlab/jobs/batch5/bluestone/results/JOB-37.txt`; that machine was loaded, so timings are
+  noisy but counts stand):** the "before" every claim of this phase is held against.
+  - lava.js ×6: 60, 60, 59, 60, 60, 59 of 60. F8c 0 of 6; F10 1 of 6 (charger and blaster claimants, neither reached its
+    lookout); NEW F8b 1 of 6 (a route hop made from race1's stone at 0.033 s in cases A and D).
+  - lava-match turf / zones / tower / bazookarp: 0 lava deaths, 0 sea falls, 0 drownings after a warning in all four.
+  - **Stuck over 5 s — polish item 7 with addresses:** Tower: Tako 10 s ON THE TOWER at [-0.3, 2.8, 22.9], painting with no
+    move, during a rise. Bazookarp (3.61 % stuck): Fizz 18 s at [-12.6, 3.6, -45.6] (yard); Drip 7.75 + 5 s and Juno 6.75 s at
+    about [14.7, 4.3, 54.5] (gallery-stair); Sprinkle 5.75 s at [-4.3, 1.2, 19.7] (causeway); Kelp 5.25 s on organL:1. All
+    but Kelp were in PAINT mode, sitting at their own goal without moving — a goal cell that never becomes painted. Check
+    first whether the paint-goal pickers (bots.js and botsKarp.js) can choose a cell that cannot take ink: the nine
+    `paint:false` blocks' tops and sides, cells under dressing, the Bazookarp variant's extra pieces. Turf 0.28 % and zones
+    0.65 % (longest 3 s) are fine.
+  - Zone Control fails the Organ-lookout claim check when the only long kit is a bow: it never held a lookout.
