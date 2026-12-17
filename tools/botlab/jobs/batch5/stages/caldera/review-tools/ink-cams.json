@@ -1,0 +1,8 @@
+{
+  "_doc": "Committed ink-loudest cameras (acceptance item 5, 2026-12-17; the reviews' K3 was lost with the old scratchpad). K3-like framing: the camera over the Slump's lava looking at the island's dry edge, the ink ring (ink-pre.js) on the dry floor round the look point, lava seams in the foreground. Shoot with ink-shoot.sh; measure with inkmetric.py.",
+  "cams": [
+    { "name": "K5a", "from": [-21.0, 2.6, -7.0], "look": [-13.5, 1.2, -5.5], "fov": 70 },
+    { "name": "K5b", "from": [-20.5, 2.6, 2.5], "look": [-13.5, 1.2, 0.5], "fov": 70 },
+    { "name": "K5c", "from": [21.0, 2.6, 7.0], "look": [13.5, 1.2, 5.5], "fov": 70 }
+  ]
+}
