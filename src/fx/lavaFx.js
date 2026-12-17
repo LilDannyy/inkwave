@@ -269,15 +269,18 @@ float cbN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
   if (isB > 0.5) {
     float ang = atan(vColP.z, vColP.x) + 3.14159265, sec = ang / 1.04719755, fi = floor(sec), fu = fract(sec);
     vec2 q = vec2(ang * 1.1, vColP.y);
-    float tone = 0.86 + 0.24 * cbH(vec2(fi, 3.7));
-    float grain = 0.88 + 0.16 * cbN(q * vec2(9.0, 7.0)) + 0.08 * cbN(q * vec2(31.0, 23.0));
+    float tone = 0.8 + 0.34 * cbH(vec2(fi, 3.7));
+    float grain = 0.74 + 0.3 * cbN(q * vec2(6.0, 4.0)) + 0.14 * cbN(q * vec2(31.0, 23.0));
+    float ves = step(0.82, cbN(q * vec2(40.0, 34.0)));                     // vesicles: dark pits in the rock
+    float streak = 0.9 + 0.12 * cbN(vec2(ang * 7.0, vColP.y * 0.6));       // weathering streaks down the facets
+    grain *= (1.0 - 0.35 * ves) * streak;
     float yj = vColP.y + 0.07 * sin(ang * 2.0 + fi * 1.7) + 0.05 * (cbN(vec2(ang * 3.0, fi)) - 0.5);
     float pj = 0.62 + 0.16 * cbH(vec2(fi, 9.1)), jf = abs(fract(yj / pj) - 0.5) * pj;
     float joint = 1.0 - smoothstep(0.012, 0.03, jf);
     float edge = min(fu, 1.0 - fu) * 1.04719755;
     float chip = (1.0 - smoothstep(0.02, 0.06 + 0.05 * cbN(vec2(vColP.y * 4.0, fi)), edge));
     float light = 1.0 + 0.10 * smoothstep(0.03, 0.0, edge) * step(0.5, cbN(vec2(vColP.y * 6.0, fi * 2.0)));
-    diffuseColor.rgb *= tone * grain * (1.0 - 0.62 * joint) * (1.0 - 0.32 * chip) * light;
+    diffuseColor.rgb *= tone * grain * (1.0 - 0.7 * joint) * (1.0 - 0.4 * chip) * light;
   } }
 #endif`);
       };

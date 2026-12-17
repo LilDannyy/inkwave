@@ -342,8 +342,8 @@ export function register(D, H) {
     build(B, o = {}) {
       const h = o.h ?? 1.1, w = o.w ?? 1.0, d = o.d ?? 1.2;
       // Cast-iron MOORING BLOCK (race variant): heavy cap plate overhanging 4 cm, chain wraps, bolts, rust
-      for (const sz of [-1, 1]) B.box('paint', K.basaltDk, w + 0.04, 0.16, 0.030, 0, 0.12, sz * (d / 2 + 0.015), { r: 0.02 });
-      for (const sx of [-1, 1]) B.box('paint', K.basaltDk, 0.030, 0.16, d + 0.04, sx * (w / 2 + 0.015), 0.12, 0, { r: 0.02 });
+      for (const sz of [-1, 1]) B.box('paint', K.basaltDk, w + 0.04, 0.12, 0.030, 0, 0.1, sz * (d / 2 + 0.015), { r: 0.02 });
+      for (const sx of [-1, 1]) B.box('paint', K.basaltDk, 0.030, 0.12, d + 0.04, sx * (w / 2 + 0.015), 0.1, 0, { r: 0.02 });
       B.box('metal', K.ironDk, w + 0.08, 0.07, d + 0.08, 0, h - 0.045, 0, { r: 0.02 });
       for (const sx of [-w / 2 + 0.08, w / 2 - 0.08]) for (const sz of [-d / 2 + 0.08, d / 2 - 0.08]) {
         B.cyl(NS('metal'), K.ironLt, 0.032, 0.03, sx, h - 0.005, sz, { seg: 6 });
@@ -374,17 +374,12 @@ export function register(D, H) {
       }
       // 3. Heavy top rim / cap plate overhanging 4 cm
       B.box('metal', K.greenDk, w + 0.08, 0.07, d + 0.08, 0, h - 0.045, 0, { r: 0.02 });
-      // 4. Drum lid with four bar sockets in center
-      B.cyl('metal', K.ironDk, 0.44, 0.03, 0, h - 0.005, 0, { seg: 16 });
-      for (let k = 0; k < 4; k++) {
-        const a = (k * Math.PI) / 2;
-        B.box(NS('metal'), K.brass, 0.10, 0.035, 0.10, Math.cos(a) * 0.35, h + 0.015, Math.sin(a) * 0.35);
-      }
-      // 5. Two wooden capstan turning bars laid across top edge trim (within 4 cm above h, center remains walkable)
-      for (const sx of [-w / 2 + 0.08, w / 2 - 0.08]) {
-        B.box('wood', K.wood, 0.075, 0.045, d + 0.06, sx, h + 0.022, 0, { r: 0.01 });
-        B.box(NS('metal'), K.brass, 0.085, 0.05, 0.10, sx, h + 0.022, d / 2 - 0.10);
-        B.box(NS('metal'), K.brass, 0.085, 0.05, 0.10, sx, h + 0.022, -d / 2 + 0.10);
+      // 4. (acceptance polish: nothing on a walkable top) the drum lid is a flush ring in the cap plate, and the two
+      // turning bars hang stowed in brackets on the back face instead of lying across the top
+      B.cyl(NS('metal'), K.ironDk, 0.44, 0.012, 0, h - 0.004, 0, { seg: 16 });
+      for (const sx of [-0.3, 0.3]) {
+        B.box('wood', K.wood, 0.075, h - 0.5, 0.045, sx, 0.25 + (h - 0.5) / 2, -d / 2 - 0.035, { r: 0.01 });
+        for (const yy of [0.45, h - 0.35]) B.box(NS('metal'), K.brass, 0.11, 0.04, 0.05, sx, yy, -d / 2 - 0.03);
       }
       // 6. Brass maker's plate on front face
       B.box('metal', K.brass, 0.54, 0.24, 0.025, 0, h * 0.58, d / 2 + 0.015, { r: 0.01 });
@@ -479,36 +474,28 @@ export function register(D, H) {
   D.caldera_cairn = {
     build(B, o = {}) {
       const h = o.h ?? 1.2, w = o.w ?? 1.2, d = o.d ?? 1.2;
-      // QUARRIED STONE SLABS (stacked-slab monument): 3 quarry slabs with offset edges, cut drill lines, capstone, benchmark
-      // Slab 1 (bottom tier, y = 0.04 to 0.40): massive quarry slab with overhanging perimeter
-      for (const sz of [-1, 1]) {
-        B.box('paint', K.basaltDk, w + 0.06, 0.34, 0.035, 0, 0.21, sz * (d / 2 + 0.018), { r: 0.02 });
+      // QUARRIED STONE SLABS (stacked-slab monument). (acceptance polish 6) the slabs' faces are the collider's own coursed
+      // stone now (layout.js TAG_LOOK), so the ink a kid splats on a cairn shows: what stays proud is a dark footing, the
+      // two slab beds (a shadowed joint and a lip), the drill lines and the overhanging capstone edge — about a quarter of
+      // each face; the bands stop at the arrises (a corner overhang lay in a coping's face beside one); nothing on the walkable top (the benchmark plug and lewis pin went with that rule)
+      for (const sz of [-1, 1]) B.box('paint', K.basaltDk, w, 0.1, 0.035, 0, 0.09, sz * (d / 2 + 0.018), { r: 0.02 });
+      for (const sx of [-1, 1]) B.box('paint', K.basaltDk, 0.035, 0.1, d, sx * (w / 2 + 0.018), 0.09, 0, { r: 0.02 });
+      for (const y of [0.4, 0.7]) {   // (the upper bed under 0.78: a coping beside the Slump cairn stands to ~0.83 over its foot)
+        for (const sz of [-1, 1]) {
+          B.box(NS('paint'), '#22252a', w - 0.02, 0.03, 0.03, 0, y, sz * (d / 2 + 0.014));
+          B.box('paint', K.basalt, w, 0.05, 0.035, 0, y + 0.04, sz * (d / 2 + 0.018), { r: 0.015 });
+        }
+        for (const sx of [-1, 1]) {
+          B.box(NS('paint'), '#22252a', 0.03, 0.03, d - 0.02, sx * (w / 2 + 0.014), y, 0);
+          B.box('paint', K.basalt, 0.035, 0.05, d, sx * (w / 2 + 0.018), y + 0.04, 0, { r: 0.015 });
+        }
       }
-      for (const sx of [-1, 1]) {
-        B.box('paint', K.basaltDk, 0.035, 0.34, d + 0.06, sx * (w / 2 + 0.018), 0.21, 0, { r: 0.02 });
+      for (const sz of [-1, 1]) for (const x of [-0.32, 0.05, 0.3]) {
+        B.cyl(NS('paint'), '#181b1e', 0.014, 0.3, x, 0.6, sz * (d / 2 + 0.02), { seg: 6 });
       }
-      // Vertical quarry split drill-lines down Slab 1
-      for (const sz of [-1, 1]) for (const x of [-0.32, 0, 0.32]) {
-        B.cyl(NS('paint'), '#181b1e', 0.018, 0.34, x, 0.21, sz * (d / 2 + 0.026), { seg: 6 });
-      }
-      // Slab 2 (middle tier, y = 0.40 to 0.78): offset quarry block with chisel drafts
-      for (const sz of [-1, 1]) {
-        B.box('paint', K.basalt, w * 0.88, 0.36, 0.035, 0.02, 0.59, sz * (d / 2 + 0.018), { r: 0.02 });
-      }
-      for (const sx of [-1, 1]) {
-        B.box('paint', K.basalt, 0.035, 0.36, d * 0.88, sx * (w / 2 + 0.018), 0.59, -0.02, { r: 0.02 });
-      }
-      // Vertical drill split lines down Slab 2
-      for (const sz of [-1, 1]) for (const x of [-0.22, 0.22]) {
-        B.cyl(NS('paint'), '#181b1e', 0.018, 0.36, x, 0.59, sz * (d / 2 + 0.026), { seg: 6 });
-      }
-      // Slab 3 (top capstone slab, y = 0.78 to h): heavy overhanging dressed capstone slab
-      B.box('paint', K.basaltDk, w + 0.08, 0.09, d + 0.08, 0, h - 0.045, 0, { r: 0.02 });
-      // Polished brass surveyor benchmark plug in center of capstone
-      B.cyl(NS('metal'), K.brass, 0.065, 0.02, 0, h - 0.005, 0, { seg: 10 });
-      B.sph(NS('metal'), K.gold, 0.028, 0, h + 0.012, 0);
-      // Steel quarry lifting lewis socket pin on top corner
-      B.tor(NS('metal'), K.ironLt, 0.045, 0.014, w / 2 - 0.12, h - 0.01, d / 2 - 0.12, { rx: HP });
+      // the capstone's overhanging edge (a band round the top, its upper face 2 cm under the walkable top)
+      for (const sz of [-1, 1]) B.box('paint', K.basaltDk, w, 0.08, 0.04, 0, h - 0.06, sz * (d / 2 + 0.02), { r: 0.02 });
+      for (const sx of [-1, 1]) B.box('paint', K.basaltDk, 0.04, 0.08, d, sx * (w / 2 + 0.02), h - 0.06, 0, { r: 0.02 });
     },
   };
 
@@ -924,12 +911,7 @@ export function register(D, H) {
       B.box('wood', '#70573e', w + 0.08, 0.07, d + 0.08, 0, h - 0.045, 0, { r: 0.02 });
       // 4. Dark volcanic soil bed on top (y = h - 0.015)
       B.box('paint', '#2c221a', w - 0.06, 0.025, d - 0.06, 0, h - 0.015, 0);
-      // 5. Volcanic succulents on top strictly <= h + 0.05 m (well below gh + 0.08 player body check)
-      for (const [fx, fz] of [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22], [0, 0]]) {
-        B.cyl(NS('paint'), '#34523c', 0.12, 0.020, fx, h + 0.010, fz, { seg: 8 });
-        B.cyl(NS('paint'), '#486e52', 0.08, 0.018, fx, h + 0.024, fz, { seg: 6 });
-        B.sph(NS('paint'), '#62946c', 0.030, fx, h + 0.025, fz, { ws: 6, hs: 4 });
-      }
+      // (acceptance polish: the rosettes stood on the walkable top — gone; the soil bed lies inset under it)
       // 6. Foundry botanical conservancy brass plaque on front
       B.box('metal', K.brass, 0.42, 0.15, 0.020, 0, h * 0.52, d / 2 + 0.014, { r: 0.01 });
       B.box(NS('metal'), K.ironDk, 0.34, 0.07, 0.024, 0, h * 0.52, d / 2 + 0.016);

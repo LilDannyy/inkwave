@@ -930,37 +930,31 @@ export function registerArch(D, H) {
         if (tag === 'pattern-bay' || tag === 'gauge-machine-house') {
           const pl = Math.min(0.18, h * 0.09), co = Math.min(0.14, h * 0.07), pw = 0.12;
           const trim = tag === 'pattern-bay' ? '#4a3a2c' : K.greenDk;
-          for (const sz of [-1, 1]) {
-            const zc = sz * (d / 2 + 0.018);
-            pbox(B, 'paint', K.basaltDk, w + 0.04, pl, 0.036, 0, pl / 2, zc);
-            pbox(B, 'metal', trim, w + 0.06, co, 0.04, 0, h - co / 2 - 0.02, zc);
-          }
-          for (const sx of [-1, 1]) {
-            const xc = sx * (w / 2 + 0.018);
-            pbox(B, 'paint', K.basaltDk, 0.036, pl, d + 0.04, xc, pl / 2, 0);
-            pbox(B, 'metal', trim, 0.04, co, d + 0.06, xc, h - co / 2 - 0.02, 0);
-            for (const sz of [-1, 1]) {
-              pbox(B, 'metal', trim, 0.04, h - pl - co - 0.02, pw, xc, pl + (h - pl - co - 0.02) / 2, sz * (d / 2 - pw / 2));
-              pbox(B, 'metal', trim, pw, h - pl - co - 0.02, 0.04, sx * (w / 2 - pw / 2), pl + (h - pl - co - 0.02) / 2, sz * (d / 2 + 0.018));
-            }
-          }
-          // a framed door opening (and a small lit window) on the long faces
-          const longX = w >= d, half = longX ? d / 2 : w / 2, span = longX ? w : d;
-          const dh = Math.min(h - pl - co - 0.15, 1.95), dw = Math.min(0.95, span * 0.3);
-          for (const s2 of [-1, 1]) {
-            B.push(0, 0, 0, longX ? (s2 < 0 ? PI : 0) : (s2 < 0 ? -HP : HP));
-            const fz = half + 0.016;
-            // (the frame only: the leaf is the paintable face itself, so ink shows on the door — rails and a pull on it)
-            pbox(B, NS('metal'), trim, dw + 0.12, 0.06, 0.04, -span * 0.18, pl + dh + 0.03, fz + 0.004);
-            for (const s3 of [-1, 1]) pbox(B, NS('metal'), trim, 0.06, dh, 0.04, -span * 0.18 + s3 * (dw / 2 + 0.03), pl + dh / 2, fz + 0.004);
-            for (const yy of [0.35, 0.7]) pbox(B, NS('wood'), '#2e2620', dw - 0.16, 0.025, 0.036, -span * 0.18, pl + dh * yy, fz + 0.002);
-            pbox(B, NS('metal'), K.brass, 0.05, 0.12, 0.04, -span * 0.18 + dw * 0.35, pl + dh * 0.5, fz + 0.01);
-            if (h > 1.9 && span > 2.5) {
-              const wy = Math.min(h - co - 0.45, pl + dh * 0.72), ww = Math.min(0.9, span * 0.22), wh = 0.55;
-              pbox(B, 'glow', K.glassLit, ww, wh, 0.02, span * 0.2, wy, fz, { glow: 0.9 });
-              pbox(B, NS('metal'), trim, ww + 0.1, 0.05, 0.04, span * 0.2, wy - wh / 2 - 0.03, fz + 0.004);
-              pbox(B, NS('metal'), trim, ww + 0.1, 0.05, 0.04, span * 0.2, wy + wh / 2 + 0.03, fz + 0.004);
-              pbox(B, NS('metal'), trim, 0.04, wh, 0.04, span * 0.2, wy, fz + 0.004);
+          // (the faces that stand free: the pattern bay abuts the gallery (+x), the hall (−z) and the side stair (+z), so
+          // only its west face is dressed — a trim on an abutting face would lie in the neighbour's paintable wall)
+          const faces = tag === 'pattern-bay' ? [[-1, 0]] : [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (const [fx, fz2] of faces) {
+            const span = fx ? d : w, half = fx ? w / 2 : d / 2, long = span >= (fx ? w : d) || faces.length === 1;
+            B.push(0, 0, 0, fx ? (fx > 0 ? HP : -HP) : (fz2 > 0 ? 0 : PI));
+            const fz = half + 0.018;
+            pbox(B, 'paint', K.basaltDk, span + 0.04, pl, 0.036, 0, pl / 2, fz);
+            pbox(B, 'metal', trim, span + 0.06, co, 0.04, 0, h - co / 2 - 0.02, fz);
+            const ph2 = h - pl - co - 0.02;
+            for (const s3 of [-1, 1]) pbox(B, 'metal', trim, pw, ph2, 0.04, s3 * (span / 2 - pw / 2), pl + ph2 / 2, fz);
+            if (long) {
+              // a framed door opening (the leaf is the paintable face itself, so ink shows on it — rails and a pull on it)
+              const dh = Math.min(h - pl - co - 0.15, 1.95), dw = Math.min(0.95, span * 0.3), dx = -span * 0.18;
+              pbox(B, NS('metal'), trim, dw + 0.12, 0.06, 0.04, dx, pl + dh + 0.03, fz + 0.004);
+              for (const s3 of [-1, 1]) pbox(B, NS('metal'), trim, 0.06, dh, 0.04, dx + s3 * (dw / 2 + 0.03), pl + dh / 2, fz + 0.004);
+              for (const yy of [0.35, 0.7]) pbox(B, NS('wood'), '#2e2620', dw - 0.16, 0.025, 0.036, dx, pl + dh * yy, fz + 0.002);
+              pbox(B, NS('metal'), K.brass, 0.05, 0.12, 0.04, dx + dw * 0.35, pl + dh * 0.5, fz + 0.01);
+              if (tag === 'pattern-bay' && h > 1.9 && span > 2.5) {   // (the machine house: no window — its faces stay a third clear)
+                const wy = Math.min(h - co - 0.45, pl + dh * 0.72), ww = Math.min(0.9, span * 0.22), wh = 0.55;
+                pbox(B, 'glow', K.glassLit, ww, wh, 0.02, span * 0.2, wy, fz, { glow: 0.9 });
+                pbox(B, NS('metal'), trim, ww + 0.1, 0.05, 0.04, span * 0.2, wy - wh / 2 - 0.03, fz + 0.004);
+                pbox(B, NS('metal'), trim, ww + 0.1, 0.05, 0.04, span * 0.2, wy + wh / 2 + 0.03, fz + 0.004);
+                pbox(B, NS('metal'), trim, 0.04, wh, 0.04, span * 0.2, wy, fz + 0.004);
+              }
             }
             B.pop();
           }
