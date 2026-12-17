@@ -1,3 +1,140 @@
+# Bluestone Junction — acceptance review 1 answered (LEAD-REPORT, 2026-12-18, fix round A1)
+
+Acceptance review 1 (44fcff1e) said REDO on one major (polish item 6: a 166–300 ms frame as the fade lifts after a
+time-of-day change) and five minors. This round started at 44fcff1e after the machine restarted (tree clean, nothing
+half-done). Everything ran on this machine, one Electron of mine at a time under SLOTS=3; every timing run waited for a
+1-minute load under 6 (the load is quoted per run). Logs and tools: the scratchpad `bluestone-builder3/` (not committed).
+
+**Commits:** 41488361 (the major), 396a9414 (minors 2–4: art), 0092563e (minor 5: run.sh FRESH=1), then this report and
+`out/fix-a1/` (scratch). Final gate at **0092563e**: every test below passes there.
+
+| # | review issue | state |
+|---|---|---|
+| major | item 6: a frame over 100 ms as the fade lifts after a time-of-day change | **fixed and proven** — cause confirmed and removed (GPU work still queued when the fade lifted); 16 cold starts per stage at two heads: no frame over 100 ms while the fade lifts (15 starts ≤ 33 ms, one exactly 100.0 ms); review: 166–300 ms in 3 of 4 |
+| minor 1 | eras-jump frames: other stalls over 50 ms | **not a stage-code fix** (the review's own control: Halyard stalls the same way, more often); frames part passes 4/4 at the head |
+| minor 2 | 3000s cover read as bare white boxes | **fixed** — bike dock, fountain, troughs, the bollard benches and the buffer dressed; six sweep sets |
+| minor 3 | ticket booths' blank faces (1880s, TODAY) | **fixed** — every booth face: the 1880s a clerk's grille and a TICKETS timetable board, TODAY a departures screen |
+| minor 4 | plain 1880s cable tram | **fixed** — lined panels, CABLE TRAMWAYS, route board FLOUNDERS ST, fleet number 14 |
+| minor 5 | the claim that perf6 needs a run outside the lock | **withdrawn and fixed** — the review's numbers recorded below; `run.sh` gained `FRESH=1` |
+
+## The major — the fade lift after a time-of-day change
+
+**Cause (measured, scratch `ms-diag.cjs`: every warm step, `env.setTheme`, the eras' warm, `R.render` wrapped with
+timings, the fade's opacity, renderer programs and a long-task observer).** With the menu at day and a day match after a
+dusk match, the eras' new-theme work (cloud bakes, three PMREM env maps, the three looks drawn once: `_warmClouds`) and
+`_warmStage`'s own frame ran behind the black screen in about 40 ms of **CPU**; their **GPU** work was still queued when the
+fade began to lift. The first visible frame then took 516–850 ms with **no long task on the main thread** and no program
+compiled (diag runs 1–2: `seen 849.9 ms at 2.29 s (opacity 0.95 -> 0)`, no longtask after 1.38 s). `_warmClouds` does end in
+`gl.finish()`, but in Chromium that returns at once (the full warm measured 4.6 ms including it), so nothing waited for
+the GPU. Halyard has the same lift but only one cloud bake: little queued, no stall.
+
+**Fix (`src/main.js`, tagged `[b5-bluestone]`, 18 lines).** `_warmStage` (every faded flow: `startMatch`, `_netStage`, so
+also the practice swap) ends with `await this._gpuDrain()`: a WebGL2 fence (`fenceSync(SYNC_GPU_COMMANDS_COMPLETE)`), polled
+once a frame (the main thread stays free; capped at 2 s; context loss and a missing fence fall through), then one more
+black frame. The drain shows exactly the hidden cost: Bluestone `-> day` 23–858 ms, `-> dusk` 9–20 ms; Halyard 10–113 ms.
+`tools/botlab/jobs/batch5/bluestone/menu-start.cjs` now also prints **LIFT**: the frames from the last black frame to 2 s
+after it (the review's failing window), and per start the START click, the lift and the later frames separately.
+
+**Proof — the review's measure** (`menu-start.cjs`, cold `--disable-gpu-shader-disk-cache`, Bluestone and Halyard
+alternated, both directions: day menu → dusk match, then quit → day match), 5 rounds at 41488361/396a9414 and 3 rounds at
+the final head 0092563e, every start at load 2.9–5.9:
+```
+                 frames while the fade lifts (opacity < 0.98)    seen frames > 100 ms after the lift (not the START click)
+Bluestone        ≤ 33.3 ms in 15 starts; 100.0 ms once           4 in 16 starts, 1.3–6 s after the lift, screen fully up:
+                 (0.95 -> 0.56; that start's drain was 858 ms)   166.5 @3.64 and 250.1 @7.64 (one start), 150.1 @4.54 and
+                                                                 300 @8.49 (another)
+Halyard          ≤ 16.8 ms in 16 starts                          2 in 16 starts: 200 @2.84, 249.9 @3.70 (screen fully up)
+review (before)  Bluestone '-> day' 166.6 / 249.9 / 300.0 / 100.0 at opacity 0.95 -> 0.08–0.56, 3 of 4 runs
+```
+The script's LIFT line (the last black frame + 2 s, so it also counts the first frames after the fade): Bluestone 7 of 8
+runs (the eighth: the 166.5 ms frame 1.3 s after the lift), Halyard 6 of 8. The START click's 217–283 ms frame is on both
+stages (as the review found). The other seen frames sit 1.3–6 s after the lift, in the intro, on both stages (the review's own runs: Bluestone
+133–316 ms at 6.7–10.5 s, Halyard 116–183 ms at 7.1–11.5 s); in my diagnostic runs such frames had no long task and no
+program compiled — the same GPU-process stall as minor 1, not the fade, not stage code. The strict "no seen frame over
+100 ms besides the click" holds for neither stage on this machine; for the lift itself it holds 16/16 (one frame of
+exactly 100.0 ms, the line the review also drew).
+first-frames-cold at the head: `RESULT 6/6` (bluestone worstIntro 20.4, worstPlay 9, gaps 0, loadMs 3646; halyard 15.6 /
+9.6 / 0 / 3035); eras-look `RESULT 22/22` (its (i), the looks after the lights, included).
+
+## Minor 1 — eras-jump frames
+
+No stage-code fix (the review's own reading, with its Halyard control: stall-plain.js Halyard 3 / 4 / 3 frames over 100 ms
+per 1920, Bluestone 1 / 0 / 0). The frames part passes at the head: `eras-jump-d (only=frames): RESULT 4/4`. For the lead:
+item 2 out of Bluestone's acceptance, the GPU-process stall to the engine (beta round 2).
+
+## Minors 2–4 — the art (396a9414; level art and one prop, no collider, no layout, no level face geometry)
+
+The sweep tool with the review's own cameras (`VIEWS=` its views.json, `BEFORE=` its shots) on every cluster of the
+classes named (ONLY=bike-dock|goods-wagon|fountain|trough|bollards|buffer|ticket-booth|tram|grip-car), in all six sets
+(1880s, TODAY, 3000s × day, dusk), console clean in all six (`CONSOLE 0 unique warning/error line(s)`):
+```
+e1 day / dusk: CHANGED 5: ticket-booth.0 ticket-booth.1 ticket-booth.2 bollards.1 tram.0
+e2 day / dusk: CHANGED 4: ticket-booth.0 ticket-booth.1 ticket-booth.2 bollards.0
+e3 day / dusk: CHANGED 15: ticket-booth.2 bollards.0–5 trough.0–3 goods-wagon.0 bike-dock.0 fountain.0 buffer.0
+```
+(bollards in e1 / e2 and ticket-booth.2 in e3 changed only behind: a dressed piece in the background of their views.)
+Sheets (before over after) in `out/fix-a1/` (18, all under 190 KB), each read:
+- **The 3000s' cover (minor 2, the whole class).** The review's "goods-wagon.0" in the 3000s is the bike dock (the wagon is
+  1880s/TODAY only: `eras '12'`; its camera looks at the dock). **Bike dock:** e-bikes docked side-on along both long faces
+  (graphite tyres, pale hubs, frame and bars, a sage battery), a charge post between bays with its green-white light, a lit
+  route-map plate on each end, the bays' lids on top. **Fountain:** a water wall — between the plinth and the brim each face
+  is a sheet of water over dark glass with streaks running down, the arcs of light rising through it; the bowl of light on
+  top kept. **Troughs (all four):** garden bars — a glazed slot onto the planting along each face, a running water line of
+  light under it, the top planted with white flowers. The same class beyond the named views: **the bollard benches**
+  (six clusters: a pale-oak seat lip with its shadow line, two panels) and **the buffer** (a dark glass pad behind its ring of
+  light, a foot line). Planters, bins, crates, carts, café pods, benches already carry their trade (review's sheets 01–05).
+- **The ticket booths (minor 3, every booth, every wide face).** 1880s: inside the window a brass clerk's grille over its
+  lower half and a cream timetable board with TICKETS and its rows; TODAY: a departures screen across the window's top
+  (times in white, destinations in amber). The 3000s' TRAVEL board was already there. Read at day and dusk from the
+  review's (6.5, 1.7, −8.5) and (8.5, 1.7, −6.5).
+- **The 1880s cable tram (minor 4).** The dado in three lined panels (maroon lining, a gilt line inside), CABLE TRAMWAYS in
+  maroon across the middle panel, FLOUNDERS ST on a dark green route board along the clerestory, the fleet number 14 in gilt
+  on a maroon dash panel at each end (era-1 buckets only: wood, metal). Read day and dusk.
+
+Re-baked after the change (`tools/botlab/bake.cjs` all five variants): `bluestone 22885`, `.tower 506dab2b`, `.bazookarp
+53634355`, `.boss d472b6af`, zones shares turf — **byte-identical** to the committed lightmaps (`git status assets/lightmaps`
+empty): the art changed no geometry.
+
+## Minor 5 — perf6 inside the lock
+
+The claim in the last report was wrong; the review's numbers (a fresh profile per page, inside SLOTS=3): perf6 day ×7 rounds
+calls ×0.84–0.85 Halyard (224 / 219 / 222 vs 262), triangles ×0.41–0.45, cpuRender median 5.77 / 5.14 / 5.99 vs 6.05 ms
+(×0.85–0.99); dusk ×3 calls ×0.83–0.90, cpuRender ×0.79–0.89. `tools/botlab/run.sh` now takes **FRESH=1** (a new empty
+profile under BOTLAB_OUT for that run, removed at exit, still inside the slot lock). Sanity at the head (one round, not a
+measure): `perf6 FRESH=1 halyard: quality high, shadows on, calls 269, tris 3.31 M, 4.9 ms`; `bluestone e1: quality high,
+shadows on, calls 249, tris 1.52 M, 4.24 ms`.
+
+## Final gate at 0092563e (scratch `bluestone-builder3/gate.sh`, `gate.out`)
+```
+== bake: bluestone 22885 · .zones (shares turf: nothing to bake) · .tower 506dab2b · .bazookarp 53634355 · .boss d472b6af; byte-identical
+== check-maps: bluestone 712 ok (568 / 590 / 700) · .tower 706 ok (562 / 584 / 694) · .zones 712 ok · .bazookarp 762 ok (618 / 640 / 750) · .boss 710 ok (566 / 588 / 698)
+== eras-static: RESULT eras-static 23/23
+== eras-world: 12/12 · 7/7 · 3/3
+== eras-look: RESULT 22/22
+== eras-jump: first 1/1 · a 8/8 · b 7/7 · c 4/4 · d (frames) 4/4 · e (sky, freeze, modes) 7/7
+== eras-hud: 12/12 · eras-modes: 6/6 · stage-mods (testbox): 36/36 · world-build halyard 5/5, bluestone 5/5
+== eras-bake: RESULT 3/3 (load 5.72)
+== climb-audit e1/e2/e3: 144 climbs, 0 barred · cover-map floor cells 5006 / 5166 / 5688 · spawn-mid 6.13 / 6.46 s (every era)
+== tower-check e1/e2/e3: 73.99 / 73.99 m, holes none, clearance clean
+== stage-audit turf / zones / tower / bazookarp / boss × e1–e3: 15/15 "PASS lightmap applied (baked for this build, not stale)", no "no lightmap" line in any log
+== net-eras: RESULT 14/14, 368 cells, 0 differ (load 4.48) · lagged: RESULT 8/8, 0 differ (load 4.59)
+== first-frames-cold: RESULT 6/6 (load 5.90)
+== menu-start ×3 alternated: LIFT 1/1 Bluestone 3 of 3, Halyard 3 of 3
+```
+
+## Shared files touched this round
+- `src/main.js` — `_warmStage` ends in `await this._gpuDrain()`; `_gpuDrain()` (new, 15 lines). Tagged `[b5-bluestone]`. It
+  applies to every stage's faded start (Halyard's drain: 10–113 ms behind the black screen).
+- `tools/botlab/run.sh` — `FRESH=1` (5 lines, tagged).
+
+## Unfinished, uncertain
+- The intro's occasional GPU-process stall (1.3–6 s after the lift, both stages, no main-thread work) is not the fade's and
+  not removable by stage code — the same engine item as minor 1.
+- Not judged by the review and not touched: the Bazookarp placeholder data (Bravo 100–0 knockout) — for the Bazookarp
+  integration.
+
+---
+
 # Bluestone Junction — the acceptance phase, continued (LEAD-REPORT, 2026-12-18)
 
 The second builder of the acceptance phase picked up at 1aa2f988 after the machine restarted (nothing was half-done: the
