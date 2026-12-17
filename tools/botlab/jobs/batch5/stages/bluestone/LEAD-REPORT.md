@@ -1,3 +1,158 @@
+# Bluestone Junction — acceptance review 2 answered (LEAD-REPORT, 2026-12-18, fix round A2)
+
+Acceptance review 2 (63cd9e94) said REDO on one major (polish item 3: net-eras' Iron Bridge cells still differ after a flip
+in 3 of 8 runs) and five minors. The machine had restarted; this round started at 63cd9e94 (tree clean). Everything ran on
+this machine, one Electron of mine at a time under SLOTS=3; every timing / online run waited for a 1-minute load under 6
+(quoted per run). Logs and scripts: the scratchpad `bluestone-builder4/` (`net.sh`, `art.sh`, `gate.sh`, `gate.out`, `logs/`,
+`gate/`).
+
+**Commits:** 394b3f13 (the major), f8236bf5 (minor 1: frames test), 16f07f6e + c2f365a1 (minors 3–5: art, cards), 643d63e3
+(NET.md), 2e28b4e7 (scratch: menu-start DIAG), then this report and `out/fix-a2/` (scratch). Final gate at **2e28b4e7**.
+
+| # | review issue | state |
+|---|---|---|
+| major | net-eras: Iron Bridge cells differ after a flip (4 of 5 runs; lagged 1 of 3) | **fixed and proven** — cause found with per-cell evidence: neither (a) nor (b) of the review's guesses, but the wire's rounding; net-eras 14/14 ×6 and lagged 8/8 ×6 at load < 6, differ 0 and footprint mismatch 0 in every try; eras-jump c (guard) 4/4 |
+| minor 1 | eras-jump frames red on the ruled front frame | **fixed** — the front frame on its own line at 60 ms (passes 5/5: 6.3–58.6 ms); 'frames' is still red in 3 of 5 gated runs, each time on a render stall that is not a jump's (below) |
+| minor 2 | intro frames > 100 ms after the lift, Bluestone 3/8 vs Halyard 0/8 | **diagnosed, not fixed, not closed** — 10 starts per stage with the GL spy: no stage work found in any slow frame; Bluestone 4/10, Halyard 2/10 |
+| minor 3 | TODAY's cab-shelter / CAFE kiosk windows blank white; 3000s cabmen shelter a white box | **fixed** (the class: every shelter room) |
+| minor 4 | 3000s news kiosk words cut off | **fixed** |
+| minor 5 | stage-select cards predate fix round 3; pale lilac dusk | **fixed** — both re-rendered at this head, the dusk card lit as the 3000s |
+
+## The major — net-eras' Iron Bridge cells
+
+**Evidence first.** net-eras now records, on both screens, every splat that changes a bridge cell or lands within 6 m of it
+(painter or replay, this screen's stage time, its et — the wire's, or for an own splat the one it sent —, the gate's verdict
+for the bridge at that et, centre / radius / seed as this screen painted them, and the cells it changed). For a cell that
+differs at the end it prints the cell (index, world position, value on each screen), the splats behind it on each screen with
+their twin on the other screen (same seed), and each splat's edge-test value at that cell (`d / (r × wobble)`, ≤ 0.97 inks).
+A run before the fix (`logs/net-diag2-1.log`, load 5.68; the test's shots now sit a few mm off the wire's 0.01 m grid, as real
+shots do) failed exactly as in the review — `differ 2, differPerTry [2,2,2,2,2,2]` — and named the cause:
+```
+cell 101161 (top, 1.516, -0.2, -32.125): host 2, guest 0
+  host  (replay): c (0.5, 0, -32.3)       r 1.1  seed 0.301              et 31.82  gate true  -> changed it   edge 0.9691
+  guest (painter): c (0.4963, 0, -32.3041) r 1.1  seed 0.30114148114112804 et 31.82  gate true  -> did not     edge 0.9723
+(cell 101138 the same splat: 0.9697 vs 0.9733.) flip: host t 31.274, guest t 31.274. footprintMismatch 1.
+```
+Same splat, same et, same gate verdict on both screens (true: 0.55 s after the flip, outside the guard) — so neither (a) a
+replay landing after the receiver's flip nor (b) a spread straddling it. **The painter painted its splat with its unrounded
+centre and seed; the record carries them rounded (`r2` centre / radius, `r3` seed / stretch), so every receiver painted a
+footprint a few mm away and a fringe cell crossed the 0.97 edge on one screen only.** It is steady within a run (the same
+cells, no later splat covers them) and intermittent between runs (random seeds and positions) — JOB-37's pattern and the
+review's. 4af3dd39 (et rounding) was the same class of fault in the gate; this is it in the footprint. It applies to every
+splat online, not only the bridge's: the bridge is just where the test looks.
+
+**Fix** (`src/world/paint.js`, tagged `[b5-bluestone]`, 7 lines + 2 helpers): online, right after `recSplat`, the painter
+paints what it sent — centre and radius rounded to 0.01 m, seed and stretch to 0.001, stretchAmt to 0.01, exactly as
+`NetMatch._play` rebuilds them (a stretch that rounds to zero is dropped, as the replay drops it). The caller's vectors are
+not touched (module scratch vectors; `opts` copied). Offline nothing changes. docs/NET.md "Ink and hits" says so.
+The test now also fails if any splat changed different cells on the two screens (`footprintMismatch`), so the cause is
+caught even when a later splat would have hidden it.
+
+**Proof** (the review's measure, `net.sh`, each run at load < 6; logs `logs/net-full-{1..5}.log`, `logs/net-lag-{1..5}.log`,
+`gate/net-eras*.log`):
+```
+before the fix   net-eras only=turf (jittered shots): RESULT 7/8, differ 2, differPerTry [2,2,2,2,2,2], footprintMismatch 1
+after            net-eras ×5 (full):   RESULT 14/14 ×5, 368 cells, differ 0, differPerTry [0] every run   (load 4.92–5.41)
+                 lagged ×5 (netlag 150 / jitter 50, only=turf): RESULT 8/8 ×5, differ 0, [0] every run  (load 5.13–5.88)
+                 at the final head 2e28b4e7: net-eras RESULT 14/14 (load 5.65), lagged RESULT 8/8 (load 5.63),
+                 "differ":0,"differPerTry":[0],"footprintMismatch":0 in both
+                 footprintMismatch 0 in every post-fix run (13 runs: 1 check run, 5 + 5, the gate's 2)
+eras-jump c (guard, fx) at the head: RESULT 4/4
+```
+Every other net-eras check passed in every run (groups flip together, clocks agree, devices end on both screens, host change,
+Practice).
+
+## Minor 1 — eras-jump frames: the lead's ruling in the test (f8236bf5)
+Step 8 is now two lines: "the main jump's own front frame (J + 1.4–1.55, ruled by the lead) under 60 ms", and "no other
+frame over 50 ms during a jump". Gated ×5 at the head (load 5.41–5.87): the front-frame line **PASS 5/5** (6.3, 35.5, 58.6,
+53.1, 51.7 ms). The suite: 4/5, 5/5, 4/5, 5/5, 4/5 — the three fails are not jump frames: run 1 a 703.5 ms frame at J + 0.15
+spent inside one `drawElements` (694.6 ms) with the same page's no-jump inking baseline at 511.8 ms; run 3 the Bravo-viewer
+jump's 833.6 ms frame inside render with the page's no-jump baseline at 447.5 ms; run 5 the sunset jump's 54.7 ms frame at
+J + 4.32 (render 53 ms, after its done; baseline 11.6). That is the GPU-process stall item 2 ruled out as not the stage's
+(Halyard's control: stall-plain.js). So 'frames' is green exactly when the accepted bar holds, and red when the machine
+stalls. The art-tests run of frames (ungated, load ~15) failed the same way (210 / 133 / 122 ms inside render).
+
+## Minor 2 — intro frames after the lift: diagnosed, not closed
+`menu-start.cjs` gained DIAG=1 / GLSPY=1 (2e28b4e7, scratch): for each seen frame over 100 ms after the lift, the long tasks
+(PerformanceObserver), every GL call over 8 ms (every method of the context wrapped, as stall-diag.js does) and the
+renderer's programs / textures / geometries before and after it. Run ×5 per stage alternated (10 starts each), cold shader
+cache, load 5.06–5.96 (`gate/msd-*.log`):
+```
+               starts with a seen frame > 100 ms after the last black frame     what was in those frames
+Bluestone      4 of 10: 233.3 @3.17 (dusk), 116.7 @10.07 + 150 @10.24 (day),     no GL call over 8 ms, no program linked,
+               216.6 @4.27 + 200.1 @8.65 (day), 283.3 @4.46 (day)                 no texture or geometry added
+Halyard        2 of 10: 216.6 @5.11 (dusk), 183.2 @3.64 + 150 @8.14 (dusk)         the same: nothing
+```
+No slow frame on either stage had any slow call or new GPU resource on our side; the screen was fully up (opacity 0) in all
+of them. The long-task observer recorded nothing in any run, not even for the START click's 283–383 ms frame, so in this
+harness it is blind and proves nothing either way. The GL spy itself adds cost (both stages' lift windows had such a frame
+this time: Bluestone 2 of 10, Halyard 1 of 10, against 0 of 16 / 0 of 16 without it last round). Bluestone 4/10 against
+Halyard 2/10 is not "the same rate", so I do not close the item; I found no Bluestone work behind those frames to move into
+`_warmStage`. first-frames-cold at the head: RESULT 6/6 (Bluestone worstIntro 22.9, worstPlay 17.7, gaps 0, load 3939 ms;
+Halyard 32.5 / 10.8 / 0 / 3198).
+
+## Minors 3–5 — the art (16f07f6e, c2f365a1; level art only, no geometry)
+Sweep tool on the review's own cameras (`VIEWS=` and `BEFORE=` its `sw/e*-*/`), the classes named and their neighbours
+(`ONLY=^(cab-shelter|cabmen-shelter|news-kiosk|tram-shelter|hotel-stair|knee-flight|balcony-post)\.`), all six sets, console
+clean in all six (`CONSOLE 0 unique warning/error line(s)`):
+```
+e1 day / dusk: CHANGED 0 (the 1880s windows, which worked, are untouched)
+e2 day / dusk: CHANGED 7: cab-shelter.0 hotel-stair.0 knee-flight.0 balcony-post.0 balcony-post.1 tram-shelter.0 cabmen-shelter.0
+e3 day / dusk: CHANGED 7: cab-shelter.0 hotel-stair.0 knee-flight.0 balcony-post.0 balcony-post.1 news-kiosk.0 cabmen-shelter.0
+(e2 re-shot after c2f365a1 for the shelters: CHANGED 3: cab-shelter.0 tram-shelter.0 cabmen-shelter.0)
+```
+Sheets read (`out/fix-a2/sweep-*.jpg`, before over after):
+- **TODAY's two coffee kiosks** (the green cab shelter by the hotel stair, the CAFE kiosk at Prow Place): behind the glass the
+  cafe's room (bsRoom kind 3: the counter, shelves of cups and tins, the tiled floor, the ceiling's light panels) and a chalk
+  menu board hung inside each pane with ESPRESSO and chalk rows; lit at dusk.
+- **The class, every shelter room TODAY:** the shelter room (kind 9: the tram shelter's) had white walls under white panels —
+  the same blank pane; its walls are a painted sage-grey now, so the bench and the route map read (tram-shelter.0, e2).
+- **The 3000s cab shelters** (both, kind 9 in the 3000s): a lit kiosk instead of the white void — a slate back wall with a
+  route screen in light (the line and its stops), a vending panel of lit tiles, a warm oak bench, a planter strip.
+- **The 3000s news kiosk:** MARKET, LIVE MUSIC and NEWS one word a row, each fitted to the face's width less 0.34 m (the side
+  face too), no longer scrolling off the panel; the rows breathe in turn. TODAY's contrast kept (light on dark smart glass).
+- **The cards** (`assets/stages/bluestone-{day,dusk}[-sm].webp`, 223 / 28 KB and 267 / 33 KB): re-rendered at this head with
+  stageart.cjs (SS 2), day `ERA_FROM=1 ERA_TO=2 FRONT=30`, dusk `ERA_FROM=2 ERA_TO=3 FRONT=30 ERA_ENV=3` — stageart.cjs gained
+  `TIMES` and `ERA_ENV=n` (tagged): the world lit as era n's after a real jump, settled 30 frames, so the dusk card's 3000s
+  are the dark graded 3000s, not TODAY's lights on pearl. `out/fix-a2/cards-old-new-halyard.jpg` (old | new | Halyard; day
+  over dusk), looked at: the day card is the same picture at this head; the dusk card lost the lilac-white wash (the dome,
+  the pearl and the glass read in shade, lit seams and towers). The card was rendered before c2f365a1's tram-shelter line,
+  which is not visible at the card's distance.
+Re-baked after the last change (`gate.out`): `bluestone 22885`, `.tower 506dab2b`, `.bazookarp`, `.boss` — **byte-identical**
+(`git status assets/lightmaps` empty).
+
+## Final gate at 2e28b4e7 (`bluestone-builder4/gate.sh`, `gate.out`)
+```
+== bake: byte-identical (zones shares turf)
+== check-maps: bluestone 712 ok (568 / 590 / 700) · .tower 706 · .zones 712 · .bazookarp 762 · .boss 710 ok
+== eras-static 23/23 · eras-world 12/12 · 7/7 · 3/3 · eras-look 22/22
+== eras-jump: first 1/1 · a 8/8 · b 7/7 · c (guard, fx) 4/4 · e (sky, freeze, modes) 7/7 · frames (gated ×5) 4/5, 5/5, 4/5, 5/5, 4/5
+   (front-frame line 5/5; the fails are render stalls, minor 1)
+== eras-hud 12/12 · eras-modes 6/6 · stage-mods (testbox) 36/36 · world-build halyard 5/5, bluestone 5/5
+== eras-bake: RESULT 3/3 (load 5.47)
+== climb-audit e1/e2/e3: 144 climbs, 0 barred · cover-map e1–e3 PASS · spawn-mid 6.13 / 6.46 s every era
+== tower-check e1/e2/e3: 73.99 / 73.99 m, holes 0, issues 0
+== stage-audit turf / zones / tower / bazookarp / boss × e1–e3: 15/15 "PASS lightmap applied (baked for this build, not stale)", "no lightmap" lines 0
+== net-eras: RESULT 14/14 (load 5.65) · lagged: RESULT 8/8 (load 5.63), differ 0, footprintMismatch 0
+== first-frames-cold: RESULT 6/6 (load 5.58)
+```
+
+## Shared files touched this round
+- `src/world/paint.js` — `splat`: the painter's own online splat canonicalised to the record's values (7 lines, 2 helpers;
+  tagged `[b5-bluestone]`). Every stage, every mode online.
+- `docs/NET.md` — "Ink and hits", one sentence.
+- `tools/botlab/stageart.cjs` — `TIMES`, `ERA_ENV` (tagged). `tools/botlab/tests/net-eras.cjs`, `tools/botlab/tests/eras-jump.js`
+  (the stage's own tests).
+
+## Unfinished, uncertain
+- Minor 2 is not closed: Bluestone 4/10 against Halyard 2/10 starts with a > 100 ms frame after the lift, and nothing of ours
+  is in those frames (no GL call over 8 ms, no new program / texture / geometry). The long-task observer is blind in this
+  harness, so main-thread work outside GL calls is not ruled out by measurement.
+- 'frames' still reports red when the machine's GPU process stalls (3 of 5 gated runs); the ruled front frame passes 5/5.
+- Not touched: the Bazookarp placeholder data.
+
+---
+
 # Bluestone Junction — acceptance review 1 answered (LEAD-REPORT, 2026-12-18, fix round A1)
 
 Acceptance review 1 (44fcff1e) said REDO on one major (polish item 6: a 166–300 ms frame as the fade lifts after a
