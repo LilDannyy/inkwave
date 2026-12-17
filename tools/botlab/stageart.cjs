@@ -18,7 +18,10 @@ app.on('browser-window-created', (_, win) => {
     await js('window.__inkwave._onPointerUnlock = () => {}; 0');
     const out = process.env.OUT || (process.env.BOTLAB_ROOT || '.') + '/.botlab/stageart';
     fs.mkdirSync(out, { recursive: true });
-    for (const id of IDS) for (const time of ['day', 'dusk']) {
+    // [b5-bluestone] TIMES=dusk (default day,dusk); ERA_ENV=n: Bluestone's world lit as era n's (its lights, grade and sky
+    // after a real jump into n) under the frozen front of ERA_FROM / ERA_TO, the time-of-day card's look settled
+    const TIMES = (process.env.TIMES || 'day,dusk').split(','), ENVE = +(process.env.ERA_ENV || 0);
+    for (const id of IDS) for (const time of TIMES) {
       await js(`window.__inkwave.api.startMatch({ mapId: '${id}', duration: 180, time: '${time}' })`);
       // (a loaded machine can take a minute to build a long stage: wait for the round, and for the intro's fly-in to hand
       //  the camera back, before taking it — a shot taken early is the gameplay camera with the HUD up)
@@ -38,6 +41,7 @@ app.on('browser-window-created', (_, win) => {
         const { TEAM_PALETTES } = await import('./src/config.js'); const pal = TEAM_PALETTES.find((p) => p.id === 'tangerine-cobalt'); if (pal) g._setPalette(pal);
         const art = CAMS['${id}'] || (__G.level.layout && __G.level.layout.art);
         if (art && art.lava && g.match?.lava) g.match.lava.hold(art.lava);
+        if (${ENVE} && __G.eraWorld && __G.eraWorld._envEra) { __G.eraWorld._envEra(${ENVE}, true); for (let i = 0; i < 30; i++) g.debug.step(1000 / 60); }   // [b5-bluestone]
         const from = art ? new THREE.Vector3(...art.from) : new THREE.Vector3(B.maxX + W * 0.08, Math.max(15, D * 0.2), B.minZ + D * 0.2);
         const look = art ? new THREE.Vector3(...art.look) : new THREE.Vector3(B.minX + W * 0.42, -1, B.minZ + D * 0.6);
         window.__fov0 = g.settings.fov; g.settings.fov = (art && art.fov) || 70;

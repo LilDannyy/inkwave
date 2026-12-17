@@ -290,8 +290,30 @@ vec3 bsShopWall(vec2 uv, float kind, float seed, int E, float y1, bool back) {
     c = mix(c, bsC(0.62, 0.42, 0.32), pot);
     return mix(c, bsC(0.9, 0.9, 0.88), step(v, 0.55));
   }
+  if (kind > 8.5 && kind < 9.5 && E == 2) {
+    // (acceptance review 2: the 3000s cab shelter read as an empty white box) a lit kiosk: a slate back wall with a route
+    // screen in light and a vending panel of lit tiles, a warm oak bench, a planter strip along the floor
+    c = mix(bsC(0.34, 0.38, 0.46), bsC(0.48, 0.52, 0.6), smoothstep(0.0, y1, v));
+    c = mix(c, bsC(0.74, 0.58, 0.38), bsAA(abs(v - 0.47) - 0.05, 0.01));
+    c = mix(c, bsLeaves(vec2(u, v) * 2.0, 0.01), step(v, 0.28));
+    if (back) {
+      float uu = mod(u, 2.4), ry = 1.4 + 0.1 * sin(u * 4.0);
+      float scr = bsAA(bsBox(vec2(uu, v), vec2(0.8, 1.38), vec2(0.58, 0.32)), 0.01);
+      c = mix(c, bsC(0.09, 0.12, 0.19), scr);
+      float route = scr * clamp(bsAA(abs(v - ry) - 0.014, 0.006) + bsAA(length(vec2((fract(uu / 0.32) - 0.5) * 0.32, v - ry)) - 0.03, 0.006), 0.0, 1.0);
+      c = mix(c, bsC(1.0, 0.9, 0.64), route);
+      float vend = bsAA(bsBox(vec2(uu, v), vec2(1.9, 1.15), vec2(0.3, 0.62)), 0.01);
+      c = mix(c, bsC(0.18, 0.22, 0.3), vend);
+      vec2 vc = vec2((uu - 1.65) / 0.125, (v - 0.75) / 0.15);
+      float tile = vend * step(0.0, vc.x) * step(vc.x, 4.0) * step(0.0, vc.y) * step(vc.y, 5.0) * bsAA(length(fract(vc) - 0.5) - 0.3, 0.05);
+      c = mix(c, mix(bsC(0.98, 0.76, 0.42), bsC(0.52, 0.88, 0.78), step(0.5, bsH(floor(vc) + seed))), tile);
+    }
+    return c;
+  }
   if (kind > 8.5 && kind < 9.5) {
     // a shelter: a bench along the back (a moss seat on pearl in the 3000s, slats otherwise), a lit route map over it
+    // (acceptance review 2) TODAY's walls a painted sage-grey, not white under white panels: the bench and the map read
+    if (E == 1) c = bsC(0.44, 0.5, 0.47) * (0.92 + 0.08 * step(0.5, fract(u / 0.6)));
     float seat = bsAA(abs(v - 0.47) - 0.05, 0.01), bk = bsAA(abs(v - 0.78) - 0.16, 0.01) * step(0.5, fract(v / 0.08) + 0.3);
     c = mix(c, E == 2 ? bsC(0.5, 0.6, 0.4) : bsC(0.55, 0.42, 0.28), max(seat, bk * float(back)));
     float map = bsAA(bsBox(vec2(fract(u / 2.4) * 2.4, v), vec2(1.2, 1.45), vec2(0.5, 0.3)), 0.01) * float(back);
@@ -1416,7 +1438,9 @@ const FBASE = /* glsl */`
           float band = bsRect(f, vec2(0.08, h * 0.42), vec2(fsz.x - 0.08, h * 0.86), pw);
           base = mix(base, mix(bsC(0.16, 0.2, 0.26), bsC(0.26, 0.3, 0.4), smoothstep(h * 0.42, h * 0.86, fy)), band);
           float tt = 0.0;
-          for (int k = 0; k < 3; k++) { float yk = h * (0.52 + 0.12 * float(k)); tt += bsWord(vec2(mod(f.x + uEraT * (0.25 + 0.08 * float(k)), 1.6), fy), vec2(0.8, yk), 1.4, k == 0 ? 36.0 : (k == 1 ? 41.0 : 43.0), pw); }
+          // (acceptance review 2: the scrolling words ran off the panel's edge, MARK / LIVE MUS) one word a row, each fitted
+          // to the face's width less a margin, still; the rows breathe in turn instead of scrolling
+          for (int k = 0; k < 3; k++) { float yk = h * (0.52 + 0.12 * float(k)); tt += bsWord(f, vec2(fsz.x * 0.5, yk), min(fsz.x - 0.34, 1.25), k == 0 ? 36.0 : (k == 1 ? 41.0 : 43.0), pw) * (0.8 + 0.2 * sin(uEraT * 1.3 - float(k) * 2.1)); }
           tt = clamp(tt, 0.0, 1.0) * band;
           base = mix(base, WG, tt); gBsGlow += tt * WG * 1.1 + band * bsC(0.6, 0.66, 0.8) * 0.12;
           if (band > 0.5) { gBaseRough = 0.1; gTexStr = 0.0; }
@@ -1462,7 +1486,9 @@ const FBASE = /* glsl */`
           base = mix(base, E == 2 ? bsC(0.98, 0.97, 0.94) : bsC(0.86, 0.82, 0.7), frame);
           // (fix round 1) a room behind each window, with its use (the shelters' benches, the news kiosk's papers, the
           // ferry office's charts, the boat shed's boats), lit by its own light — not a flat lit pane at dusk
-          float hk = prm == 6 ? 4.0 : (prm == 8 || prm == 13 ? 10.0 : (prm == 9 ? 7.0 : 9.0));
+          // (acceptance review 2: TODAY's cab shelter and CAFE kiosk read as blank white panes) TODAY they are coffee kiosks:
+          // the cafe's room behind the glass (its counter, cups and tins on the shelves), a chalk menu board hung inside
+          float hk = prm == 6 ? 4.0 : (prm == 8 || prm == 13 ? 10.0 : (prm == 9 ? 7.0 : (E == 1 ? 3.0 : 9.0)));
           vec3 Vh = bsViewIn();
           float fh = 0.05 + 0.75 * pow(1.0 - Vh.z, 4.0);
           vec3 hroom = bsRoomIf(win, wq, Vh, vec4(fsz.x / nwin * 0.32 + 0.15, 0.05, h - 0.15, min(fsz.y, 1.8)), hk, float(prm) + floor(f.x / (fsz.x / nwin)), E);
@@ -1470,6 +1496,16 @@ const FBASE = /* glsl */`
           base = mix(base, g, win * (1.0 - bar));
           base = mix(base, bsC(0.86, 0.82, 0.7), win * bar);
           gBsRoom += win * (1.0 - bar) * hroom * (1.0 - fh) * (E == 0 ? 0.7 : 0.95);
+          if (E == 1 && (prm == 4 || prm == 5)) {
+            float hw = fsz.x / nwin * 0.32;
+            float mb = win * bsRect(wq, vec2(-hw + 0.06, h * 0.63), vec2(-0.04, h * 0.79), pw);
+            base = mix(base, bsC(0.1, 0.13, 0.11), mb); gBsRoom -= mb * gBsRoom * 0.85;
+            float rows = mb * bsAA(abs(fract((fy - h * 0.63) / 0.04) - 0.5) * 0.04 - 0.006, pw) * step(-hw + 0.1, wq.x) * step(wq.x, -0.08) * step(fy, h * 0.72)
+              * step(0.3, h21(floor(vec2(wq.x / 0.07, fy / 0.04)) + 5.0));
+            float hd = mb * bsWord(wq, vec2((-hw + 0.02) * 0.5, h * 0.755), hw - 0.12, 40.0, pw);
+            base = mix(base, bsC(0.88, 0.86, 0.78), clamp(rows * 0.8 + hd, 0.0, 1.0));
+            gBsLit += mb * bsC(0.2, 0.18, 0.14) * 0.3;
+          }
           if (win > 0.5) { gBaseRough = 0.1; gTexStr = 0.0; }
           if (E == 2) { float seam = bsAA(abs(fy - h * 0.92) - 0.015, pw); base = mix(base, WG, seam); gBsGlow += seam * WG; }
           // a fascia band under the eaves with signwriting (the props carry the important words), and a door on the long side
