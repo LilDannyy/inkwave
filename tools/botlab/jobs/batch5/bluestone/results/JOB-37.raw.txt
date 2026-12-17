@@ -1,0 +1,66 @@
+JOB-37 raw results — automatic, by the Mac mini's b5-runner, 2026-12-17 21:40:27
+branch botlab-b5-bluestone, ran at a6e02955, exit code 0, wall time 37min
+(a written-up JOB-37.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-37 baselines on new-stages 8e78f191 (pinned) load { 22.77 17.90 9.53 }
+== eras-jump frames x10 (main [ms, J+s, phase, programs, eraUpd, heapMB] | bravo / sunset [ms, J+s, eraUpd, render, rest, prog, tex, geo])
+frames-1: RESULT 4/4 | main [30.6,1.45,"jump",0,0,3.4] | bravo [11.5,3.97,1.2,1.8,8.5,0,0,2] | sunset [13.9,3.97,0.9,1.7,11.3,0,0,2]
+frames-2: RESULT 4/4 | main [25.9,1.43,"jump",0,0,5.5] | bravo [14.4,0.02,2.6,6.4,5.4,0,0,0] | sunset [14.2,3.97,1.6,1.6,11,0,0,2]
+frames-3: RESULT 4/4 | main [36.5,1.47,"jump",0,0,5.3] | bravo [10.6,3.97,0.9,1.5,8.2,0,0,2] | sunset [14.3,4.3,0,13.6,0.7,0,0,0]
+frames-4: RESULT 4/4 | main [34.3,1.47,"jump",0,0.2,0] | bravo [10.3,0.02,2,4.7,3.6,0,0,0] | sunset [13.1,3.97,1.2,1.3,10.6,0,0,2]
+frames-5: RESULT 4/4 | main [31.4,1.45,"jump",0,0,0] | bravo [11.1,3.97,1.2,1.8,8.1,0,0,2] | sunset [14.1,3.97,1.1,2.5,10.5,0,0,2]
+frames-6: RESULT 4/4 | main [33.8,1.48,"jump",0,0.2,3.2] | bravo [13.6,3.97,1.4,2.6,9.6,0,0,2] | sunset [18.4,3.97,1.4,2.4,14.6,0,0,2]
+frames-7: RESULT 2/4 | main [319.7,4.13,"idle",0,0.1,1.3] | bravo [325.6,4.77,0,323.7,1.9,0,0,0] | sunset [16.6,4.3,0,15.8,0.8,0,0,0]
+frames-8: RESULT 4/4 | main [34.1,1.48,"jump",0,0,-29.7] | bravo [14.7,3.97,1.5,2.7,10.5,0,0,2] | sunset [14.9,3.97,1.1,1.9,11.9,0,0,2]
+frames-9: RESULT 3/4 | main [384.6,2.72,"jump",0,0,4.1] | bravo [12.8,0.02,2.3,6,4.5,0,0,1] | sunset [21.2,3.97,2.6,2.4,16.2,0,0,2]
+frames-10: RESULT 4/4 | main [27.1,1.45,"jump",0,0.1,0] | bravo [12.6,0.02,2.4,6.1,4.1,0,0,1] | sunset [16.7,3.97,1.3,1.7,13.7,0,0,2]
+== net-1: RESULT 13/14  1 FAIL | Iron Bridge "cells":368,"inked":60,"differ":1 
+FAIL turf: the guest's splats on the Iron Bridge from 0.4 s before its flip to 0.6 s after (the guard window; field 15 carries the painter's stage time) leave its cells equal on both screens  {"shots":17,"span":[-0.41,0.56],"cells":368,"inked":60,"differ":1,"differPerTry":[1,1,1,1,1,1]}
+== net-2: RESULT 14/14  0 FAIL | Iron Bridge "cells":368,"inked":90,"differ":0 
+== net-3: RESULT 14/14  0 FAIL | Iron Bridge "cells":368,"inked":87,"differ":0 
+== net-lag: RESULT 7/8  1 FAIL | Iron Bridge "cells":368,"inked":61,"differ":1 
+FAIL turf: the guest's splats on the Iron Bridge from 0.4 s before its flip to 0.6 s after (the guard window; field 15 carries the painter's stage time) leave its cells equal on both screens  {"shots":17,"span":[-0.4,0.56],"cells":368,"inked":61,"differ":1,"differPerTry":[1,1,1,1,1,1]}
+== b-turf: 
+== b-zones: 
+== b-tower: 
+== b-karp: RESULT karp bluestone win=A reason=stopped ko=- c=19/50 pops=15/13 carries=28 blasts=0 ot=stopped/held 
+== bazookarp load on bluestone, console lines at every level (30 s match): CONSOLE 1 unique warning/error line(s)
+RESULT karp bluestone win=- reason=null ko=- c=100/61 pops=1/3 carries=4 blasts=0 ot=null/held
+RESULT_JSON {"map":"bluestone","winner":null,"reason":null,"koT":null,"counts":[100,61],"pops":[1,3],"firstPop":10.62,"carries":4,"plants":1,"blasts":{"own":0,"enemy":0},"resets":{},"ot":{"why":"held","losing":0,"len":6.1,"end":null,"windows":{"opened":0,"paused":0,"closed":0}},"stuckPct":0,"over5":
+== stage-audit bluestone bazookarp: RESULT 2/3  1 FAIL
+FAIL lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"bazookarp"}
+== lavajs-1: RESULT 60/60  0 FAIL
+== lavajs-2: RESULT 60/60  0 FAIL
+== lavajs-3: RESULT 59/60  1 FAIL
+FAIL F10 the lookout claim: a claim for each team with a long- or mid-range kit; a claimant reaches its own lookout at HIGH and holds it (≥ 2 s); every claim let go at the fall warning  {"claims":[["Tako",0,"charger",34.283],["Suki",1,"blaster",34.283]],"claimed":[0,1],"upAt":[null,null],"seconds"
+== lavajs-4: RESULT 60/60  0 FAIL
+== lavajs-5: RESULT 60/60  0 FAIL
+== lavajs-6: RESULT 59/60  1 FAIL
+FAIL F8b no route hop from a stone at a column across the lava: asked now with the climb's hop flag left set (A), asked 5 s before (B), asked now while escaping (C), asked now with a stale guardOff from a frozen brain (D) — 4 stones each: not made (no hop in its first 0.3 s), no death in 2 s  {"ca
+== lava.js x6: F8c failed in 0 of 6, F10 in 1 of 6
+== c-turf: RESULT 7/7  0 FAIL
+== c-zones: RESULT 6/7  1 FAIL
+FAIL an Organ lookout (organL / organL~) used at HIGH in this match, by a long-range kit (the claim)  {"lookTeam":[0,74.4],"lookLong":[0,0],"longKits":[[0,"bow"]],"applies":true,"claims":9,"held":67,"
+== c-tower: RESULT 6/7  1 FAIL
+FAIL stuck: % of bot time; no episode ≥ 10 s; none at the Pumice Races  {"stuckPct":0.81,"longest":[{"t":216.3,"name":"Tako","pos":[-0.3,2.8,22.9],"mode":"paint","dur":10,"stone":false,"organ":false,"crest":false,"lava":"rise","why":{"mode":"paint","ink":100,"groundTeam":1,"seen":1,"floor":"tower/noPaint","goal":[0.5,1.2,9.5],"next":null,"left":0,"noProg":0,"inkStep":[-3.4,-31.3],"fire":false,"s
+== c-karp: RESULT 6/7  1 FAIL
+FAIL stuck: % of bot time; no episode ≥ 10 s; none at the Pumice Races  {"stuckPct":3.61,"longest":[{"t":184,"name":"Fizz","pos":[-12.6,3.6,-45.6],"mode":"paint","dur":18,"stone":false,"organ":false,"crest":false,"lava":"low","why":{"mode":"paint","ink":84.5,"groundTeam":1,"seen":1,"floor":"yard","goal":[-12.5,3.6,-45.5],"next":null,"left":0,"noProg":0,"inkStep":[-3.1,-21.1],"fire":false,"squid"
+### done load { 9.15 8.12 8.37 }
+
+## last 15 lines of job.log
+PASS the match  {"mode":"zones","simT":300,"wallS":107.6,"state":"finish","cov":[18.2,30.7],"winner":null,"phaseAtEnd":"low","yAtEnd":-0.6}
+FAIL an Organ lookout (organL / organL~) used at HIGH in this match, by a long-range kit (the claim)  {"lookTeam":[0,74.4],"lookLong":[0,0],"longKits":[[0,"bow"]],"applies":true,"claims":9,"held":67,"
+== c-tower: RESULT 6/7  1 FAIL
+PASS tower 300: lava splats per team (and where), sea splats  {"lavaByTeam":[0,0],"deaths":[],"water":0,"byCause":{"shot":40,"blast":24,"blaster":6,"brolly":8,"blade":7,"burst":2,"bow":8,"jetpack":5,"tracer":3,"slosh":8,"slam":1,"drop":8,"sentry":1,"waddle":1,"brush":2,"zooka":1},"perBotPer3min":0}
+PASS no bot drowned by a rise it was warned of (any lava death in an announced surge with nobody credited)  {"n":0,"list":[]}
+PASS no falls into the sea  []
+FAIL stuck: % of bot time; no episode ≥ 10 s; none at the Pumice Races  {"stuckPct":0.81,"longest":[{"t":216.3,"name":"Tako","pos":[-0.3,2.8,22.9],"mode":"paint","dur":10,"stone":false,"organ":false,"crest":false,"lava":"rise","why":{"mode":"paint","ink":100,"groundTeam":1,"seen":1,"floor":"tower/
+PASS the match  {"mode":"tower","simT":300.5,"wallS":140.8,"state":"playing","cov":[22.5,16.8],"winner":null,"phaseAtEnd":"low","yAtEnd":-0.6}
+== c-karp: RESULT 6/7  1 FAIL
+PASS bazookarp 300: lava splats per team (and where), sea splats  {"lavaByTeam":[0,0],"deaths":[],"water":0,"byCause":{"blast":14,"shot":34,"blaster":4,"mitts":9,"bomb":1,"karp":8,"slosh":4,"blower":1,"zooka":3,"burst":3,"jetpack":2,"seeker":2,"karp-fuse":2},"perBotPer3min":0}
+PASS no bot drowned by a rise it was warned of (any lava death in an announced surge with nobody credited)  {"n":0,"list":[]}
+PASS no falls into the sea  []
+FAIL stuck: % of bot time; no episode ≥ 10 s; none at the Pumice Races  {"stuckPct":3.61,"longest":[{"t":184,"name":"Fizz","pos":[-12.6,3.6,-45.6],"mode":"paint","dur":18,"stone":false,"organ":false,"crest":false,"lava":"low","why":{"mode":"paint","ink":84.5,"groundTeam":1,"seen":1,"floor":"yard",
+PASS the match  {"mode":"bazookarp","simT":300,"wallS":138.1,"state":"finish","cov":[15.4,27.1],"winner":null,"phaseAtEnd":"low","yAtEnd":-0.6}
+### done load { 9.15 8.12 8.37 }
