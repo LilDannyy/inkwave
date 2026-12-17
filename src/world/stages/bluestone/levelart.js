@@ -626,15 +626,19 @@ const FBASE = /* glsl */`
                 vec3 room = bsRoomIf(glassA, q, Vin, vec4(hw + 0.25, 0.05, gf - 0.1, 3.4), kind, sseed, 2);
                 float through = 0.5 * (1.0 - fres);
                 base = mix(base, mix(pearl, room * 0.3, through), glassA);
-                gBsRoom += glassA * room * through * 1.1;
+                gBsRoom += glassA * room * through * 1.1 * (1.0 - bsRect(q, vec2(-hw * 0.6, gf - 0.5), vec2(hw * 0.6, gf - 0.16), pw));   // (not through the name panel)
                 if (glassA > 0.5) { gBaseRough = 0.14; gTexStr = 0.0; }
-                float seam = max(bsAA(abs(abs(q.x) - hw + 0.02) - 0.012, pw), bsAA(abs(y - gf + 0.3) - 0.012, pw)) * body;
+                // (acceptance item 7: the 3000s' shop names read softer than TODAY's — a smaller word on a smaller, glowing
+                //  pale panel the room behind showed through: light letters on light grey) the name panel is TODAY's sign (the
+                //  same box, the same word size), opaque dark smart glass (no room through it, no glow of its own), the name in
+                //  light on it: TODAY's contrast, inverted
+                float holo = bsRect(q, vec2(-hw * 0.6, gf - 0.5), vec2(hw * 0.6, gf - 0.16), pw) * body;
+                float seam = max(bsAA(abs(abs(q.x) - hw + 0.02) - 0.012, pw), bsAA(abs(y - gf + 0.3) - 0.012, pw)) * body * (1.0 - holo);
                 base = mix(base, WG, seam);
                 gBsLit += seam * WG * 1.6;
-                float holo = bsRect(q, vec2(-hw * 0.55, gf - 0.62), vec2(hw * 0.55, gf - 0.36), pw) * body;
-                float hwd = bsWord(q, vec2(0.0, gf - 0.49), hw * 1.05, fam == 2 ? 30.0 + mod(kind, 3.0) : 23.0 + kind, pw);
-                base = mix(base, mix(bsC(0.2, 0.24, 0.32), WG, hwd), holo); gBsGlow += holo * hwd * WG * 0.9;   // (the name in light on dark smart glass)
-                gBsGlow += holo * bsC(0.6, 0.66, 0.8) * 0.12;
+                float hwd = bsWord(q, vec2(0.0, gf - 0.33), hw * 1.15, fam == 2 ? 30.0 + mod(kind, 3.0) : 23.0 + kind, pw);
+                base = mix(base, mix(bsC(0.08, 0.1, 0.15), WG, hwd), holo); gBsGlow += holo * hwd * WG * 0.9;   // (the name in light on dark smart glass)
+                if (holo > 0.5) { gBaseRough = 0.3; gTexStr = 0.0; }
                 float green = (1.0 - body) * step(0.15, y) * step(y, gf - 0.1);
                 base = mix(base, bsLeaves(vec2(W.x, y), pw), green);
               }
@@ -1388,8 +1392,11 @@ const FBASE = /* glsl */`
           // a fascia band under the eaves with signwriting (the props carry the important words), and a door on the long side
           if (h > 2.5) {
             float fas = bsRect(f, vec2(0.0, h - 0.42), vec2(fsz.x, h - 0.08), pw);
-            base = mix(base, E == 0 ? bsC(0.86, 0.8, 0.62) : (E == 1 ? bsC(0.9, 0.88, 0.84) : bsC(0.97, 0.96, 0.94)), fas);
-            base = mix(base, E == 0 ? bsC(0.3, 0.16, 0.12) : (E == 1 ? bsC(0.16, 0.24, 0.36) : WG * 0.8), fas * bsWord(f, vec2(fsz.x * 0.5, h - 0.25), min(fsz.x * 0.8, 1.8), prm == 4 || prm == 5 ? (E == 0 ? 13.0 : 26.0) : (prm == 6 ? (E == 0 ? 14.0 : 36.0) : (prm == 7 ? (E == 0 ? 15.0 : 37.0) : (prm == 9 ? (E == 0 ? 17.0 : 39.0) : (E == 0 ? 16.0 : 38.0)))), pw));
+            // (acceptance item 7) the 3000s' band: dark smart glass with the word in light (it was pale gold on near-white)
+            base = mix(base, E == 0 ? bsC(0.86, 0.8, 0.62) : (E == 1 ? bsC(0.9, 0.88, 0.84) : bsC(0.08, 0.1, 0.15)), fas);
+            float fwd = fas * bsWord(f, vec2(fsz.x * 0.5, h - 0.25), min(fsz.x * 0.8, 1.8), prm == 4 || prm == 5 ? (E == 0 ? 13.0 : 26.0) : (prm == 6 ? (E == 0 ? 14.0 : 36.0) : (prm == 7 ? (E == 0 ? 15.0 : 37.0) : (prm == 9 ? (E == 0 ? 17.0 : 39.0) : (E == 0 ? 16.0 : 38.0)))), pw);
+            if (E == 2) gBsGlow += fwd * WG * 0.9;
+            base = mix(base, E == 0 ? bsC(0.3, 0.16, 0.12) : (E == 1 ? bsC(0.16, 0.24, 0.36) : WG), fwd);
             if (fsz.x > 4.0) { float door = bsRect(f, vec2(fsz.x - 1.35, 0.0), vec2(fsz.x - 0.45, h * 0.72), pw); base = mix(base, E == 2 ? bsC(0.98, 0.97, 0.94) : c0 * 0.7, door); base = mix(base, bsC(0.7, 0.58, 0.3), door * bsAA(length(f - vec2(fsz.x - 0.6, h * 0.36)) - 0.035, pw)); }
           }
           // the skirt
