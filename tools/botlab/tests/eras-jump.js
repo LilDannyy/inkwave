@@ -461,13 +461,21 @@
     // frames: from J − 1 to done + 1.5
     const ft = [], top = []; let curt = null, um = 0;
     const upd = E.update.bind(E); E.update = (dt, t) => { const a0 = performance.now(); upd(dt, t); um = performance.now() - a0; };
+    // (the acceptance phase, item 2: each frame's render and its slowest blocking GL call too — [.., render ms, 'call ms'];
+    //  PAGE_ARGS 'glspy=1' times every state / draw / sync call of the frame, not only the usual blockers)
+    const RrM = g.R, rendM = RrM.render.bind(RrM), glM = __G.renderer.getContext(), glK = ['drawElements', 'drawArrays', 'bufferSubData', 'bufferData', 'texSubImage2D', 'texImage2D', 'uniformMatrix4fv', 'readPixels', 'getParameter', 'clear', 'useProgram'], glO = {};
+    let rm = 0, slowC = null;
+    RrM.render = (...a) => { const r0 = performance.now(); try { return rendM(...a); } finally { rm += performance.now() - r0; } };
+    if (/glspy=1/.test(String(window.__pageArgs || ''))) for (const k of Object.getOwnPropertyNames(Object.getPrototypeOf(glM))) { if (!glK.includes(k) && !/^(bindFramebuffer|blitFramebuffer|invalidateFramebuffer|flush|finish|getError|fenceSync|clientWaitSync|getSyncParameter|framebufferTexture2D|readBuffer|drawBuffers|bindTexture|activeTexture|texParameteri|copyTexSubImage2D|generateMipmap|renderbufferStorageMultisample|uniform\w+|vertexAttribPointer|bindVertexArray|bindBuffer|enable|disable|depthMask|colorMask|viewport|scissor|blendFunc\w*|depthFunc|getUniformLocation|getAttribLocation|getProgramParameter|getShaderParameter|getExtension|isContextLost|pixelStorei)$/.test(k)) continue; glK.push(k); }
+    for (const k of [...new Set(glK)]) { const f = glM[k]; if (typeof f !== 'function') continue; glO[k] = f; glM[k] = function (...a) { const c0 = performance.now(); try { return f.apply(this, a); } finally { const d = performance.now() - c0; if (d > 5 && (!slowC || d > slowC[1])) slowC = [k, +d.toFixed(1)]; } }; }
     while (E.S.clock.t < J.doneAt + 1.5) {
+      rm = 0; slowC = null;
       const pr0 = __G.renderer.info.programs?.length || 0, h0 = performance.memory?.usedJSHeapSize || 0, t0 = performance.now(); dbg.step(1000 / 60); const ms = performance.now() - t0; ft.push(ms);
-      top.push([+ms.toFixed(1), +(E.S.clock.t - J.at).toFixed(2), E.phase, (__G.renderer.info.programs?.length || 0) - pr0, +um.toFixed(2), Math.round(((performance.memory?.usedJSHeapSize || 0) - h0) / 1e5) / 10]);
+      top.push([+ms.toFixed(1), +(E.S.clock.t - J.at).toFixed(2), E.phase, (__G.renderer.info.programs?.length || 0) - pr0, +um.toFixed(2), Math.round(((performance.memory?.usedJSHeapSize || 0) - h0) / 1e5) / 10, +rm.toFixed(1), slowC ? slowC.join(' ') : '']);
       if (!curt && E.phase === 'jump' && E.front > 30) curt = { visible: fx.curtain?.visible, scale: +fx.curtain?.scale.x.toFixed(1), front: +E.front.toFixed(1) };
     }
     if (A) { A.play = orig; A.loop = origLoop; }
-    E.update = upd;
+    E.update = upd; RrM.render = rendM; for (const k in glO) glM[k] = glO[k];
     ft.sort((a, b) => a - b);
     const need = ['era_bell', 'era_ring', 'era_kiosk', 'era_pickup', 'era_swell', 'era_front:loop', 'era_pop'];
     if (parts.includes('fx')) {

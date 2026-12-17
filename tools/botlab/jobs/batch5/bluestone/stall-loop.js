@@ -7,6 +7,7 @@
 //     tools/botlab/run.sh --disable-gpu-shader-disk-cache --js-flags=--trace-gc tools/botlab/page.cjs
 (async () => {
   const g = window.__inkwave, out = [], dbg = g.debug, E = g.match.eras, W = __G.eraWorld, THREE = await import('three');
+  const BUDGET = 1000 * +(/budget=(\d+)/.exec(String(window.__pageArgs || ''))?.[1] || 600);
   const N = +(/n=(\d+)/.exec(String(window.__pageArgs || ''))?.[1] || 10), INK = !/ink=0/.test(String(window.__pageArgs || ''));
   dbg.freeze();
   for (const a of g.match.actors) { if (a.bot) a.bot.update = () => {}; if (a.intent) { a.intent.move?.set(0, 0, 0); a.intent.fire = false; } }
@@ -34,9 +35,14 @@
   E.debugJump(1, { instant: true }); step(0.5);
   const tStart = performance.now();
   for (let k = 0; k < N; k++) {
+    // (the match's clock drives the stage clock (duration − time): both pushed out together, so the match never ends)
+    m.time += 60; m.duration += 60;
     const to = E.era === 3 ? 1 : E.era + 1, J = E.debugJump(to, { inS: 20.2 });
     let worst = 0, nF = 0;
-    while (E.S.clock.t < J.doneAt + 2) {
+    // (the pre-bell and the warning stepped 15 frames at a time, one render each, to J − 1.5: the window is what is timed)
+    for (let q = 0; q < 200 && E.S.clock.t < J.at - 1.5 - 0.25; q++) dbg.step(250);
+    if (performance.now() - tStart > BUDGET) break;
+    for (let guard = 0; guard < 2400 && E.S.clock.t < J.doneAt + 2; guard++) {
       const inWin = E.S.clock.t >= J.at - 0.5;
       if (INK) { const n = nodes[(splatI++ * 7919) % nodes.length]; v.set(n.x, n.y + 0.4, n.z); __G.paint.splat(v, 1.2, splatI & 1); }
       for (const kk in part) part[kk] = 0;
