@@ -515,6 +515,30 @@ const BAZOOKARP = {
   hopVeto: [...KARP_VETO, ...KARP_VETO_16],
 };
 
+// ============================================================================================================ the looks
+// (acceptance polish 1–2, 2026-12-17) every eye-level object and building wore the stage's columnar basalt, so at eye level
+// each one read as a cracked-stone cube (the sweep's own cluster sheets, all four sets). The surface is the face's look only —
+// pattern and colour, no size, place, paint flag or nav change (check-maps, the audits and the bake's layoutHash are blind to
+// it) — so each object now wears what it is made of: riveted iron plate for the cast and machine pieces, dressed ashlar for
+// the stone, timber for the planters, beds and bins, render, weatherboard or corrugated iron for the small buildings.
+const IRON_PLATE = PATTERN.metalpanel, ASHLAR = PATTERN.brick;   // (coursed stone: the kit's brick bond in stone greys)
+const TAG_LOOK = {
+  'ladle-stand': [IRON_PLATE, '#4a6656'], 'ladle-cradle': [IRON_PLATE, '#4a6656'], 'valve-chest': [IRON_PLATE, '#5a6068'],
+  'vent-hood': [IRON_PLATE, '#5a6068'], 'slag-pot': [IRON_PLATE, '#655c55'], 'mooring-bollard': [IRON_PLATE, '#585e66'],
+  'chain-bollard': [IRON_PLATE, '#585e66'], 'race-bollard': [IRON_PLATE, '#585e66'], capstan: [IRON_PLATE, '#4f6a5a'],
+  'drain-grates': [IRON_PLATE, '#5a6068'], 'drum-stack': [IRON_PLATE, '#6a5a4c'], 'cable-drum': [IRON_PLATE, '#5a6068'],
+  'stilling-drum': [IRON_PLATE, '#66707a'], 'lamp-post-rack': [IRON_PLATE, '#4a6656'], 'gallery-lamp': [IRON_PLATE, '#3e6a56'],
+  'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [IRON_PLATE, '#655c55'],
+  'gauge-pier': [IRON_PLATE, '#5c6a64'], 'socket-collar': [IRON_PLATE, '#5f6368'], 'tide-board': [PATTERN.render, '#e6dfcd'],
+  'lamp-plinth': [ASHLAR, '#8c867c'], cairn: [ASHLAR, '#857d72'], outcrop: [ASHLAR, '#7e776e'], 'terrace-parapet': [ASHLAR, '#8c867c'],
+  'ladle-parapet': [ASHLAR, '#837b72'], 'gauge-post-parapet': [ASHLAR, '#857d72'],
+  urn: [PATTERN.planks, '#8a6e50'], 'sand-bin': [PATTERN.planks, '#9a7b58'], 'casting-bed': [PATTERN.planks, '#9a7b58'],
+  'moulding-floor': [PATTERN.planks, '#9a7b58'], 'pattern-bay': [PATTERN.weatherboard, '#7a5f45'],
+  'surge-office': [PATTERN.weatherboard, '#e4dccb'], 'winch-house': [PATTERN.weatherboard, '#e3ddcf'],
+  'gauge-machine-house': [PATTERN.container, '#6f7f78'],
+};
+for (const L of [HALF, SINGLE]) for (const b of L) { const k = b && TAG_LOOK[b.tag]; if (k) { b.pattern = k[0]; b.color = k[1]; } }
+
 // ============================================================================================================ the layout
 const LAYOUT_CALDERA = {
   id: 'caldera',
@@ -537,7 +561,10 @@ const LAYOUT_CALDERA = {
       },
       sunset: {
         sunIntensity: 5.4, skySun: 4.4,
-        hemiIntensity: 1.15, hemiSky: '#a498d4', hemiGround: '#df9866', envK: 0.60,
+        // (acceptance polish 5) the shade at dusk was a purple murk on the island and the Organs (the hemisphere's sky
+        // colour, saturated violet, was all that lit a face turned from the sun): a greyer lilac sky term and a warmer,
+        // stronger ground term — the lava's and the works' glow coming up off the floors
+        hemiIntensity: 1.12, hemiSky: '#aaa6c2', hemiGround: '#eca06a', hemiGroundK: 1.6, envK: 0.60,
         zenith: '#282f6e', skyMid: '#8265a8', horizon: '#ffa668',
         grade: { uExposure: 1.34, uSat: 1.06, uContrast: 1.05, bloom: [0.65, 0.45, 1.2] },
       },

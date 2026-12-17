@@ -122,11 +122,15 @@ export function buildBackdrop(kit, data = {}) {
         { y: crestY,        col: K.rimLit },                    // Lit rim crest edge!
       ];
 
-      // Inner face vertices
+      // Inner face vertices ((acceptance polish 4) strata in relief: the hard basalt bands stand out as ledges, the soft
+      // tuff and scoria recede, each band's edge wanders — the inner wall was a smooth stack of colour bands)
+      const STRATA_OFF = [0, -0.4, 1.1, -1.0, 0.8, -0.8, 0];
       for (let ti = 0; ti < tiers.length; ti++) {
         const { y, col } = tiers[ti];
         const cos = Math.cos(rad), sin = Math.sin(rad);
-        rimPos.push(rIn * cos, y, rIn * sin);
+        const rr = rIn + STRATA_OFF[ti] * (1.0 + 0.6 * (fbm(si * 0.21, ti * 1.7, 2) - 0.5)) + (ti > 0 && ti < tiers.length - 1 ? (rnd() - 0.5) * 0.7 : 0);
+        const yy = ti > 1 && ti < tiers.length - 1 ? y + (fbm(si * 0.17, ti * 3.1, 2) - 0.5) * 1.2 : y;
+        rimPos.push(rr * cos, yy, rr * sin);
         rimCols.push(col.r, col.g, col.b);
       }
       // Outer face / crest top vertices
@@ -329,14 +333,17 @@ export function buildBackdrop(kit, data = {}) {
   // =========================================================================================================
   {
     const vx = 230, vz = 150, vy = -25, vh = 130;
-    const nRings = 14, nSec = 32;
+    // (acceptance polish 4) the cone was a smooth 32-sided funnel: now 64 sectors × 22 rings, deep erosion flutes (gullies
+    // between sharp ribs, 22 of them, wandering), stepped strata ledges and per-vertex rock noise, flat-shaded facets
+    const nRings = 22, nSec = 64;
     const ventPos = [], ventCols = [], ventIdx = [];
+    const ph = Array.from({ length: 22 }, () => rnd() * 6.28);
 
     // Outer flanks: from y = vy (r ~ 92 m) up to summit rim (r ~ 18 m at y = vy + vh)
     for (let ri = 0; ri <= nRings; ri++) {
       const u = ri / nRings;
-      const y = vy + u * vh;
-      const baseR = 92.0 * (1.0 - u * 0.81);
+      const y = vy + u * vh + (ri > 0 && ri < nRings ? (rnd() - 0.5) * 2.0 : 0);
+      const baseR = 92.0 * (1.0 - u * 0.81) * (1.0 + 0.035 * Math.sin(u * 37.0));   // strata ledges
 
       let c;
       if (u < 0.2) c = K.basaltBase.clone().lerp(K.basaltDk, u * 5);
@@ -347,13 +354,17 @@ export function buildBackdrop(kit, data = {}) {
 
       for (let si = 0; si < nSec; si++) {
         const a = (si / nSec) * Math.PI * 2;
-        const fluting = Math.sin(si * 4) * 2.2 + Math.cos(si * 7) * 1.4;
-        const r = Math.max(12.0, baseR + fluting * (1.0 - u * 0.4));
+        const wob = a + 0.12 * Math.sin(u * 9.0 + ph[si % 22]);
+        const rib = Math.abs(Math.sin(wob * 11.0));                      // 22 ribs round the cone
+        const gully = Math.pow(1.0 - rib, 3.0);                          // narrow, deep gullies between them
+        const fl = (0.05 * Math.pow(rib, 0.4) - 0.09 * gully) * (1.0 - u * 0.5);
+        const rough = (fbm(Math.cos(a) * 4.0 + u * 6.0, Math.sin(a) * 4.0 - u * 3.0, 3) - 0.5) * 0.06;
+        const r = Math.max(12.0, baseR * (1.0 + fl + rough));
         const px = vx + r * Math.cos(a);
         const pz = vz + r * Math.sin(a);
         ventPos.push(px, y, pz);
 
-        const noiseCol = Math.sin(si * 5 + ri * 3) * 0.05;
+        const noiseCol = (rnd() - 0.5) * 0.06 - gully * 0.07 + rib * 0.03;
         ventCols.push(
           Math.min(1, Math.max(0, c.r + noiseCol)),
           Math.min(1, Math.max(0, c.g + noiseCol)),
@@ -416,47 +427,49 @@ export function buildBackdrop(kit, data = {}) {
     coreG.translate(vx, rimY - 14.0, vz);
     addGeo(out.static, coreG, K.gold);
 
-    // Drifting volcanic smoke & steam plumes catching bright sun
-    // Multi-layered billowy puff clusters (subdivision 2) with soft ash/steam gradient colors
-    for (let p = 0; p < 24; p++) {
-      const u = p / 24;
-      const px = vx - u * 125.0 + (rnd() - 0.5) * 16.0;
-      const py = vy + vh + 3.0 + u * 72.0;
-      const pz = vz - u * 48.0 + (rnd() - 0.5) * 16.0;
-      const ps = 9.0 + u * 34.0;
-
-      let pCol;
-      if (u < 0.12) pCol = K.orange.clone().lerp(K.steamWarm, u / 0.12);
-      else if (u < 0.38) pCol = K.steamWarm.clone().lerp(K.steam, (u - 0.12) / 0.26);
-      else if (u < 0.70) pCol = K.steam.clone().lerp(K.tuffLt, (u - 0.38) / 0.32);
-      else pCol = K.tuffLt.clone().lerp(K.scree, (u - 0.70) / 0.30);
-
-      // Main billowy puff
-      const puffG = new THREE.IcosahedronGeometry(ps, 2);
-      puffG.translate(px, py, pz);
-      addGeo(out.plain, puffG, pCol);
-
-      // Satellite billows creating soft volumetric cloud lobes
-      if (p % 2 === 0) {
-        for (let sub = 0; sub < 2; sub++) {
-          const sRad = ps * (0.55 + rnd() * 0.25);
-          const subG = new THREE.IcosahedronGeometry(sRad, 2);
-          const ang = rnd() * Math.PI * 2;
-          const offDist = ps * 0.45;
-          subG.translate(px + Math.cos(ang) * offDist, py + (rnd() - 0.4) * ps * 0.4, pz + Math.sin(ang) * offDist);
-          addGeo(out.plain, subG, pCol);
+    // (acceptance polish 4) the plume was opaque white low-poly balls: now layered translucent smoke — soft billboards
+    // (one shared sprite material, a noisy radial puff drawn once on a canvas), warm-lit near the throat, steam-white in
+    // the column, ash-grey where it shears off downwind, every layer seen through the next; the rim fumaroles the same
+    if (typeof document !== 'undefined') {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      const g2 = cv.getContext('2d'), img = g2.createImageData(128, 128);
+      for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) {
+        const x = (i - 63.5) / 63.5, y = (j - 63.5) / 63.5, d = Math.hypot(x, y);
+        const n = fbm(i / 18, j / 18, 4), a2 = Math.max(0, 1 - d * (1.05 + 0.5 * (n - 0.5))) ** 1.6;
+        const k = (j * 128 + i) * 4, v = 205 + 50 * n;
+        img.data[k] = v; img.data[k + 1] = v; img.data[k + 2] = v; img.data[k + 3] = Math.round(255 * Math.min(1, a2 * (0.75 + 0.5 * n)));
+      }
+      g2.putImageData(img, 0, 0);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      const smoke = new THREE.Group(); smoke.name = 'CalderaSmoke';
+      const mats = new Map();
+      const puff = (x, y, z, s, col, op) => {
+        const key = col.getHexString() + '|' + op.toFixed(2);
+        let m = mats.get(key);
+        if (!m) { m = new THREE.SpriteMaterial({ map: tex, color: col, transparent: true, opacity: op, depthWrite: false, fog: true }); mats.set(key, m); }
+        const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(s, s * (0.8 + rnd() * 0.3), 1); sp.material.rotation = rnd() * 6.28;
+        smoke.add(sp);
+      };
+      for (let p = 0; p < 44; p++) {
+        const u = p / 44;
+        const px = vx - u * 135.0 + (rnd() - 0.5) * 22.0 * (0.4 + u);
+        const py = vy + vh + 4.0 + u * 78.0 + (rnd() - 0.5) * 10.0;
+        const pz = vz - u * 52.0 + (rnd() - 0.5) * 22.0 * (0.4 + u);
+        const ps = 22.0 + u * 70.0 + rnd() * 14.0;
+        let pCol;
+        if (u < 0.1) pCol = K.orange.clone().lerp(K.steamWarm, u / 0.1);
+        else if (u < 0.4) pCol = K.steamWarm.clone().lerp(K.steam, (u - 0.1) / 0.3);
+        else if (u < 0.72) pCol = K.steam.clone().lerp(K.tuffLt, (u - 0.4) / 0.32);
+        else pCol = K.tuffLt.clone().lerp(K.scree, (u - 0.72) / 0.28);
+        puff(px, py, pz, ps, pCol, Math.round((0.62 - 0.32 * u) * 20) / 20);
+      }
+      for (const [fx, fz] of [[-65, -85], [75, 60], [-80, 45], [55, -95]]) {
+        for (let s2 = 0; s2 < 6; s2++) {
+          const u = s2 / 6;
+          puff(fx + (rnd() - 0.5) * 6 + u * 6, 13.0 + u * 18.0, fz + (rnd() - 0.5) * 6, 7.0 + u * 14.0, K.steam, Math.round((0.5 - 0.35 * u) * 20) / 20);
         }
       }
-    }
-
-    // Fumaroles along crater rim fissures (billowing white steam)
-    for (const [fx, fz] of [[-65, -85], [75, 60], [-80, 45], [55, -95]]) {
-      for (let s = 0; s < 4; s++) {
-        const u = s / 4;
-        const puff = new THREE.IcosahedronGeometry(4.0 + u * 5.5, 1);
-        puff.translate(fx + (rnd() - 0.5) * 5, 12.0 + u * 14.0, fz + (rnd() - 0.5) * 5);
-        addGeo(out.plain, puff, K.steam);
-      }
+      out.objects.push(smoke);
     }
   }
 

@@ -141,6 +141,33 @@ export function registerArch(D, H) {
         rivets(B, [px + 0.14, 0.6, z0 - 0.02], [px + 0.14, h - 0.6, z0 - 0.02], 18);
       }
 
+      // (acceptance polish 2) the facade read as one flat red sheet at eye level from the gallery: brick courses in relief
+      // (pale mortar beds every 0.3 m, head joints staggered where a kid's eye is, 4.8–9.6 m), a dressed stone string course
+      // at the gallery's head height, and framed, lit clerestory windows in every bay clear of the rose window
+      const fz = z0 - 0.025, rwX0 = mx, rwR0 = 2.4;
+      for (let y = 0.3; y < h - 0.5; y += 0.3) pbox(B, NS('paint'), K.brickMortar, w - 0.1, 0.028, 0.02, mx, y, fz + 0.008);
+      for (let r = 0, y = 4.8; y < 9.6; r++, y += 0.3) {
+        for (let x = xw + 0.12 + (r % 2) * 0.12; x < xe - 0.1; x += 0.24 * 2) {
+          if (Math.hypot(x - rwX0, y + 0.15 - 7.2) < rwR0 + 0.25) continue;
+          pbox(B, NS('paint'), K.brickMortar, 0.024, 0.27, 0.02, x, y + 0.15, fz + 0.008);
+        }
+      }
+      pbox(B, 'paint', '#b9ab96', w - 0.1, 0.22, 0.06, mx, 8.1, fz + 0.03);
+      {
+        const nB = Math.floor(w / 4.5);
+        for (let i = 0; i < nB; i++) {
+          const cx = xw + (w * (i + 0.5)) / nB;
+          if (Math.abs(cx - mx) < 3.6) continue;
+          const wy = 9.75, ww = Math.min(1.8, w / nB - 1.2), wh = 2.3;
+          pbox(B, 'glow', K.glassLit, ww, wh, 0.03, cx, wy, fz + 0.01, { glow: 1.05 });
+          pbox(B, 'paint', '#b9ab96', ww + 0.3, 0.16, 0.07, cx, wy - wh / 2 - 0.08, fz + 0.035);
+          pbox(B, 'paint', '#b9ab96', ww + 0.4, 0.26, 0.07, cx, wy + wh / 2 + 0.13, fz + 0.035);
+          for (const s of [-1, 1]) pbox(B, NS('metal'), K.greenDk, 0.07, wh, 0.05, cx + s * (ww / 2 + 0.02), wy, fz + 0.025);
+          pbox(B, NS('metal'), K.greenDk, 0.05, wh, 0.05, cx, wy, fz + 0.025);
+          for (const t of [-0.33, 0.33]) pbox(B, NS('metal'), K.greenDk, ww, 0.04, 0.05, cx, wy + t * wh, fz + 0.025);
+        }
+      }
+
       // Large central arched Rose Window with radiant tracery and glowing orange furnace backlight
       const rwX = mx, rwY = 7.2, rwR = 2.4;
       pbox(B, 'glow', K.orange, rwR * 2, rwR * 2, 0.12, rwX, rwY, z0 - 0.25, { glow: 2.2 });
@@ -891,12 +918,55 @@ export function registerArch(D, H) {
         // ONLY dress standalone objects! Skip walls, parapets, terrain, floors, ledges!
         const isObject = [
           'valve-chest', 'vent-hood', 'weighbridge',
-          'gauge-machine-house', 'lamp-plinth'
+          'gauge-machine-house', 'lamp-plinth', 'pattern-bay'
         ].some(t => tag.includes(t));
 
         if (!isObject) continue;
 
         B.push(cx, y0, cz, ry);
+
+        // (acceptance polish 2) the small buildings as built: a dark plinth course, corner pilasters, a cornice band and
+        // a framed door on the long face — trims 3–4 cm proud, under a third of any face, nothing on the walkable roof
+        if (tag === 'pattern-bay' || tag === 'gauge-machine-house') {
+          const pl = Math.min(0.18, h * 0.09), co = Math.min(0.14, h * 0.07), pw = 0.12;
+          const trim = tag === 'pattern-bay' ? '#4a3a2c' : K.greenDk;
+          for (const sz of [-1, 1]) {
+            const zc = sz * (d / 2 + 0.018);
+            pbox(B, 'paint', K.basaltDk, w + 0.04, pl, 0.036, 0, pl / 2, zc);
+            pbox(B, 'metal', trim, w + 0.06, co, 0.04, 0, h - co / 2 - 0.02, zc);
+          }
+          for (const sx of [-1, 1]) {
+            const xc = sx * (w / 2 + 0.018);
+            pbox(B, 'paint', K.basaltDk, 0.036, pl, d + 0.04, xc, pl / 2, 0);
+            pbox(B, 'metal', trim, 0.04, co, d + 0.06, xc, h - co / 2 - 0.02, 0);
+            for (const sz of [-1, 1]) {
+              pbox(B, 'metal', trim, 0.04, h - pl - co - 0.02, pw, xc, pl + (h - pl - co - 0.02) / 2, sz * (d / 2 - pw / 2));
+              pbox(B, 'metal', trim, pw, h - pl - co - 0.02, 0.04, sx * (w / 2 - pw / 2), pl + (h - pl - co - 0.02) / 2, sz * (d / 2 + 0.018));
+            }
+          }
+          // a framed door opening (and a small lit window) on the long faces
+          const longX = w >= d, half = longX ? d / 2 : w / 2, span = longX ? w : d;
+          const dh = Math.min(h - pl - co - 0.15, 1.95), dw = Math.min(0.95, span * 0.3);
+          for (const s2 of [-1, 1]) {
+            B.push(0, 0, 0, longX ? (s2 < 0 ? PI : 0) : (s2 < 0 ? -HP : HP));
+            const fz = half + 0.016;
+            // (the frame only: the leaf is the paintable face itself, so ink shows on the door — rails and a pull on it)
+            pbox(B, NS('metal'), trim, dw + 0.12, 0.06, 0.04, -span * 0.18, pl + dh + 0.03, fz + 0.004);
+            for (const s3 of [-1, 1]) pbox(B, NS('metal'), trim, 0.06, dh, 0.04, -span * 0.18 + s3 * (dw / 2 + 0.03), pl + dh / 2, fz + 0.004);
+            for (const yy of [0.35, 0.7]) pbox(B, NS('wood'), '#2e2620', dw - 0.16, 0.025, 0.036, -span * 0.18, pl + dh * yy, fz + 0.002);
+            pbox(B, NS('metal'), K.brass, 0.05, 0.12, 0.04, -span * 0.18 + dw * 0.35, pl + dh * 0.5, fz + 0.01);
+            if (h > 1.9 && span > 2.5) {
+              const wy = Math.min(h - co - 0.45, pl + dh * 0.72), ww = Math.min(0.9, span * 0.22), wh = 0.55;
+              pbox(B, 'glow', K.glassLit, ww, wh, 0.02, span * 0.2, wy, fz, { glow: 0.9 });
+              pbox(B, NS('metal'), trim, ww + 0.1, 0.05, 0.04, span * 0.2, wy - wh / 2 - 0.03, fz + 0.004);
+              pbox(B, NS('metal'), trim, ww + 0.1, 0.05, 0.04, span * 0.2, wy + wh / 2 + 0.03, fz + 0.004);
+              pbox(B, NS('metal'), trim, 0.04, wh, 0.04, span * 0.2, wy, fz + 0.004);
+            }
+            B.pop();
+          }
+          B.pop();
+          continue;
+        }
 
         if (tag.includes('parapet')) {
           // Architectural trims leaving >75% of face open for ink/climbing
