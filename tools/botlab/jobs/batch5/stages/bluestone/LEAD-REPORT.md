@@ -1,3 +1,138 @@
+# Bluestone Junction — the acceptance phase, continued (LEAD-REPORT, 2026-12-18)
+
+The second builder of the acceptance phase picked up at 1aa2f988 after the machine restarted (nothing was half-done: the
+tree was clean). Same rules: everything on this machine, one Electron of mine at a time under SLOTS=3, every timing / GPU
+run waited for a 1-minute load under 6. **Another stage's builder ran an Electron beside nearly every run of mine** (a
+sampler every 2 s counted foreign renderers: present in 10–18 of 13–20 samples of every timing run); a quiet machine never
+came. Logs: the scratchpad `bluestone-builder2/` (not committed); result lines are quoted here.
+
+**Code at this head:** `src/`, `assets/`, `build/` and `tools/botlab/tests/` are byte-identical to 2320e461, where the first
+builder ran the final suite (section "Final checks at the head" below) — so those results stand for this head. This round
+changed only the harness `tools/botlab/match.cjs` (item 5) and added the scratch probe `stall-plain.js` (item 2).
+
+| # | item | state at this head |
+|---|------|-------|
+| 1 | missing lightmaps | **fixed and proven** (first builder; unchanged) |
+| 2 | the ~400 ms stall | **ruled out as the stage's, with a control**: the same 150–665 ms frames (the renderer stuck in one ordinary GL call, no compile, no upload) happen in plain play with no jump, and on **Halyard** as often (Halyard 26 frames > 100 ms in 7680, Bluestone 19). In eras-jump frames ×10 the jump windows had one such frame (1 run of 10). Not removable by stage code. The main jump's own front frame (46.7–67.8 ms here, the lead's accepted exception) trips the test's 50 ms line in 4 of 10 runs |
+| 3 | net-eras Iron Bridge cells | **fixed and proven** (first builder; unchanged) |
+| 4 | bots onto jump 1's new ground | **fixed and proven** (first builder); one Turf War at this head: jump 1 7/8, jump 2 6/8 within 30 s |
+| 5 | stuck bots > 5 s | **closed**: the generic match.cjs now judges "stuck" by the game's own rule (as the issue log and tower- / karp-match do). Bazookarp ×4, Tower ×3, Turf ×1: **0 episodes over 5 s** |
+| 6 | load and menu | **proven behind the fade** (first builder; unchanged). The forced live switch (~730 ms) does not exist in the game; the START click's ~250 ms (both stages) → beta round 2 |
+| 7 | art residuals | **fixed and proven** (first builder; unchanged) |
+| — | GPU gate by method C | **met** ×0.97–1.10 Halyard (≤ 1.2×), every era, day and dusk; perf6 not validly re-run (see below) |
+
+### Item 2 — the stall: the control says it is not the stage's
+
+1. **eras-jump 'frames' ×10 at this head** (`frames.sh`: each run waits for load < 6 and samples foreign Electron renderers):
+   ```
+   f1  4/4  front —     other worst 12.8   baselines (no jump) 527.3 / 206.9   foreign 10/18
+   f2  3/4  front 67.8  other worst 31.2   baselines 392.6 / 547.3            foreign 14/20
+   f3  4/4  front 48.0  other worst 13.8   baselines 329.6 / 469.3            foreign 11/19
+   f4  4/4  front 46.7  other worst 13.9   baselines 8.4 / 8.5                foreign 16/18
+   f5  4/4  front 47.3  other worst 24.4   baselines 8.4 / 335.5              foreign 17/18
+   f6  3/4  front 55.0  other worst 15.4   baselines 11.4 / 283.7             foreign 16/17
+   f7  3/4  front 51.3  other worst 14.5   baselines 6.7 / 9.3                foreign 16/17
+   f8  3/4  front 51.3  other worst 15.0   baselines 9.4 / 10.9               foreign 16/17
+   f9  4/4  front 49.4  other worst 16.4   baselines 8.4 / 262.9              foreign 16/17
+   f10 3/4  front 50.8  other worst 214.1 (J + 4.07, idle, render 213, programs 0)   baselines 7.1 / 7.3   foreign 18/19
+   ```
+   ("front" = the main jump's own front frame at J + 1.47–1.50 s; "other worst" = every other frame from J − 0.5 to done +
+   1.5; "baselines" = the test's own 240 plain frames and 240 inking frames run BEFORE the jump, no era work at all.)
+   Excluding the front frame, 9 of 10 runs had no frame over 50 ms in the jump windows (worst 12.8–31.2 ms); the side jumps'
+   worst 12.3–27.1 ms in every run. The four FAILs at 51.3–67.8 ms are the front frame itself; the one stall is f10's.
+   **The test's own no-jump baselines had a 200–550 ms frame in 7 of 10 runs** (the first builder's batches too: frames2
+   10/10, frames3 7/8, frames4 6/10 — re-read from its logs). The stall is not the jump's.
+2. **The control** (`stall-plain.js`, new: the same two baselines in 4 blocks, 1920 frames per page, any stage; Halyard has
+   no eras), Halyard and Bluestone alternated, 4 pages each:
+   ```
+   halyard   1: over 100 ms 4   max 260.5 | bluestone 1: 5  max 285.2
+   halyard   2: 4               max 284.2 | bluestone 2: 4  max 271.1
+   halyard   3: 7               max 600.9 | bluestone 3: 3  max 198.3
+   halyard   4: 11              max 664.6 | bluestone 4: 7  max 235.2
+   total     Halyard 26 / 7680 frames (p50 3.3–3.7, p99 5.9–6.4)  ·  Bluestone 19 / 7680 (p50 3.2–3.3, p99 6.3–6.4)
+   ```
+   Same signature on both: the render stuck in ONE ordinary call (`uniformMatrix4fv 596.5 ms`, `bufferSubData 206.6`,
+   `uniform4fv 219.7` on Halyard; `uniformMatrix4fv 211.1` on Bluestone), programs +0, at random moments 1.5–8.4 s after
+   load. A foreign Electron was rendering in 11–13 of 13–15 samples of every page.
+   **Reading:** the GPU process stalls the WebGL client on this shared machine for every stage alike — the reference stage
+   more often than Bluestone. No stage code runs in those frames and none can remove them. What remains owed is only the
+   quiet-machine run, which this machine could not give (a foreign renderer in ≥ 55 % of every run's samples); the
+   control replaces it as the evidence that the stage is not the cause.
+3. **The front frame** (the lead's accepted exception, "31–37 ms on an M4, ~50 ms here"): 46.7–67.8 ms here, spent in one
+   GL call too (`uniformMatrix4fv 47.2`, `drawElements 49.7`). It sits on the test's 50 ms line on this machine, so
+   'frames' passes 4/4 in about half the runs. The test was not loosened.
+
+### Item 5 — stuck bots: the generic harness now uses the game's rule
+
+The generic `match.cjs` counted a bot as stuck unless it was a zone guard (zHoldUntil) or a perch. The game's own rule
+(`BotBrain.holdingOnPurpose`, used by the in-game issue log `src/core/issueLog.js`, and by tower-match / karp-match) also
+leaves out a Tower Command waiter (tHoldUntil), a Bazookarp keeper / breaker / grabber at its spot (kHoldUntil), a tower
+rider and a carrier charging the Carp Shot. That is why the first builder saw 7.5–15 s "episodes" in match.cjs and none in
+the issue log or the modes' harnesses.
+- First I tried the bots side (a paint goal never the spot the bot stands on, bots.js) — no effect (Bazookarp ×4 still
+  5.25–18.5 s), because in Bazookarp the paint goal comes from botsKarp.js `karpGoal`, not `_pickPaintGoal`; reverted.
+  A nav probe (`pocket.js`, scratch) from every stuck spot: a path out exists for both teams, with and without the shell's
+  masks — no nav pocket.
+- **Fix (d05627ab, `tools/botlab/match.cjs`, 3 lines tagged `[b5-bluestone]`):** `holding` = `a.bot.holdingOnPurpose()`,
+  and `wants` also leaves out tower riders and the Carp Shot's charge, exactly as `issueLog.bots`; an episode shows the
+  karp role. Holds are still reported in "stuck … counting holds on purpose".
+- After (DIAG=1, 180 s each):
+  ```
+  bazookarp 21/22/23/24: 0 / 0 / 0 / 0 episodes over 5 s (one of 2 s: a grabber refilling)   (before: 15, 5.75, 5.5 s)
+  tower 21/22/23:        0 / 0 / 0                                                        (before: 7.5, 9.25 s; 6.75, 5.5, 5.5 s)
+  turf 11: 0 · issue-log stuck rows: 0 in every match · console 0 everywhere
+  ```
+  (the tower 'before' row: 6.75 / 5.5 / 5.5 s are the tower riders at checkpoint (−19.5, −7.5) / (−19.5, −29.5), with
+  holdingOnPurpose already in and the rider rule not yet.) Turf War at this head, item 4's figure: jump 1 7/8, jump 2 6/8
+  bots on new ground within 30 s (one match, seed 11).
+
+### GPU gate
+
+**Method C — MET** (`gate.sh`: gpu-sustained.js 'Cdone', 2 rounds, Halyard and Bluestone e1–e3 alternated in one
+sitting, day and dusk, each page at load < 6 — 5.1–6.0 at the starts; a foreign Electron rendering beside most of them):
+```
+SUMMARY method C (the gate): GPU throughput ms per frame, mean of 2 rounds | / halyard (same time of day)
+  bluestone e1   day  C 5.80 (x1.00)     dusk C 6.05 (x1.06)
+  bluestone e2   day  C 5.61 (x0.97)     dusk C 5.92 (x1.03)
+  bluestone e3   day  C 5.78 (x1.00)     dusk C 6.33 (x1.10)
+  halyard        day  C 5.79             dusk C 5.72
+```
+The gate is ≤ 1.2× Halyard in every era, day and dusk: met (×0.97–1.10). The ratio is higher than the Mac mini's JOB-28
+(×0.88–0.94) mostly because Halyard runs faster here (5.7–5.8 ms against 7.0–7.3 there) while Bluestone moved less
+(5.6–6.3 against 6.2–6.8); one sitting on a shared GPU, two rounds per cell (round spread ≤ 0.3 ms).
+
+**perf6 — not a usable record this round.** One partial round ran locally (10 pages: every cell once, two twice) before I
+stopped it for time. It used the shared botlab profile slots, not JOB-25's fresh default profile, and the numbers show it:
+Halyard drew 89 calls by day and 127 at dusk, Bluestone e1 / e2 at dusk 78 / 79 against e3's 127 — settings differ between
+slots, so the ratios (calls ×0.61–1.51, cpuRender ×0.89–1.18) compare unlike pages. No draw call, program or pass was added
+since JOB-25 (×0.83–0.95 calls, ×0.73–0.86 cpuRender on the Mac mini); a valid re-run needs a fresh profile per page
+(`BOTLAB_OUT=<fresh dir> SLOTS=1`, as JOB-25), i.e. a run outside the shared lock that this machine's rules do not allow.
+
+### Commits of this round
+- d05627ab match.cjs judges stuck by the game's rule (item 5)
+- cb864b5f (scratch) stall-plain.js, the control (item 2)
+- this report: the next (scratch) commit
+
+### Shared files touched this round
+- `tools/botlab/match.cjs` (harness, 3 lines tagged `[b5-bluestone]`): `holding` = `BotBrain.holdingOnPurpose()`; `wants`
+  leaves out tower riders and the Carp Shot's charge (as `src/core/issueLog.js`); an episode shows `kRole`.
+- Nothing in `src/` (the first builder's four tagged hooks are unchanged: netmatch.js recSplat, paint.js splat,
+  stageMods.js goalPick, bots.js _pickPaintGoal).
+
+### Unfinished / uncertain (the whole phase)
+- **Item 2:** the stall is not removed and cannot be by stage code (Halyard shows it as often). eras-jump 'frames' still
+  fails here when either the stall lands in the jump window (1 run in 10 this round) or the main jump's accepted front
+  frame crosses 50 ms (4 in 10: 51.3–67.8 ms). A frames ×10 on a quiet machine was never possible: a foreign renderer ran
+  beside every run.
+- **Item 6:** a forced live time-of-day switch with the menu open still costs ~730 ms on Bluestone (Halyard ~500): not a
+  path the game has. The START click's ~250 ms frame (both stages) → beta round 2.
+- **perf6** not validly re-run (above). Method C was re-run and passes.
+- The full art-tests suite was not re-run at this head: the game code and tests are byte-identical to 2320e461, where it
+  ran (results below), and the frames part was re-run ×10 here.
+
+
+## Earlier in this phase (the first builder, 2026-12-17; kept as it was)
+
 # Bluestone Junction — the acceptance phase: the polish list (LEAD-REPORT, 2026-12-17)
 
 Branch `b5-stage-bluestone` (worktree `st-b5-bluestone`), from new-stages 8e78f191 / the lead's 857d628a. The lead's scope,
