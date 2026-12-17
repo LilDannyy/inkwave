@@ -354,3 +354,10 @@ era, climb-audit, cover-map, spawn-mid, tower-check), the engine's tests, perf6 
 rulings): DESIGN §3.10 (the Professor's beat) and the timetabled tram are cut to batch 6; GPU is judged by method C only;
 the main jump's own front frame (31–37 ms on an M4, ~50 ms here) predates the art; the cold load's +0.5 s over Halyard is
 accepted. On pass the lead removes `beta: true`.
+- **Added 2026-12-17 22:10 (the lead, for polish item 1 and its review):** the missing `bluestone.bazookarp` bake is logged by
+  src/main.js at `console.debug`, which the harness's warn / error filter drops — that is why no test saw it — and stage-audit
+  for bluestone bazookarp says "lightmap applied" although assets/lightmaps has no bluestone.bazookarp file, so that audit
+  line proves nothing here. Proof required: the baked file exists with the build's hash AND the console at debug level shows
+  no "no lightmap" line in turf / zones / tower / bazookarp / boss in every era; stage-audit must FAIL when a variant falls
+  back to another variant's lightmap (a small tagged change to the audit). The Mac mini is back for the LEAD's record jobs
+  only (JOB-37: baselines at 8e78f191 on botlab-b5-bluestone); builders and reviewers of this phase keep running locally.
