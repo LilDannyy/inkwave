@@ -38,7 +38,7 @@
   const near = (x, z, list, d) => list.some((r) => Math.hypot(r.x - x, r.z - z) < d + (r.r || 1.5));
   const stones = W.riders.filter((r) => r.sink), organs = W.riders.filter((r) => !r.sink);
   const hist = new Map(), open = new Map(), eps = [], bayIn = new Map();
-  let samples = 0, stuckS = 0, crossings = 0, simT = 0;
+  let samples = 0, stuckS = 0, holdS = 0, crossings = 0, simT = 0;
   const t0 = performance.now(), end = MODE === 'zones' ? 390 : SECS + 0.5;
   for (let chunk = 0; simT < end && (m.state === 'playing' || simT < 2); chunk++) {
     for (let k = 0; k < 15; k++) {
@@ -56,7 +56,12 @@
       const h = hist.get(a) || []; hist.set(a, h);
       h.push({ t: simT, x: a.pos.x, z: a.pos.z });
       while (h.length && simT - h[0].t > 3) h.shift();
-      const holding = !!((a.bot.zHoldUntil > a.bot.t && (!a.bot.path || a.bot.pi >= a.bot.path.length)) || a.bot.perchUntil > a.bot.t);
+      // (acceptance item 7 [b5-caldera]: the game's own rule — issueLog.bots(), as karp-match.cjs and tower-match.cjs judge it:
+      // a bot holding a spot on purpose (BotBrain.holdingOnPurpose: zone / tower / Bazookarp keeper-perch-breaker holds,
+      // perches) or riding the tower is not stuck. JOB-37's "stuck" Bazookarp bots stood at their kHoldUntil spots and its
+      // tower bot rode the tower; this test alone counted them)
+      const ab = a.bot, holding = !!(ab.holdingOnPurpose ? ab.holdingOnPurpose() : (ab.zHoldUntil > ab.t && (!ab.path || ab.pi >= ab.path.length)) || ab.perchUntil > ab.t) || !!m.tower?.riderList?.includes(a);
+      if (holding && a.alive) holdS += 0.25;
       const wants = a.alive && !a.superJumpState && !(a.weaponRunner && a.weaponRunner.charging) && !holding && !(a.specialActive && a.specialActive.pin);
       samples++;
       const span = h.length > 1 ? Math.max(...h.map((p) => Math.hypot(p.x - a.pos.x, p.z - a.pos.z))) : 99;
@@ -90,7 +95,7 @@
   R('no bot drowned by a rise it was warned of (any lava death in an announced surge with nobody credited)', warnedNoAttacker.length === 0, { n: warnedNoAttacker.length, list: warnedNoAttacker });
   R('no falls into the sea', water.length === 0, water);
   R('stuck: % of bot time; no episode ≥ 10 s; none at the Pumice Races', eps.every((e) => e.dur < 10) && !eps.some((e) => e.stone && e.dur >= 2),
-    { stuckPct: +(100 * stuckS / Math.max(1, samples * 0.25)).toFixed(2), longest: longEps.slice(0, 6), atStones: eps.filter((e) => e.stone), atOrgans: eps.filter((e) => e.organ), atCrestStair: eps.filter((e) => e.crest) });
+    { stuckPct: +(100 * stuckS / Math.max(1, samples * 0.25)).toFixed(2), holdPct: +(100 * holdS / Math.max(1, samples * 0.25)).toFixed(2), longest: longEps.slice(0, 6), atStones: eps.filter((e) => e.stone), atOrgans: eps.filter((e) => e.organ), atCrestStair: eps.filter((e) => e.crest) });
   // (Slump crossings, DESIGN §3.7's ≥ 4 a match: informational — the lead's decision, fix round 3: the Mac mini's balance pass
   // tracks them and tunes the schedule data, not the geometry)
   R('the Slumps crossed (the shelf or a Race) and the Organ lookouts used (informational: the balance pass)', true, { crossings, lookout: Object.fromEntries(Object.entries(S.lookout).map(([k, v]) => [k, r1(v)])), burned: S.burned, devices: S.devices, redirects: S.redirects || 0, stoneSteps: S.stoneSteps || 0 });
