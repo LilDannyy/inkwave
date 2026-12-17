@@ -194,6 +194,8 @@ float bsRect(vec2 p, vec2 a, vec2 b, float w) { return bsAA(bsBox(p, (a + b) * 0
 float bsH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec3 bsC(float r, float g, float b) { return pow(vec3(r, g, b), vec3(2.2)); }
 float bsLum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+// (acceptance review 1) the distance from p to the segment a–b (line drawings: the bike dock's bikes)
+float bsSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / max(dot(ba, ba), 1e-5), 0.0, 1.0)); }
 // an arch-headed opening: the box (c, h) with a half-round head of radius h.x on top
 float bsArchD(vec2 p, vec2 c, vec2 h) {
   vec2 q = p - c;
@@ -955,6 +957,49 @@ const FBASE = /* glsl */`
           vec3 bc = sb < 0.5 ? bsC(0.52, 0.64, 0.5) : (sb < 1.5 ? bsC(0.58, 0.66, 0.76) : bsC(0.64, 0.6, 0.56));
           base = mix(base, bc, bsAA(abs(fy - h + 0.2) - 0.08, pw));
         }
+      } else if (prm == 17) {
+        // (acceptance review 1, minor 2: a bare cream box) the bike dock: on its long faces e-bikes docked side-on, one per
+        // 1.1 m bay — graphite tyres with pale hubs and spokes, the frame and the bars — each between charging posts (a
+        // dark slot with its charge light, green-white); on its ends the dock's lit map plate; on top the bays' lids
+        if (wall && fsz.x > 1.5) {
+          float bay = fsz.x / max(1.0, floor(fsz.x / 1.05)), bi = floor(fu.x / bay);
+          vec2 c = vec2((bi + 0.5) * bay, 0.0), lp = fu - c;
+          float post = bsRect(vec2(abs(lp.x), fy), vec2(bay * 0.5 - 0.05, 0.16), vec2(bay * 0.5, h - 0.1), pw);
+          base = mix(base, bsC(0.26, 0.28, 0.31), post);
+          float led = bsAA(length(vec2(abs(lp.x) - bay * 0.5 + 0.025, fy - h + 0.2)) - 0.018, pw);
+          base = mix(base, bsC(0.8, 0.95, 0.85), led); gBsGlow += led * bsC(0.8, 0.95, 0.85) * 1.4;
+          vec2 rh = vec2(-0.27, 0.3), fh = vec2(0.27, 0.3), seat = vec2(-0.1, 0.66), head = vec2(0.2, 0.7);
+          float tyre = min(abs(length(vec2(lp.x, fy) - rh) - 0.19), abs(length(vec2(lp.x, fy) - fh) - 0.19));
+          float spoke = min(length(vec2(lp.x, fy) - rh), length(vec2(lp.x, fy) - fh));
+          vec2 q2 = vec2(lp.x, fy);
+          float frame = min(min(bsSeg(q2, rh, seat), bsSeg(q2, seat, vec2(0.0, 0.32))), min(min(bsSeg(q2, vec2(0.0, 0.32), rh), bsSeg(q2, seat, head)), min(bsSeg(q2, head, fh), bsSeg(q2, vec2(0.0, 0.32), head))));
+          float bars = min(bsSeg(q2, head, head + vec2(0.06, 0.1)), bsSeg(q2, seat + vec2(-0.08, 0.05), seat + vec2(0.07, 0.05)));
+          base = mix(base, bsC(0.62, 0.64, 0.66), bsAA(spoke - 0.15, pw) * 0.35 * (1.0 - post));
+          base = mix(base, bsC(0.18, 0.19, 0.21), clamp(bsAA(tyre - 0.03, pw) + bsAA(frame - 0.018, pw) + bsAA(bars - 0.02, pw), 0.0, 1.0) * (1.0 - post));
+          base = mix(base, bsC(0.82, 0.84, 0.86), bsAA(spoke - 0.035, pw) * (1.0 - post));
+          float bat = bsAA(bsSeg(q2, vec2(-0.02, 0.36), seat + vec2(0.02, -0.04)) - 0.035, pw) * (1.0 - post);
+          base = mix(base, bsC(0.48, 0.58, 0.48), bat);   // (the battery on the down tube: sage, muted)
+        } else if (wall) {
+          float mp = bsRect(fu, vec2(0.18, h * 0.35), vec2(fsz.x - 0.18, h - 0.15), pw);
+          base = mix(base, bsC(0.2, 0.24, 0.3), mp);
+          float rt = bsAA(abs(fu.y - (h * 0.6 + 0.08 * sin(fu.x * 7.0))) - 0.012, pw) * step(0.3, fu.x) * step(fu.x, fsz.x - 0.3);
+          float dot2 = bsAA(length(vec2(fract((fu.x - 0.3) / max(0.01, (fsz.x - 0.6) / 3.0)) - 0.5, (fu.y - h * 0.6) / max(0.01, (fsz.x - 0.6) / 3.0))) * (fsz.x - 0.6) / 3.0 - 0.03, pw) * step(0.25, fu.x) * step(fu.x, fsz.x - 0.25);
+          base = mix(base, WG, mp * clamp(rt + dot2, 0.0, 1.0)); gBsGlow += mp * clamp(rt + dot2, 0.0, 1.0) * WG * 1.1;
+        } else if (top) {
+          float bay = max(fsz.x, fsz.y) / max(1.0, floor(max(fsz.x, fsz.y) / 1.05)), al = fsz.x > fsz.y ? fu.x : fu.y;
+          float lidE = bsAA(abs(fract(al / bay) - 0.5) * bay - bay * 0.5 + 0.02, pw);
+          base = mix(base, bsC(0.3, 0.32, 0.35), lidE);
+        }
+      } else if (prm == 2) {
+        // (acceptance review 1, minor 2) the bollard blocks' benches: a pale-oak seat with a shadow line under its lip and
+        // a back rail of light, the faces fluted below in two panels
+        if (wall) {
+          float lip = step(h - 0.14, fy), sh = bsAA(abs(fy - h + 0.16) - 0.025, pw);
+          base = mix(base, bsC(0.62, 0.54, 0.42) * (0.9 + 0.12 * vnoise(fu * vec2(2.0, 18.0))), lip);
+          base = mix(base, bsC(0.22, 0.23, 0.25), sh);
+          float pn = bsAA(abs(fu.x - fsz.x * 0.5) - 0.02, pw) * step(0.22, fy) * step(fy, h - 0.2);
+          base = mix(base, bsC(0.6, 0.6, 0.6), pn * 0.6);
+        }
       }
     }
     else if (st == 2) {
@@ -1071,12 +1116,20 @@ const FBASE = /* glsl */`
         // a stone horse trough: granite, the water in the 1880s, flowers TODAY, a light planter in the 3000s (fix round 1:
         // its sides the 3000s' pearl family too — they stayed granite grey boxes)
         base = E == 2 ? bsC(0.9, 0.9, 0.88) * (0.95 + 0.06 * vnoise(q * 3.0)) : bsC(0.5, 0.5, 0.48) * (0.9 + 0.15 * vnoise(q * 3.0));
-        if (E == 2 && wall) { float fl3 = 0.5 + 0.5 * cos(fu.x / 0.12 * 6.2832); base *= 0.93 + 0.07 * fl3 * step(0.22, fy); float ls3 = bsAA(abs(fy - 0.1) - 0.012, pw) + bsAA(abs(fy - h + 0.14) - 0.012, pw); base = mix(base, WG, clamp(ls3, 0.0, 1.0)); gBsGlow += clamp(ls3, 0.0, 1.0) * WG * 1.1; base = mix(base, bsC(0.2, 0.22, 0.24), bsAA(fy - 0.08, pw)); }
+        if (E == 2 && wall) { float fl3 = 0.5 + 0.5 * cos(fu.x / 0.12 * 6.2832); base *= 0.93 + 0.07 * fl3 * step(0.22, fy); float ls3 = bsAA(abs(fy - 0.1) - 0.012, pw) + bsAA(abs(fy - h + 0.14) - 0.012, pw); base = mix(base, WG, clamp(ls3, 0.0, 1.0)); gBsGlow += clamp(ls3, 0.0, 1.0) * WG * 1.1; base = mix(base, bsC(0.2, 0.22, 0.24), bsAA(fy - 0.08, pw));
+          // (acceptance review 1, minor 2: a bare cream box) the 3000s' trough is a garden bar: a long glazed slot onto its
+          // planting (leaves behind glass, a sheen across it), and a water line of light running along under it
+          float gs = bsRect(fu, vec2(0.16, 0.26), vec2(fsz.x - 0.16, h - 0.26), pw) * step(0.7, fsz.x);
+          vec3 lv = bsLeaves(fu * 0.9 + vec2(vBsArt.y, 0.0), pw);
+          base = mix(base, mix(lv * 0.8, bsC(0.62, 0.7, 0.74), 0.18 + 0.12 * smoothstep(0.26, h - 0.26, fy)), gs);
+          gBaseRough = mix(gBaseRough, 0.12, gs);
+          float wl = bsAA(abs(fy - 0.2 - 0.012 * sin(fu.x * 9.0 - uTime * 2.0)) - 0.01, pw) * step(0.16, fu.x) * step(fu.x, fsz.x - 0.16);
+          base = mix(base, WG, wl); gBsGlow += wl * WG * 1.2; }
         if (wall && E < 2) { base = mix(base, base * 1.2, bsAA(abs(fy - h + 0.06) - 0.06, pw)); base *= 1.0 - (E == 0 ? 0.25 : 0.1) * smoothstep(0.35, 0.0, fy) * vnoise(fu * 7.0); }   // (fix round 3: its plates are props; a weathered foot)
         if (top) {
           float e2 = min(min(fu.x, fsz.x - fu.x), min(fu.y, fsz.y - fu.y));
           float inner = step(0.12, e2);
-          vec3 fill = E == 0 ? bsC(0.18, 0.24, 0.24) : (E == 1 ? mix(bsC(0.3, 0.42, 0.22), bsC(0.75, 0.5, 0.55), step(0.7, h21(floor(P.xz * 6.0)))) : bsC(0.86, 0.88, 0.84));
+          vec3 fill = E == 0 ? bsC(0.18, 0.24, 0.24) : (E == 1 ? mix(bsC(0.3, 0.42, 0.22), bsC(0.75, 0.5, 0.55), step(0.7, h21(floor(P.xz * 6.0)))) : mix(bsLeaves(P.xz * 1.3, pw) / 0.85, bsC(0.92, 0.92, 0.9), step(0.82, h21(floor(P.xz * 7.0)))));   // (acceptance review 1: the 3000s' planting, white flowers)
           base = mix(base, fill * (0.85 + 0.25 * vnoise(P.xz * 9.0)), inner);
           if (E == 0) gBaseRough = mix(gBaseRough, 0.15, inner);
           if (E == 2) { float ls = bsAA(abs(e2 - 0.1) - 0.015, pw); base = mix(base, WG, ls); gBsGlow += ls * WG * 0.7; }
@@ -1127,6 +1180,12 @@ const FBASE = /* glsl */`
           float ax = fract(fu.x / 0.5) - 0.5, ay = fy / max(h, 0.1);
           float arc = bsAA(abs(ax - 0.28 * sin(ay * 3.1416)) - 0.03, pw) * step(0.15, fy);
           float run = 0.55 + 0.45 * sin(fy * 9.0 - uTime * 2.5 + floor(fu.x / 0.5) * 1.7);
+          // (acceptance review 1, minor 2: a cream box with gold arcs) a water wall: between the plinth and the brim the
+          // faces are a sheet of water over dark glass, streaks running down it, the arcs of light rising through it
+          float sheet = step(0.22, fy) * step(fy, h - 0.12) * bsAA(-min(fu.x, fsz.x - fu.x) + 0.08, pw);
+          float strk = 0.5 + 0.5 * sin(fu.x * 31.0 + 3.0 * sin(fu.x * 7.0)) * sin(fy * 6.0 + uTime * 3.2 + fu.x * 13.0);
+          base = mix(base, mix(bsC(0.26, 0.36, 0.42), bsC(0.56, 0.66, 0.7), strk * 0.6) * (0.9 + 0.2 * smoothstep(0.22, h - 0.12, fy)), sheet);
+          gBaseRough = mix(gBaseRough, 0.06, sheet);
           base = mix(base, WG, arc * 0.8); gBsGlow += arc * run * WG * 1.4;
           float brim = bsAA(abs(fy - h + 0.05) - 0.03, pw); base = mix(base, WG, brim); gBsGlow += brim * WG * 1.2;
           base = mix(base, bsC(0.2, 0.22, 0.24), bsAA(fy - 0.08, pw));
@@ -1201,6 +1260,8 @@ const FBASE = /* glsl */`
         if (wall) {
           vec2 dc = vec2(fsz.x * 0.5, h * 0.6);
           float ring = bsAA(abs(length(fu - dc) - 0.22) - 0.025, pw), bar = bsRect(fu, dc - vec2(0.17, 0.035), dc + vec2(0.17, 0.035), pw);
+          base = mix(base, bsC(0.2, 0.24, 0.3), bsAA(length(fu - dc) - 0.22, pw));   // (acceptance review 1: a dark glass pad behind the ring)
+          base = mix(base, bsC(0.2, 0.22, 0.24), bsAA(abs(fy - h * 0.25) - 0.03, pw) * 0.6);
           float lines = bsAA(abs(fy - 0.1) - 0.012, pw) + bsAA(abs(fy - h + 0.07) - 0.012, pw);
           base = mix(base, WG, clamp(ring + bar + lines, 0.0, 1.0)); gBsGlow += clamp(ring + bar, 0.0, 1.0) * WG * 1.5 + clamp(lines, 0.0, 1.0) * WG * 0.9;
           base = mix(base, bsC(0.2, 0.22, 0.24), bsAA(fy - 0.07, pw));
@@ -1260,6 +1321,28 @@ const FBASE = /* glsl */`
           vec3 troom = E == 2 ? vec3(0.0) : bsRoomIf(win, vec2(f.x - fsz.x * 0.5, fy), Vt, vec4(fsz.x * 0.45, 0.05, h - 0.1, min(fsz.x, 1.6)), 10.0, float(prm) + 3.0, E);
           base = mix(base, E == 2 ? mix(bsC(0.2, 0.25, 0.32), bsC(0.32, 0.38, 0.46), smoothstep(h * 0.45, h * 0.82, fy)) : mix(troom * 0.14, bsGlass(f, h * 0.45, h * 0.82, 1.0), ft2), win);
           if (E < 2) gBsRoom += win * troom * (1.0 - ft2) * (E == 0 ? 0.7 : 0.95);
+          // (acceptance review 1, minor 3: the concourse booths' face toward the clock steps read blank) the window's own
+          // furniture on every face: the 1880s a clerk's brass grille over its lower half and a timetable board hung inside;
+          // TODAY a departures screen across its top (times in white, the destinations in amber)
+          if (E == 0) {
+            float wy = (fy - h * 0.45) / (h * 0.37);
+            float gr = win * step(wy, 0.55) * bsAA(abs(fract(f.x / 0.07) - 0.5) * 0.07 - 0.007, pw);
+            float rail = win * bsAA(abs(wy - 0.55) * h * 0.37 - 0.014, pw);
+            float bd = bsRect(f, vec2(fsz.x * 0.24, h * 0.6), vec2(fsz.x * 0.47, h * 0.8), pw);
+            base = mix(base, bsC(0.84, 0.78, 0.62), bd); gBsRoom -= bd * gBsRoom * 0.7;
+            float rows = bd * bsAA(abs(fract((fy - h * 0.6) / 0.05) - 0.5) * 0.05 - 0.009, pw) * step(fsz.x * 0.27, f.x) * step(f.x, fsz.x * 0.44) * step(fy, h * 0.74) * step(0.35, h21(floor(vec2(f.x / 0.09, fy / 0.05)) + 3.0));
+            base = mix(base, bsC(0.22, 0.17, 0.13), rows * 0.85);
+            base = mix(base, bsC(0.4, 0.14, 0.1), bd * bsWord(f, vec2(fsz.x * 0.355, h * 0.77), fsz.x * 0.24, 11.0, pw));
+            base = mix(base, bsC(0.72, 0.58, 0.32), clamp(gr + rail, 0.0, 1.0)); gBsRoom -= clamp(gr + rail, 0.0, 1.0) * gBsRoom * 0.8;
+          } else if (E == 1) {
+            float sc2 = bsRect(f, vec2(fsz.x * 0.24, h * 0.65), vec2(fsz.x * 0.76, h * 0.8), pw);
+            base = mix(base, bsC(0.08, 0.09, 0.11), sc2); gBsRoom -= sc2 * gBsRoom;
+            float ry = (fy - h * 0.65) / (h * 0.15) * 3.0, cx = (f.x - fsz.x * 0.26) / 0.055;
+            float chr = sc2 * step(0.18, fract(cx)) * step(fract(cx), 0.82) * step(0.32, fract(ry)) * step(fract(ry), 0.68) * step(fsz.x * 0.26, f.x) * step(f.x, fsz.x * 0.74)
+              * (floor(cx) < 4.0 ? 1.0 : step(0.2, h21(floor(vec2(cx, ry)) + vBsArt.y))) * step(abs(floor(cx) - 4.5), 4.0 + floor(9.0 * h21(vec2(floor(ry), vBsArt.y)))) * (1.0 - step(abs(floor(cx) - 4.0), 0.5));
+            vec3 dch = floor(cx) < 4.0 ? bsC(0.88, 0.9, 0.9) : bsC(0.92, 0.72, 0.34);
+            base = mix(base, dch, chr); gBsLit += chr * dch * 0.55;
+          }
           if (E == 2) { float ry2 = h * 0.66 + 0.05 * sin(f.x * 4.0); float tt = win * clamp(bsAA(abs(fy - ry2) - 0.012, pw) * step(fsz.x * 0.25, f.x) * step(f.x, fsz.x * 0.75) + bsAA(length(vec2(fract((f.x - fsz.x * 0.25) / max(0.01, fsz.x * 0.25)) - 0.5, (fy - ry2) / max(0.01, fsz.x * 0.25))) * fsz.x * 0.25 - 0.035, pw) * step(fsz.x * 0.2, f.x) * step(f.x, fsz.x * 0.8) + bsWord(f, vec2(fsz.x * 0.5, h * 0.53), fsz.x * 0.5, 44.0, pw), 0.0, 1.0); base = mix(base, WG, tt); gBsGlow += tt * WG * 1.1; }   // (fix round 3: the route in light and TRAVEL)
           if (E == 2) gBsLit += win * WG * 0.5;
           if (win > 0.5) { gBaseRough = 0.1; gTexStr = 0.0; }
