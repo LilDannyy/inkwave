@@ -3,6 +3,7 @@
 # LOW and HIGH, each without and with ink (ink-pre.js) -> OUT/<time>/caldera-<time>-<cam><pal><LV>-{0,1}.png; then inkmetric.py.
 #   OUT=/path tools/botlab/jobs/batch5/stages/caldera/review-tools/ink-shoot.sh   (from the repo root; BOTLAB_OUT, SLOTS as usual)
 RT=tools/botlab/jobs/batch5/stages/caldera/review-tools
+mkdir -p $OUT/day $OUT/dusk
 for tm in day dusk; do
   SH=$(python3 - "$RT/ink-cams.json" <<'PY'
 import json,sys

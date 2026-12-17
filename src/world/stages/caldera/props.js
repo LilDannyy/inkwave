@@ -119,12 +119,13 @@ export function register(D, H) {
 
         // 1b. (acceptance polish 2) the wall itself: its collider is hidden (paint:false, no lightmap), and only the plinth,
         // pilasters, windows and coping were drawn — the perimeter read as a screen of lit panes with the crater showing
-        // through. A brick body (5 cm inside the collider's faces, so the panes stay proud of it) with mortar courses every
-        // 0.3 m (one through-box per course: both faces), clear of the window band
-        const topB = y0 + h <= 6.5 ? h - 0.08 : h;
-        B.box('paint', K.brick, Math.max(0.2, w - 0.08), topB - 0.3, d - 0.1, 0, 0.3 + (topB - 0.3) / 2, 0);
+        // through. A brick body 5 cm inside the collider's faces and 15 cm short of its ends (the floors run into the hidden
+        // walls and the copings meet their ends: at 4 cm from the ends probe-cover2 found their faces crossed), with mortar
+        // courses every 0.3 m (one through-box per course: both faces) clear of the window band; the panes stand proud of it
+        const topB = y0 + h <= 6.5 ? h - 0.08 : h, lw = Math.max(0.2, w - 0.3);
+        B.box('paint', K.brick, lw, topB - 0.3, d - 0.1, 0, 0.3 + (topB - 0.3) / 2, 0);
         const winB = h > 4.5 && Math.min(w * 0.72, 1.8) > 0.8 ? [h * 0.7 - 0.65, h * 0.7 + 0.65] : null;
-        for (let y = 0.71; y < topB - 0.1; y += 0.3) if (!winB || y < winB[0] || y > winB[1]) B.box(NS('paint'), '#b9a892', Math.max(0.2, w - 0.1), 0.026, d - 0.08, 0, y, 0);
+        for (let y = 0.71; y < topB - 0.1; y += 0.3) if (!winB || y < winB[0] || y > winB[1]) B.box(NS('paint'), '#b9a892', lw - 0.02, 0.026, d - 0.08, 0, y, 0);
 
         // 2. Structural vertical iron pilasters (pulled inward from wall ends and faces)
         for (const sx of [-w / 2 + 0.22, w / 2 - 0.22]) {
