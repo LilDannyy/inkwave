@@ -312,3 +312,45 @@ TODAY's, the 45-word grid full, the net-eras 2-cell flip-window divergence, bots
   and nothing is built after; a hitch ~2.6 s after the menu appears (one ~100 ms frame, one ~67 ms) shows on BOTH maps, day
   and dusk — pre-existing, not Bluestone's → beta round 2 (the menu). A live time-of-day change in the open menu was not
   measured; review 4 should.
+
+## The acceptance phase (the lead, 2026-12-17): finish the stage, take the badge off
+
+Where it stands: the art shipped as PUBLIC BETA (new-stages c0864291; this branch is now at new-stages 8e78f191, which also
+carries the Bazookarp reference layouts and Highmark's art). **No reviewer has seen fix round 3.** The record at the merged
+tree is JOB-34 (above). The user's ask: "finish polishing the rest of the Beta stages". **The Mac mini is not available any
+more: everything runs on this machine** (GPU by method C locally, Bluestone and Halyard alternated in one sitting; online
+and timing tests only when the 1-minute load is under 6; another stage's builder shares the Electron lock).
+
+### The polish list (one builder, in this order; each item fixed and proven, or ruled out with evidence)
+1. **Missing lightmaps.** The desktop issue log has "no lightmap for bluestone.bazookarp Failed to fetch". Bake every variant
+   the game asks for (turf / zones / tower / bazookarp / boss, in the eras the bake supports); stage-audit per mode says
+   "lightmap applied, not stale"; no "no lightmap" console line in any mode or era.
+2. **The unmeasured stall around the settle** (JOB-16 / 21 / 25 / 32 / 34: one ~400 ms frame near J + 0.9–4.9 s in 1 run of
+   3–5, render 0–12 ms, nothing compiled; also a 170 ms gap 0.2 s into play). Instrument a looped real-jump page (long-task
+   observer, per-phase timers, allocation counts, GC exposure, with `--disable-gpu-shader-disk-cache`), find the cause (the
+   jump's allocations → a major GC; the lightmap swap; a texture first bound; the audio or net thread), fix it, and prove with
+   eras-jump frames ×10: no frame over 50 ms other than the main jump's own front frame. If it cannot be reproduced in 30
+   real jumps, say so with the numbers.
+3. **net-eras 13/14:** 2 of 368 Iron Bridge cells differ on the two screens after a flip, the same two every try. Make splats
+   that land inside the flip window reconcile (the host's paint authoritative for cells touched during the flip, or the
+   guest's splats held until the flip's paint is applied). Proof: net-eras 14/14 and lagged 8/8, three times.
+4. **Bots onto jump 1's new ground:** 2/8 within 30 s. `_pickPaintGoal` draws from the era's fresh ground for 30 s after done
+   (shared bots code: keep the hook small and tagged `[b5-bluestone]`). Proof: ≥ 6/8 within 30 s in two Turf War matches, the
+   turf result within the noise of before.
+5. **Stuck bots:** the desktop log has 5 s stuck episodes on bluestone in zones, tower, turf and bazookarp. Two matches per
+   mode with DIAG=1; where a bot sticks over 5 s, fix the nav or the dressing's collider-free claim; target: no episode over
+   5 s.
+6. **Load and menu:** `tools/botlab/first-frames-cold.sh` for Bluestone; with Bluestone as the menu backdrop a time-of-day
+   change must not cost a frame over 100 ms (slice the warm-up or keep it behind the loading screen).
+7. **Art residuals:** the 3000s shop names read softer than TODAY's — make them read at the same distance; grow the word
+   atlas if a sign needs a cell; eras-look (h) flaked once under load at the see-through window's edge — fix the edge or
+   make the check robust.
+
+### Then the acceptance review
+An independent reviewer judges the head: the sweep tool in every era, day and dusk, the looks after REAL jumps, ink the
+loudest colour after a real jump, the cards, the hard limits (geometry frozen: check-maps 712 / 706 / 712 / 762 / 710 and per
+era, climb-audit, cover-map, spawn-mid, tower-check), the engine's tests, perf6 and GPU method C against Halyard.
+**Verdict pass = no blocker and no major; minors are listed for the lead and do not block.** Not to be re-opened (the lead's
+rulings): DESIGN §3.10 (the Professor's beat) and the timetabled tram are cut to batch 6; GPU is judged by method C only;
+the main jump's own front frame (31–37 ms on an M4, ~50 ms here) predates the art; the cold load's +0.5 s over Halyard is
+accepted. On pass the lead removes `beta: true`.
