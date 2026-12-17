@@ -23,7 +23,8 @@
 // guard   a splat on a changing piece within 0.5 s of its flip claims nothing; after the guard it inks
 // fx      the warning's holograms and wire beads, Tartar's ring and pickup, the curtain riding the front, the synthesized
 //         sounds (era_bell, era_ring, era_kiosk, era_pickup, era_swell, era_front, era_pop)
-// frames  no frame over 50 ms during a jump (performance.now() round each simulated, rendered frame)
+// frames  no frame over 50 ms during a jump (performance.now() round each simulated, rendered frame), but the main jump's own
+//         front frame (J + 1.4–1.55: the lead's ruling) on its own line at 60 ms
 // sky     12c: the time-lapse from J to done (the sun swings, the clouds race, exposure and the grade held) and the new
 //         era's look settling at done (the env map rebuilt once); (fix round 3) run at dusk, where the eras' lights differ:
 //         from done the new era's lights and grade come in, and at done + 1.2 every value equals the new era's theme
@@ -487,7 +488,11 @@
       R('step 8: the sounds are synthesized in code (src/audio/sfx-eras.js) and play in order: the pre-bell, Tartar\'s rings and the kiosks, the pickup, the swell, the front\'s loop, the pops',
         need.every((n) => played.includes(n)) && need.filter((n) => !n.endsWith(':loop')).every((n) => SFX[n] && (SFX[n].build || SFX[n].loop)), { played: [...new Set(played)].filter((n) => n.startsWith('era_')) });
     }
-    if (parts.includes('frames')) R('step 8: no frame over 50 ms during a jump (each simulated and rendered frame from J − 0.5 to done + 1.5, performance.now())', ft[ft.length - 1] < 50,
+    // (acceptance review 2, minor: the lead's ruling — the main jump's own front frame, J + 1.4–1.55, predates the art, ~50 ms
+    //  on this machine: judged on its own line at 60 ms; every other frame of the window keeps the 50 ms bar)
+    const isFrontF = (x) => x[1] >= 1.4 && x[1] <= 1.55, frontF = top.filter(isFrontF).sort((a, b) => b[0] - a[0]), restF = top.filter((x) => !isFrontF(x)).sort((a, b) => b[0] - a[0]);
+    if (parts.includes('frames')) R('step 8: the main jump\'s own front frame (J + 1.4–1.55, ruled by the lead) under 60 ms', frontF.length > 0 && frontF[0][0] < 60, { front: frontF.slice(0, 3) });
+    if (parts.includes('frames')) R('step 8: no other frame over 50 ms during a jump (each simulated and rendered frame from J − 0.5 to done + 1.5, performance.now())', restF.length > 0 && restF[0][0] < 50,
       { baselineNoJump: { max: +base[base.length - 1].toFixed(1), p95: +base[Math.floor(base.length * 0.95)].toFixed(1) }, baselineInking: base2.slice(0, 4).map((x) => [+x[0].toFixed(1), x[1]]), frames: ft.length, worst: top.sort((a, b) => b[0] - a[0]).slice(0, 4), baseMs: W.stats.baseMs.slice(-6), compileMs: W.stats.compileMs, max: +ft[ft.length - 1].toFixed(1), p95: +ft[Math.floor(ft.length * 0.95)].toFixed(1), median: +ft[ft.length >> 1].toFixed(1), setThemeMs: W.stats.setThemeMs, envFinalMs: W.stats.envFinalMs, eraUpdateMaxMs: +Math.max(...top.map((x) => x[4])).toFixed(2) });
     if (parts.includes('frames')) {
       // the same seen by a viewer whose minimap lost its cached era bases: an online player on Bravo (the side flip:
