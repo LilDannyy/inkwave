@@ -349,3 +349,53 @@ times (cards, pairs, props): nothing it says counts until a probe or a picture s
   with the tag kept; the independent acceptance review (review 4, the sweep tool) runs after 2026-10-30 and decides the tag;
   Antigravity's open list for it: the ladle stands' faces, review 3's majors 3–4 as re-judged (the Organ columns' relief,
   the backdrop's forms), dusk on the island and the Organs, the blown lamp glows.
+
+## The acceptance phase (the lead, 2026-12-17): finish the stage, take the badge off
+
+Where it stands: the art shipped as PUBLIC BETA (new-stages b470ac05; this branch is at new-stages 8e78f191 plus a merge).
+Antigravity built nine rounds; three independent reviews, all REDO, the last (review 3) at d78eec00; rounds 7–9b were gated
+by the lead's own sweep and probes only. The engine record at the merged tree is the Mac mini's JOB-36
+(`git show fork/botlab-b5-bluestone:tools/botlab/jobs/batch5/bluestone/results/JOB-36.txt`): everything passes; lava.js was
+clean in 5 runs of 6 (one run: F8c 1 death in 76 trials — blade, race1 — and F10 neither team's lookout claimant arrived);
+rule 47 part e's steered tries (listed, not gated) died 13–14 times per level, all on tide-board #842 / #1668 and
+gauge-machine-house #711. **An Opus builder takes over from Antigravity. The Mac mini is not available any more:
+everything runs on this machine** (GPU by method C locally, caldera and Halyard alternated in one sitting; timing and online
+tests only when the 1-minute load is under 6; another stage's builder shares the Electron lock). The review cameras of
+reviews 1–3 were lost with the old scratchpad: the builder generates a fresh `views.json` per set with stage-sweep.cjs and
+COMMITS them under `review-tools/views-<set>.json`, and builder and reviewer both shoot from those.
+
+### The polish list (one builder, in this order; each item fixed and proven in the sweep's own shots, or ruled with evidence)
+1. **Every eye-level object passes the stranger's test** in all four sets (day / dusk × LOW / HIGH): the four ladle stands'
+   faces are riveted iron cradle bases, not cracked stone with a badge; then go through EVERY cluster sheet, not a chosen
+   list — any box that a stranger cannot name gets re-cast as a thing that is a box (the stone crate and the firebrick store
+   are the standard; Bluestone's `bluestone_coverdress` the model).
+2. **Buildings and walls:** the Casting Hall, pattern bay, gauge house, cupola house, winch house and the perimeter read as
+   built (brick or plate, plinth, pilasters, cornice, framed openings, roof forms) from every view that shows them.
+3. **The Organ Pipes** read as columnar basalt between their bands (joint grooves, chipped edges, a lighter cap course) and
+   their step plates as a climb from the island, at LOW and HIGH, moving with the columns and adding nothing solid.
+4. **The backdrop:** the vent cone with facets and flutes, layered translucent smoke (no white low-poly spheres), strata with
+   relief on the crater walls, nothing floating, nothing flat and orange behind the rim wall at eye level.
+5. **Dusk:** the island and the Organs lit (lamps, the lava's glow on near faces), no purple murk; close lamp glows not blown
+   to white; tangerine at HIGH by day and aqua-cherry at dusk HIGH keep ink the loudest colour (inkmetric at or under
+   Halyard's worst 7.4 %).
+6. **Ink shows wherever a kid can stand:** probe-cover2's live covered wall listed per tag and either opened (trims over at
+   most a third of a face) or justified; wallFight 0.0 and floorFight 0.0; `paint:false` only on the nine granted blocks
+   (stone-crate, chain-bin, pattern-crates, two flask-stack blocks, mould-stack, ingot-stack, ingot-pile, ingot-rack).
+7. **Engine minors:** lava.js F8c and F10 made reliable (fix the cause, or make the check robust if the cause is the test);
+   rule 47 part e: a kid steered onto the Tide Boards or the gauge machine house at HIGH — decide by the map standard (an
+   unreachable or deadly top is non-inkable and slides a kid off) and apply it; the 9.25 s stuck bot in caldera Bazookarp
+   (desktop log 2026-11-01) and tower stuck 1.5–2.4 % — two matches per mode with DIAG=1, no episode over 5 s; boss camp
+   1 / 30; the squid's overshoot at LOW; the push-off on the Tide Boards.
+8. **Bake and cards last:** re-bake every variant after the dressing is final (stage-audit "lightmap applied, not stale" in
+   turf / zones / tower / bazookarp / boss); re-render the four cards (day within 15 % of Halyard's 118 mean with a
+   sky-bright top third, dusk within 15 % of 91).
+Rules that stand: play geometry frozen (check-maps 1805 / 1867 / 1674; climb-audit, cover-map, spawn-mid, tower-check,
+lava-audit as the blockout at 8082e99a, paint flags excepted as ruled); nothing visual below 7 m at mid outside the real
+piers and tie girders; decor lamps on the plinths only; dressing within 8.5 cm of solid faces, nothing on a walkable top,
+nothing coplanar; before / after pairs are two renders from one camera at 8082e99a and at head; every count comes from the
+committed probes (`review-tools/`: probe-props2, probe-cover2, probe-bare; `tools/botlab/tests/caldera-art.js`).
+
+### Then the acceptance review
+An independent reviewer judges the head with the sweep tool in all four sets, the probes, the ink measure, the engine's
+tests and matches, perf6 and GPU method C against Halyard. **Verdict pass = no blocker and no major; minors are listed for
+the lead and do not block.** On pass the lead removes `beta: true`.
