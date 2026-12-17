@@ -117,6 +117,15 @@ export function register(D, H) {
         B.box('paint', K.basaltDk, Math.max(0.2, w - 0.06), 0.35, d - 0.02, 0, 0.175, 0, { r: 0.02 });
         B.box(NS('paint'), '#2c2e33', Math.max(0.2, w - 0.06), 0.06, d - 0.01, 0, 0.38, 0);
 
+        // 1b. (acceptance polish 2) the wall itself: its collider is hidden (paint:false, no lightmap), and only the plinth,
+        // pilasters, windows and coping were drawn — the perimeter read as a screen of lit panes with the crater showing
+        // through. A brick body (5 cm inside the collider's faces, so the panes stay proud of it) with mortar courses every
+        // 0.3 m (one through-box per course: both faces), clear of the window band
+        const topB = y0 + h <= 6.5 ? h - 0.08 : h;
+        B.box('paint', K.brick, Math.max(0.2, w - 0.08), topB - 0.3, d - 0.1, 0, 0.3 + (topB - 0.3) / 2, 0);
+        const winB = h > 4.5 && Math.min(w * 0.72, 1.8) > 0.8 ? [h * 0.7 - 0.65, h * 0.7 + 0.65] : null;
+        for (let y = 0.71; y < topB - 0.1; y += 0.3) if (!winB || y < winB[0] || y > winB[1]) B.box(NS('paint'), '#b9a892', Math.max(0.2, w - 0.1), 0.026, d - 0.08, 0, y, 0);
+
         // 2. Structural vertical iron pilasters (pulled inward from wall ends and faces)
         for (const sx of [-w / 2 + 0.22, w / 2 - 0.22]) {
           B.box('metal', K.greenDk, 0.18, h - 0.1, d - 0.02, sx, (h - 0.1) / 2, 0, { r: 0.02 });
@@ -135,9 +144,11 @@ export function register(D, H) {
         if (h > 4.5 && winW > 0.8) {
           const winY = h * 0.7;
           for (const fz of [-(d / 2) + 0.02, (d / 2) - 0.02]) {
-            B.box('glow', K.glass, winW, 1.1, 0.03, 0, winY, fz, { glow: 1.1 });
-            B.box(NS('metal'), K.greenDk, winW + 0.04, 0.06, 0.04, 0, winY, fz);
-            B.box(NS('metal'), K.greenDk, 0.06, 1.16, 0.04, 0, winY, fz);
+            // (acceptance polish 2/5) a dim furnace glow behind small panes, not a lamp: '#ffb469' × 1.1 read cream / near
+            // white at dusk (the grade's exposure and bloom); a deep amber at 0.8 and a 4 × 3 glazing grid
+            B.box('glow', '#c8702e', winW, 1.1, 0.03, 0, winY, fz, { glow: 0.8 });
+            for (const gy of [-0.18, 0.18]) B.box(NS('metal'), K.greenDk, winW + 0.04, 0.05, 0.04, 0, winY + gy, fz);
+            for (const gx of [-0.25, 0, 0.25]) B.box(NS('metal'), K.greenDk, 0.05, 1.16, 0.04, gx * winW, winY, fz);
             B.box(NS('paint'), K.basaltLt, winW + 0.06, 0.08, 0.05, 0, winY - 0.58, fz); // Sill
             B.box(NS('paint'), K.basaltLt, winW + 0.06, 0.1, 0.05, 0, winY + 0.58, fz);  // Lintel
           }

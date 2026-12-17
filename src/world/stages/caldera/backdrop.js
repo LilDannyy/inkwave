@@ -124,41 +124,53 @@ export function buildBackdrop(kit, data = {}) {
 
       // Inner face vertices ((acceptance polish 4) strata in relief: the hard basalt bands stand out as ledges, the soft
       // tuff and scoria recede, each band's edge wanders — the inner wall was a smooth stack of colour bands)
+      // (acceptance polish 4b: at eye level that relief was a gentle bulge on a 90 m wall; every band now ends in a real
+      // ledge — a lip that juts LEDGE m and a sunlit, dusty shelf stepping back to the next band's face — so each stratum
+      // casts its own shade line and catches the light on its top)
       const STRATA_OFF = [0, -0.4, 1.1, -1.0, 0.8, -0.8, 0];
+      const LEDGE = [0, 0.9, 1.6, 1.1, 1.5, 0.9, 0];
+      const cos = Math.cos(rad), sin = Math.sin(rad);
       for (let ti = 0; ti < tiers.length; ti++) {
         const { y, col } = tiers[ti];
-        const cos = Math.cos(rad), sin = Math.sin(rad);
         const rr = rIn + STRATA_OFF[ti] * (1.0 + 0.6 * (fbm(si * 0.21, ti * 1.7, 2) - 0.5)) + (ti > 0 && ti < tiers.length - 1 ? (rnd() - 0.5) * 0.7 : 0);
         const yy = ti > 1 && ti < tiers.length - 1 ? y + (fbm(si * 0.17, ti * 3.1, 2) - 0.5) * 1.2 : y;
-        rimPos.push(rr * cos, yy, rr * sin);
-        rimCols.push(col.r, col.g, col.b);
+        if (ti > 0 && ti < tiers.length - 1) {
+          // the lip (the band below's colour, a shade darker: its weathered edge), then the shelf (dust, lit) set back
+          const lip = LEDGE[ti] * (0.75 + 0.5 * fbm(si * 0.29, ti * 2.3, 2)), prev = tiers[ti - 1].col;
+          rimPos.push((rr - lip) * cos, yy, (rr - lip) * sin);
+          rimCols.push(prev.r * 0.8, prev.g * 0.8, prev.b * 0.8);
+          rimPos.push(rr * cos, yy + 0.35 + 0.25 * fbm(si * 0.41, ti, 2), rr * sin);
+          rimCols.push(Math.min(1, col.r * 1.25 + 0.06), Math.min(1, col.g * 1.2 + 0.05), Math.min(1, col.b * 1.12 + 0.03));
+        } else {
+          rimPos.push(rr * cos, yy, rr * sin);
+          rimCols.push(col.r, col.g, col.b);
+        }
       }
       // Outer face / crest top vertices
       for (let ti = 0; ti < tiers.length; ti++) {
         const { y, col } = tiers[ti];
-        const cos = Math.cos(rad), sin = Math.sin(rad);
         rimPos.push(rOut * cos, y, rOut * sin);
         const outCol = ti === tiers.length - 1 ? K.rimWarm : col;
         rimCols.push(outCol.r, outCol.g, outCol.b);
       }
     }
 
-    const nTiers = 7;
-    const vPerSec = nTiers * 2;
+    const nTiers = 7, nIn = 2 * nTiers - 2;   // (inner: base, a lip and a shelf per band, crest; outer: one per tier)
+    const vPerSec = nIn + nTiers;
     for (let si = 0; si < sectors; si++) {
       const nextS = (si + 1) % sectors;
       const s0 = si * vPerSec;
       const s1 = nextS * vPerSec;
 
       // Inner cliff face quads
-      for (let ti = 0; ti + 1 < nTiers; ti++) {
+      for (let ti = 0; ti + 1 < nIn; ti++) {
         const i00 = s0 + ti, i01 = s0 + ti + 1;
         const i10 = s1 + ti, i11 = s1 + ti + 1;
         rimIdx.push(i00, i10, i01, i10, i11, i01);
       }
       // Top crest surface quad
-      const topIn0 = s0 + nTiers - 1, topOut0 = s0 + vPerSec - 1;
-      const topIn1 = s1 + nTiers - 1, topOut1 = s1 + vPerSec - 1;
+      const topIn0 = s0 + nIn - 1, topOut0 = s0 + vPerSec - 1;
+      const topIn1 = s1 + nIn - 1, topOut1 = s1 + vPerSec - 1;
       rimIdx.push(topIn0, topOut0, topIn1, topOut0, topOut1, topIn1);
     }
 
