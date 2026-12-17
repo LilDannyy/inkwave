@@ -1488,7 +1488,7 @@ const FBASE = /* glsl */`
           // ferry office's charts, the boat shed's boats), lit by its own light — not a flat lit pane at dusk
           // (acceptance review 2: TODAY's cab shelter and CAFE kiosk read as blank white panes) TODAY they are coffee kiosks:
           // the cafe's room behind the glass (its counter, cups and tins on the shelves), a chalk menu board hung inside
-          float hk = prm == 6 ? 4.0 : (prm == 8 || prm == 13 ? 10.0 : (prm == 9 ? 7.0 : (E == 1 ? 3.0 : 9.0)));
+          float hk = prm == 6 ? 4.0 : (prm == 8 || prm == 13 ? 10.0 : (prm == 9 ? 7.0 : (E == 1 && prm != 7 ? 3.0 : 9.0)));
           vec3 Vh = bsViewIn();
           float fh = 0.05 + 0.75 * pow(1.0 - Vh.z, 4.0);
           vec3 hroom = bsRoomIf(win, wq, Vh, vec4(fsz.x / nwin * 0.32 + 0.15, 0.05, h - 0.15, min(fsz.y, 1.8)), hk, float(prm) + floor(f.x / (fsz.x / nwin)), E);
