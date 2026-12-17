@@ -3440,8 +3440,10 @@ export class BotBrain {
     const ownPad = G.level.spawnPads[a.team];
     const total = ownPad.distanceTo(enemyPad);
     const mates = G.actors.filter((o) => o !== a && o.team === a.team && o.bot);
+    const SG = G.match?.stage;
     for (let i = 0; i < 28; i++) {
-      const id = nav.validIds[(Math.random() * nav.validIds.length) | 0];
+      const pk = i < 10 && SG ? SG.goalPick(a) : -1;   // [b5-bluestone] (a module's candidates first: Bluestone's fresh era ground)
+      const id = pk >= 0 ? pk : nav.validIds[(Math.random() * nav.validIds.length) | 0];
       const n = nav.nodes[id];
       if (n.zone >= 0 || n.wet === 2) continue;
       const d = Math.hypot(n.x - a.pos.x, n.z - a.pos.z);

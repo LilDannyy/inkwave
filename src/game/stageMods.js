@@ -191,7 +191,7 @@ const R_HOOKS = ['update', 'lateUpdate', 'seek', 'dispose',
   // paint
   'onSplat',
   // nav + bots
-  'navEdge', 'navNode', 'beforePath', 'botHold', 'botSteer', 'botAct', 'wet', 'goalWeight', 'sightLanding',
+  'navEdge', 'navNode', 'beforePath', 'botHold', 'botSteer', 'botAct', 'wet', 'goalWeight', 'goalPick', 'sightLanding',   // [b5-bluestone] goalPick
   // queries
   'under', 'fizzle', 'liquidY', 'noPlace', 'restMask', 'karpStates', 'danger', 'sweeps', 'state',   // [b5-caldera] karpStates
   // looks / HUD / camera
@@ -322,6 +322,8 @@ export class StageRun {
   // would feet on a floor at height gy at (x, z) be in a hazard now, or within `ahead` s (drowning floor)?
   wet(x, z, gy, ahead = 0) { for (const R of this.h.wet) if (R.wet(x, z, gy, ahead)) return true; return false; }
   goalWeight(id) { let w = 1; for (const R of this.h.goalWeight) w *= R.goalWeight(id) ?? 1; return w; }
+  // [b5-bluestone] a paint-goal candidate a module wants weighed (a node id), or -1: the bots' usual random draw
+  goalPick(a) { for (const R of this.h.goalPick) { const id = R.goalPick(a); if (id >= 0) return id; } return -1; }
   // botSight: an enemy a module carries out of reach (a pipe rider) is remembered where it will land, never targeted
   sightLanding(e) { for (const R of this.h.sightLanding) { const p = R.sightLanding(e); if (p) return p; } return null; }
 
