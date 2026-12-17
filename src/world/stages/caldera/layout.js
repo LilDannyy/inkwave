@@ -528,7 +528,7 @@ const TAG_LOOK = {
   'chain-bollard': [PATTERN.wood, '#5e4a36'], 'race-bollard': [PATTERN.wood, '#5e4a36'], capstan: [IRON_PLATE, '#4f6a5a'],
   'drain-grates': [IRON_PLATE, '#5a6068'], 'drum-stack': [PATTERN.metal, '#7a3a2e'], 'cable-drum': [PATTERN.planks, '#9a7b58'],
   'stilling-drum': [IRON_PLATE, '#66707a'], 'lamp-post-rack': [PATTERN.wood, '#b08a5c'], 'gallery-lamp': [IRON_PLATE, '#3e6a56'],
-  'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [SURF.basalt, '#55403a'],
+  'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [SURF.glaze, '#6a4a3e'],
   'gauge-pier': [IRON_PLATE, '#5c6a64'], 'socket-collar': [IRON_PLATE, '#5f6368'], 'tide-board': [PATTERN.render, '#e6dfcd'],
   'lamp-plinth': [ASHLAR, '#8c867c'], cairn: [ASHLAR, '#857d72'], outcrop: [ASHLAR, '#7e776e'], 'terrace-parapet': [ASHLAR, '#8c867c'],
   'ladle-parapet': [ASHLAR, '#837b72'], 'gauge-post-parapet': [ASHLAR, '#857d72'],
