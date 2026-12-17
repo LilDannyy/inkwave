@@ -28,11 +28,21 @@ app.on('browser-window-created', (_, win) => {
       const r = await js(`(async () => { const g = window.__inkwave, fe = document.getElementById('fade');
         const op = () => +(getComputedStyle(fe).opacity || 0);
         const S = []; let last = performance.now(), lastOp = op(), run = true;
-        const f = (now) => { const o = op(); S.push([+(now - last).toFixed(1), +lastOp.toFixed(2), +o.toFixed(2), +((now - T0) / 1000).toFixed(2)]); last = now; lastOp = o; if (run) requestAnimationFrame(f); };
+        // (acceptance review 2, minor) DIAG=1: what is behind a slow frame after the lift — the long tasks (PerformanceObserver),
+        // every GL call over 8 ms (GLSPY=1: the context's calls wrapped, as stall-diag.js does), the programs and textures
+        // the renderer holds at each frame (a program linked or a texture first bound shows as a step)
+        const DIAG = ${process.env.DIAG === '1'}, LT = [], GC = [], RI = () => { const i = (window.__G && __G.renderer && __G.renderer.info) || null; return i ? [i.programs ? i.programs.length : 0, i.memory.textures, i.memory.geometries] : [0, 0, 0]; };
+        let po = null, glO = null;
+        if (DIAG && typeof PerformanceObserver === 'function') { try { po = new PerformanceObserver((l) => { for (const e of l.getEntries()) LT.push([+((e.startTime - T0) / 1000).toFixed(3), +e.duration.toFixed(1)]); }); po.observe({ entryTypes: ['longtask'] }); } catch (e) { po = null; } }
+        if (DIAG && ${process.env.GLSPY === '1'} && window.__G && __G.renderer) { const gl = __G.renderer.getContext(); glO = {};
+          for (const k of Object.getOwnPropertyNames(Object.getPrototypeOf(gl))) { const fn = gl[k]; if (typeof fn !== 'function' || k === 'constructor') continue; glO[k] = fn;
+            gl[k] = function (...a) { const c0 = performance.now(); try { return fn.apply(this, a); } finally { const d = performance.now() - c0; if (d > 8) GC.push([+((c0 - T0) / 1000).toFixed(3), k, +d.toFixed(1)]); } }; } }
+        const f = (now) => { const o = op(); S.push([+(now - last).toFixed(1), +lastOp.toFixed(2), +o.toFixed(2), +((now - T0) / 1000).toFixed(2), ...(DIAG ? RI() : [])]); last = now; lastOp = o; if (run) requestAnimationFrame(f); };
         const T0 = performance.now(); requestAnimationFrame(f);
         await new Promise((r) => setTimeout(r, 300));
         g.api.startMatch({ mapId: '${MAP}', time: '${to}', mode: 'turf', duration: 180 });
         await new Promise((r) => setTimeout(r, ${SECS * 1000})); run = false;
+        if (po) po.disconnect(); if (glO) { const gl = __G.renderer.getContext(); for (const k in glO) gl[k] = glO[k]; }
         const seen = S.filter((x) => !(x[1] >= 0.98 && x[2] >= 0.98)), black = S.filter((x) => x[1] >= 0.98 && x[2] >= 0.98);
         // (review 1) the seen frames by phase: the START click (before the screen is black), the fade lift (the last black
         // frame to 2 s after it), the match after that (the intro, play: the same on every stage on this machine)
@@ -40,6 +50,9 @@ app.on('browser-window-created', (_, win) => {
         const click = seen.filter((x) => x[3] <= b0), lift = seen.filter((x) => x[3] > b1 && x[3] <= b1 + 2), after = seen.filter((x) => x[3] > b1 + 2);
         return { to: '${to}', theme: g.theme, state: g.match?.state, frames: S.length, seenOver100: seen.filter((x) => x[0] > 100).length, seenOver50: seen.filter((x) => x[0] > 50).length,
           seenWorst: [...seen].sort((a, b) => b[0] - a[0]).slice(0, 4), blackWorst: [...black].sort((a, b) => b[0] - a[0]).slice(0, 3), blackMs: +black.reduce((s, x) => s + x[0], 0).toFixed(0),
+          slowAfter: DIAG ? after.filter((x) => x[0] > 100).map((x) => { const i = S.indexOf(x), p = S[i - 1] || x, t1 = x[3], t0 = t1 - x[0] / 1000 - 0.002;
+            return { at: t1, ms: x[0], longTasks: LT.filter((l) => l[0] + l[1] / 1000 >= t0 && l[0] <= t1), glOver8: GC.filter((c) => c[0] >= t0 && c[0] <= t1), programs: [p[4], x[4]], textures: [p[5], x[5]], geometries: [p[6], x[6]] }; }) : undefined,
+          longTasksAfter: DIAG ? LT.filter((l) => l[0] > b1 + 2).slice(0, 12) : undefined,
           liftOver100: lift.filter((x) => x[0] > 100).length, liftWorst: top(lift), clickWorst: top(click), afterWorst: top(after), gpuDrainMs: g.gpuDrainMs }; })()`);
       rows.push(r);
       console.log(`MENU-START ${MAP} day menu -> ${to} match: ${JSON.stringify(r)}`);
