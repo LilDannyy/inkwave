@@ -44,6 +44,8 @@
   const { Hit } = await import('./src/game/physics.js');
   const parts = (/only=([\w,]+)/.exec(String(window.__pageArgs || ''))?.[1] || 'first,sched,flip,fall,shove,rescue,sjland,device,zip,guard,fx,frames,sky,freeze,modes').split(',');
   const dbg = g.debug;
+  // (the acceptance phase, item 2) PAGE_ARGS 'idle=N': N s of wall time with the game running before the parts start
+  { const idle = +(/idle=(\d+)/.exec(String(window.__pageArgs || ''))?.[1] || 0); if (idle) await new Promise((r) => setTimeout(r, idle * 1000)); }
   dbg.freeze();
   const calm = () => { for (const a of g.match.actors) { if (a.bot) a.bot.update = () => {}; if (a.intent) { a.intent.move?.set(0, 0, 0); a.intent.fire = a.intent.squid = a.intent.jump = a.intent.sub = a.intent.special = false; } } };
   calm();
