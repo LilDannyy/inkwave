@@ -287,7 +287,7 @@ export function buildBackdrop(kit, data = {}) {
     }
 
     // Outer apron: strictly descends outward to keep the sky dome wide open!
-    const ringFactors = [-0.4, 0, 0.15, 0.35, 0.65, 1.2, 2.2, 3.8, 6.0];
+    const ringFactors = [-0.12, 0, 0.15, 0.35, 0.65, 1.2, 2.2, 3.8, 6.0];   // (the skirt steep: it stays behind the rim's face)
     const maxRf = ringFactors[ringFactors.length - 1];
     const sectors = 48;
     const pos = [], cols = [], idx = [];
@@ -299,7 +299,10 @@ export function buildBackdrop(kit, data = {}) {
       const rx = 82.0, rz = 108.0;
       let rRim = 1.0 / Math.sqrt((Math.cos(rad) / rx) ** 2 + (Math.sin(rad) / rz) ** 2);
       rRim += BULGE(aDeg) * Math.max(0, 96.0 - rRim);
-      return rRim + 6.0; // Starts right outside the rim wall
+      // (acceptance review 1, the "hopper": the rim's inner face wanders up to ~7 m out of rRim (rock and facet noise) and its
+      // wall is 6 m thick, so an apron starting 6 m out stood inside the wall and its skirt — sloping up from under the arena
+      // to the crest — came through the inner face under the lip as a pale inverted wedge) it starts past the wall's back
+      return rRim + 14.0;
     };
 
     const getHeight = (r, aDeg, r0) => {
