@@ -81,7 +81,11 @@
   let lastSplat = null;
   const offS = on('splatted', (e) => { lastSplat = { victim: e.victim, cause: e.cause, by: e.attacker || null }; });
   const revive = (a) => { if (!a.alive) a.respawn(); a.superJumpState = null; a.invuln = 0; a.vel.set(0, 0, 0); a.intent.move.set(0, 0, 0); a.intent.squid = false; a.intent.jump = false; a.lastDamage = 99; a.lastAttacker = null; };
-  const put = (a, p) => { revive(a); a.pos.copy(p); a.vel.set(0, 0, 0); a.grounded = false; };
+  // [b5-caldera] (acceptance review 1, F8b: case A's first stone — the first case after F8 — hopped at 0.033 s, 9.1 m from the
+  // column, in 1 run of 6 (JOB-37) and 1 of 3 (review): no route hop of the bot's — the actor's own jump buffer and coyote time,
+  // left by a press in F8's last frames, carried across the teleport and fired the moment the bot touched the stone. A put
+  // starts a fresh actor: no buffered jump, no coyote)
+  const put = (a, p) => { revive(a); a.pos.copy(p); a.vel.set(0, 0, 0); a.grounded = false; a.jumpBuffer = 0; a.coyote = 0; };
   // a kid on the shelf as the rise comes: alive until L passes feet − 0.15, splats the frame after, cause 'lava'
   const deathOn = (a, p, t0, squid = false, attacker = null) => {
     setT(t0); put(a, p); a.intent.squid = squid; step(0.2);
