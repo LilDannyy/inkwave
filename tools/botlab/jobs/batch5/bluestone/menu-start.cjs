@@ -2,7 +2,7 @@
 // back: quit to the menu, start at day) the way the menus do (api.startMatch: the screen fades to black, the look
 // switches, the stage warms behind it, the fade lifts, the intro). requestAnimationFrame intervals in real time with the
 // fade overlay's opacity at each end: a frame counts as SEEN unless the screen was black (opacity ≥ 0.98) at both ends.
-// The bar: no seen frame over 100 ms. Prints MENU-START per start and RESULT.
+// The bar: no seen frame over 100 ms. Prints MENU-START per start, LIFT (review 1: the frames as the fade lifts only) and RESULT.
 //   MAP=bluestone tools/botlab/run.sh [--disable-gpu-shader-disk-cache] tools/botlab/jobs/batch5/bluestone/menu-start.cjs
 const { app } = require('electron');
 require(process.env.S + '/offscreen-boot.cjs');
@@ -34,14 +34,21 @@ app.on('browser-window-created', (_, win) => {
         g.api.startMatch({ mapId: '${MAP}', time: '${to}', mode: 'turf', duration: 180 });
         await new Promise((r) => setTimeout(r, ${SECS * 1000})); run = false;
         const seen = S.filter((x) => !(x[1] >= 0.98 && x[2] >= 0.98)), black = S.filter((x) => x[1] >= 0.98 && x[2] >= 0.98);
+        // (review 1) the seen frames by phase: the START click (before the screen is black), the fade lift (the last black
+        // frame to 2 s after it), the match after that (the intro, play: the same on every stage on this machine)
+        const b0 = black.length ? black[0][3] : 0, b1 = black.length ? black[black.length - 1][3] : 0, top = (a) => [...a].sort((p, q) => q[0] - p[0]).slice(0, 2);
+        const click = seen.filter((x) => x[3] <= b0), lift = seen.filter((x) => x[3] > b1 && x[3] <= b1 + 2), after = seen.filter((x) => x[3] > b1 + 2);
         return { to: '${to}', theme: g.theme, state: g.match?.state, frames: S.length, seenOver100: seen.filter((x) => x[0] > 100).length, seenOver50: seen.filter((x) => x[0] > 50).length,
-          seenWorst: [...seen].sort((a, b) => b[0] - a[0]).slice(0, 4), blackWorst: [...black].sort((a, b) => b[0] - a[0]).slice(0, 3), blackMs: +black.reduce((s, x) => s + x[0], 0).toFixed(0) }; })()`);
+          seenWorst: [...seen].sort((a, b) => b[0] - a[0]).slice(0, 4), blackWorst: [...black].sort((a, b) => b[0] - a[0]).slice(0, 3), blackMs: +black.reduce((s, x) => s + x[0], 0).toFixed(0),
+          liftOver100: lift.filter((x) => x[0] > 100).length, liftWorst: top(lift), clickWorst: top(click), afterWorst: top(after), gpuDrainMs: g.gpuDrainMs }; })()`);
       rows.push(r);
       console.log(`MENU-START ${MAP} day menu -> ${to} match: ${JSON.stringify(r)}`);
       await js(`window.__inkwave.quitToMenu ? window.__inkwave.quitToMenu() : 0`);
       await wait(4000);
     }
     const o100 = rows.reduce((s, r) => s + r.seenOver100, 0), worst = Math.max(...rows.map((r) => (r.seenWorst[0] || [0])[0]));
+    const l100 = rows.reduce((s, r) => s + r.liftOver100, 0), lw = Math.max(...rows.map((r) => (r.liftWorst[0] || [0])[0]));
+    console.log(`LIFT ${l100 === 0 ? 1 : 0}/1 the fade lifts on ${MAP} after a time-of-day change: worst frame from the last black frame to 2 s after it ${lw} ms, over 100 ms ${l100}`);
     console.log(`RESULT ${o100 === 0 ? 1 : 0}/1 starts from the ${MAP} menu at another time of day: worst seen frame ${worst} ms, seen frames over 100 ms ${o100}`);
     if (errs.length) console.log('CONSOLE ERRORS ' + errs.length + ': ' + [...new Set(errs)].slice(0, 3).join(' | '));
     app.quit();
