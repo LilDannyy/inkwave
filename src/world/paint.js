@@ -540,9 +540,12 @@ export class PaintSystem {
     // online: other players' ghost rounds never paint (their owner's splats arrive instead); yours are recorded
     const nm = G.netm;
     const replay = !!(opts.replay || (nm && nm.applying));
+    // [b5-bluestone] online, the painter's own splat is gated on the stage time its record carries (rounded to 0.01 s on
+    // the wire), not its unrounded clock: a splat within 5 ms of a flip's guard edge was judged differently on two screens
+    let sentEt;
     if (nm && !opts.cosmetic) {
       if (nm.mute > 0) return 0;
-      if (!replay) { if (opts.seed === undefined) opts.seed = Math.random(); nm.recSplat(center, radius, team, opts); }
+      if (!replay) { if (opts.seed === undefined) opts.seed = Math.random(); sentEt = nm.recSplat(center, radius, team, opts); }
     }
     const seed = opts.seed ?? Math.random();
     const cosmetic = !!opts.cosmetic;
@@ -566,7 +569,7 @@ export class PaintSystem {
     // [b5-stagehooks] stage modules: every splat; the painter's stage time (a replay's opts.et) for the block gate and the clip
     const SM = cosmetic ? null : G.match?.stage;
     if (SM) SM.onSplat(center, radius, team, opts);
-    const BG = cosmetic ? null : this.blockGate, et = SM || BG || this.clip ? opts.et ?? (SM ? SM.t : 0) : 0;
+    const BG = cosmetic ? null : this.blockGate, et = SM || BG || this.clip ? opts.et ?? sentEt ?? (SM ? SM.t : 0) : 0;   // [b5-bluestone] sentEt
     this._clip = !cosmetic && this.clip ? this.clip.clipAt(et) : -1e9;
     const st = opts.stretch;
     let sAmt = st ? (opts.stretchAmt ?? 1) : 0;

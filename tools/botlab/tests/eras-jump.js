@@ -416,6 +416,26 @@
     const replayIn = W.inkOk(halo, F + 0.3), replayOut = W.inkOk(halo, F + 0.55);
     R('step 8: the guard window — a splat on the Halo 0.3 s before its flip (absent) and 0.2 s after (guarded) claims nothing; 0.65 s after it inks; a replay is judged at its painter\'s time',
       early === 0 && guarded === 0 && late > 0 && !replayIn && replayOut, { early, guarded, late, replayIn, replayOut });
+    // (the acceptance phase, item 3: net-eras' 2 of 368 Iron Bridge cells) online, the painter's own splat is judged on the
+    // stage time its record carries (field 15, rounded to 0.01 s), as every receiver judges it — swept in 0.25 ms steps
+    // across the guard's edge (flip + 0.5 s), where an unrounded clock and its rounded record fall on opposite sides
+    {
+      const { NetMatch } = await import('./src/net/netmatch.js');
+      const clk = E.S.clock, t0 = clk.t, nm0 = __G.netm, fake = { applying: false, mute: 0, match: g.match, _rec() {} };
+      const hf = halo.faces.filter((f) => f >= 0 && L.faces[f].atlas), rows = [];
+      __G.netm = { mute: 0, applying: false, recSplat: (c, r, t, o) => NetMatch.prototype.recSplat.call(fake, c, r, t, o) };
+      try {
+        for (let k = -24; k <= 24; k++) {
+          P.clearFaces(hf);
+          clk.t = F + W.guard + k * 0.00025;
+          const sent = E.splatTime(), want = W.inkOk(halo, Math.round(sent * 100) / 100);
+          shoot();
+          const got = ink() > 0;
+          if (got !== want) rows.push({ dt: +(clk.t - F).toFixed(5), sent, want, got });
+        }
+      } finally { __G.netm = nm0; clk.t = t0; }
+      R('step 8 (acceptance item 3): online, a splat at the guard\'s edge is judged on the painter\'s screen as its record is judged everywhere (49 times from flip + 0.494 s to + 0.506 s: the verdicts agree)', rows.length === 0, { disagree: rows });
+    }
     tAt(J.doneAt + 0.5);
   }
 
