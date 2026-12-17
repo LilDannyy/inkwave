@@ -145,8 +145,8 @@ export function register(D, H) {
           const winY = h * 0.7;
           for (const fz of [-(d / 2) + 0.02, (d / 2) - 0.02]) {
             // (acceptance polish 2/5) a dim furnace glow behind small panes, not a lamp: '#ffb469' × 1.1 read cream / near
-            // white at dusk (the grade's exposure and bloom); a deep amber at 0.8 and a 4 × 3 glazing grid
-            B.box('glow', '#c8702e', winW, 1.1, 0.03, 0, winY, fz, { glow: 0.8 });
+            // white at dusk (the grade's exposure and bloom); a dim, low-chroma amber (never as loud as the ink) and a 4 × 3 glazing grid
+            B.box('glow', '#a87448', winW, 1.1, 0.03, 0, winY, fz, { glow: 0.7 });
             for (const gy of [-0.18, 0.18]) B.box(NS('metal'), K.greenDk, winW + 0.04, 0.05, 0.04, 0, winY + gy, fz);
             for (const gx of [-0.25, 0, 0.25]) B.box(NS('metal'), K.greenDk, 0.05, 1.16, 0.04, gx * winW, winY, fz);
             B.box(NS('paint'), K.basaltLt, winW + 0.06, 0.08, 0.05, 0, winY - 0.58, fz); // Sill

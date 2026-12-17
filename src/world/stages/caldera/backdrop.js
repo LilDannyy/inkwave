@@ -124,23 +124,25 @@ export function buildBackdrop(kit, data = {}) {
 
       // Inner face vertices ((acceptance polish 4) strata in relief: the hard basalt bands stand out as ledges, the soft
       // tuff and scoria recede, each band's edge wanders — the inner wall was a smooth stack of colour bands)
-      // (acceptance polish 4b: at eye level that relief was a gentle bulge on a 90 m wall; every band now ends in a real
-      // ledge — a lip that juts LEDGE m and a sunlit, dusty shelf stepping back to the next band's face — so each stratum
-      // casts its own shade line and catches the light on its top)
+      // (acceptance polish 4b: at eye level that relief was a gentle bulge on a 90 m wall; every band now ends in a rib — the
+      // band's face rises to just under it, the rib juts LEDGE m (its underside a dark shade line), and its top is the bed's own
+      // shelf (lit by the sun alone) stepping back to the next band — so each stratum reads as a hard bed with a shadow under it. The band faces
+      // themselves stay near vertical: an overhanging face read as grey slabs hung on the wall in the day card)
       const STRATA_OFF = [0, -0.4, 1.1, -1.0, 0.8, -0.8, 0];
-      const LEDGE = [0, 0.9, 1.6, 1.1, 1.5, 0.9, 0];
+      const LEDGE = [0, 0.7, 1.2, 0.9, 1.1, 0.7, 0];
       const cos = Math.cos(rad), sin = Math.sin(rad);
       for (let ti = 0; ti < tiers.length; ti++) {
         const { y, col } = tiers[ti];
         const rr = rIn + STRATA_OFF[ti] * (1.0 + 0.6 * (fbm(si * 0.21, ti * 1.7, 2) - 0.5)) + (ti > 0 && ti < tiers.length - 1 ? (rnd() - 0.5) * 0.7 : 0);
         const yy = ti > 1 && ti < tiers.length - 1 ? y + (fbm(si * 0.17, ti * 3.1, 2) - 0.5) * 1.2 : y;
         if (ti > 0 && ti < tiers.length - 1) {
-          // the lip (the band below's colour, a shade darker: its weathered edge), then the shelf (dust, lit) set back
           const lip = LEDGE[ti] * (0.75 + 0.5 * fbm(si * 0.29, ti * 2.3, 2)), prev = tiers[ti - 1].col;
-          rimPos.push((rr - lip) * cos, yy, (rr - lip) * sin);
-          rimCols.push(prev.r * 0.8, prev.g * 0.8, prev.b * 0.8);
-          rimPos.push(rr * cos, yy + 0.35 + 0.25 * fbm(si * 0.41, ti, 2), rr * sin);
-          rimCols.push(Math.min(1, col.r * 1.25 + 0.06), Math.min(1, col.g * 1.2 + 0.05), Math.min(1, col.b * 1.12 + 0.03));
+          rimPos.push(rr * cos, yy - 0.3, rr * sin);                         // the band below, up to under the rib
+          rimCols.push(prev.r, prev.g, prev.b);
+          rimPos.push((rr - lip) * cos, yy, (rr - lip) * sin);                // the rib's edge (its underside: the shade line)
+          rimCols.push(prev.r * 0.62, prev.g * 0.62, prev.b * 0.62);
+          rimPos.push(rr * cos, yy + 0.3 + 0.2 * fbm(si * 0.41, ti, 2), rr * sin);   // its top: a lit, dusty shelf
+          rimCols.push(Math.min(1, prev.r * 1.08), Math.min(1, prev.g * 1.08), Math.min(1, prev.b * 1.06));   // (the bed's own rock: a differently coloured shelf read as a loose slab)
         } else {
           rimPos.push(rr * cos, yy, rr * sin);
           rimCols.push(col.r, col.g, col.b);
@@ -155,7 +157,7 @@ export function buildBackdrop(kit, data = {}) {
       }
     }
 
-    const nTiers = 7, nIn = 2 * nTiers - 2;   // (inner: base, a lip and a shelf per band, crest; outer: one per tier)
+    const nTiers = 7, nIn = 3 * nTiers - 4;   // (inner: base, under-rib / rib edge / shelf per band, crest; outer: one per tier)
     const vPerSec = nIn + nTiers;
     for (let si = 0; si < sectors; si++) {
       const nextS = (si + 1) % sectors;
