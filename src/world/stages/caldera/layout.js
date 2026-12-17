@@ -524,11 +524,11 @@ const BAZOOKARP = {
 const IRON_PLATE = PATTERN.metalpanel, ASHLAR = PATTERN.brick;   // (coursed stone: the kit's brick bond in stone greys)
 const TAG_LOOK = {
   'ladle-stand': [IRON_PLATE, '#4a6656'], 'ladle-cradle': [IRON_PLATE, '#4a6656'], 'valve-chest': [IRON_PLATE, '#5a6068'],
-  'vent-hood': [IRON_PLATE, '#5a6068'], 'slag-pot': [IRON_PLATE, '#655c55'], 'mooring-bollard': [IRON_PLATE, '#585e66'],
+  'vent-hood': [IRON_PLATE, '#5a6068'], 'slag-pot': [IRON_PLATE, '#5e4a40'], 'mooring-bollard': [IRON_PLATE, '#585e66'],
   'chain-bollard': [IRON_PLATE, '#585e66'], 'race-bollard': [IRON_PLATE, '#585e66'], capstan: [IRON_PLATE, '#4f6a5a'],
-  'drain-grates': [IRON_PLATE, '#5a6068'], 'drum-stack': [IRON_PLATE, '#6a5a4c'], 'cable-drum': [IRON_PLATE, '#5a6068'],
+  'drain-grates': [IRON_PLATE, '#5a6068'], 'drum-stack': [PATTERN.metal, '#7a3a2e'], 'cable-drum': [PATTERN.planks, '#9a7b58'],
   'stilling-drum': [IRON_PLATE, '#66707a'], 'lamp-post-rack': [IRON_PLATE, '#4a6656'], 'gallery-lamp': [IRON_PLATE, '#3e6a56'],
-  'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [IRON_PLATE, '#655c55'],
+  'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [SURF.basalt, '#6a4a40'],
   'gauge-pier': [IRON_PLATE, '#5c6a64'], 'socket-collar': [IRON_PLATE, '#5f6368'], 'tide-board': [PATTERN.render, '#e6dfcd'],
   'lamp-plinth': [ASHLAR, '#8c867c'], cairn: [ASHLAR, '#857d72'], outcrop: [ASHLAR, '#7e776e'], 'terrace-parapet': [ASHLAR, '#8c867c'],
   'ladle-parapet': [ASHLAR, '#837b72'], 'gauge-post-parapet': [ASHLAR, '#857d72'],

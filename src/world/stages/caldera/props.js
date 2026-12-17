@@ -19,6 +19,7 @@ import { RAILS, GANTRY_RAILS, WALL_BOXES, OFFICE } from './layout.js';
 import { REGION_ALL, inPoly, HALL_LINE, PAD, CW, CAUSE_Z, RSF, PIT, ST_CUPOLA, BR_S, AW, A } from './geo.js';
 import { LAVA_Y, BLOCKOUT_LAVA, LAVA } from './lava.js';
 import { registerArch } from './arch.js';
+import { registerCoverDress } from './coverdress.js';
 
 const HIGH_MARK = LAVA.high, D_ = Math.PI / 180;
 
@@ -932,6 +933,7 @@ export function register(D, H) {
 
   // Register rich architectural and industrial structures
   registerArch(D, H);
+  registerCoverDress(D, H);
 }
 
 // Set dressing placements (Alpha's half; mirrored unless `mirror: false`)
@@ -941,19 +943,23 @@ export const PLACEMENTS = [
   { type: 'caldera_walls', pos: [0, 0, 0], mirror: false },
   { type: 'caldera_rails', pos: [0, 0, 0], mirror: false, list: GANTRY_RAILS, onlyIn: 'bazookarp' },
   { type: 'caldera_surge_gauge', pos: [0, 0, 0], mirror: false, notIn: 'boss' },
-  { type: 'caldera_pour_floor_dressing', pos: [0, 0, 0], mirror: false },
+  { type: 'caldera_pour_floor_dressing', pos: [0, 0, 0], mirror: false, notIn: 'boss' },
+  { type: 'caldera_pour_floor_dressing', pos: [0, 0, 0], mirror: false, onlyIn: 'boss', boss: true },   // (review 1, blocker 1: the noBoss blocks' dressing not drawn)
   { type: 'caldera_hall_roof', pos: [0, 0, 0] },
   { type: 'caldera_cupola_hood', pos: [-3.2, 0, -64.3] },
   { type: 'caldera_surge_office', pos: [(OFFICE.x0 + OFFICE.x1) / 2, 0, (OFFICE.z0 + OFFICE.z1) / 2] },
   { type: 'caldera_rim_head_dressing', pos: [0, 0, 0] },
   { type: 'caldera_yard_cover_dressing', pos: [0, 0, 0] },
-  { type: 'caldera_horizon_dressing', pos: [0, 0, 0], mirror: false },
-  { type: 'caldera_piece_skins', pos: [0, 0, 0] },
+  { type: 'caldera_piece_skins', pos: [0, 0, 0], notIn: 'boss' },
+  // (acceptance review 1, blocker 3) every bollard, ladle stand and cradle, drum, hood, grate stack, slag skip, mould stack,
+  // hornito, lamp stillage, sand bin and the gallery's feeder pillars, re-cast tag by tag (coverdress.js; it replaced the
+  // per-object hornito, bollard, ladle stand / car, mould stack, slag pot and lamp-rack placements)
+  { type: 'caldera_coverdress', pos: [0, 0, 0], mirror: false, notIn: 'boss' },
+  { type: 'caldera_coverdress', pos: [0, 0, 0], mirror: false, onlyIn: 'boss', boss: true },
+  { type: 'caldera_piece_skins', pos: [0, 0, 0], onlyIn: 'boss', boss: true },
 
   // Flank & Slump
   { type: 'caldera_winch_house', pos: [-23.116, 1.2, -19.743], rotY: 139.5 * D_ },
-  { type: 'caldera_hornito', pos: [-27.156, 0, -12.204], rotY: 155.8 * D_, h: 1.3, w: 1.4, d: 1.4 },
-  { type: 'caldera_hornito', pos: [-27.797, 0, -6.417], rotY: 167.0 * D_, h: 1.3, w: 1.4, d: 1.4 },
   { type: 'caldera_cairn', pos: [23.895, 2.4, -15.07], rotY: 78.0 * D_, h: 1.2 },
   { type: 'caldera_cairn', pos: [-32.989, 3.6, -0.864], rotY: 178.5 * D_, h: 1.2, d: 1.4 },
   { type: 'caldera_cairn', pos: [-29.2, 4.2, -35.6], h: 1.2 },
@@ -962,30 +968,19 @@ export const PLACEMENTS = [
   { type: 'caldera_outcrop', pos: [-35.4, 4.2, -37.0], w: 1.4, d: 1.6, h: 1.3 },
 
   // Moorings & Lakefront
-  { type: 'caldera_tide_board', pos: [-7.8, 1.2, -23.4], h: 2.2, w: 2.4, d: 0.6 },
-  { type: 'caldera_capstan', pos: [-14.4, 1.6, -29.8], h: 1.5, w: 1.4, d: 1.2 },
-  { type: 'caldera_chain_bollard', pos: [-17.2, 1.6, -28.6], h: 1.2 },
-  { type: 'caldera_chain_bollard', pos: [-19.433, 1.2, -16.703], rotY: 19.0 * D_, h: 1.1 },
-  { type: 'caldera_mooring_bollard', pos: [-13.6, 1.6, -23.4], h: 1.3, w: 1.0, d: 0.9 },
-  { type: 'caldera_mooring_bollard', pos: [-4.0, 1.2, -23.2], h: 1.1, w: 1.0, d: 1.0 },
-  { type: 'caldera_race_bollard', pos: [-26.591, 1.2, 0.696], rotY: -178.5 * D_, h: 1.1, w: 1.0, d: 1.2 },
-  { type: 'caldera_ladle_car', pos: [6.726, 1.2, -26.876], rotY: -14.05 * D_, h: 1.6, w: 1.3, d: 1.0 },
-  { type: 'caldera_stone_crate', pos: [-22.7, 1.6, -26.6], h: 1.2 },
+  { type: 'caldera_tide_board', pos: [-7.8, 1.2, -23.4], h: 2.2, w: 2.4, d: 0.6, notIn: 'boss' },
+  { type: 'caldera_capstan', pos: [-14.4, 1.6, -29.8], h: 1.5, w: 1.4, d: 1.2, notIn: 'boss' },
+  { type: 'caldera_stone_crate', pos: [-22.7, 1.6, -26.6], h: 1.2, notIn: 'boss' },
   { type: 'caldera_chain_bin', pos: [1.8, 1.2, -29.3], h: 1.1, w: 1.0, d: 0.8 },
 
   // Pour Floor & Island
-  { type: 'caldera_ingot_bars', pos: [2.9, 1.2, -9.3], h: 1.1, w: 1.2, d: 1.2 },
-  { type: 'caldera_ladle_stand', pos: [-11.6, 1.2, -0.8], h: 1.4, w: 1.4, d: 1.8 },
-  { type: 'caldera_ladle_stand', pos: [21.721, 2.4, -11.549], rotY: -152.0 * D_, h: 1.3, w: 1.4, d: 1.8 },
+  { type: 'caldera_ingot_bars', pos: [2.9, 1.2, -9.3], h: 1.1, w: 1.2, d: 1.2, notIn: 'boss' },
 
   // Casting Floor (LOW)
   { type: 'caldera_pig_bed', pos: [10.5, 0, -15.5] },
   { type: 'caldera_floor_drain', pos: [13.0, 0, -16.5] },
-  { type: 'caldera_mould_stack', pos: [12.0, 0, -18.4], h: 1.8, w: 1.4, d: 1.4 },
-  { type: 'caldera_ladle_stand', pos: [14.0, 0, -13.6], h: 2.0, w: 1.6, d: 1.6 },
 
   // Spillway
-  { type: 'caldera_slag_pot', pos: [14.934, 2.3, -25.818], rotY: 78.0 * D_, h: 1.1 },
   { type: 'caldera_gauge_post', pos: [25.071, 2.4, -26.373], rotY: 78.0 * D_, h: 1.2, w: 2.8, d: 2.6 },
 
   // Moulding Terrace
@@ -996,8 +991,6 @@ export const PLACEMENTS = [
   { type: 'caldera_flask_stack', pos: [-23.1, 3.6, -41.75], h: 1.6, w: 1.0, d: 1.1 },
 
   // Yard
-  { type: 'caldera_lamp_post_rack', pos: [-26.2, 3.6, -41.6], h: 2.2, w: 1.4, d: 1.8 },
-  { type: 'caldera_ladle_stand', pos: [-6.518, 3.6, -50.846], rotY: 72.39 * D_, h: 1.8, w: 1.8, d: 1.85 },
   { type: 'caldera_ingot_bars', pos: [-21.0, 3.6, -42.2], h: 1.2, w: 1.2, d: 1.4 },
   { type: 'caldera_ingot_bars', pos: [-14.6, 3.6, -48.7], h: 1.3, w: 1.6, d: 1.4 },
   { type: 'caldera_ingot_bars', pos: [-14.5, 4.9, -48.7], h: 0.6, w: 1.1, d: 0.9 },

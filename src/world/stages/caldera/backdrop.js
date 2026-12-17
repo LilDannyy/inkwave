@@ -21,6 +21,11 @@ export function buildBackdrop(kit, data = {}) {
   const out = { static: [], plain: [], terrain: [], instances: [], objects: [] };
 
   const C = (hex) => new THREE.Color(hex);
+  // the rim steps out to 96 m behind each hall's flank (−145…−115°, 35…65°). (acceptance review 1: as a hard step over one
+  // sector its strata ribs ran radially across the step and read as a slab with a pale hopper hung under it) eased in and
+  // out over 8° either side
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const BULGE = (a) => Math.max(sm(-153, -145, a) * (1 - sm(-115, -107, a)), sm(27, 35, a) * (1 - sm(65, 73, a)));
 
   // Colors (DESIGN §5.3):
   const K = {
@@ -81,9 +86,7 @@ export function buildBackdrop(kit, data = {}) {
     const getRimR = (aDeg, rad) => {
       const rx = 82.0, rz = 108.0;
       let r = 1.0 / Math.sqrt((Math.cos(rad) / rx) ** 2 + (Math.sin(rad) / rz) ** 2);
-      if ((aDeg > -145 && aDeg < -115) || (aDeg > 35 && aDeg < 65)) {
-        r = Math.max(r, 96.0);
-      }
+      r += BULGE(aDeg) * Math.max(0, 96.0 - r);
       return r + (rnd() - 0.5) * 3.0;
     };
 
@@ -200,10 +203,41 @@ export function buildBackdrop(kit, data = {}) {
 
       const screeR = 5.0 + rnd() * 4.5;
       const screeH = 4.0 + rnd() * 3.5;
-      const scG = new THREE.ConeGeometry(screeR, screeH, 7);
-      scG.translate(cx, -1.5 + screeH / 2, cz);
-      const scCol = rnd() > 0.5 ? K.scree : K.screeWarm;
-      addGeo(out.plain, scG, scCol);
+      const warm = rnd() > 0.5;
+      // (acceptance review 1: the scree were flat grey 7-sided pyramids standing free of the wall) a fan of talus seated
+      // against the wall's foot: its apex up the face, its toe spread round into the crater floor, the slope concave, the
+      // surface broken by noise, its colour graded (fresh pale rock high, dark weathered toe, scattered blocks)
+      const NA = 12, NR = 6, pos = [], cols = [], idx = [];
+      const inX = -Math.cos(rad), inZ = -Math.sin(rad), tX = -inZ, tZ = inX;   // inward (to the arena) and along the wall
+      const ax = r * Math.cos(rad) - inX * 1.5, az = r * Math.sin(rad) - inZ * 1.5, ay = -1.5 + screeH;
+      const base = warm ? K.screeWarm : K.scree, pale = K.basaltLt, dark = K.basaltBase;
+      for (let j = 0; j <= NR; j++) {
+        const t = j / NR;
+        for (let k = 0; k <= NA; k++) {
+          const ph = (k / NA - 0.5) * Math.PI * 0.95, rr = screeR * t;
+          const n = fbm(cx * 0.3 + k * 0.7, cz * 0.3 + j * 0.9, 2) - 0.5;
+          const x = ax + (inX * Math.cos(ph) + tX * Math.sin(ph)) * rr * (1 + 0.15 * n);
+          const z = az + (inZ * Math.cos(ph) + tZ * Math.sin(ph)) * rr * (1 + 0.15 * n);
+          const y = -1.5 + screeH * Math.pow(1 - t, 1.6) + n * 0.5 * t * (1 - t) * 4 - (Math.abs(ph) > 1.2 ? 0.4 : 0);
+          pos.push(x, y, z);
+          const blot = fbm(x * 0.9, z * 0.9, 2), c = base.clone().lerp(pale, Math.max(0, 0.45 - t) * 0.9).lerp(dark, Math.max(0, t - 0.6) * 0.8);
+          if (blot > 0.62) c.lerp(pale, 0.35); else if (blot < 0.36) c.lerp(dark, 0.35);
+          cols.push(c.r, c.g, c.b);
+        }
+      }
+      for (let j = 0; j < NR; j++) for (let k = 0; k < NA; k++) { const a0 = j * (NA + 1) + k, a1 = a0 + 1, b0 = a0 + NA + 1, b1 = b0 + 1; idx.push(a0, b0, a1, a1, b0, b1); }
+      const scG = new THREE.BufferGeometry();
+      scG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      scG.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      scG.setIndex(idx);
+      const flat = scG.toNonIndexed(); flat.computeVertexNormals();
+      out.plain.push(flat);
+      for (let b = 0; b < 3; b++) {   // a few fallen blocks at the toe
+        const ph = (rnd() - 0.5) * 2.2, rr = screeR * (0.75 + rnd() * 0.3), s = 0.5 + rnd() * 0.7;
+        const bg = new THREE.DodecahedronGeometry(s, 0); bg.scale(1, 0.7, 1);
+        bg.translate(ax + (inX * Math.cos(ph) + tX * Math.sin(ph)) * rr, -1.5 + s * 0.5, az + (inZ * Math.cos(ph) + tZ * Math.sin(ph)) * rr);
+        addGeo(out.plain, bg, rnd() > 0.5 ? K.basaltDk : K.screeWarm);
+      }
     }
   }
 
@@ -264,9 +298,7 @@ export function buildBackdrop(kit, data = {}) {
       if (inSpillA || inSpillB) return 36.0;
       const rx = 82.0, rz = 108.0;
       let rRim = 1.0 / Math.sqrt((Math.cos(rad) / rx) ** 2 + (Math.sin(rad) / rz) ** 2);
-      if ((aDeg > -145 && aDeg < -115) || (aDeg > 35 && aDeg < 65)) {
-        rRim = Math.max(rRim, 96.0);
-      }
+      rRim += BULGE(aDeg) * Math.max(0, 96.0 - rRim);
       return rRim + 6.0; // Starts right outside the rim wall
     };
 
@@ -296,9 +328,11 @@ export function buildBackdrop(kit, data = {}) {
         if (inTrough) return K.gold;
         return K.basaltDk;
       }
-      if (y > 8.0) return K.scoriaStrata;
-      if (y > 0.0) return K.basalt;
-      return K.basaltDk;
+      // (acceptance review 1: the slopes either side of the notches read as smooth maroon planes) strata by height, each
+      // bed's edge wandering, a tone that varies along it
+      const n = fbm(r * 0.045, aDeg * 0.09, 2), yy = y + (n - 0.5) * 3.0;
+      const c = (yy > 10.5 ? K.basaltLt : yy > 7.5 ? K.scoriaStrata : yy > 4.5 ? K.basalt : yy > 1.5 ? K.tuffStrata : yy > -3 ? K.basaltDk : K.basaltBase).clone();
+      return c.multiplyScalar(0.86 + 0.28 * fbm(r * 0.11 + 3.1, aDeg * 0.23, 2));
     };
 
     for (let ri = 0; ri < ringFactors.length; ri++) {
@@ -313,7 +347,8 @@ export function buildBackdrop(kit, data = {}) {
         } else {
           r = r0 + (rf / maxRf) * (520 - r0);
         }
-        const y = getHeight(r, aDeg, r0);
+        let y = getHeight(r, aDeg, r0);
+        if (rf >= 0 && rf <= 1.2) y += (fbm(r * 0.08 + 7.3, aDeg * 0.15, 2) - 0.5) * 3.2;   // (review 1) broken rock, not planes
         const x = r * Math.cos(rad);
         const z = r * Math.sin(rad);
         pos.push(x, y, z);
@@ -496,17 +531,8 @@ export function buildBackdrop(kit, data = {}) {
     seaG.translate(-260, -48, 220);
     addGeo(out.plain, seaG, K.sea);
 
-    // Ocean entry steam plume
-    for (let sp = 0; sp < 6; sp++) {
-      const u = sp / 6;
-      const sx = -160 - u * 22.0 + (rnd() - 0.5) * 10.0;
-      const sy = -45.0 + u * 48.0;
-      const sz = 140 + u * 18.0 + (rnd() - 0.5) * 10.0;
-      const size = 10.0 + u * 20.0;
-      const stmG = new THREE.DodecahedronGeometry(size, 1);
-      stmG.translate(sx, sy, sz);
-      addGeo(out.plain, stmG, K.steam);
-    }
+    // (acceptance review 1: the ocean entry's steam — six flat white balls far below — showed through the NW notch as a
+    // pale "hopper" hung under the gorge's edge in the day card; it is gone)
 
     // Ferry pier and ferry
     const pierG = new THREE.BoxGeometry(12, 4, 60);
@@ -532,31 +558,66 @@ export function buildBackdrop(kit, data = {}) {
   }
 
   // =========================================================================================================
-  // 5. INDUSTRIAL RIM STRUCTURES (Behind North & South Casting Halls)
-  // Seated water towers and radio transmission masts on rim foundations
+  // 5. THE WORKS ON THE RIM (behind the North and South Casting Halls)
+  // (acceptance review 1, blockers 2 and the backdrop major) the sawtooth sheds, smelting stacks and the water tank that hung
+  // 4.5–5.2 m up over the Spillway arm and the Slump (arch.js) are seated here, on the rim crest behind each hall, on a brick
+  // undercroft that runs down into the crater wall (its foot far under the crest, so no floor of the arena sees under it):
+  // brick bodies with windows and a sawtooth roof, brick stacks with iron bands, the tank on a trestle over a brick pad, the
+  // radio mast. (The plain grey box that stood there — a foundation slab with a tank and a mast — is gone.)
   // =========================================================================================================
   {
+    const BRK = C('#8b4a34'), BRKD = C('#5e3022'), STONE = C('#8c867c'), ROOF = C('#3d5a50'), ROOFD = C('#2a3e37');
+    const WIN = C('#2a2622'), LIT = C('#ffcf8a'), IRONC = C(K.iron), TANK = C('#6a5038');
+    const put = (g, x, y, z, ry, col, glow = 0) => { const q = prep(g, '#' + col.getHexString(), glow); q.rotateY(ry); q.translate(x, y, z); out.static.push(q); };
     for (const sz of [-1, 1]) {
-      const townZ = sz * 106.0;
-      const crestY = 15.0; // Rim crest elevation
-      // Solid masonry foundation embedded directly into rim rock (top at crestY + 1.5, base down to crestY - 4.5)
-      const fndG = new THREE.BoxGeometry(20, 6.0, 10);
-      fndG.translate(0, crestY - 1.5, townZ);
-      addGeo(out.static, fndG, K.basaltDk);
-
-      // Water tower seated firmly on foundation
-      const wtG = new THREE.CylinderGeometry(3.6, 3.6, 5.5, 12);
-      wtG.translate(6.5 * -sz, crestY + 5.5, townZ);
-      addGeo(out.static, wtG, C('#4a6058'));
-      const wtLegs = new THREE.CylinderGeometry(0.4, 0.4, 3.0, 6);
-      wtLegs.translate(6.5 * -sz, crestY + 2.0, townZ);
-      addGeo(out.static, wtLegs, C(K.iron));
-
-      // Radio transmission mast seated firmly on foundation
-      const mastH = 22.0;
-      const mastG = new THREE.CylinderGeometry(0.25, 0.9, mastH, 4);
-      mastG.translate(-6.5 * -sz, crestY + 1.5 + mastH / 2, townZ);
-      addGeo(out.static, mastG, C(K.iron));
+      const zc = sz * 113.0, crest = 10.0;   // (the rim's crest at ±90°: 12.5 + 2.5·cos 180° = 10 ± 0.5)
+      const ry = sz > 0 ? Math.PI : 0;       // the works face the arena
+      const fz = (dz) => zc - sz * dz;       // dz > 0: toward the arena
+      // the undercroft: a brick retaining wall with a stone coping, from deep in the rim up to the works' floor (crest + 1.2)
+      put(new THREE.BoxGeometry(56, 22, 14), 0, crest + 1.2 - 11, zc, ry, BRKD);
+      put(new THREE.BoxGeometry(56.6, 0.6, 14.6), 0, crest + 1.2, zc, ry, STONE);
+      for (let i = -6; i <= 6; i++) put(new THREE.BoxGeometry(1.0, 9, 0.8), i * 4.5, crest + 1.2 - 4.8, fz(7.2), ry, BRK);   // buttresses
+      // three sawtooth sheds
+      for (const [x, w, hh] of [[-18, 13, 6.5], [-2, 14, 7.5], [14, 12, 6.0]]) {
+        const y0 = crest + 1.5, d = 10;
+        put(new THREE.BoxGeometry(w, hh, d), x, y0 + hh / 2, zc, ry, BRK);
+        put(new THREE.BoxGeometry(w + 0.4, 0.5, d + 0.4), x, y0 + 0.25, zc, ry, STONE);          // plinth course
+        put(new THREE.BoxGeometry(w + 0.5, 0.35, d + 0.5), x, y0 + hh - 0.1, zc, ry, STONE);     // cornice
+        for (let k = -2; k <= 2; k++) put(new THREE.BoxGeometry(0.5, hh - 0.6, 0.3), x + k * w / 5, y0 + hh / 2, fz(d / 2 + 0.1), ry, BRKD);   // pilasters
+        for (let k = -2; k < 2; k++) for (const wy of [hh * 0.35, hh * 0.7]) {
+          const lit = (k + Math.round(wy)) % 3 === 0;
+          put(new THREE.BoxGeometry(w / 5 - 1.2, 1.3, 0.2), x + (k + 0.5) * w / 5, y0 + wy, fz(d / 2 + 0.05), ry, lit ? LIT : WIN, lit ? 0.6 : 0);
+          put(new THREE.BoxGeometry(w / 5 - 0.9, 0.18, 0.4), x + (k + 0.5) * w / 5, y0 + wy - 0.75, fz(d / 2 + 0.1), ry, STONE);   // sills
+        }
+        // the sawtooth roof: teeth running across the shed, each a steep glazed face and a long pitched slope
+        const nT = 4, tw = d / nT;
+        for (let t = 0; t < nT; t++) {
+          const zt = zc + sz * (-d / 2 + (t + 0.5) * tw);
+          const tooth = new THREE.CylinderGeometry(0.01, tw * 0.75, w, 3, 1);   // a triangular prism along x
+          tooth.rotateZ(Math.PI / 2); tooth.rotateX(Math.PI / 6);
+          put(tooth, x, y0 + hh + 0.75, zt, ry, t & 1 ? ROOF : ROOFD);
+        }
+      }
+      // the stacks: brick, iron bands, a cap
+      for (const x of [-10, 6, 21]) {
+        put(new THREE.CylinderGeometry(0.9, 1.25, 17, 12), x, crest + 1.5 + 8.5, fz(-2), ry, BRK);
+        for (const yy of [5, 9, 13, 16.3]) put(new THREE.CylinderGeometry(1.25 - yy * 0.02 + 0.06, 1.25 - yy * 0.02 + 0.06, 0.35, 12), x, crest + 1.5 + yy, fz(-2), ry, IRONC);
+        put(new THREE.CylinderGeometry(1.15, 0.95, 0.8, 12), x, crest + 1.5 + 17.2, fz(-2), ry, IRONC);
+      }
+      // the water tank on its trestle, on a brick pad
+      { const x = -25, y0 = crest + 1.5;
+        put(new THREE.BoxGeometry(5.2, 1.2, 5.2), x, y0 + 0.6, zc, ry, BRK);
+        for (const lx of [-1.8, 1.8]) for (const lz of [-1.8, 1.8]) put(new THREE.CylinderGeometry(0.16, 0.2, 5.5, 6), x + lx, y0 + 1.2 + 2.75, zc + lz, ry, IRONC);
+        for (const lz of [-1.8, 1.8]) { const br = new THREE.BoxGeometry(5.0, 0.14, 0.14); br.rotateZ(0.8); put(br, x, y0 + 3.9, zc + lz, ry, IRONC); }
+        put(new THREE.CylinderGeometry(2.6, 2.6, 0.3, 16), x, y0 + 6.85, zc, ry, IRONC);
+        put(new THREE.CylinderGeometry(2.3, 2.3, 4.0, 16), x, y0 + 9.0, zc, ry, TANK);
+        for (const yy of [7.6, 8.8, 10.0]) put(new THREE.CylinderGeometry(2.36, 2.36, 0.16, 16), x, y0 + yy, zc, ry, IRONC);
+        put(new THREE.ConeGeometry(2.6, 1.6, 16), x, y0 + 11.8, zc, ry, ROOF); }
+      // the radio mast: a tapering lattice of four legs
+      { const x = 26, y0 = crest + 1.5, H = 22;
+        for (const [lx, lz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const leg = new THREE.CylinderGeometry(0.08, 0.14, H, 5); leg.translate(0, H / 2, 0); leg.rotateZ(-lx * 0.035); leg.rotateX(lz * 0.035); put(leg, x + lx * 0.9, y0, zc + lz * 0.9, 0, IRONC); }
+        for (let yy = 2; yy < H; yy += 2.5) { const sc = 1 - yy / H * 0.7; put(new THREE.BoxGeometry(1.9 * sc, 0.1, 1.9 * sc), x, y0 + yy, zc, 0, IRONC); }
+        put(new THREE.SphereGeometry(0.3, 8, 6), x, y0 + H + 0.2, zc, 0, C('#ff4030'), 0.8); }
     }
   }
 

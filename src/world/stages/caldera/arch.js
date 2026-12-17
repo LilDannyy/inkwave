@@ -514,7 +514,7 @@ export function registerArch(D, H) {
   // =========================================================================================================
   D.caldera_pour_floor_dressing = {
     desc: 'Heavy cast-iron plinth skirting, pier boots, ingot cooling racks, and tongs racks for Pour Floor',
-    build(B) {
+    build(B, o = {}) {
       // 1. Plinth skirting panels along the 4 vertical faces of [-5, 5] x [1.2, 1.8] x [-5, 5] (within 6 cm of face)
       // North & South faces (z = ±5.02 m, span x: -5 to +5 m, y: 1.2 to 1.8 m)
       for (const sz of [-1, 1]) {
@@ -566,6 +566,9 @@ export function registerArch(D, H) {
         }
       }
 
+      // (acceptance review 1, blocker 1) Boss Battle builds none of the island's blocks below (layout.js noBoss): their
+      // dressing would stand with no collider where the boss walks — PLACEMENTS gives Boss Battle its own copy with o.boss
+      if (o.boss) return;
       // 5. Island Cover Blocks Dressing (Skin within 8.5 cm)
       // Ingot Stack at [2.9, 1.2, -9.3] (1.2 x 1.1 x 1.2, paint: false stacked bars)
       B.push(2.9, 1.2, -9.3);
@@ -590,19 +593,7 @@ export function registerArch(D, H) {
       psph(B, NS('metal'), K.brass, 0.03, 0, 1.45, 0.3);
       B.pop();
 
-      // Ladle Stand at [11.6, 1.2, 0.8] (1.4 x 1.8 x 1.4, within 4 cm of faces, h <= 1.4 m)
-      B.push(11.6, 1.2, 0.8);
-      // Steel cradle frame
-      for (const sx of [-0.68, 0.68]) {
-        strut(B, 'metal', K.greenDk, [sx, 0, -0.80], [sx, 1.32, 0], 0.06);
-        strut(B, 'metal', K.greenDk, [sx, 0, 0.80], [sx, 1.32, 0], 0.06);
-        pcyl(B, NS('metal'), K.ironDk, 0.08, 0.04, sx, 1.32, 0, { rz: HP });
-      }
-      // Tilted pouring ladle body with slag crust
-      pcyl(B, 'metal', K.ironRust, 0.48, 0.9, 0, 0.78, 0, { rx: HP + 0.25, seg: 14 });
-      ptor(B, NS('metal'), K.ironDk, 0.50, 0.025, 0, 1.25, 0.1, { rx: HP + 0.25 });
-      pbox(B, 'glow', K.lavaGlow, 0.35, 0.02, 0.40, 0, 1.23, 0.1, { rx: 0.25, glow: 1.8 });
-      B.pop();
+      // (the ladle stand at [11.6, 1.2, 0.8]: coverdress.js)
 
       // Gauge Machine House at [-10.5, 2.4, 4.6] (3.0 x 2.2 x 4.0, within 4 cm of face)
       B.push(-10.5, 2.4, 4.6);
@@ -741,32 +732,7 @@ export function registerArch(D, H) {
         B.pop();
       }
 
-      // 3. Center Lane Gate Apron: Drain Grates (y = 3.6)
-      // Corner angle brackets and top grate leaving wall faces open for ink
-      B.push(-20.6, 3.6, -49.4);
-      for (const sx of [-0.81, 0.81]) for (const sz of [-0.61, 0.61]) {
-        pbox(B, 'metal', K.ironLt, 0.08, 1.24, 0.08, sx, 0.64, sz);
-      }
-      // Top iron drainage grates (stopping 4 cm below top)
-      for (let x = -0.65; x <= 0.65; x += 0.22) {
-        pbox(B, NS('metal'), K.iron, 0.06, 0.06, 1.16, x, 1.25, 0);
-      }
-      B.pop();
-
-      // 4. Drum Stack at [-36.0, 3.6, -59.8] (r = 0.85, h = 1.3)
-      // Steel retaining bands and brass bung, leaving drum walls open for ink
-      B.push(-36.0, 3.6, -59.8);
-      ptor(B, NS('metal'), K.ironDk, 0.80, 0.02, 0, 0.35, 0, { rx: HP });
-      ptor(B, NS('metal'), K.ironDk, 0.80, 0.02, 0, 0.95, 0, { rx: HP });
-      pcyl(B, NS('metal'), K.brass, 0.05, 0.03, 0.25, 1.26, 0);
-      B.pop();
-
-      // 5. Cable Drum at [-7.6, 3.6, -48.6] (r = 0.8, h = 1.3)
-      // Top lifting shackle and plate, leaving drum wall 100% open for ink
-      B.push(-7.6, 3.6, -48.6);
-      pbox(B, 'metal', K.ironDk, 0.35, 0.04, 0.35, 0, 1.24, 0);
-      ptor(B, NS('metal'), K.ironRust, 0.14, 0.03, 0, 1.26, 0, { rx: HP });
-      B.pop();
+      // (acceptance review 1, blocker 3: the drain grates, the drum stack and the cable drum are coverdress.js's now)
     },
   };
 
@@ -775,63 +741,11 @@ export function registerArch(D, H) {
   // 12. HORIZON ROOFS, CHIMNEYS & UPPER STOREYS (SE & NW Walls)
   // Sawtooth factory roofs, water tanks, smelting exhaust chimneys, vents, and roof forms
   // =========================================================================================================
-  D.caldera_horizon_dressing = {
-    desc: 'Upper storey industrial roofs, water tanks, smelting chimneys, and skyline forms',
-    build(B) {
-      // 1. South-East Skyline (behind Spillway Horn & Moulding Terrace, above outer walls)
-      // Sawtooth factory clerestories and smelting stacks
-      for (let i = 0; i < 4; i++) {
-        const sx = 14.0 + i * 5.5, sz = -32.0 - i * 4.5, sy = 5.2;
-        B.push(sx, sy, sz, -40 * D_);
-        // Sawtooth roof ridge
-        pbox(B, 'paint', K.brickDk, 5.0, 2.4, 3.5, 0, 1.2, 0);
-        pbox(B, 'paint', K.verdDk, 5.2, 0.15, 3.8, 0, 2.4, 0);
-        // Clerestory north-facing glass with warm lit furnace glow
-        pbox(B, 'glow', K.glassLit, 4.6, 1.6, 0.1, 0, 1.4, 1.76, { glow: 1.2 });
-        // Heavy Brick Smelting Chimney Stack
-        pcyl(B, 'paint', K.brick, 0.65, 8.5, 2.2, 5.5, 0, { seg: 10 });
-        ptor(B, NS('metal'), K.ironDk, 0.72, 0.08, 2.2, 9.4, 0, { rx: HP });
-        pcyl(B, NS('metal'), K.iron, 0.95, 0.4, 2.2, 9.7, 0, { seg: 10 }); // Cap
-        B.pop();
-      }
-
-      // 2. Industrial Cylindrical Water Tank on 4-Post Steel Trestle
-      {
-        const tx = 28.0, tz = -38.0, ty = 4.8;
-        B.push(tx, ty, tz);
-        // 4 Steel Trestle legs
-        for (const lx of [-1.5, 1.5]) for (const lz of [-1.5, 1.5]) {
-          strut(B, 'metal', K.greenDk, [lx, 0, lz], [lx * 0.75, 4.5, lz * 0.75], 0.14);
-        }
-        // X-bracing on trestle
-        strut(B, NS('metal'), K.green, [-1.5, 0.5, -1.5], [1.12, 4.0, -1.12], 0.06);
-        strut(B, NS('metal'), K.green, [1.5, 0.5, -1.5], [-1.12, 4.0, -1.12], 0.06);
-        // Mezzanine ring platform
-        pcyl(B, 'metal', K.iron, 2.0, 0.15, 0, 4.55, 0, { seg: 16 });
-        // Cedar/Steel Stave Water Tank
-        pcyl(B, 'wood', K.woodDk, 1.7, 3.2, 0, 6.2, 0, { seg: 18 });
-        // Steel retention hoops
-        for (let hy = 4.8; hy <= 7.6; hy += 0.7) {
-          ptor(B, NS('metal'), K.ironDk, 1.74, 0.04, 0, hy, 0, { rx: HP });
-        }
-        // Conical roof cap
-        B.lathe('paint', K.verd, [[0, 1.2], [0.08, 1.2], [1.85, 0], [0, 0]], 0, 7.8, 0, { seg: 16 });
-        B.pop();
-      }
-
-      // 3. North-West Skyline (behind Slump & Horn, above outer walls)
-      for (let i = 0; i < 3; i++) {
-        const nx = -28.0 - i * 4.5, nz = -16.0 + i * 5.5, ny = 4.5;
-        B.push(nx, ny, nz, 130 * D_);
-        pbox(B, 'paint', K.brickDk, 4.5, 2.2, 3.2, 0, 1.1, 0);
-        pbox(B, 'paint', K.verdDk, 4.7, 0.15, 3.5, 0, 2.2, 0);
-        // Smelting stack
-        pcyl(B, 'metal', K.iron, 0.5, 6.5, 1.8, 4.2, 0, { seg: 8 });
-        pcyl(B, NS('metal'), K.ironDk, 0.75, 0.35, 1.8, 7.4, 0, { seg: 8 });
-        B.pop();
-      }
-    },
-  };
+  // (acceptance review 1, blocker 2) the horizon sheds, smelting stacks and the water tank hung 4.5–5.2 m up over the
+  // Spillway arm, its bridge and the Slump's cliff with nothing under them; nothing there can carry them (it is the lava's
+  // and the players' space), so they moved onto the rim crest behind the halls, seated on a brick undercroft
+  // (backdrop.js §5). The type stays registered, empty, for old placement lists.
+  D.caldera_horizon_dressing = { desc: 'moved to backdrop.js §5 (the works on the rim)', build() {} };
 
   // =========================================================================================================
   // 9. FOUNDRY PIECE SKINS & WALL-MOUNTED BULKHEAD LAMPS
@@ -839,10 +753,12 @@ export function registerArch(D, H) {
   // =========================================================================================================
   D.caldera_piece_skins = {
     desc: 'Authentic foundry architectural piece skins and wall-mounted bulkhead lamps wrapping layout blocks within 2 cm',
-    build(B) {
+    build(B, o = {}) {
+      // (acceptance review 1, blocker 1) o.boss: Boss Battle's copy — no dressing for a block layout.js does not build there
+      const built = (b) => !(o.boss && [].concat(b.notIn || []).includes('boss'));
       // 1. Wall-mounted and pier-mounted foundry bulkhead lamps (softened glows to prevent blowout)
       // Pour Floor 4 piers (outer faces at y = 4.5)
-      for (const [px, pz] of [[4.2, 1.75], [-4.2, 1.75], [-4.2, -1.75], [4.2, -1.75]]) {
+      for (const [px, pz] of o.boss ? [] : [[4.2, 1.75], [-4.2, 1.75], [-4.2, -1.75], [4.2, -1.75]]) {
         const nx = Math.sign(px);
         B.push(px + nx * 0.58, 4.5, pz);
         pbox(B, 'metal', K.ironDk, 0.12, 0.22, 0.12, 0, 0, 0);
@@ -908,6 +824,7 @@ export function registerArch(D, H) {
           d = b.max[2] - b.min[2];
           ry = 0;
         } else continue;
+        if (!built(b)) continue;
 
         if (cz > 0.3) continue; // Alpha half only
         if (Math.abs(cx) < 4.8 && Math.abs(cz) < 2.5) continue; // Pour Floor center clear below 7m
@@ -917,7 +834,7 @@ export function registerArch(D, H) {
 
         // ONLY dress standalone objects! Skip walls, parapets, terrain, floors, ledges!
         const isObject = [
-          'valve-chest', 'vent-hood', 'weighbridge',
+          'valve-chest', 'weighbridge',
           'gauge-machine-house', 'lamp-plinth', 'pattern-bay'
         ].some(t => tag.includes(t));
 
