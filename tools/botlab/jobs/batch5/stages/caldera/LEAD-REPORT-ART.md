@@ -1,180 +1,141 @@
-# Highmark Foundry, acceptance polish: builder report (Opus, 2026-12-17, two sessions)
+# Highmark Foundry, acceptance review 1 answered: builder report (Opus, 2026-12-18, one session)
 
-Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Session 1 started at
-c760675f and stopped at code 4f1cd971 (report 14daf8e4). Session 2 (after the machine restart) continued from there.
-**Code head of the phase: 098e32dc.** Scratch commits (pictures, this report) on top. Everything ran on this machine under the
-SLOTS=3 lock, one Electron of mine at a time (another stage's builder shared the lock; its load kept the 1-minute average at
-6–10 most of the session). Pictures: session 1 `out/accept-polish/`, session 2 `out/accept-polish2/` (JPEG < 300 KB).
-Nothing below is claimed without a picture or a result line; the scratch logs are in
-`/private/tmp/claude-501/s/495123352376/scratchpad/caldera-builder2/` (session 2) and `.../caldera-builder/` (session 1).
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started at the review's
+commit 6114b3d8 (code = 80df3a5f). **Code head: 6fe0abef.** Everything ran on this machine under the SLOTS=3 lock, one Electron
+of mine at a time. Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-builder3/` (logs `t-*.log`, the queue
+`q2.out`, sweeps `sweep-<set>/`). Pictures: `out/accept1-fix/` (JPEG < 300 KB). The previous builder's report is in git history
+(80df3a5f); nothing below rests on it. **Verdict I would give myself: not done** — three majors and part of a blocker are open
+(see "Unfinished").
 
-## Commits of the phase
-- Session 1: 9ea64c75, a7a4e4a5, 4f1cd971 (code); 4938a048 (cards); scratch 1586392a + e10deff9 (the committed sweep cameras
-  `review-tools/views-<set>.json`), 33a543b2 (sweep pictures), 14daf8e4 (report). 651e602c "(scratch) JOB-37 baseline" is the
-  lead's, not mine.
-- Session 2: 7283b16c (lava-match's stuck rule, lava.js F10), 7833e5b1 + 5c30c77b (perimeter brick, panes, strata ribs, dusk
-  hemisphere), 2d56c7d5 (committed ink cameras + ink-shoot.sh), bec90556 (cards), 098e32dc (the brick body clear of the
-  wall ends: probe-cover2 back to wallFight 0); scratch 3b8a4422, 43fd98e2 (pictures), this report.
+## Commits
+- 80a80021 boss dressing, horizon moved onto the rim, coverdress.js, backdrop (scree fans, rim step eased, apron strata).
+- 900b07da dusk glare / glows, office z-fights + decal 11, Organ L shader, seam chroma, caldera-art per mode.
+- 6fe0abef coverdress inside the 8.5 cm envelope and off abutting faces.
+- (scratch) this report and `out/accept1-fix/`.
 
-## Hard limits at 098e32dc
-- `node build/check-maps.mjs caldera caldera.bazookarp caldera.boss`: `caldera 1805 pieces ok`, `caldera.bazookarp 1867 pieces
-  ok`, `caldera.boss 1674 pieces ok`.
-- Play data: the hash of `layoutFor(LAYOUT, mode)` (every block incl. paint flags, zones, tower, bazookarp, boss, lava, decor,
-  pads; pattern / colour left out) is identical at c760675f, 4f1cd971 and the head: turf / zones / tower `8890827c628b`,
-  bazookarp `deb42849fe12`, boss `ec7f1e539c02`. Against 8082e99a only pattern, colour, mural, the ten paint:false blocks of
-  the nine granted tags and the decor lamps differ (session 1). Session 2 changed no block, no paint flag, no collider: only
-  props.js (drawn dressing, no colliders: caldera-art "colliders 0"), backdrop.js, the sunset theme in layout.js, two tests.
-- stage-audit at the head's art (5c30c77b; 098e32dc only moved drawn dressing): turf 3/3, zones 3/3, tower 4/4, bazookarp 3/3,
-  boss 1/1, each "lightmap applied (baked for this build, not stale)"; `spawn → mid {"secs":[5.95,6.27]}` (blockout 5.95 /
-  6.27); `tower: 100 s to the goal {"toGoal":[100,100]}`. No level face changed in either session, so no re-bake (the AO bake
-  ray-traces colliders only; layoutHash 173e599d unchanged).
-- `tools/botlab/tests/caldera-art.js` **8/8** at 098e32dc: colliders 0, verticesBelow7m 0, ghosts 0, lavaGhosts 0, decor lamps
-  4, floorFight 0, wallFight 0.
-- `review-tools/probe-props2.js` **3/3** at 098e32dc, totals `{"ghost":0,"onTop":0,"rider":0,"lava":0,"body":0}`.
-- `review-tools/probe-cover2.js` at 098e32dc: **floorFight 0, wallFight 0**, floorCov 7.6, wallCov 136.8 (its tag lines FAIL by
-  design: they list coverage). (At 5c30c77b it read wallFight 1.2 — the new brick body's ends crossed rim-ridge and coping
-  faces; fixed in 098e32dc, see item 2.)
+## Hard limits at 6fe0abef (all from `q2.out`)
+- `check-maps`: caldera 1805 ok, caldera.bazookarp 1867 ok, caldera.boss 1674 ok. No block, collider or paint flag changed
+  (layout.js: only TAG_LOOK pattern / colour for drum-stack, cable-drum, slump-hornito, slag-pot, and the sunset theme;
+  murals.js: decal 11's place).
+- stage-audit: turf 3/3, zones 3/3, tower 4/4, bazookarp 3/3, boss 1/1, every one "lightmap applied (baked for this build, not
+  stale)"; spawn → mid [5.95, 6.27]; tower 100 s to the goal. No level face changed, so no re-bake.
+- climb-audit 1/1, cover-map 1/1, spawn-mid 1/1, tower-check `{"len":[100,100],"holes":0,"issues":0,...}`.
+- probe-props2 (review-tools) **3/3 in all five modes, totals `{"ghost":0,"onTop":0,"rider":0,"lava":0,"body":0}`**.
+- probe-cover2: **floorFight 0, wallFight 0**, floorCov 7.8, wallCov 133.1 (was 7.6 / 136.8).
+- caldera-art.js **8/8 in all five modes** (MODE=turf, zones, tower, bazookarp, boss).
+- stage-mods (MAP=testbox) 36/36, world-build (MAP=halyard) 5/5, lava-karp 10/10.
+- lava.js **60/60, 60/60, 60/60** (each started at a 1-min load under 6: 2.6, 5.2, 4.7).
+- **lava-bots 5/7** (one run): the edges scenario had 1 escape death in 120 bot-trials (Riptide, twins, at 65.6 s, at
+  [-16.38, 0.94, 3.05], "fight" → "escape"), so the 0-escape-death gate failed. Not re-run, not traced. coverdress adds no
+  collider and no nav change (probe-props2 body 0, caldera-art colliders 0), but this is open until a clean re-run.
+- **lava-audit was NOT run at this head** (queued after the ink shoot; the session ended first). Its last result is the
+  review's at 80df3a5f; no block, collider, nav or lava data changed since.
+- Sweeps: all four sets × 509 views at 6fe0abef from the committed `review-tools/views-<set>.json`, CONSOLE 0 in each.
 
-## The polish list, item by item (both sessions)
+## The review's issues
 
-### 1. Every eye-level object passes the stranger's test — DONE
-- Session 1: the sweep's cluster sheets showed one cause behind almost every unnamed box — every cover object, small building
-  and the hall wore the stage's columnar-basalt surface. `layout.js` ends with `TAG_LOOK` (surface pattern / colour only):
-  riveted iron plate for cast and machine pieces (the four ladle stands: green iron cradles), coursed stone for plinths,
-  cairns, outcrops, parapets, timber for planters, beds, bins, flasks, pattern crates, weatherboard / corrugated iron for the
-  office, pattern bay, winch and machine houses; about 35 types re-surfaced after going through all 152 cluster sheets. The
-  cairn's plug and pin, the capstan's bars and drum lid and the planter rosettes sat on walkable tops: removed / stowed.
-- Proof: session 1 `out/accept-polish/before-after-day-low-0..2.jpg`, `sweep-<set>-00..07.jpg`; session 2
-  `out/accept-polish2/sweep-<set>-00..07.jpg` (all four sets at 5c30c77b, first view of every cluster, from the committed
-  cameras, CONSOLE 0 lines in each set).
-- Residuals looked at and left: the organ stumps and spatter cones stay rock; the gauge deck is a concrete slab (reads as one);
-  the stilling drum reads as a low iron hatch.
+### Blocker 1 — Boss Battle draws dressing with no collider: FIXED
+- props.js: every placement on a `noBoss` block is `notIn: 'boss'` (tide board, capstan, chain bollard on the Moorings, both
+  mooring bollards, stone crate, ingot bars on the island, the island's ladle stand, slag pot; the ladle car went with the
+  re-cast below). `caldera_piece_skins` and `caldera_pour_floor_dressing` get a Boss Battle copy (`onlyIn: 'boss', boss: true`)
+  that skips noBoss blocks and the gauge piers' lamps; the new `caldera_coverdress` does the same.
+- caldera-art.js's ghost / lava checks now use the placements of the mode the level was built in.
+- Proof: probe-props2 MODE=boss 3/3, totals all 0 (was 2/14, 36,794 ghosts); same in turf / zones / tower / bazookarp;
+  caldera-art 8/8 in all five modes. I did not re-shoot the reviewer's four boss pictures (its cameras are in its scratch only).
 
-### 2. Buildings and walls — DONE
-- Session 1: Casting Hall brick courses in relief, stone string course, lit framed clerestories (arch.js); pattern bay and
-  machine house plinth, pilasters, cornice, framed door; office and winch house weatherboard.
-- Session 2, the perimeter (`props.js caldera_walls`): the walls' colliders are hidden (paint:false) and only plinth,
-  pilasters, belt girder, panes and coping were drawn, so the perimeter read as a screen of lit panes with the crater showing
-  through, and the panes were cream / near-white at dusk. Now a brick body (5 cm inside the collider's faces, 15 cm short of
-  each wall's ends) with mortar courses every 0.3 m clear of the window band, and the panes a dim, low-chroma amber
-  (`#a87448` × 0.7, was `#ffb469` × 1.1) behind a 4 × 3 glazing grid.
-  - The first body (4 cm short of the ends) crossed 1.2 m² of paintable rim-ridge and coping faces (probe-cover2 at
-    5c30c77b: wallFight 1.2); an offline copy of the probe's test over the layout's blocks found the end clearance that
-    crosses none (15 cm); probe-cover2 at 098e32dc: wallFight 0, wallCov unchanged.
-- Proof: `out/accept-polish2/ba-day-low-caldera-wall-0.jpg`, `ba-day-low-caldera-wall-1.jpg`, `ba-dusk-high-caldera-wall-0.jpg`,
-  `ba-dusk-low-caldera-wall-2.jpg`, `ba-day-low-rim-ridge-2.jpg`, `ba-dusk-high-rim-ridge-0.jpg` — the sweep tool's own
-  BEFORE (4f1cd971 / a7a4e4a5) / AFTER (5c30c77b) sheets from the committed cameras.
+### Blocker 2 — floating horizon sheds, stacks, tank: FIXED
+- A probe of what lies under them (`hz-probe.js`): SE shed 0 stood over the Spillway Bridge's deck, sheds 1–3 and the tank over
+  the Spillway arm's lava (no ground), the NW sheds over the Slump's cliff walls. Nothing there may carry them, so
+  `caldera_horizon_dressing` is now empty and the works stand on the rim crest behind each hall (backdrop.js §5): a brick
+  undercroft 22 m deep with buttresses and a stone coping, three brick sawtooth sheds (plinth, cornice, pilasters, windows,
+  sills, toothed roofs), three banded brick stacks, the tank on a trestle over a brick pad, the radio mast as a lattice. It
+  replaces the plain grey foundation box the review saw past the rim.
+- Proof: sweep day-low / dusk-high `terrace-parapet.1.0` and `lower-surge-steps.0.3` show no sheds and no sky under anything
+  (`out/accept1-fix/f1-office-sheds-pourfloor.jpg`); my backdrop cameras incl. the review's island view SE (`bk-mid-SE`) and the
+  card camera (`f1-backdrop-cams-day.jpg`).
 
-### 3. The Organ Pipes — DONE
-- Session 1: a rock shader on the rider columns (lavaFx.js, tagged `[b5-caldera]`, moves with them, no geometry): tone per
-  facet, grain, vesicles, irregular cross-joints, chipped arrises; caps and bands keep their colours.
-- Session 2: the LOW / HIGH proof from the sweep's own shots: `out/accept-polish2/organ-low-day-organA-0.jpg` /
-  `organ-high-day-organA-0.jpg`, `organ-low-day-organB-0.jpg` / `organ-high-day-organB-0.jpg`, `organ-low-dusk-organL-0.jpg` /
-  `organ-high-dusk-organL-0.jpg`: banded, jointed rock; the stepped hex plinths at LOW and the stacked step plates with their
-  yellow hand-holds at HIGH read as a climb from the island. Nothing changed in session 2.
+### Blocker 3 — eye-level boxes: PARTLY (better, not passed)
+- New `src/world/stages/caldera/coverdress.js` (`caldera_coverdress`) dresses EVERY block of each tag, both halves, in the
+  block's frame: gallery-lamp (feeder pillar: plinth, cap lip, beaded arrises, door with hinges / hasp / padlock / "NO 4",
+  louvres, a lamp column to a lantern 2.35 m over the gallery), ladle-stand + ladle-cradle (flanged riveted angles, bands,
+  trunnion saddles with brass pins, spout guard, chain, SWL plate), cable-drum (timber reel: flanges, cable turns, stencil),
+  drum-stack (oil drums: chimes, hoops, bungs, stencils), slag-pot (rim with slag runs, stiffeners, trunnions, lugs), vent-hood
+  (louvres, angles, flanged duct stub, plate), drain-grates (frame flanges, grille, stub), chain / mooring / race bollards
+  (rounded arrises, skirt, flared cap, rope or chain, cast "HMF 1931"), mould-stack (flask tiers, sand partings, handles,
+  pins, clamps), slump-hornito (rock look, spatter lumps, glowing crack, sulphur), lamp-post-rack (angles, standards laid along
+  it), sand-bin (straps, stencil, shovel). The old per-object placements of those tags were removed (several hid their parts
+  inside the box). Relief stays within 8.5 cm, is skipped on faces that abut another block, and bands sit between probe-cover2's
+  sample rows (per-tag cover ≤ 27 %).
+- Proof: `out/accept1-fix/f1-objects-recast-day-low.jpg` (sweep day-low at 6fe0abef, the review's named views). By my own
+  eye: the cable drum, drum stack, mould stack, drain grates, gallery pillar and the ladle stands now read as what they are; **the
+  lamp-post rack (also the "green box" in crest-stair.0.0 / sand-bin.0.0), the bollards, the slag pot and the hornito still
+  read mostly as boxes**. Not done.
 
-### 4. The backdrop — DONE, one residual
-- Session 1: vent cone 64 × 22 with erosion flutes, strata ledges, rock noise; the white smoke balls replaced by layered
-  translucent smoke; crater strata given a gentle relief.
-- Session 2: every stratum of the crater's inner wall ends in a rib (the band face rises near-vertical to just under it, the
-  rib juts 0.5–1.5 m with a dark underside, its top a shelf of the bed's own rock). A first try with lit, pale shelves and
-  overhanging band faces read as grey slabs hung on the wall in the day card; corrected before the sweeps.
-  `out/accept-polish2/rim-strata-before-after-card-crop.jpg` (4f1cd971 over the head), `card-day.jpg`, `card-dusk.jpg`.
-- Residual: the crater wall below ~7 m is behind the perimeter walls, so the ribs show above the perimeter only. The pale
-  wedge under the crest left of the gauge in the day card (the spillway notch's crest seen past the rim) was there at
-  4f1cd971 (grey then); not changed.
+### Major — dusk glows blown to white: PARTLY
+- The blobs were not lamps (decor lamp lights forced off: identical frames). They are the low sun's specular glare on iron
+  plates and copings, spread by bloom, plus window glows. Changes: sunset `sunIntensity` 5.4 → 4.1, `hemiIntensity` 1.2 → 1.42,
+  bloom [0.65, 0.45, 1.2] → [0.42, 0.35, 1.9]; window / lamp glows warmer and ×0.6; the office's glazing and door no longer
+  z-fight; lavaFx embers / steam fade within 4 m of the camera and are capped at 48 px ([b5-caldera]).
+- Proof (sweep dusk-low at 6fe0abef, share of frame at luma ≥ 225): views over 0.5 % **43 → 10**; pour-floor.0.4 5.8 → 3.64 %,
+  gauge-post.0.1 5.1 → 3.07, lakefront.0.0 4.2 → 1.56, surge-office.0.4 18.4 → under 0.5, outcrop.1.2 / cairn.0.1 under 0.5.
+  **pour-floor.0.4 and gauge-post.0.1 still have a white sun glint (≥ 245: 1.7 %, 1.6 %)** — not fixed. The cards were not
+  re-rendered after the sun change (dusk brightness unmeasured).
 
-### 5. Dusk — PARTLY (violet reduced, not gone; ink loudest measured from committed cameras)
-- Session 1: hemisphere sky term #a498d4 → #aaa6c2, ground term warmer. Session 2: sky term a warm grey #b4aaae, intensity
-  1.12 → 1.2. Dark-violet share (hue 235–320°, sat > 0.2, value < 0.55) of the lower two thirds over all 509 dusk-HIGH sweep
-  views (`violet.py`, one definition for all three): c760675f 45.1 % → 4f1cd971 35.8 % → 5c30c77b 29.4 % (mean luma 48.4 /
-  49.9 / 49.2). Visible still in shade (`sweep-dusk-high-*.jpg`). Close lamp glows are not blown; the perimeter panes are no
-  longer cream.
-- Ink loudest: the review's K3 was lost, so session 2 committed its cameras: `review-tools/ink-cams.json` (K5a / K5b on
-  Alpha's island edge, K5c its mirror on Bravo's, all over the Slump looking at the dry edge, as K3 framed it) and
-  `review-tools/ink-shoot.sh`. At 098e32dc, background as chromatic as the ink (lower two thirds):
-  - K5a: day tangerine 1.4 / 3.0 % (LOW / HIGH), aqua-cherry 2.5 / 4.4 %; dusk 0.0 / 0.0 %, 1.4 / 4.0 %.
-  - K5b: day 0.0 / 0.8 %, 0.0 / 3.1 %; dusk 0.0 / 0.9 %, 0.4 / 2.6 %.
-  - K5c: day 3.2 / 6.9 %, 5.2 / **10.3 %**; dusk 3.6 / **9.2 %**, 4.4 / **8.9 %**.
-  - Every loud pixel is a lava seam (`of_which_redlava` equals the share in every frame); the ink's median chroma is
-    161–203. K5a / K5b are within Halyard's worst 7.4 %; K5c at HIGH is over it, by the seams of a lava-heavier frame (the
-    review-1 ruling: ink still leads, do not brighten the seams). Neither session changed the lava or the ink.
-    `out/accept-polish2/ink-loudest.jpg`.
+### Major — Organ L does not read as columnar basalt: FIXED by my eye
+- lavaFx's [b5-caldera] rock shader: a wide column (r > 1.8, the lookout) is split into four columns per facet, each with its
+  own tone and a sparse staggered joint rhythm, dark vertical grooves between them and a lighter uneven cap course; the stacked
+  rings and two of three iron bands removed from the lookout; the crown pipes take the rock shader (grain, cross-joints).
+- Proof: `out/accept1-fix/f1-organs-day-dusk-high.jpg` (the review's organ cameras, day / dusk HIGH). Dusk HIGH faces in shade
+  are still violet (the minor).
 
-### 6. Ink shows wherever a kid can stand — DONE
-- probe-cover2 at 098e32dc: floorFight 0, wallFight 0, floorCov 7.6, wallCov 136.8 (identical to 4f1cd971). Per tag (covered /
-  wall m²): surge office 45 / 165 (27 %), gauge machine house 10.2 / 30.8 (33 %), firebrick store 9.9 / 39.1, ladle stand
-  9 / 45.2, pattern bay 4 / 16.2 (25 %), the rest ≤ 25 % except two read over a third by the probe's 0.3 m grid:
-  - cairn 11.3 / 30.7 (37 %; session 1's report said 5.3 — its own finer copy; this committed probe read 11.3 at 4f1cd971
-    too). By area the cairn's trims are 0.34 m of each 1.2 m face (footing 0.10, two beds 0.08 each, capstone edge 0.08:
-    28 %); the grid's cell centres at 0.45 and 0.75 m fall on the two beds, so two of four rows count whole. Justified, not
-    changed.
-  - race bollard 2 / 5.9 (34 %): the probe counts the torus rings' bounding boxes.
-  paint:false still only on the nine granted tags (ten blocks).
+### Major — backdrop primitives: PARTLY
+- Done: scree pyramids replaced by displaced, vertex-coloured talus fans seated on the wall's foot with fallen blocks; the plain
+  grey horizon block replaced by the rim works (blocker 2); the apron's slopes beside the notches in height strata with relief;
+  the rim's radius step behind the halls eased over 8°; the ocean entry's steam balls removed.
+- **Not done: the "hopper".** A raycast from the card camera puts it on the level's own cliff wall `caldera-wall #1780`
+  (x 33.5, y 6.1–7.5, z 2.7, Bravo's turn of Alpha's), not the backdrop: a pale wedge under a dark top on a frozen level face.
+  `f1-card-crop-day.jpg` still shows it. Fixing it needs a look at that wall's segments (a drawn fill or its texture) — not
+  started. The cards were not re-rendered.
 
-### 7. Engine minors — PARTLY
-- **Bazookarp 9.25 s stuck bot, tower stuck 1.5–2.4 %:** two matches per mode with DIAG=1 at 2d56c7d5 (code as the head):
-  - karp-match: knockouts at 120 / 114 s, bots stuck 0.1 % / 1 % (holding on purpose 9.3 / 13.1 %), **episodes over 5 s 0 / 0**,
-    in-game issue log stuck-bot entries 0 / 0, carrier stuck 0 s.
-  - tower-match: 322 s (OT) / 300 s, stuck 2.0 % / 0.1 %, **episodes over 5 s 0 / 0**, issue-log entries 0 / 0 (match 1's
-    2 % is Pip, a perch charger, 2–2.5 s at a time on its perch at [9.5, 4.65, 11.1]).
-  - JOB-37's "stuck" bots came from `lava-match.js` alone: it judged stuck without the holds the mode harnesses and the game
-    leave out — its Bazookarp bots stood at their keeper / perch / breaker spots (botsKarp's `kHoldUntil`) and its tower bot
-    rode the tower. lava-match now uses the game's own rule (`BotBrain.holdingOnPurpose()` + tower riders, as
-    `issueLog.bots()`, karp-match and tower-match) and reports `holdPct` beside `stuckPct` (7283b16c).
-  - lava-match with that rule at the head's code (300 s each): **tower** stuck 0.08 % (holding on purpose 18.6 %), no episode
-    of 2 s or more, 0 lava deaths, 0 sea falls; **bazookarp** stuck 0.86 % (holding 9.5 %), longest 3 s (Pip retreating at
-    [-10.1, 1.2, -30.3]), 0 lava deaths, 0 sea falls, 7/7. The tower run is 6/7: the Organ-lookout claim check failed with a
-    bow as the only long kit (Bubbles' claims ended "busy" and "splatted") — the same finding as JOB-37's Zone Control match,
-    not addressed in this phase.
-- **lava.js F8c / F10:** F8c with the failing kit forced (`PAGE_ARGS w1=blade`): 76 / 76 trials up, 0 deaths (60/60); no cause
-  left to fix in the engine at this head. F10 (a 27 s fight from the pads: in one run of six neither claimant got up) now
-  fights a second time from the pads when the first has nobody up, both attempts reported (7283b16c). lava.js 60/60 at the
-  head's engine twice (the second, with the F10 change and w1=blade: F10 up at its first attempt).
-- **Rule 47 part e — needs the lead's ruling (not applied):** at the head the steered tries still die 13 (LOW) / 14 (HIGH)
-  times, all on tide-board #842 / #1668 (6 + 6 each level) and gauge-machine-house #711 (1 / 2), pushing on or steering across
-  after a squid climb (idle and steering back: 0 deaths; the gate passes). By the map standard these tops would be
-  non-inkable (no climb), but that is a paint-flag change outside the nine granted blocks, and item 6 says paint:false only
-  on the nine: the two rules conflict, so I left it for the lead.
-- **Not done:** boss camp 1 / 30 (needs probe-bosscamp10 × 30, which is not in the tree), the squid's 11.8 m/s overshoot at LOW
-  (no repro in the tree: review 10's probe is lost), the push-off on the Tide Boards (part of the ruling above).
+### Major — decal 11: PARTLY
+- The blocks on the glazing and the door were z-fights (glass and door leaf in their sash's / surround's faces): fixed (sweep
+  surge-office.0.2 / 0.4 day and dusk: clean glass and door). The stencil panel moved to [1.5, 4.0, 3.6, 1.6] (4 × 1.6 m under
+  the eaves) — **but the sweep's surge-office views frame the wall below it, so it is still not seen there.** Not proven.
 
-### 8. Bake and cards — DONE
-- No re-bake (no level face changed in either session; stage-audit "baked for this build, not stale" in all five modes).
-- Cards re-rendered at 5c30c77b (`stageart.cjs`, SS 2 → 1920 × 1080 + 480 px webp, bec90556): day mean **113.7** / top third
-  **163.0** (Halyard 118.0 / 174.0: −4 % / −6 %), dusk **80.8** / 118.5 (the lead's 91: −11 %). 098e32dc moved the brick body's
-  ends 11 cm, invisible at card scale. `out/accept-polish2/card-day.jpg`, `card-dusk.jpg`.
-- GPU method C (`gpu-sustained.js` 'Cdone', ms per frame of 30 back-to-back renders + a fence; perf6's eight views; caldera and
-  Halyard alternated in one sitting, each run started only at a 1-minute load under 6) at 43fd98e2 (code = 098e32dc): round 1
-  day caldera **7.72** / Halyard **7.59** = **×1.02**; dusk caldera **11.0** / Halyard **9.55** = **×1.15** (gate ≤ 1.2×). Round 2
-  was cut off by the budget after caldera day (5.89); the machine's load swung 5–60 between runs (another builder's jobs),
-  so take these as one round, not a mean. perf6 (draw calls / triangles) was not reached.
+### Major — ink-loudest gate: FIXED
+- lavaFx [b5-caldera]: the seams' weaker channels are lifted toward the strongest (same brightest channel, so the lit share
+  is unchanged): an orange heat instead of saturated scarlet.
+- Proof: ink-shoot.sh from the committed ink-cams.json at 900b07da's lava (theme differs only at dusk): background as
+  chromatic as the ink, day: K5a 0.09 / 0.04 % (tc LOW / HIGH), 0.10 / 0.05 % (ac); K5b 0 everywhere; K5c 0.01 / 0.0 % (tc),
+  0.04 / 0.01 % (ac; was 5.5 / 9.9). Dusk: every frame ≤ 0.08 %. `f1-ink-k5c-ac-high-day.jpg`. (The final head's ink run is in
+  the queue: `ink2/metric-*.txt`.)
 
-## Tests at the head (this machine, one at a time)
-- lava.js **60/60** at 14daf8e4's test and again **60/60** with 7283b16c's F10 change (that run with w1=blade); lava-karp **10/10**; stage-mods (MAP=testbox) **36/36**; world-build
-  (MAP=halyard) **5/5** — run at 14daf8e4's engine with session 2's visual edits on disk; session 2 touched no engine file.
-- lava-bots: **6/7** then **7/7**. The failed run's gate had 2 fight deaths in 360 bot-trials (≤ 1 allowed): a Mitts bot whose
-  leap was pushed off course mid-air over the edges scenario at 65 s, and a Twins bot's duel footwork off the Ladle Road at
-  66 s; 0 escape deaths. Unrelated to the art (no collider changed); the re-run passed.
-- lava-audit: rules 14/21/22/25/38/42/45/46 **9/9** (at 5c30c77b, after the backdrop change); rule 47 a,c,d,e **2/2**; 47 b
-  low,high **2/2**; rule 44 split by level (one run hit the 900 s watchdog at load 8–18): lv=low **23/23**, lv=high **25/25**; 47 b r30,r60 **2/2** and r90,f50 **2/2** (as one run r30,r60,r90,f50 hit the watchdog). Rule 47 part e (listed, not gated): 13 / 14 steered deaths, all on tide-board #842 / #1668 and gauge-machine-house #711, as at JOB-36.
-- caldera-art 8/8, probe-props2 3/3 (totals 0), probe-cover2 fight 0 / 0, stage-audit × 5 — above.
-- Sweeps: four sets × 509 views at 5c30c77b, CONSOLE 0 in each.
+### Major — GPU at HIGH by day 1.24–1.37× Halyard: NOT DONE
+- No profiling and no method-C run this session. (The changes add vertex-coloured backdrop geometry and coverdress parts; the
+  ember sprites are now capped at 48 px.)
+
+### Major — lava.js F8b: NOT REPRODUCED, NOT FIXED
+- lava.js 60/60 three times in a row at 6fe0abef; F8b passed each time. I did not trace case A.
+
+### Major — the report claims: this report quotes only the queue's result lines and the pictures named.
+
+### Minors
+- Rule 47 part e (Tide Boards / gauge machine house): awaits the lead's ruling, unchanged; boss camp 1/30 and the overshoot
+  probe: not started.
+- Cover over a third on cairn / race bollard: per-tag cover now race-bollard 1.6 / 5.9 m² (27 %); the cairn not changed.
+- Dusk violet: not addressed beyond the theme's sky fill (+18 %).
 
 ## Shared files touched
-- Session 1: `src/fx/lavaFx.js` (one `[b5-caldera]` block). Session 2: `tools/botlab/tests/lava-match.js` and
-  `tools/botlab/tests/lava.js` (tests, `[b5-caldera]`). Everything else is stage-owned: caldera `layout.js`, `arch.js`,
-  `props.js`, `backdrop.js`, `assets/stages/caldera-*.webp`, the review tools.
+- `src/fx/lavaFx.js` (three `[b5-caldera]` blocks: particle fade / cap, seam chroma, organ shader + pipe colour, lookout rings).
+- `tools/botlab/tests/caldera-art.js` (mode-aware ghost checks).
+- Stage-owned: `src/world/stages/caldera/{coverdress.js (new), props.js, arch.js, backdrop.js, layout.js, murals.js}`.
 
-## Unfinished
-1. **Rule 47 part e needs the lead's ruling** (Tide Boards #842 / #1668, gauge machine house #711 non-inkable by the map
-   standard vs item 6's "paint:false only on the nine granted blocks"); the Tide Board push-off goes with it.
-2. **Boss camp 1 / 30** and **the squid's overshoot at LOW**: not started — their probes (probe-bosscamp10, review 10's
-   overshoot case) are not in the tree, so neither a fix nor its proof could be made here.
-3. **Dusk violet** reduced (45.1 → 29.4 % of the lower frame on the dusk-HIGH sweep), not gone.
-4. **Ink loudest:** K5c at HIGH reads 6.9–10.3 % (all lava seams) against Halyard's 7.4 %; K5a / K5b are within it. Needs the
-   lead's reading (the seams were not touched).
-5. **The Organ-lookout claim with a bow as the only long kit** (lava-match tower 6/7; JOB-37 zones) — not addressed.
-6. GPU method C has one round (×1.02 day, ×1.15 dusk), not two; perf6 (draw calls / triangles at LOW and HIGH) not run.
-7. The four sweeps were shot at 5c30c77b; 098e32dc only moved the perimeter's brick body 11 cm in from each wall end (proved by
-   probe-cover2 / caldera-art / probe-props2 at 098e32dc), not re-shot.
+## Unfinished (in order of weight)
+1. Blocker 3: lamp-post rack, bollards, slag pot and hornito still read as boxes in the sweep.
+2. Dusk: sun glints on the Pour Floor and the Gauge Post still white at their core; cards not re-rendered.
+3. Backdrop "hopper": on the level's cliff wall #1780, not fixed.
+4. Decal 11 not visible in the sweep's office views (moved above them).
+5. GPU method C at HIGH not measured or improved.
+6. lava.js F8b not traced (3/3 clean here).
+7. lava-bots 5/7 (one escape death in edges) — re-run and trace; lava-audit not run at the head.
+8. Minors as listed.
