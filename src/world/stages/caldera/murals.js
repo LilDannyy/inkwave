@@ -253,7 +253,9 @@ export function drawMurals(g, R, kit) {
     g.restore();
     // (acceptance review 1: at 4.1–5.3 m on the face it sat out of the eye-level views, and the window's and door's z-fights read
     // as its glyphs) centred over the window and the door, on the clear weatherboard under the eaves: 4 × 1.6 m
-    out.push({ id: MURAL.stencils, x, y, w, h, place: [1.5, 4.0, 3.6, 1.6], fx: [0, 0] });
+    // (acceptance review 1, continued: under the eaves it sat above the frame of every eye-level view of the office) on the
+    // office's blank south face (layout.js: n −z), over the pit, centred, its middle at eye height: 3.6 × 1.46 m
+    out.push({ id: MURAL.stencils, x, y, w, h, place: [1.7, 3.6, 1.2, 1.46], fx: [0, 0] });
   }
 
   return out;

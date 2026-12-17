@@ -292,7 +292,7 @@ for (const [x, z] of [[G.GAL.x0 + 1.6, GZ1 - 1.9], [G.GAL.x1 - 1.6, G.GAL.z0 + 2
 // the Surge Office (and weigh-house): two storeys of whitewashed basalt against the west wall, its south face the pit's
 // north side (props.js: its roof; the Surge Board on its east face, toward the yard)
 export const OFFICE = { x0: -38.3, x1: -31.3, z0: G.PIT.z1, z1: G.PIT.z1 + 7.0 };
-add(B(OFFICE.x0, OFFICE.x1, 3.6, 9.5, OFFICE.z0, OFFICE.z1, white({ tag: 'surge-office', mural: [{ n: [1, 0, 0], id: MURAL.stencils }] })));
+add(B(OFFICE.x0, OFFICE.x1, 3.6, 9.5, OFFICE.z0, OFFICE.z1, white({ tag: 'surge-office', mural: [{ n: [0, 0, -1], id: MURAL.stencils }] })));
 // the lines of castings stacked for the ferry: two walls of castings (2.2–2.4 m: nobody climbs or sees over them) that
 // split the yard into its three lanes, each from the gallery's front to the tower's yard lane (z −45 ± 1.75). The east
 // line stands against the Gallery Stair's east side (x −12.4), clear of the tower's climb lane at x −9 (± 1.75): broken
@@ -524,11 +524,11 @@ const BAZOOKARP = {
 const IRON_PLATE = PATTERN.metalpanel, ASHLAR = PATTERN.brick;   // (coursed stone: the kit's brick bond in stone greys)
 const TAG_LOOK = {
   'ladle-stand': [IRON_PLATE, '#4a6656'], 'ladle-cradle': [IRON_PLATE, '#4a6656'], 'valve-chest': [IRON_PLATE, '#5a6068'],
-  'vent-hood': [IRON_PLATE, '#5a6068'], 'slag-pot': [IRON_PLATE, '#5e4a40'], 'mooring-bollard': [IRON_PLATE, '#585e66'],
-  'chain-bollard': [IRON_PLATE, '#585e66'], 'race-bollard': [IRON_PLATE, '#585e66'], capstan: [IRON_PLATE, '#4f6a5a'],
+  'vent-hood': [IRON_PLATE, '#5a6068'], 'slag-pot': [IRON_PLATE, '#5e4a40'], 'mooring-bollard': [PATTERN.wood, '#5e4a36'],
+  'chain-bollard': [PATTERN.wood, '#5e4a36'], 'race-bollard': [PATTERN.wood, '#5e4a36'], capstan: [IRON_PLATE, '#4f6a5a'],
   'drain-grates': [IRON_PLATE, '#5a6068'], 'drum-stack': [PATTERN.metal, '#7a3a2e'], 'cable-drum': [PATTERN.planks, '#9a7b58'],
-  'stilling-drum': [IRON_PLATE, '#66707a'], 'lamp-post-rack': [IRON_PLATE, '#4a6656'], 'gallery-lamp': [IRON_PLATE, '#3e6a56'],
-  'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [SURF.basalt, '#6a4a40'],
+  'stilling-drum': [IRON_PLATE, '#66707a'], 'lamp-post-rack': [PATTERN.wood, '#b08a5c'], 'gallery-lamp': [IRON_PLATE, '#3e6a56'],
+  'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [SURF.basalt, '#55403a'],
   'gauge-pier': [IRON_PLATE, '#5c6a64'], 'socket-collar': [IRON_PLATE, '#5f6368'], 'tide-board': [PATTERN.render, '#e6dfcd'],
   'lamp-plinth': [ASHLAR, '#8c867c'], cairn: [ASHLAR, '#857d72'], outcrop: [ASHLAR, '#7e776e'], 'terrace-parapet': [ASHLAR, '#8c867c'],
   'ladle-parapet': [ASHLAR, '#837b72'], 'gauge-post-parapet': [ASHLAR, '#857d72'],
@@ -567,6 +567,9 @@ const LAYOUT_CALDERA = {
         // the Pour Floor, the Lakefront, the slag skip, the valve chest: 2–6 % of a frame at luma ≥ 225) a little less sun, a
         // little more sky fill, and a bloom that takes only the real glows
         sunIntensity: 4.1, skySun: 4.4,
+        // (acceptance review 1, continued: still a white core on the Pour Floor's plate and the Gauge Post at 15° — the glare is
+        // the Fresnel term at a grazing sun, ~0.25 of the light at 15°, ~0.1 at 24°) the evening sun a little higher
+        sunEl: 30,
         // (acceptance polish 5) the shade at dusk was a purple murk on the island and the Organs (the hemisphere's sky
         // colour, saturated violet, was all that lit a face turned from the sun): a greyer lilac sky term and a warmer,
         // stronger ground term — the lava's and the works' glow coming up off the floors

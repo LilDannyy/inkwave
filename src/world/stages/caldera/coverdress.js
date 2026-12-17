@@ -154,24 +154,39 @@ export function registerCoverDress(D, H) {
       }
       for (const a of [0.6, 3.3]) { B.add('metal', KIT.cylGeo(0.045, 0.045, 0.03, 8), K.brass, Math.sin(a) * (A + 0.012), h - 0.13, Math.cos(a) * (A + 0.012), { rx: HP, ry: a }); }
     },
-    // a cast slag skip: a rolled rim with slag run down it, stiffeners, trunnions on the ends, lifting lugs
+    // a slag buggy: the cast skip (a rolled rim with slag run down it, trunnions on its ends, lifting lugs) on a wheeled
+    // chassis — four spoked wheels on the long faces, axle boxes, a dark undercarriage between them, a towing eye
     'slag-pot'(B, w, d, h) {
       band(B, 'metal', K.ironDk, w, d, h - 0.05, 0.1, 0.06);
       band(B, 'paint', K.slag, w, d, h - 0.115, 0.03, 0.03);
-      band(B, 'metal', K.ironDk, w, d, 0.07, 0.1, 0.04);
+      band(B, 'paint', '#1b1817', w, d, 0.17, 0.34, 0.008);                       // the chassis' shade under the skip
+      band(B, 'metal', K.ironDk, w, d, 0.36, 0.06, 0.04);                         // the skip's foot ring on the frame
       const F = facesOf(w, d), long = w >= d, ends = long ? [F[2], F[3]] : [F[0], F[1]], sides = long ? [F[0], F[1]] : [F[2], F[3]];
       for (const f of ends) on(B, f, 0, () => {
-        B.add('metal', KIT.cylGeo(0.13, 0.13, 0.07, 14), K.iron, 0, h * 0.6, 0.035, { rx: HP });
-        B.add('metal', KIT.cylGeo(0.07, 0.07, 0.075, 10), K.ironLt, 0, h * 0.6, 0.038, { rx: HP });
-        pbox(B, 'metal', K.iron, 0.36, 0.42, 0.03, 0, h * 0.6 - 0.12, 0.021);
+        B.add('metal', KIT.cylGeo(0.13, 0.13, 0.07, 14), K.iron, 0, h * 0.62, 0.035, { rx: HP });
+        B.add('metal', KIT.cylGeo(0.07, 0.07, 0.075, 10), K.ironLt, 0, h * 0.62, 0.038, { rx: HP });
+        pbox(B, 'metal', K.iron, 0.3, 0.2, 0.03, 0, h * 0.62 - 0.17, 0.021);
+        pbox(B, 'metal', K.ironDk, 0.22, 0.08, 0.05, 0, 0.2, 0.026);             // the towing eye's block and its ring
+        B.add('metal', torG(0.055, 0.014, 4, 12), K.ironLt, 0, 0.13, 0.04, {});
       });
       for (const f of sides) on(B, f, 0, (len) => {
-        for (const x of colGaps(len)) pbox(B, 'metal', K.iron, 0.05, h - 0.3, 0.04, x, h / 2 - 0.02, 0.026);
-        for (const [x, l] of [[-len * 0.28, 0.32], [len * 0.05, 0.5], [len * 0.33, 0.22]]) {   // slag run down from the rim
-          B.add('gloss', sphG(0.05, 8, 6), K.slag, x, h - 0.13 - l / 2, 0.012, { sx: 0.7, sy: l / 0.1, sz: 0.35 });
-          B.add('gloss', sphG(0.04, 8, 6), K.slag, x, h - 0.13 - l, 0.018, { sz: 0.6 });
+        const R = 0.25;
+        for (const sx of [-1, 1]) {   // a spoked wheel: tyre, rim, six spokes, the hub and its axle box
+          const x = sx * (len / 2 - R - 0.05), y = R + 0.005;
+          B.add('metal', torG(R - 0.025, 0.025, 6, 22), K.ironDk, x, y, 0.045, {});
+          B.add('metal', KIT.cylGeo(R - 0.05, R - 0.05, 0.012, 20), '#2a2522', x, y, 0.012, { rx: HP });
+          for (let k = 0; k < 6; k++) pbox(B, 'metal', K.iron, 0.03, R * 1.8, 0.025, x, y, 0.03, { rz: (k * PI) / 6 });
+          B.add('metal', KIT.cylGeo(0.07, 0.08, 0.07, 10), K.iron, x, y, 0.04, { rx: HP });
+          B.add('metal', KIT.cylGeo(0.03, 0.03, 0.08, 8), K.ironLt, x, y, 0.045, { rx: HP });
+          pbox(B, 'metal', K.ironDk, 0.2, 0.1, 0.03, x, y + 0.2, 0.02);
         }
-        stencil(B, 'SLAG 4', h * 0.42, 0.08, K.yellow);
+        pbox(B, 'metal', K.ironDk, len - 0.1, 0.07, 0.03, 0, 0.47, 0.02);           // the frame's side member
+        for (const x of colGaps(len).filter((q) => Math.abs(q) < len / 2 - 0.15)) pbox(B, 'metal', K.iron, 0.05, h - 0.75, 0.04, x, (h + 0.55) / 2 - 0.05, 0.026);
+        for (const [x, l] of [[-len * 0.28, 0.32], [len * 0.05, 0.42], [len * 0.33, 0.22]]) {   // slag run down from the rim
+          B.add('gloss', sphG(0.05, 8, 6), K.slag, x, h - 0.13 - l / 2, 0.019, { sx: 0.7, sy: l / 0.1, sz: 0.35 });
+          B.add('gloss', sphG(0.04, 8, 6), K.slag, x, h - 0.13 - l, 0.026, { sz: 0.6 });
+        }
+        stencil(B, 'SLAG 4', h * 0.66, 0.08, K.yellow);
       });
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {   // the lifting lugs on the arrises
         B.push(sx * w / 2, h - 0.25, sz * d / 2, Math.atan2(sx, sz));
@@ -208,27 +223,41 @@ export function registerCoverDress(D, H) {
       });
       if (h > 0.8) on(B, F[2], 0, () => { B.add('metal', KIT.cylGeo(0.12, 0.12, 0.07, 12), K.iron, 0, h * 0.5, 0.035, { rx: HP }); B.add('metal', KIT.cylGeo(0.17, 0.17, 0.02, 12), K.ironDk, 0, h * 0.5, 0.07, { rx: HP }); });
     },
-    // a cast mooring post: rounded arrises, a skirt, a flared head, a rope or a chain round its neck, the foundry's mark
+    // a squared timber mooring post (tarred baulk: the box wears timber, layout.js): an iron cap with a flared apron, iron
+    // straps and a shoe, the rope's turns round its neck (or the chain's, with a mooring ring on a staple), the yard's mark
     'chain-bollard'(B, w, d, h, blk) { KITS._bollard(B, w, d, h, 'chain'); },
     'mooring-bollard'(B, w, d, h) { KITS._bollard(B, w, d, h, 'rope'); },
     'race-bollard'(B, w, d, h) { KITS._bollard(B, w, d, h, 'rope'); },
     _bollard(B, w, d, h, kind) {
-      const c = '#30353b';
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.add('metal', KIT.cylGeo(0.07, 0.07, h - 0.04, 10), c, sx * w / 2, 0.02 + (h - 0.04) / 2, sz * d / 2, {});
-      band(B, 'metal', c, w, d, 0.07, 0.1, 0.06);
-      band(B, 'metal', c, w, d, 0.145, 0.05, 0.035);
-      band(B, 'metal', c, w, d, h - 0.04, 0.07, 0.075);
-      for (const f of facesOf(w, d)) on(B, f, 0, (len) => {   // the flared head: a sloped apron under the cap
-        pbox(B, 'metal', c, len, 0.24, 0.02, 0, h - 0.19, 0.035, { rx: -0.28 });
+      const c = '#2c3136';
+      band(B, 'metal', c, w, d, 0.06, 0.12, 0.02);                                  // the iron shoe (2 cm: a Moorings face stands 3 cm off one)
+      band(B, 'metal', c, w, d, h - 0.04, 0.07, 0.075);                             // the cap plate
+      for (const f of facesOf(w, d)) on(B, f, 0, (len) => {   // the cap's flared apron, its bolts; the shoe's bolts
+        pbox(B, 'metal', c, len, 0.2, 0.02, 0, h - 0.17, 0.034, { rx: -0.3 });
+        for (const x of [-len * 0.3, 0, len * 0.3]) { B.add('metal', sphG(0.02, 6, 4), K.ironLt, x, h - 0.12, 0.052, {}); }
       });
-      const neck = gaps(h).filter((y) => y > h * 0.45 && y < h - 0.2)[0] ?? h * 0.6;
-      if (kind === 'rope') {
-        for (const f of facesOf(w, d)) on(B, f, 0, (len) => { rod(B, 'rubber', K.rope, [-len / 2, neck, 0.04], [len / 2, neck, 0.04], 0.032, { seg: 8 }); rod(B, 'rubber', K.rope, [-len / 2, neck - 0.065, 0.036], [len / 2, neck - 0.065, 0.036], 0.028, { seg: 8 }); });
-      } else {
-        for (const f of facesOf(w, d)) on(B, f, 0, (len) => { for (let x = -len / 2 + 0.06; x < len / 2; x += 0.13) B.add('metal', torG(0.05, 0.013, 4, 10), K.ironLt, x, neck, (Math.round(x * 100) & 1) ? 0.022 : 0.02, { rx: (Math.round(x * 100) & 1) ? HP : 0, sx: 1.3, sy: (Math.round(x * 100) & 1) ? 0.6 : 1 }); });
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {   // the arrises' iron corner guards (wear plates)
+        B.push(sx * w / 2, 0, sz * d / 2, Math.atan2(sx, sz));
+        pbox(B, 'metal', c, 0.1, 0.42, 0.02, 0, 0.33, 0.004, { ry: PI / 4 });
+        B.pop();
       }
-      on(B, facesOf(w, d)[0], 0, () => { raised(B, 'HMF', h * 0.32, 0.11, '#3e444b'); raised(B, '1931', h * 0.32 - 0.15, 0.08, '#3e444b'); });
-      on(B, facesOf(w, d)[1], 0, () => { B.add('paint', sphG(0.09, 8, 6), K.rust, 0, neck - 0.35, 0.006, { sx: 1.1, sy: 3.2, sz: 0.08 }); });
+      const ys = gaps(h).filter((y) => y > h * 0.4 && y < h - 0.3), neck = ys[0] ?? h * 0.58;
+      if (kind === 'rope') {   // three turns, each a little proud of the last, and a figure-of-eight crossing the front
+        for (const f of facesOf(w, d)) on(B, f, 0, (len) => {
+          for (const [dy, z, r] of [[0.07, 0.036, 0.03], [0, 0.044, 0.034], [-0.07, 0.036, 0.03]]) rod(B, 'rubber', K.rope, [-len / 2 - 0.02, neck + dy, z], [len / 2 + 0.02, neck + dy, z], r, { seg: 8 });
+        });
+        on(B, facesOf(w, d)[0], 0, (len) => {
+          rod(B, 'rubber', K.rope, [-len * 0.35, neck - 0.12, 0.046], [len * 0.35, neck + 0.12, 0.046], 0.028, { seg: 8 });
+          rod(B, 'rubber', K.rope, [len * 0.35, neck - 0.1, 0.046], [len * 0.05, 0.28, 0.048], 0.026, { seg: 8 });   // the tail hanging
+        });
+      } else {
+        for (const f of facesOf(w, d)) on(B, f, 0, (len) => { for (let x = -len / 2 + 0.06, i = 0; x < len / 2; x += 0.12, i++) B.add('metal', torG(0.05, 0.014, 4, 10), K.ironLt, x, neck, i & 1 ? 0.034 : 0.024, { ry: i & 1 ? HP : 0, sx: i & 1 ? 0.55 : 1.3, sy: i & 1 ? 0.6 : 1, sz: 0.5 }); });
+        on(B, facesOf(w, d)[1], 0, () => {   // the mooring ring on its staple
+          pbox(B, 'metal', c, 0.16, 0.1, 0.03, 0, h * 0.42, 0.017);
+          B.add('metal', torG(0.15, 0.025, 6, 18), K.ironLt, 0, h * 0.42 - 0.15, 0.04, { sz: 0.6 });
+        });
+      }
+      on(B, facesOf(w, d)[0], 0, () => { stencil(B, 'HMF', h * 0.3, 0.1, '#e8dcb8'); stencil(B, 'BERTH 3', h * 0.3 - 0.12, 0.06, '#e8dcb8'); });
     },
     // stacked moulding flasks (paint:false): each flask in its colour, parting sand, handles, guide pins, clamps
     'mould-stack'(B, w, d, h) {
@@ -246,41 +275,61 @@ export function registerCoverDress(D, H) {
       on(B, facesOf(w, d)[0], 0, () => { plate(B, K.cream, 0.44, 0.12, sh * 1.5); stencil(B, 'PATT 117', sh * 1.5 - 0.03, 0.06, K.black); });
       for (const f of facesOf(w, d).slice(2)) on(B, f, 0, () => { for (const y of [sh, 3 * sh]) { pbox(B, 'metal', K.iron, 0.06, 0.34, 0.04, 0, y, 0.05); for (const sy of [-1, 1]) pbox(B, 'metal', K.iron, 0.06, 0.04, 0.075, 0, y + sy * 0.17, 0.045); } });
     },
-    // a hornito: a spatter chimney of lava rock — lumps of spatter on its faces and rim, a glowing vent crack, sulphur
+    // a hornito: a spatter chimney of lava rock — clots of spatter welded over its faces, its arrises and round its mouth
+    // (the crown under the top's edge: nothing on the walkable top), two glowing vent cracks, sulphur crust round the mouth
     'slump-hornito'(B, w, d, h) {
       let seed = 1931; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      const lump = (x, y, z, r, c) => B.add('rubber', tplIco(), c, x, y, 0.008 + Math.min(0.036, r * 0.36), { sx: r, sy: r * 0.8, sz: Math.min(0.036, r * 0.36) });
+      const lump = (x, y, r, c, sy = 0.8, rot = true) => B.add('rubber', tplIco(), c, x, y, 0.004 + Math.min(0.04, r * 0.36), { sx: r, sy: r * sy, sz: Math.min(0.04, r * 0.36), rz: rot ? rnd() * 3 : 0 });
       for (const f of facesOf(w, d)) on(B, f, 0, (len) => {
-        for (let i = 0; i < 4; i++) lump(-len / 2 + 0.1 + rnd() * (len - 0.2), h - 0.08 - rnd() * 0.1, 0.035, 0.12 + rnd() * 0.06, i & 1 ? K.scoria : K.rock);
-        for (let i = 0; i < 3; i++) lump(-len / 2 + 0.1 + rnd() * (len - 0.2), 0.08 + rnd() * 0.1, 0.035, 0.1 + rnd() * 0.06, K.rock);
-        for (let i = 0; i < 2; i++) lump(-len / 2 + 0.15 + rnd() * (len - 0.3), 0.4 + rnd() * (h - 0.7), 0.03, 0.08 + rnd() * 0.05, K.scoria);
-        B.add('paint', sphG(0.1, 8, 6), K.sulfur, -len * 0.25 + rnd() * len * 0.5, h - 0.22, 0.006, { sx: 1.6, sy: 0.7, sz: 0.06 });
+        for (let x = -len / 2 + 0.08; x < len / 2 - 0.05; x += 0.17 + rnd() * 0.08) lump(x, h - 0.1 - rnd() * 0.05, 0.09 + rnd() * 0.06, rnd() < 0.5 ? '#7a5a4c' : '#6e6058', 0.6, false);   // the crown
+        for (let x = -len / 2 + 0.1; x < len / 2 - 0.05; x += 0.22 + rnd() * 0.1) lump(x, 0.06 + rnd() * 0.08, 0.1 + rnd() * 0.06, '#6e6058', 0.55);                          // the foot's apron
+        for (let i = 0; i < 4; i++) lump(-len / 2 + 0.15 + rnd() * (len - 0.3), 0.3 + rnd() * (h - 0.6), 0.07 + rnd() * 0.06, rnd() < 0.5 ? K.scoria : '#3a2a26');
+        rnd(); rnd();   // (two sulphur dabs under the crown read as a pair of eyes: a crust streak along the crown instead)
+        B.add('paint', sphG(0.1, 8, 6), '#b89a3a', -len * 0.1 + rnd() * len * 0.2, h - 0.2, 0.005, { sx: len * 3.2, sy: 0.22, sz: 0.05 });
+        for (let i = 0; i < 3; i++) B.add('paint', sphG(0.1, 8, 6), '#2a1c18', -len * 0.4 + rnd() * len * 0.8, 0.35 + rnd() * (h - 0.7), 0.005, { sx: 1.2 + rnd(), sy: 0.25 + rnd() * 0.3, sz: 0.05 });   // dribbles of glassy spatter
       });
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) B.add('rubber', tplIco(), K.rock, sx * w / 2, h * (0.3 + rnd() * 0.5), sz * d / 2, { s: 0.075 });
-      on(B, facesOf(w, d)[0], 0, () => {   // the vent: a jagged crack with the glow in it
-        const pts = [[0, 0.15], [0.06, 0.32], [-0.03, 0.5], [0.05, 0.68], [-0.02, 0.85]];
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = 0.15; y < h - 0.1; y += 0.22 + rnd() * 0.12) B.add('rubber', tplIco(), rnd() < 0.5 ? '#6e6058' : '#7a5a4c', sx * w / 2, y, sz * d / 2, { s: 0.06 + rnd() * 0.025, rz: rnd() * 3 });   // the arrises broken
+      const crack = (fi, pts) => on(B, facesOf(w, d)[fi], 0, () => {
         for (let i = 0; i + 1 < pts.length; i++) {
-          rod(B, 'glow', K.glow, [pts[i][0], pts[i][1] * h, 0.012], [pts[i + 1][0], pts[i + 1][1] * h, 0.012], 0.022, { seg: 4, glow: 1.2 });
-          rod(B, 'rubber', K.black, [pts[i][0] - 0.04, pts[i][1] * h, 0.008], [pts[i + 1][0] - 0.04, pts[i + 1][1] * h, 0.008], 0.03, { seg: 4 });
+          rod(B, 'glow', K.glow, [pts[i][0], pts[i][1] * h, 0.027], [pts[i + 1][0], pts[i + 1][1] * h, 0.027], 0.024, { seg: 4, glow: 1.2 });
+          rod(B, 'rubber', K.black, [pts[i][0] - 0.045, pts[i][1] * h, 0.029], [pts[i + 1][0] - 0.045, pts[i + 1][1] * h, 0.029], 0.027, { seg: 4 });
+          rod(B, 'rubber', K.black, [pts[i][0] + 0.045, pts[i][1] * h, 0.025], [pts[i + 1][0] + 0.045, pts[i + 1][1] * h, 0.025], 0.023, { seg: 4 });
         }
       });
+      crack(0, [[0, 0.12], [0.06, 0.32], [-0.03, 0.5], [0.05, 0.68], [-0.02, 0.86]]);
+      crack(2, [[0.1, 0.2], [0.02, 0.38], [0.09, 0.55], [0.0, 0.8]]);
+      crack(1, [[-0.15, 0.1], [-0.05, 0.3], [-0.12, 0.47], [-0.02, 0.62]]);
+      crack(3, [[0.2, 0.35], [0.1, 0.52], [0.18, 0.7], [0.08, 0.88]]);
     },
-    // a stillage of lamp standards: angle-iron frame, the standards laid along its long faces, their lanterns at one end
+    // a crated set of lamp standards on the moulding floor: a timber shipping crate (the box wears crate timber, layout.js)
+    // with battened arrises, skids, a braced and iron-strapped side, the shipper's stencils and a packing note
     'lamp-post-rack'(B, w, d, h) {
-      band(B, 'metal', K.ironDk, w, d, 0.08, 0.12, 0.04);
-      band(B, 'metal', K.ironDk, w, d, h - 0.04, 0.08, 0.04);
-      angles(B, K.black, w, d, 0.12, h - 0.08, 0.1, 0.035, K.ironLt);
-      const F = facesOf(w, d), long = w >= d, sides = long ? [F[0], F[1]] : [F[2], F[3]];
-      for (const f of sides) on(B, f, 0, (len) => {
-        const rows = gaps(h).filter((y) => y > 0.3 && y < h - 0.25);
-        for (const y of rows) {
-          B.add('metal', KIT.cylGeo(0.035, 0.042, len - 0.24, 10), K.greenDk, 0, y, 0.042, { rz: HP });
-          B.add('metal', KIT.cylGeo(0.05, 0.05, 0.06, 10), K.greenDk, len / 2 - 0.13, y, 0.032, { rz: HP, sz: 0.9 });
-          B.lathe('metal', K.brass, [[0, 0.1], [0.03, 0.1], [0.042, 0.02], [0, 0]], -len / 2 + 0.08, y, 0.042, { seg: 8, rz: HP });
-        }
-        for (const x of [-len / 2 + 0.3, len / 2 - 0.3]) pbox(B, 'metal', K.iron, 0.06, h - 0.3, 0.03, x, h / 2, 0.021);
+      const wd = '#6e5338', wl = '#8d6c49';
+      band(B, 'wood', wd, w, d, 0.07, 0.12, 0.045);                                  // the skids' rail
+      band(B, 'wood', wd, w, d, h - 0.055, 0.1, 0.04);                               // the lid's rail (under the top's edge)
+      for (const y of gaps(h).filter((q) => q > 0.4 && q < h - 0.4).filter((_, i, A) => i === Math.floor(A.length / 2))) band(B, 'wood', wd, w, d, y, 0.1, 0.035);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) {   // battened arrises: two boards each
+        if (OPEN[sz > 0 ? 0 : 1]) pbox(B, 'wood', wl, 0.12, h - 0.02, 0.03, sx * (w / 2 - 0.06), h / 2, sz * (d / 2 + 0.015));
+        if (OPEN[sx > 0 ? 2 : 3]) pbox(B, 'wood', wl, 0.03, h - 0.02, 0.12, sx * (w / 2 + 0.015), h / 2, sz * (d / 2 - 0.06));
+      }
+      const F = facesOf(w, d), long = w >= d, sides = long ? [F[0], F[1]] : [F[2], F[3]], ends = long ? [F[2], F[3]] : [F[0], F[1]];
+      for (const f of [...sides, ...ends]) on(B, f, 0, (len) => {   // a diagonal brace in each panel, its nails; two iron straps
+        const mid = h / 2, x0 = -len / 2 + 0.14, x1 = len / 2 - 0.14;
+        rod(B, 'wood', wl, [x0, 0.16, 0.035], [x1, mid - 0.08, 0.035], 0.028, { seg: 4 });
+        rod(B, 'wood', wl, [x0, mid + 0.08, 0.035], [x1, h - 0.14, 0.035], 0.028, { seg: 4 });
+        for (const x of [-len * 0.22, len * 0.22]) pbox(B, 'metal', K.ironDk, 0.035, h - 0.04, 0.01, x, h / 2, 0.007);
       });
-      on(B, long ? F[2] : F[0], 0, () => { plate(B, K.cream, 0.4, 0.14, h * 0.62); stencil(B, 'LAMP STDS', h * 0.62 - 0.03, 0.06, K.black); });
+      for (const f of sides) on(B, f, 0, (len) => {
+        stencil(B, 'HIGHMARK FOUNDRY', h * 0.82, 0.085, '#2a2018');
+        stencil(B, 'LAMP STANDARDS', h * 0.38, 0.1, '#2a2018');
+        stencil(B, '12 OFF  CAST IRON', h * 0.38 - 0.15, 0.06, '#2a2018');
+        for (const sx of [-1, 1]) {   // "this way up" arrows
+          const x = sx * len * 0.36, y = h * 0.62;
+          pbox(B, 'paint', '#2a2018', 0.03, 0.2, 0.01, x, y, 0.006);
+          pbox(B, 'paint', '#2a2018', 0.03, 0.1, 0.01, x - 0.03, y + 0.07, 0.006, { rz: -0.7 }); pbox(B, 'paint', '#2a2018', 0.03, 0.1, 0.01, x + 0.03, y + 0.07, 0.006, { rz: 0.7 });
+        }
+      });
+      on(B, ends[0], 0, () => { plate(B, K.cream, 0.36, 0.24, h * 0.62); stencil(B, 'PACKING', h * 0.62 + 0.05, 0.05, K.black); stencil(B, 'NOTE 117', h * 0.62 - 0.05, 0.05, K.black); });
     },
     // a timber sand bin: iron corner straps, a stencil and a shovel hung on it
     'sand-bin'(B, w, d, h) {
@@ -332,6 +381,14 @@ export function registerCoverDress(D, H) {
         } else if (b.min) {
           cx = (b.min[0] + b.max[0]) / 2; cz = (b.min[2] + b.max[2]) / 2; y0 = b.min[1]; w = b.max[0] - b.min[0]; h = b.max[1] - b.min[1]; d = b.max[2] - b.min[2]; ry = b.turned ? PI : 0;
         } else continue;
+        // (a block whose foot stands sunk in another — the lamp stillage in the moulding floor's dais — is dressed from where it
+        // comes out: its four faces' points 5 cm out read "abutting" all the way up the sunk part, and it got no dressing at all)
+        if (!b.oct && b.tag === 'lamp-post-rack') {   // (the only one: a sand bin read as sunk where the crest stair's cheek meets it)
+          const c0 = Math.cos(ry), s0 = Math.sin(ry);
+          const sunk = (yy) => [[0, 1], [0, -1], [1, 0], [-1, 0]].every(([nx, nz]) => { const lx = nx * (w / 2 + 0.05), lz = nz * (d / 2 + 0.05); return all.some((o) => o !== b && o.tag !== b.tag && inBlock(o, cx + lx * c0 + lz * s0, yy, cz - lx * s0 + lz * c0)); });
+          let up = 0; while (up < h / 2 && sunk(y0 + up + 0.02)) up += 0.05;
+          if (up > 0) { y0 += up; h -= up; }
+        }
         blk.y0 = y0;
         // which faces stand free: a point 5 cm out from each face, low and high, inside another block = that face abuts it
         OPEN = [[0, 1, d], [0, -1, d], [1, 0, w], [-1, 0, w]].map(([nx, nz]) => {
