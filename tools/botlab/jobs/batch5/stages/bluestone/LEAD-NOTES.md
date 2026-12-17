@@ -361,3 +361,17 @@ accepted. On pass the lead removes `beta: true`.
   no "no lightmap" line in turf / zones / tower / bazookarp / boss in every era; stage-audit must FAIL when a variant falls
   back to another variant's lightmap (a small tagged change to the audit). The Mac mini is back for the LEAD's record jobs
   only (JOB-37: baselines at 8e78f191 on botlab-b5-bluestone); builders and reviewers of this phase keep running locally.
+- **JOB-37, the Mac mini's BASELINE at new-stages 8e78f191 (2026-12-17; `results/JOB-37.txt` on fork/botlab-b5-bluestone
+  af5a37c8; that machine's load was 5–17 from other people's processes, so frame times are noisy):** the "before" every
+  claim of this phase is held against.
+  - eras-jump frames ×10: 8 runs 4/4; 2 of 10 had a frame ≥ 100 ms — run 7: main jump 319.7 ms at J + 4.13 (idle) and 310.5 at
+    J + 0.98, the Bravo 2 → 3 jump 325.6 ms at J + 4.77 with 323.7 ms inside RENDER (the settle spike's signature again, on a
+    loaded machine); run 9: main 384.6 ms at J + 2.72. Clean runs' worst: main 26–37 ms, Bravo 10–15, sunset 13–21.
+  - net-eras ×3: 13/14, 14/14, 14/14; lagged 7/8. The only fails are the Iron Bridge: 1 of 368 cells differs in one run and in
+    the lagged run, 0 in the others — intermittent between runs, steady within a run.
+  - Bots on a jump's new ground within 30 s (of 8): Turf War 1 → 2 5/8 (median 18.4 s), 2 → 3 8/8; Zone Control 4/8 and 5/8;
+    Tower 0/8 and 3/8. The list's ≥ 6/8 applies to Turf War; zones and tower are reported, the objective comes first there.
+  - Stuck: no bot over 5 s in turf, zones, tower or bazookarp (longest 2 s). No console warnings or errors.
+  - Bazookarp load: the only console line at any level is the debug "no lightmap for the mode variant bluestone.bazookarp
+    (unlit until it is baked)"; stage-audit bazookarp FAILS "lightmap applied" at this commit (correcting the note above:
+    the audit does catch it; the harness's console filter is what hid the line).
