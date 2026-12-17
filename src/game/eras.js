@@ -1038,6 +1038,8 @@ export class StageEras {
     let n = 0;
     for (const a of this.m.actors) {
       const b = a.bot;
+      // (acceptance item 4) at a done, a bot painting picks its next goal now — goalPick offers the era's fresh ground
+      if (b && e !== null && !a.remote) b.goalTimer = 0;
       if (!b || !b.path) continue;
       if (e === null) { b.path = null; b.repath = 0; n++; continue; }
       for (let i = Math.max(1, b.pi | 0); i < b.path.length; i++) if (!nav.edge(b.path[i - 1], b.path[i])) { b.path = null; b.repath = 0; n++; break; }

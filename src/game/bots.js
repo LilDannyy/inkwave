@@ -3442,7 +3442,7 @@ export class BotBrain {
     const mates = G.actors.filter((o) => o !== a && o.team === a.team && o.bot);
     const SG = G.match?.stage;
     for (let i = 0; i < 28; i++) {
-      const pk = i < 10 && SG ? SG.goalPick(a) : -1;   // [b5-bluestone] (a module's candidates first: Bluestone's fresh era ground)
+      const pk = i < 14 && SG ? SG.goalPick(a) : -1;   // [b5-bluestone] (a module's candidates first: Bluestone's fresh era ground)
       const id = pk >= 0 ? pk : nav.validIds[(Math.random() * nav.validIds.length) | 0];
       const n = nav.nodes[id];
       if (n.zone >= 0 || n.wet === 2) continue;
