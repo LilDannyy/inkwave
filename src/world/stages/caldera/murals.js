@@ -77,19 +77,22 @@ export function drawMurals(g, R, kit) {
   }
 
   // -------------------------------------------------------------------------------------------------
-  // 5: HIGH MARK painted line & plate (1024 × 80 px, 0.8 × 0.22 m on lamp plinth)
+  // 5: HIGH MARK painted line & plate (380 × 116 px, 0.72 × 0.22 m on lamp plinth)
   // -------------------------------------------------------------------------------------------------
   {
-    const x = X0 + 700, y = Y0 + 8, w = 1024, h = 80;
+    // [b5-caldera] (acceptance review 2: the plates read only up close — a 1024 × 80 px strip squeezed onto a 0.72 × 0.22 m
+    // plate, its one line of text 1.6 cm tall) drawn at the plate's own shape: HIGH MARK in letters 9 cm tall, the warning under it
+    const x = X0 + 700, y = Y0 + 8, w = 380, h = 116;
     g.save();
-    g.fillStyle = WHITE; g.fillRect(x, y + 16, w, 48);
-    g.fillStyle = CHARCOAL;
+    // (a clear 3 px margin: the face samples the region's edge texels past the plate — an opaque edge painted the whole face)
+    g.fillStyle = WHITE; g.fillRect(x + 3, y + 3, w - 6, h - 6);
+    g.fillStyle = CHARCOAL; g.fillRect(x + 3, y + h - 13, w - 6, 10);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = fontB(20);
-    const txt = '▲  HIGH MARK  —  DO NOT STAND BELOW THIS LINE  ▲';
-    fit(g, txt, w - 60, 24, fontB);
-    g.fillText(txt, x + w / 2, y + 40);
-    wear(x, y, w, h, 35);
+    fit(g, '▲ HIGH MARK ▲', w - 24, 50, fontB);
+    g.fillText('▲ HIGH MARK ▲', x + w / 2, y + 40);
+    fit(g, 'DO NOT STAND BELOW THIS LINE', w - 24, 19, fontB);
+    g.fillText('DO NOT STAND BELOW THIS LINE', x + w / 2, y + 84);
+    wear(x + 3, y + 3, w - 6, h - 6, 18);
     g.restore();
     out.push({ id: MURAL.highmark, x, y, w, h, place: [0.05, 0.8, 0.72, 0.22], fx: [0, 0] });
   }

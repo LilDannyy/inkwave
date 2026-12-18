@@ -845,7 +845,10 @@ export function registerArch(D, H) {
         // (acceptance polish 2) the small buildings as built: a dark plinth course, corner pilasters, a cornice band and
         // a framed door on the long face — trims 3–4 cm proud, under a third of any face, nothing on the walkable roof
         if (tag === 'pattern-bay' || tag === 'gauge-machine-house') {
-          const pl = Math.min(0.18, h * 0.09), co = Math.min(0.14, h * 0.07), pw = 0.12;
+          // [b5-caldera] (acceptance review 2: the gauge machine house 33 % covered by probe-cover2) the plinth course and the
+          // cornice clear of the face's lowest and highest sample rows (h / 2n from its foot and its top, n = round(h / 0.3))
+          const r0 = h / (2 * Math.max(1, Math.round(h / 0.3)));
+          const pl = Math.min(0.18, h * 0.09, r0 - 0.02), co = Math.min(0.14, h * 0.07, r0 - 0.035), pw = 0.12;
           const trim = tag === 'pattern-bay' ? '#4a3a2c' : K.greenDk;
           // (the faces that stand free: the pattern bay abuts the gallery (+x), the hall (−z) and the side stair (+z), so
           // only its west face is dressed — a trim on an abutting face would lie in the neighbour's paintable wall)

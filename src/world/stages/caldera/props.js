@@ -503,7 +503,10 @@ export function register(D, H) {
       // each face; the bands stop at the arrises (a corner overhang lay in a coping's face beside one); nothing on the walkable top (the benchmark plug and lewis pin went with that rule)
       for (const sz of [-1, 1]) B.box('paint', K.basaltDk, w, 0.1, 0.035, 0, 0.09, sz * (d / 2 + 0.018), { r: 0.02 });
       for (const sx of [-1, 1]) B.box('paint', K.basaltDk, 0.035, 0.1, d, sx * (w / 2 + 0.018), 0.09, 0, { r: 0.02 });
-      for (const y of [0.4, 0.7]) {   // (the upper bed under 0.78: a coping beside the Slump cairn stands to ~0.83 over its foot)
+      // [b5-caldera] (acceptance review 2: 37 % of the cairn's wall covered by probe-cover2 — the beds' lips lay on its 0.45 and
+      // 0.75 m sample rows) the beds and the drill lines between the rows (h / 4 apart from h / 8)
+      const rowY = (j) => ((j + 0.5) * h) / Math.max(1, Math.round(h / 0.3));
+      for (const y of [rowY(0) + 0.105, rowY(1) + 0.105]) {   // (the upper bed under 0.78: a coping beside the Slump cairn stands to ~0.83 over its foot)
         for (const sz of [-1, 1]) {
           B.box(NS('paint'), '#22252a', w - 0.02, 0.03, 0.03, 0, y, sz * (d / 2 + 0.014));
           B.box('paint', K.basalt, w, 0.05, 0.035, 0, y + 0.04, sz * (d / 2 + 0.018), { r: 0.015 });
@@ -514,7 +517,7 @@ export function register(D, H) {
         }
       }
       for (const sz of [-1, 1]) for (const x of [-0.32, 0.05, 0.3]) {
-        B.cyl(NS('paint'), '#181b1e', 0.014, 0.3, x, 0.6, sz * (d / 2 + 0.02), { seg: 6 });
+        B.cyl(NS('paint'), '#181b1e', 0.014, rowY(3) - rowY(2) - 0.06, x, (rowY(2) + rowY(3)) / 2, sz * (d / 2 + 0.02), { seg: 6 });
       }
       // the capstone's overhanging edge (a band round the top, its upper face 2 cm under the walkable top)
       for (const sz of [-1, 1]) B.box('paint', K.basaltDk, w, 0.08, 0.04, 0, h - 0.06, sz * (d / 2 + 0.02), { r: 0.02 });

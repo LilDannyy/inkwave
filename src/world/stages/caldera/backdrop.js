@@ -118,6 +118,9 @@ export function buildBackdrop(kit, data = {}) {
       const tiers = [
         { y: -32.0, col: K.basaltBase },                        // Sub-crater base (seals Rule 42)
         { y: -2.0,  col: isScar ? K.scar1977 : K.basaltDk },    // Foot above scree
+        // [b5-caldera] (acceptance review 2: under the strata the wall was a wide smooth band) two more beds down the foot
+        { y: crestY * 0.1, col: isScar ? K.tuffLt : K.tuffStrata },
+        { y: crestY * 0.18, col: isScar ? K.scar1977 : K.basaltDk },
         { y: crestY * 0.28, col: isScar ? K.tuffLt : K.tuffStrata }, // Tuff strata band
         { y: crestY * 0.48, col: K.basalt },                    // Dark basalt band
         { y: crestY * 0.72, col: isScar ? K.scoriaStrata : K.scoriaRed }, // Scoria strata band
@@ -131,8 +134,8 @@ export function buildBackdrop(kit, data = {}) {
       // band's face rises to just under it, the rib juts LEDGE m (its underside a dark shade line), and its top is the bed's own
       // shelf (lit by the sun alone) stepping back to the next band — so each stratum reads as a hard bed with a shadow under it. The band faces
       // themselves stay near vertical: an overhanging face read as grey slabs hung on the wall in the day card)
-      const STRATA_OFF = [0, -0.4, 1.1, -1.0, 0.8, -0.8, 0];
-      const LEDGE = [0, 0.7, 1.2, 0.9, 1.1, 0.7, 0];
+      const STRATA_OFF = [0, -0.4, 0.6, -0.5, 1.1, -1.0, 0.8, -0.8, 0];
+      const LEDGE = [0, 0.7, 0.9, 0.8, 1.2, 0.9, 1.1, 0.7, 0];
       const cos = Math.cos(rad), sin = Math.sin(rad);
       for (let ti = 0; ti < tiers.length; ti++) {
         const { y, col } = tiers[ti];
@@ -160,7 +163,7 @@ export function buildBackdrop(kit, data = {}) {
       }
     }
 
-    const nTiers = 7, nIn = 3 * nTiers - 4;   // (inner: base, under-rib / rib edge / shelf per band, crest; outer: one per tier)
+    const nTiers = 9, nIn = 3 * nTiers - 4;   // [b5-caldera] (9: two more beds)   // (inner: base, under-rib / rib edge / shelf per band, crest; outer: one per tier)
     const vPerSec = nIn + nTiers;
     for (let si = 0; si < sectors; si++) {
       const nextS = (si + 1) % sectors;
@@ -284,6 +287,32 @@ export function buildBackdrop(kit, data = {}) {
       gorgeG.setIndex(gIdx);
       gorgeG.computeVertexNormals();
       out.plain.push(gorgeG);
+    }
+
+    // [b5-caldera] (acceptance review 2: past each Spillway's cut the far view was an empty, flat horizon) a second ridge across
+    // each gorge's far view, 270–340 m out: a broken basalt skyline 15–45 m up, lower in its middle where the gorge runs out
+    // (behind the rim everywhere but through the Spillway's notch: from the arena the crest stands higher in the sky)
+    for (const c of [-58, 122]) {
+      const N = 48, pos = [], cols = [], idx = [];
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, a = (c - 42 + 84 * u) * D_, r = 270 + 70 * fbm(u * 4.1 + c * 0.01, 2.3, 2);
+        const notch = 1 - 0.35 * Math.exp(-(((u - 0.5) / 0.15) ** 2));
+        const top = (20 + 22 * fbm(u * 6.7 + c * 0.013, 1.7, 3) + 4 * Math.sin(u * 53 + c)) * notch;
+        const x = r * Math.cos(a), z = r * Math.sin(a), sh = fbm(u * 11, 0.7, 2);
+        pos.push(x, -45, z, x, top * 0.55, z, x * 1.01, top, z * 1.01);
+        const lo = K.basaltBase, mid = K.basaltDk, hi = K.basalt;
+        cols.push(lo.r, lo.g, lo.b, mid.r * (0.9 + 0.2 * sh), mid.g * (0.9 + 0.2 * sh), mid.b * (0.9 + 0.2 * sh), hi.r, hi.g, hi.b);
+      }
+      for (let i = 0; i < N; i++) for (let k = 0; k < 2; k++) {
+        const a0 = i * 3 + k, a1 = a0 + 1, b0 = a0 + 3, b1 = b0 + 1;
+        idx.push(a0, b0, a1, a1, b0, b1, a0, a1, b0, a1, b1, b0);   // (both sides: seen from the arena, whichever way it winds)
+      }
+      const rg = new THREE.BufferGeometry();
+      rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      rg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+      rg.setIndex(idx);
+      const rf = rg.toNonIndexed(); rf.computeVertexNormals();
+      out.plain.push(rf);
     }
 
     // Outer apron: strictly descends outward to keep the sky dome wide open!
