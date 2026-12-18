@@ -1,4 +1,5 @@
-// DECISIONS #33: playable but unfinished stages and Bazookarp stay visible and carry the PUBLIC BETA badge.
+// DECISIONS #33: playable but unfinished stages and Bazookarp stay visible and carry the PUBLIC BETA badge;
+// a stage that passed its acceptance review carries none.
 // MAP=bluestone PAGE=tools/botlab/tests/beta-content.js tools/botlab/run.sh tools/botlab/page.cjs
 (async () => {
   const g = window.__inkwave, M = g.menus, out = [];
@@ -14,8 +15,11 @@
   const { MockNet } = await import('./src/net/mock.js');
   const net0 = netCtx.G.net;
   try {
-    R('config: Bluestone Junction and Highmark Foundry are beta, Gulper Aquarium is finished (listed, no badge); all are listed; Bazookarp is no longer WIP',
-      ['bluestone', 'caldera'].every((id) => betaIds.includes(id)) && !betaIds.includes('aquarium') && ['bluestone', 'aquarium', 'caldera'].every((id) => mapListed(id) && listedMaps().some((m) => m.id === id)) && !WIP_MODES.includes('bazookarp'),
+    // the finished batch-5 stages carry no badge (Gulper Aquarium, and Bluestone Junction since its acceptance review 3 PASS,
+    // 2026-12-18); whatever is still `beta: true` in config (Highmark Foundry until its own pass) keeps it
+    const FINISHED = ['aquarium', 'bluestone'], B5 = ['bluestone', 'aquarium', 'caldera'];
+    R('config: Gulper Aquarium and Bluestone Junction are finished (listed, no badge); every batch-5 stage is listed; Bazookarp is no longer WIP',
+      FINISHED.every((id) => !betaIds.includes(id)) && B5.every((id) => mapListed(id) && listedMaps().some((m) => m.id === id)) && !WIP_MODES.includes('bazookarp'),
       { beta: betaIds, wipModes: WIP_MODES });
     const saltpan = MAPS.find((m) => m.id === 'saltpan'); saltpan.wip = true;
     const wipWorks = mapListed('saltpan') === SHOW_WIP; delete saltpan.wip;
@@ -30,22 +34,36 @@
     await until(() => document.querySelectorAll('.iw-ticket').length > 0);
     const tiles = [...document.querySelectorAll('.iw-ticket')];
     const tileBadges = Object.fromEntries(tiles.map((e) => [e._mid, e.querySelector('.iw-ticket__beta')?.textContent.trim() || '']));
-    R('offline stage picker shows each beta stage with its badge', betaIds.every((id) => tileBadges[id] === 'PUBLIC BETA'), tileBadges);
+    R('offline stage picker shows each beta stage with its badge, and no badge on a finished stage', betaIds.every((id) => tileBadges[id] === 'PUBLIC BETA') && FINISHED.every((id) => tileBadges[id] === ''), tileBadges);
 
     M.show('main'); await until(() => M.current === 'main');
     const mock = new MockNet(); mock._auto = false; mock._lat = 0; mock._fill = 0; netCtx.G.net = mock;
     await mock.create('Tester');
-    mock.setSettings({ mode: 'turf', map: 'bluestone' }); M.show('lobby');
-    await until(() => M.current === 'lobby' && document.querySelector('.iw-lstage__name')?.textContent.includes('Bluestone'));
-    const lobbyStage = document.querySelector('.iw-lstage:not(.iw-swap__stage)');
-    R('online lobby stage name shows the beta badge', lobbyStage?.querySelector('.iw-lstage__beta')?.textContent.trim() === 'PUBLIC BETA' && !lobbyStage.querySelector('.iw-lstage__beta').hidden);
+    const lobbyBadge = async (id) => {
+      const name = MAPS.find((m) => m.id === id).name;
+      mock.setSettings({ mode: 'turf', map: id }); if (M.current !== 'lobby') M.show('lobby');
+      await until(() => M.current === 'lobby' && document.querySelector('.iw-lstage:not(.iw-swap__stage) .iw-lstage__name')?.textContent.includes(name.split(' ')[0]));
+      await wait(150);
+      const b = document.querySelector('.iw-lstage:not(.iw-swap__stage)')?.querySelector('.iw-lstage__beta');
+      return !!b && !b.hidden && b.textContent.trim() === 'PUBLIC BETA';
+    };
+    const lobbyFin = await lobbyBadge('bluestone');
+    R('online lobby: a finished stage (Bluestone Junction) shows no beta badge', lobbyFin === false);
+    const lobbyBeta = betaIds.length ? await lobbyBadge(betaIds[0]) : null;
+    R('online lobby stage name shows the beta badge on a beta stage', betaIds.length ? lobbyBeta === true : true, betaIds.length ? betaIds[0] : 'no beta stage left');
     mock.setSettings({ mode: 'bazookarp' }); await wait(250);
     R('online lobby mode shows the Bazookarp beta badge', document.querySelector('.iw-lobby.is-betamode .iw-lob__beta')?.textContent.trim() === 'PUBLIC BETA');
 
-    M.show(null);
-    M.showResults({ win: true, percents: [52, 38], colors: ['#ff8a14', '#2f5bff'], mapName: 'Bluestone Junction', mode: 'turf', players: [], xp: { gained: 0 } });
-    M.show('results'); await wait(350);
-    R('results identify a beta stage with PUBLIC BETA', [...document.querySelectorAll('.iw-results .iw-beta')].some((e) => e.textContent.trim() === 'PUBLIC BETA'));
+    const resultsBadge = async (id) => {
+      M.show(null);
+      M.showResults({ win: true, percents: [52, 38], colors: ['#ff8a14', '#2f5bff'], mapName: MAPS.find((m) => m.id === id).name, mode: 'turf', players: [], xp: { gained: 0 } });
+      M.show('results'); await wait(350);
+      return [...document.querySelectorAll('.iw-results .iw-beta')].some((e) => !e.hidden && e.textContent.trim() === 'PUBLIC BETA');
+    };
+    const resFin = await resultsBadge('bluestone');
+    R('results: a finished stage (Bluestone Junction) in Turf War shows no PUBLIC BETA', resFin === false);
+    const resBeta = betaIds.length ? await resultsBadge(betaIds[0]) : null;
+    R('results identify a beta stage with PUBLIC BETA', betaIds.length ? resBeta === true : true, betaIds.length ? betaIds[0] : 'no beta stage left');
   } catch (e) { R('no exception', false, String(e?.stack || e)); }
   finally {
     try { netCtx.G.net?.leave?.(); } catch {}
