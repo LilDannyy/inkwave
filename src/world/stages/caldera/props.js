@@ -400,6 +400,16 @@ export function register(D, H) {
       for (const sx of [-0.23, 0.23]) for (const sy of [-0.08, 0.08]) {
         B.cyl(NS('metal'), K.gold, 0.015, 0.02, sx, h * 0.58 + sy, d / 2 + 0.028, { rx: HP, seg: 6 });
       }
+      // [b5-caldera] (acceptance review 2: "a green box with a dark round lid") the capstan's drum head: a rolled bead under
+      // the cap and the whelps — vertical fluting ribs round the head — and at its foot the pawl ring's teeth and a pawl
+      for (const sz of [-1, 1]) B.box('metal', K.greenDk, w + 0.06, 0.035, 0.03, 0, h - 0.48, sz * (d / 2 + 0.015), { r: 0.012 });
+      for (const sx of [-1, 1]) B.box('metal', K.greenDk, 0.03, 0.035, d + 0.06, sx * (w / 2 + 0.015), h - 0.48, 0, { r: 0.012 });
+      for (const [len, other, ax] of [[w, d, 'z'], [d, w, 'x']]) for (const sg of [-1, 1]) for (let u = -len / 2 + 0.16; u <= len / 2 - 0.15; u += 0.19) {
+        const px = ax === 'z' ? u : sg * (other / 2 + 0.024), pz = ax === 'z' ? sg * (other / 2 + 0.024) : u;
+        B.box('metal', '#3e5648', ax === 'z' ? 0.06 : 0.045, 0.3, ax === 'z' ? 0.045 : 0.06, px, h - 0.25, pz, { r: 0.02 });
+      }
+      for (const sz of [-1, 1]) for (let u = -w / 2 + 0.1; u <= w / 2 - 0.08; u += 0.11) B.box('metal', K.ironLt, 0.045, 0.07, 0.04, u, 0.36, sz * (d / 2 + 0.02), { rz: 0.35 });
+      B.box('metal', K.ironRust, 0.34, 0.06, 0.04, 0.2, 0.52, d / 2 + 0.045, { rz: -0.3, r: 0.015 });   // the pawl
       // 7. Side gear access inspection panels on flanks
       for (const sx of [-1, 1]) {
         B.box('metal', K.ironDk, 0.028, 0.44, 0.44, sx * (w / 2 + 0.016), h * 0.52, 0, { r: 0.02 });

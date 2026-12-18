@@ -236,6 +236,16 @@ export function registerCoverDress(D, H) {
         pbox(B, 'metal', c, len, 0.2, 0.02, 0, h - 0.17, 0.034, { rx: -0.3 });
         for (const x of [-len * 0.3, 0, len * 0.3]) { B.add('metal', sphG(0.02, 6, 4), K.ironLt, x, h - 0.12, 0.052, {}); }
       });
+      // [b5-caldera] (acceptance review 2: "a crate with rope") a cast head: the cap's rolled mushroom lip and a lathe-turned
+      // collar under the apron, rounded (rods along each face, their ends met at the arrises), within 8.5 cm of the post
+      // (each clear of probe-cover2's sample rows on the face)
+      const nR = Math.max(1, Math.round(h / 0.3)), clear = (y, r) => { for (let j = 0; j < nR; j++) if (Math.abs(((j + 0.5) * h) / nR - y) < r + 0.005) return false; return true; };
+      for (const f of facesOf(w, d)) on(B, f, 0, (len) => {
+        for (const [y, r, z, e, col] of [[h - 0.06, 0.035, 0.04, 0.03, c], [h - 0.34, 0.03, 0.03, 0.02, '#3a4046'], [h - 0.3, 0.03, 0.03, 0.02, '#3a4046']]) {
+          if (y === h - 0.3 && clear(h - 0.34, 0.03)) continue;   // (the collar once: at h − 0.34, else at h − 0.3)
+          if (clear(y, r)) rod(B, 'metal', col, [-len / 2 - e, y, z], [len / 2 + e, y, z], r, { seg: 10 });
+        }
+      });
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) {   // the arrises' iron corner guards (wear plates)
         B.push(sx * w / 2, 0, sz * d / 2, Math.atan2(sx, sz));
         pbox(B, 'metal', c, 0.1, 0.42, 0.02, 0, 0.33, 0.004, { ry: PI / 4 });

@@ -905,6 +905,27 @@ export function registerArch(D, H) {
           for (const sz of [-1, 1]) pbox(B, 'metal', K.ironDk, tw, 0.05, 0.028, 0, h - 0.06, sz * (d / 2 + 0.016));
           for (const sx of [-1, 1]) pbox(B, 'metal', K.ironDk, 0.028, 0.05, td, sx * (w / 2 + 0.016), h - 0.06, 0);
           ptor(B, 'metal', K.red, 0.16, 0.02, w / 2 + 0.025, h * 0.6, 0, { ry: HP });
+          // [b5-caldera] (acceptance review 2: "a dark box with a black ring and a red ring") a valve chest: on each long face,
+          // spaced along it, a red handwheel (rim, four spokes, hub) on a spindle out of a gland, and a flanged pipe stub with
+          // its bolt ring — all within 8.5 cm of the face, the wheels between the probe's sample rows' worth of open face
+          const nV = Math.max(1, Math.floor(w / 2.2));
+          for (let i = 0; i < nV; i++) {
+            const x = -w / 2 + ((i + 0.5) * w) / nV;
+            for (const sz of [-1, 1]) {
+              B.push(0, 0, 0, sz > 0 ? 0 : PI);
+              const zf = d / 2, yw = h * 0.58, xs = x * sz;
+              pcyl(B, 'metal', K.ironDk, 0.06, 0.03, xs - 0.32, yw, zf + 0.015, { rx: HP, seg: 10 });          // the gland
+              pcyl(B, 'metal', K.ironLt, 0.016, 0.06, xs - 0.32, yw, zf + 0.03, { rx: HP, seg: 6 });            // the spindle
+              ptor(B, 'metal', K.red, 0.15, 0.016, xs - 0.32, yw, zf + 0.062, {});                              // the wheel's rim
+              for (const a of [0, HP]) pbox(B, 'metal', K.red, 0.28, 0.018, 0.014, xs - 0.32, yw, zf + 0.062, { rz: a + 0.4 });
+              pcyl(B, 'metal', K.red, 0.035, 0.03, xs - 0.32, yw, zf + 0.062, { rx: HP, seg: 8 });              // the hub
+              pcyl(B, 'metal', K.ironDk, 0.1, 0.05, xs + 0.3, yw - 0.08, zf + 0.025, { rx: HP, seg: 12 });      // the stub
+              pcyl(B, 'metal', K.ironDk, 0.15, 0.025, xs + 0.3, yw - 0.08, zf + 0.05, { rx: HP, seg: 14 });   // its flange
+              for (let k = 0; k < 8; k++) { const a = (k * PI) / 4; psph(B, NS('metal'), K.ironLt, 0.016, xs + 0.3 + Math.cos(a) * 0.12, yw - 0.08 + Math.sin(a) * 0.12, zf + 0.066); }
+              pcyl(B, 'metal', '#1a1b1d', 0.06, 0.005, xs + 0.3, yw - 0.08, zf + 0.065, { rx: HP, seg: 12 });  // the blanked bore
+              B.pop();
+            }
+          }
         } else if (tag.includes('vent-hood')) {
           const tw = Math.max(0.08, w - 0.04), td = Math.max(0.08, d - 0.04);
           for (const sz of [-1, 1]) pbox(B, 'metal', K.ironDk, tw, 0.07, 0.028, 0, 0.07, sz * (d / 2 + 0.016));
