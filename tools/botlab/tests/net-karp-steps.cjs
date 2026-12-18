@@ -307,7 +307,10 @@ module.exports = async ({ clients, R, wait, say, open }, part) => {
     await put(B, 0, 0, 6);
     await wait(500);
     await B.js(`(() => { const a = __G.match.local, c = __G.match.karp.shell.center(); a.intent.fire = true; window.__aim = setInterval(() => { a.aimYaw = Math.atan2(c.x - a.pos.x, c.z - a.pos.z); a.yaw = a.aimYaw; a.aimPitch = Math.atan2(c.y - (a.pos.y + 1.2), 6); a.ink = 100; }, 30); return 1; })()`);
-    await wait(2000);
+    // (the opening shell is 600 since karp-bots' tuning — SPEC §9.1, config BAZOOKARP shell.hp 1000 → 800 → 600: 2 s of a
+    // Shooter's fire, about 360 a second on the host's meter, bursts it 1.6 s in and the meter reads 0 again on both
+    // screens (the Mac mini's JOB-39a). B fires until the host's meter has passed −150, 2 s at most)
+    await A.until(`__G.match.karp.state().meter < -150`, 2000, 30).catch(() => {});
     await B.js(`(() => { clearInterval(window.__aim); __G.match.local.intent.fire = false; return 1; })()`);
     await wait(900);
     const l1a = await info(A), l1b = await info(B);
