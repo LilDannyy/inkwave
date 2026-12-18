@@ -1,0 +1,170 @@
+JOB-39b extras on the Mac mini, after the runner's JOB-40 (report only).
+1. The hz=60 run you asked for after JOB-40 had started, by hand and alone (nothing else running): 0c036e48 pinned,
+   MAP=caldera MODE=turf PAGE=tools/botlab/tests/lava-bots.js PAGE_ARGS='only=ledges,stones,edges,shelf,swim;hz=60' WATCHDOG=2400000
+
+== lbhz60-1 (load before 3.26, wall 1345 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim;hz=60)
+   RESULT 9/10  1 FAIL
+   PASS ledges: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS stones: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS edges: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS shelf: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS swim: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   FAIL swim cap: fastest within 1 m of the lava 11.8 m/s | trials over 8 m/s: 1 of 20 [11.8]
+   PASS gate: escape 0 fight 0 of 600 bot-trials
+   timing total 1329.94 s {"ledges":246.55,"stones":253.34,"edges":530.96,"shelf":153.01,"swim":146.08}
+### hz60 done 22:33 load 5.72
+   swim worst: "worst":[11.8,[10.02,10.47,1.02,-9.71,"fight","",1]]  [t, x, y, z, mode, E flag, |move intent|]
+
+== every PASS / FAIL line of the hz=60 run (cut to 600 chars)
+PASS the lava module runs
+PASS ledges (the rise warning: the Slump shelf, the Casting Floor, the ford, the bays): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[],"escapes":1556,"deaths":[]}
+PASS stones (the fall warning: every stone of both Races, race6 / race7 included): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[],"escapes":3160,"deaths":[]}
+PASS edges: the spots stand on dry floor (≥ HIGH + kill), both halves  [[-19.25,1.42,9.5,1.4],[-25.5,1.42,-1.5,1.4],[20.5,1.22,-20.5,1.2],[-7.5,1.42,-22.5,1.4],[15.5,1.42,-1.5,1.4],[-8.5,1.22,-5.5,1.3],[-25.5,1.22,-18.5,1.2],[4.5,1.22,-13.5,1.2],[10.5,1.52,-23.5,1.5],[19.5,1.42,-10.5,1.4],[-17.5,1.22,-13.5,1.2],[-15.5,1.42,0.5,1.4]]
+PASS edges (dry 1.2 m edges over the Casting Floor, the Spillway, the heads: a rise, then a fall): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[],"escapes":9090,"deaths":[]}
+PASS shelf (review 3's ledges trial 16 as a repro: Bravo's Slump shelf, Alpha's twin, the Horn Step above; blade): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[],"escapes":6474,"deaths":[]}
+PASS swim (LOW: bots swimming in their own ink beside open lava, review 10's overshoot): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[],"escapes":7025,"deaths":[]}
+FAIL swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)  {"maxSwimNearLava":11.8,"worst":[11.8,[10.02,10.47,1.02,-9.71,"fight","",1]],"perTrial":[7,7,7,6.55,0,7,7,7,0,7,6.72,7,5.74,7,7,7,0,7,11.8,7],"spots":[[-0.5,2.4,-34.5],[-27.5,1.2,-1.5],[25.5,1.2,-1.5],[23.5,2.6,-27.5],[-4.5,1.1999999999999997,-10.5],[-19.5,1.8,-22.5],[9.5,1.2,-21.5],[12.5,1.1999999999999997,-6.5],[-13.5,1.4,-1.5],[-7.5,1.2,-24.5],[-17.5,1.1999999999999997,-13.5],[19.5,1.2,-12.5]]}
+PASS the gate: 0 escape deaths, ≤ 1 fight death per 360 bot-trials (600 here)  {"botTrials":600,"esc":0,"fight":0,"list":[]}
+PASS timing (wall s per scenario)  {"times":{"ledges":246.55,"stones":253.34,"edges":530.96,"shelf":153.01,"swim":146.08},"trials":20,"hz":60,"total":1329.94}
+RESULT 9/10
+
+2. The swim check's worst swim per JOB-40 run [t, x, y, z, mode, E flag, |move intent|] and the trials over 8 m/s
+   lb-1      "worst":[11.8,[5.7,4.52,1.2,-23.43,"fight","",1]] | trial 9: 11.34, trial 15: 11.8
+   lb-2      "worst":[9.79,[8.97,-10.34,1.5,20.83,"paint","",0.99]] | trial 20: 9.79
+   lb-3      "worst":[7.97,[8.73,-4.51,1.2,-24.5,"fight","",0.59]] | none
+   lb-4      "worst":[10.8,[8.83,-9.95,1.04,9.67,"fight","",0.59]] | trial 3: 10.8, trial 13: 10.8
+   lb-5      "worst":[7,[5.3,-13.46,1.4,-0.86,"fight","",0.59]] | none
+   lbload-1  "worst":[8.26,[5.27,-10.34,1.5,20.77,"fight","",0.59]] | trial 9: 8.26
+   lbload-2  "worst":[11.8,[16.37,-10.56,1.01,9.73,"paint","",1]] | trial 17: 11.8
+   lbload-3  "worst":[11.8,[9.6,10.51,1.02,-9.71,"fight","",1]] | trial 15: 11.8, trial 19: 8.1, trial 20: 8.14
+   lbhz15-1  "worst":[7,[5.43,19.35,1.4,14.78,"paint","",0.59]] | none
+
+3. The four lava deaths in JOB-40 (all fight, esc false): each record without its trail, then the trail [t, x, y, z, ground|air, speed, flag, mode, ..., trail fields 16-17]
+== lb-2.log stones
+{"trial":4,"who":"Pip","kit":"mitts","cause":"lava","by":false,"t":70.65,"esc":false,"mode":"fight","at":[6.55,0.88,15.13],"start":[-17.5,1.27,0.5]}
+ coarse [[58.07,-17.5,1.27,0.49,"fight","-","",[20.5,1.25,9.5]],[58.57,-17.12,1.25,0.61,"paint",2,"",[-1.5,1.2,27.5]],[59.07,-16.3,1.4,1.28,"paint",2,"",[-1.5,1.2,27.5]],[59.57,-13.26,1.4,1.4,"paint",0,"",[-1.5,1.2,27.5]],[60.07,-10.55,3.01,1.49,"paint",0,"",[-1.5,1.2,27.5]],[60.57,-9.23,2.4,1.93,"paint",0,"",[-1.5,1.2,27.5]],[61.07,-7.73,2.4,3.57,"paint",0,"",[-1.5,1.2,27.5]],[61.57,-6.57,2.4,5.09,"paint",0,"",[-1.5,1.2,27.5]],[62.07,-5.6,2.21,7.46,"paint",0,"",[-1.5,1.2,27.5]],[62.57,-5.1,1.2,10.06,"paint",0,"",[-6.5,1.4,22.5]],[63.07,-4.94,1.2,12.75,"paint",0,"",[-6.5,1.4,22.5]],[63.57,-2.23,1.2,13.12,"fight",0,"",[6.5,1.2,2.5]],[64.07,-1.39,1.2,12.49,"fight",0,"",[6.5,1.2,2.5]],[64.57,-0.47,1.2,12.52,"fight",0,"",[6.5,1.2,2.5]],[65.07,0.37,1.2,12.4,"fight",0,"",[6.5,1.2,2.5]],[65.57,0.9,2.03,11.22,"fight",0,"",[5.5,1.2,4.5]],[66.07,3.84,3.38,5.33,"fight",0,"",[5.5,1.2,4.5]],[66.57,7.1,1.2,1.09,"fight",0,"",[7.5,1.2,6.5]],[67.07,8.27,1.2,3.76,"fight",0,"",[7.5,1.2,6.5]],[67.57,7.62,1.2,5.28,"fight",0,"",[7.5,1.2,10.5]],[68.07,7.7,1.2,6.19,"fight",0,"",[7.5,1.2,10.5]],[68.57,7.69,1.2,7.07,"fight",0,"",[6.5,1.4,11.5]],[69.07,7.34,1.2,7.83,"fight",0,"",[6.5,1.4,11.5]],[69.57,7.45,1.2,7.73,"fight",0,"",[2.5,1.2,13.5]],[70.07,7.13,2.26,8.98,"fight",0,"",[2.5,1.2,13.5]],[70.57,6.76,1.66,14.27,"fight",0,"",[3.5,1.2,15.5]]]
+  [69.07,7.34,1.2,7.83,"g",0.95,"","fight","island","sticky"]
+  [69.1,7.37,1.2,7.86,"g",1.6,"","fight","island","sticky"]
+  [69.13,7.42,1.2,7.9,"g",1.84,"","fight","island","sticky"]
+  [69.17,7.46,1.2,7.95,"g",1.84,"","fight","island","sticky"]
+  [69.2,7.5,1.2,7.99,"g",1.85,"","fight","island","sticky"]
+  [69.23,7.54,1.2,8.04,"g",1.87,"","fight","island","sticky"]
+  [69.27,7.56,1.2,8.07,"g",0.73,"","fight","island","sticky"]
+  [69.3,7.57,1.2,8.07,"g",0.33,"","fight","island","sticky"]
+  [69.33,7.57,1.2,8.08,"g",0.13,"","fight","island","sticky"]
+  [69.37,7.56,1.2,8.06,"g",0.65,"","fight","island","sticky"]
+  [69.4,7.54,1.2,8.03,"g",1.42,"","fight","island","sticky"]
+  [69.43,7.53,1.2,7.97,"g",1.9,"","fight","island","sticky"]
+  [69.47,7.52,1.2,7.9,"g",1.9,"","fight","island","sticky"]
+  [69.5,7.51,1.2,7.84,"g",1.9,"","fight","island","sticky"]
+  [69.53,7.48,1.2,7.78,"g",1.9,"","fight","island","sticky"]
+  [69.57,7.45,1.2,7.73,"g",1.9,"","fight","island","sticky"]
+  [69.6,7.42,1.2,7.67,"g",1.9,"","fight","island","sticky"]
+  [69.63,7.39,1.2,7.62,"g",1.9,"","fight","island","sticky"]
+  [69.67,7.35,1.2,7.57,"g",1.9,"","fight","island","sticky"]
+  [69.7,7.31,1.2,7.52,"g",1.9,"","fight","island","sticky"]
+  [69.73,7.27,1.2,7.47,"g",1.9,"","fight","island","sticky"]
+  [69.77,7.22,1.2,7.43,"g",1.9,"","fight","island","sticky"]
+  [69.8,7.2,1.2,7.42,"g",0.37,"","fight","island","sticky"]
+  [69.83,7.2,1.2,7.42,"g",0.05,"","fight","island","sticky"]
+  [69.87,7.2,1.2,7.42,"g",0.05,"","fight","island","sticky"]
+  [69.9,7.2,1.2,7.42,"g",0.05,"","fight","island","sticky"]
+  [69.93,7.14,1.34,7.59,"a",10.68,"","fight","island","sticky"]
+  [69.97,7.13,1.64,7.91,"a",10.37,"","fight","island","sticky"]
+  [70,7.13,1.87,8.26,"a",10.68,"","fight","island","sticky"]
+  [70.03,7.13,2.08,8.62,"a",10.68,"","fight","island","sticky"]
+  [70.07,7.13,2.26,8.98,"a",10.68,"","fight","island","sticky"]
+  [70.1,7.13,2.42,9.33,"a",10.68,"","fight","island","sticky"]
+  [70.13,7.13,2.54,9.69,"a",10.68,"","fight","island","sticky"]
+  [70.17,7.14,2.64,10.04,"a",10.68,"","fight","island","sticky"]
+  [70.2,7.14,2.71,10.4,"a",10.68,"","fight","island","sticky"]
+  [70.23,7.14,2.75,10.76,"a",10.68,"","fight","island","sticky"]
+  [70.27,7.14,2.77,11.11,"a",10.68,"","fight","island","sticky"]
+  [70.3,7.14,2.77,11.47,"a",10.68,"","fight","island","sticky"]
+  [70.33,7.14,2.74,11.82,"a",10.68,"","fight","island","sticky"]
+  [70.37,7.14,2.69,12.18,"a",10.68,"","fight","island","sticky"]
+  [70.4,7.14,2.6,12.54,"a",10.68,"","fight","island","sticky"]
+  [70.43,7.09,2.48,12.88,"a",10.68,"","fight","island","sticky"]
+  [70.47,7.01,2.32,13.23,"a",10.68,"","fight","island","sticky"]
+  [70.5,6.92,2.13,13.58,"a",10.68,"","fight","island","sticky"]
+  [70.53,6.84,1.91,13.92,"a",10.68,"","fight","island","sticky"]
+  [70.57,6.76,1.66,14.27,"a",10.68,"","fight","island","sticky"]
+  [70.6,6.67,1.37,14.62,"a",10.68,"","fight","island","sticky"]
+  [70.63,6.59,1.05,14.96,"a",10.68,"","fight","island","sticky"]
+== lb-2.log swim
+{"trial":14,"who":"Nori","kit":"blade","cause":"lava","by":false,"t":8.95,"esc":false,"mode":"fight","at":[18.73,-0.63,-9.49],"start":[27.5,1.22,1.5]}
+ coarse [[5.07,27.48,1.2,1.49,"fight","-","",[23.5,1.2,-2.5]],[5.57,25.79,1.4,0.33,"fight",0,"",[13.5,1.1,-6.5]],[6.07,25.22,1.2,-1.79,"fight",0,"",[13.5,1.1,-6.5]],[6.57,24.66,1.2,-3.92,"fight",0,"",[12.5,1.2,-4.5]],[7.07,24.19,2.4,-6.09,"fight",0,"",[12.5,1.2,-4.5]],[7.57,23.21,2.4,-8.07,"fight",0,"",[12.5,1.2,-4.5]],[8.07,21.84,2.4,-9.64,"fight",0,"",[12.5,1.2,-4.5]],[8.57,19.4,2.24,-9.8,"fight",0,"",[13.5,1.4,-5.5]]]
+  [7.37,23.6,2.4,-7.28,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.4,23.54,2.4,-7.41,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.43,23.47,2.4,-7.54,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.47,23.41,2.4,-7.67,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.5,23.34,2.4,-7.8,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.53,23.28,2.4,-7.93,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.57,23.21,2.4,-8.07,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.6,23.15,2.4,-8.2,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.63,23.08,2.4,-8.33,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.67,23.02,2.4,-8.46,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.7,22.95,2.4,-8.59,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.73,22.89,2.4,-8.72,"g",4.4,"F","fight","ladle-road","sprinkler"]
+  [7.77,22.83,2.4,-8.86,"g",4.37,"F","fight","ladle-road","sprinkler"]
+  [7.8,22.78,2.4,-8.99,"g",4.36,"F","fight","ladle-road","sprinkler"]
+  [7.83,22.71,2.4,-9.12,"g",4.39,"F","fight","ladle-road","sprinkler"]
+  [7.87,22.61,2.4,-9.22,"g",4.39,"F","fight","ladle-road","sprinkler"]
+  [7.9,22.47,2.4,-9.28,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [7.93,22.33,2.4,-9.32,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [7.97,22.21,2.4,-9.4,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8,22.08,2.4,-9.48,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.03,21.96,2.4,-9.56,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.07,21.84,2.4,-9.64,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.1,21.71,2.4,-9.72,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.13,21.59,2.4,-9.8,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.17,21.47,2.4,-9.88,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.2,21.34,2.4,-9.96,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.23,21.22,2.4,-10.04,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.27,21.1,2.4,-10.11,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.3,20.97,2.4,-10.19,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.33,20.84,2.4,-10.24,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.37,20.69,2.4,-10.27,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.4,20.55,2.4,-10.31,"g",4.4,"","fight","ladle-road","sprinkler"]
+  [8.43,20.35,2.4,-10.25,"g",10.77,"","fight","ladle-road","sprinkler"]
+  [8.47,20.06,2.4,-10.12,"g",10.64,"","fight","ladle-road","sprinkler"]
+  [8.5,19.8,2.3,-9.99,"a",8.16,"","fight","coping","sprinkler"]
+  [8.53,19.58,2.28,-9.89,"a",6.58,"","fight","coping","sprinkler"]
+  [8.57,19.4,2.24,-9.8,"a",5.92,"","fight","coping","sprinkler"]
+  [8.6,19.24,2.16,-9.73,"a",5.25,"","fight","coping","sprinkler"]
+  [8.63,19.09,2.05,-9.66,"a",4.58,"","fight","coping","sprinkler"]
+  [8.67,18.97,1.91,-9.6,"a",3.92,"","fight","coping","sprinkler"]
+  [8.7,18.87,1.74,-9.55,"a",3.25,"","fight","coping","sprinkler"]
+  [8.73,18.78,1.53,-9.51,"a",2.58,"","fight","coping","sprinkler"]
+  [8.77,18.72,1.29,-9.48,"a",1.92,"","fight","coping","sprinkler"]
+  [8.8,18.68,1.02,-9.46,"a",1.25,"","fight","coping","sprinkler"]
+  [8.83,18.66,0.71,-9.45,"a",0.58,"","fight","coping","sprinkler"]
+  [8.87,18.65,0.37,-9.45,"a",0.08,"","fight","coping","sprinkler"]
+  [8.9,18.67,-0.01,-9.46,"a",0.75,"","fight","coping","sprinkler"]
+  [8.93,18.71,-0.42,-9.48,"a",1.42,"","fight","coping","sprinkler"]
+== lb-3.log edges
+{"trial":7,"who":"Fizz","kit":"charger","cause":"lava","by":false,"t":60.38,"esc":false,"mode":"fight","at":[-16.08,0.9,4.56],"start":[-15.48,1.42,0.51]}
+ coarse [[60.07,-15.59,1.4,1.3,"fight","-","",[-15.5,1.4,1.5]]]
+  [60.07,-15.59,1.4,1.3,"g",23.24,"","fight","coping","dash/L"]
+  [60.1,-15.7,1.4,2,"g",20.59,"F","fight","coping","dash/L"]
+  [60.13,-15.79,1.4,2.61,"g",17.93,"F","fight","coping","dash/L"]
+  [60.17,-15.87,1.4,3.14,"g",15.27,"","fight","coping","dash/L"]
+  [60.2,-15.94,1.39,3.58,"a",12.62,"","fight","coping","dash/L"]
+  [60.23,-15.97,1.37,3.82,"a",6.67,"","fight","coping","dash"]
+  [60.27,-16,1.33,4.02,"a",6,"","fight","coping","dash"]
+  [60.3,-16.03,1.25,4.2,"a",5.33,"","fight","coping","dash"]
+  [60.33,-16.05,1.13,4.36,"a",4.67,"","fight","coping","dash"]
+  [60.37,-16.07,0.99,4.5,"a",4,"","fight","coping","dash"]
+== lbload-1.log shelf
+{"trial":1,"who":"Squiddo","kit":"blade","cause":"lava","by":false,"t":31.9,"esc":false,"mode":"paint","at":[18.19,-0.58,-22.62],"start":[19.5,0.12,-21.6]}
+ coarse [[31.57,19.49,0.23,-21.64,"paint","-","",[-8.5,2.4,2.5]]]
+  [31.57,19.49,0.23,-21.64,"a",2.97,"F","paint","coping","seeker/sp:kraken"]
+  [31.6,19.46,0.48,-21.74,"a",3.15,"F","paint","coping","seeker/sp:kraken"]
+  [31.63,19.4,0.57,-21.83,"a",3.45,"F","paint","coping","seeker/sp:kraken"]
+  [31.67,19.33,0.53,-21.92,"a",3.85,"F","paint","coping","seeker/sp:kraken"]
+  [31.7,19.23,0.47,-22.02,"a",4.31,"F","paint","coping","seeker/sp:kraken"]
+  [31.73,19.11,0.38,-22.12,"a",4.82,"F","paint","coping","seeker/sp:kraken"]
+  [31.77,18.97,0.26,-22.22,"a",5.36,"F","paint","coping","seeker/sp:kraken"]
+  [31.8,18.8,0.1,-22.32,"a",5.92,"F","paint","coping","seeker/sp:kraken"]
+  [31.83,18.62,-0.09,-22.42,"a",6.51,"F","paint","coping","seeker/sp:kraken"]
+  [31.87,18.41,-0.32,-22.52,"a",7.11,"F","paint","coping","seeker/sp:kraken"]

@@ -1,0 +1,79 @@
+JOB-39b (Mac mini M4), run as the runner's JOB-40, 2026-12-18. Report only: nothing was fixed.
+Runner wall time was 58 min, plus 22 min for the hz=60 extra you asked for after the job had started (run by hand,
+alone). Full lines are in JOB-40.raw.txt (the runner's output) and JOB-39b.extra.txt (the hz=60 run and the death trails).
+Every tree was pinned with git archive into a temp dir, then deleted.
+
+MACHINE (1-min load before)
+- A 1.78 (runs 1.80, 3.46, 2.88, 3.79). B1 4.68 (runs 4.38-5.23). B2 4.97 (runs 4.31-4.97; during the runs 4.1-6.97).
+  B2x 4.68. B3 3.65 (runs 3.35-4.40). hz=60 extra 3.26 (5.72 at its end). End of the job 3.63.
+- Busiest processes: ApplicationsStorageExtension (134 % before B1), Storage (92 % before B2), fseventsd (227 % at the
+  end). Codex / ChatGPT stayed at 0-2.5 %.
+
+A. net-karp-steps part=lag at new-stages 986bc9ed (B fires until the host's meter passes -150, 2 s at most)
+    run                      RESULT   lag 1 {host, guest}
+    lag-1 (netlag 150/60)    9/9      -288 / -288
+    lag-2                    9/9      -288 / -288
+    lag-3                    9/9      -288 / -288
+    nolag-1 (no URLQ)        9/9      -216 / -216
+- The host lands in your -200 to -350 range every time. It is never near -600 and never above -40. The shots already in
+  flight carry it past -150: 8 hits of 36 with lag, 6 without.
+- The later steps don't move:
+  - lag 3: {2, 2} in all 4 runs.
+  - lag 9: the same HUD and host {half 1, rate 3, retreat}.
+  - lag 9c mean: -0.25, -0.24, -0.24, and 0 without lag [JOB-39a: -0.22, -0.26].
+  - lag 9b: worstRise 0, atBlast 0.
+  - lag 15b: free at [0, 0, 0] on both screens.
+  - lag 16: winner 1, comeback, counts [60, 100], ot 8.72 / 8.78 / 8.77 (8.03 without lag) [8.7, 8.8].
+- Two expected changes:
+  - In lag 16, B's karpPops (player 2's third st field) is now 3 on both screens, where it was 4. Step 1 no longer
+    bursts the opening shell.
+  - lag 15c's window times come about 1 s earlier (ts 49.8-51.2 against 51.9-52.0), because step 1 is now shorter.
+
+B. Highmark at b5-caldera-art 0c036e48 (has 99b6e713). lava-bots.js only=ledges,stones,edges,shelf,swim, 20 trials,
+   600 bot-trials a run
+    run                         RESULT  escape  fight  swim: fastest within 1 m of the lava / trials over 8 m/s   wall
+    B1 lb-1    (30 Hz, alone)   9/10    0       0      11.8  / 2 (11.34, 11.8)                                  320 s
+    B1 lb-2                     8/10    0       2      9.79  / 1                                                333 s
+    B1 lb-3                     10/10   0       1      7.97  / 0                                                325 s
+    B1 lb-4                     9/10    0       0      10.8  / 2 (10.8, 10.8)                                   323 s
+    B1 lb-5                     10/10   0       0      7.0   / 0                                                334 s
+    B2 lbload-1 (beside a match) 9/10   0       1      8.26  / 1                                                335 s
+    B2 lbload-2                  9/10   0       0      11.8  / 1                                                344 s
+    B2 lbload-3                  9/10   0       0      11.8  / 3 (11.8, 8.1, 8.14)                              336 s
+    B2x hz=15 (extra, alone)    10/10   0       0      7.0   / 0                                                256 s
+    extra hz=60 (alone)          9/10   0       0      11.8  / 1                                               1345 s
+  lb-2's 8/10 is swim and the gate: 2 fight deaths in 600 bot-trials, against a gate of at most 1 per 360. Every other
+  FAIL in the table is the swim check.
+
+- Escape deaths: none, in 10 runs and 6000 bot-trials [JOB-39a at 6491f98f: 1 in 3000].
+- Fight deaths (esc false), 4 in all:
+  - lb-2, stones trial 4: Pip, mitts, mode fight, t 70.65, at [6.55, 0.88, 15.13]. It started at [-17.5, 1.27, 0.5] and
+    walked across to a paint target. It left the ground at [7.14, 1.34, 7.59] (69.93 s) and flew 0.7 s at 10.68 m/s into
+    the lava.
+  - lb-2, swim trial 14: Nori, blade, fight, t 8.95, at [18.73, -0.63, -9.49]. In fight mode it left a ledge 2.3 m up at
+    [19.8, 2.3, -9.99] (8.5 s) and fell into the lava; its top speed was 10.77 m/s.
+  - lb-3, edges trial 7: Fizz, charger, fight, t 60.38, at [-16.08, 0.9, 4.56]. A dash at 20.6-23.2 m/s (trail "dash/L")
+    carried it off the 1.4 m edge at [-15.94, 1.39, 3.58] (60.2 s).
+  - lbload-1, shelf trial 1: Squiddo, blade, mode paint, t 31.9, at [18.19, -0.58, -22.62], on Alpha's twin shelf. It was
+    Its trail holds only 0.3 s, all of it in the air: a hop from [19.49, 0.23, -21.64] at 31.57 s, up to y 0.57, then
+    down into the lava at 3-7 m/s, with "seeker/sp:kraken" in every sample. The page does not count it as an escape.
+- Swim check: it fails in 7 of 10 runs (6 of 8 at 30 Hz, and at 60 Hz). It passes at 15 Hz. 11 trials of 180 at 30 and
+  60 Hz went over 8 m/s [JOB-39a: 3 of 5 runs, 7 of 100 trials].
+  - 11.8 m/s recurs: lb-1, lbload-2, lbload-3, hz=60, and in JOB-39a.
+  - The worst swim of each failing run is in fight or paint mode, never an escape (the E flag is empty), with move
+    intent 0.59-1.
+  - Places: about (±10.5, ±9.7) in lb-4, lbload-2, lbload-3 and hz=60; (-10.34, 20.8) in lb-2 and lbload-1;
+    (4.52, -23.43) in lb-1.
+  So 99b6e713's cap (it now reads the lava on the floor) still lets a non-escaping swim reach 8-11.8 m/s within 1 m.
+- B2, load: each Halyard Turf War match (SECS=180) started with its lava-bots run.
+  - The matches finished at +40, +37 and +41 s (simMs 22-26 s), with STUCK 0 and CONSOLE 0. So each overlapped only the
+    first ~40 s (part of ledges) of a run of about 5.6 min.
+  - 1-min load through the runs: max 5.83, 6.97, 6.42; mean 5.35, 5.39, 5.31.
+  - The results look the same as B1's (escape 0, the swim check failing). As you noted, the page steps sim time at a
+    fixed rate, so the load cannot reach the game.
+- Frame length (hz=): hz=15 (66.7 ms frames) was clean. hz=60 failed only the swim check (11.8 m/s, trial 19, fight,
+  [10.47, 1.02, -9.71]). Neither had any lava death.
+- lava-bots now takes about 5.5 min a run at 30 Hz [10-14 min in JOB-39a]. hz=60 took 22 min.
+
+B3. lava.js x3 (MAP=caldera MODE=turf, WATCHDOG 1800000), one at a time: 60/60, 60/60, 60/60. No FAIL lines; 111-118 s
+    each.
