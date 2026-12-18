@@ -394,3 +394,27 @@ Four minors carried to batch 6 (none changes whether the stage stands beside Hal
 4. Cold load +0.4 to +1.2 s over Halyard across three sittings (accepted figure: about +0.5 s); JOB-38 takes medians.
 Not part of the stage's finish: the stage's Bazookarp layout is still the generated stub (Bazookarp itself is PUBLIC
 BETA: its per-stage layouts are that mode's work), the §3.10 Professor beat and the timetabled tram (batch 6).
+
+### The Mac mini's record at 4ad827e6 (JOB-38, 2026-12-18; `results/JOB-38.txt` c25bd72b on `botlab-b5-bluestone`)
+The acceptance holds on the second machine. JOB-37's figures in brackets.
+- eras-jump front frame 10/10 (25.7–34.7 ms; bar 60). net-eras 14/14 ×3 [13, 14, 14], lagged 8/8 ×3 [7/8]; Iron Bridge
+  differ 0 and footprintMismatch 0 in all six runs.
+- GPU method C, median of 3 rounds: day e1 ×0.88, e2 ×0.90, e3 ×0.95; dusk ×0.93, ×0.94, ×0.97 (worst single round ×0.97;
+  gate 1.2). perf6 with a fresh profile: calls ×0.85 / ×0.90, triangles ×0.46, cpuRender ×0.74 / ×0.71.
+- Cold load 6/6 ×3: median 2612 ms [2885] against Halyard's 2340; no gap between frames over 100 ms.
+- Matches: bots on new ground Turf 8/8, 8/8 [5/8, 8/8]; Zones 4/8, 5/8; Tower 2/8, 3/8; no bot stuck over 1 s; console 0.
+- stage-audit "lightmap applied" in all five modes [bazookarp was missing]; beta-content 9/9; stage-mods 36/36.
+
+Carried to batch 6 with numbers (none new, none holds the acceptance):
+- a main-jump frame of 100 ms or more in 2 of 10 eras-jump runs (371.5 ms @J+2.03, no GL call named; 386.6 ms @J+3.02, one
+  `uniformMatrix4fv` 380.7 ms) [2 of 10, 300–385 ms]: the machine was quiet, so it is ours;
+- menu-start LIFT 3/4: one 116.6 ms frame as the fade lifted on a day start (gpuDrainMs 438; day drains 188–442 ms
+  against Halyard's 84–91);
+- the older "seen frame" check is 0/1 on BOTH stages in every run: one 150–183 ms frame at the click of a dusk start,
+  before the fade begins. Engine-wide, not Bluestone's.
+
+The online sweep (every `net-*.cjs` once, for the engine-wide paint fix): 34 of 36 pass. The two that do not:
+- net-lava 12/13 in 1 run of 3: its check is relative to the other cells, which now agree exactly. Goes to Highmark's
+  builders (see caldera's LEAD-NOTES, the addendum to round A3).
+- net-karp-steps part=lag "lag 1" 8/9 every time, with and without lag: at the check the Bazookarp is 'free', no shell,
+  meter 0. Neither the engine file nor the test has changed since 2026-10-17. The Mac mini is finding the commit (JOB-39a).
