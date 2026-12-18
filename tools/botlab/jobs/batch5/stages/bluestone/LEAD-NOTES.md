@@ -375,3 +375,22 @@ accepted. On pass the lead removes `beta: true`.
   - Bazookarp load: the only console line at any level is the debug "no lightmap for the mode variant bluestone.bazookarp
     (unlit until it is baked)"; stage-audit bazookarp FAILS "lightmap applied" at this commit (correcting the note above:
     the audit does catch it; the harness's console filter is what hid the line).
+
+## ACCEPTED (2026-12-18, the lead): Bluestone Junction is finished, the PUBLIC BETA badge is off
+
+Acceptance review 3 passed at b1930084 (review commit 5663fda4, sheets `out/accept3/`): no blocker, no major. I looked at
+its sweep pages in all three eras, the real-jump sheets and the cards, and agree. Merged into new-stages 6f516229; the
+`beta: true` flag removed and beta-content.js made data-driven in 4ad827e6 (9/9). The acceptance phase in short: the
+Bazookarp variant baked; online era paint identical on both screens (the painter paints its own splat as its record
+carries it: `paint.js`, every stage); bots take fresh era ground (`goalPick`); the GPU drained behind the fade
+(`main.js _gpuDrain`); the 3000s shop names, shelter rooms and news kiosk; both cards re-rendered.
+
+Four minors carried to batch 6 (none changes whether the stage stands beside Halyard):
+1. Intro frames after the fade lift: one start in eight with two 250 ms frames (Halyard: one in eight with 100 ms), and
+   about 1 s more black screen on a menu → day start (the GPU drain). Attribute with contentTracing before touching it.
+2. The 3000s cab shelter still reads near-empty (no bench volume, not lit at dusk).
+3. GPU method C margin: medians ×1.10–1.15 of Halyard in the review's sitting (the user's app ran beside it); the Mac
+   mini's JOB-38 is the record at the merged head.
+4. Cold load +0.4 to +1.2 s over Halyard across three sittings (accepted figure: about +0.5 s); JOB-38 takes medians.
+Not part of the stage's finish: the stage's Bazookarp layout is still the generated stub (Bazookarp itself is PUBLIC
+BETA: its per-stage layouts are that mode's work), the §3.10 Professor beat and the timetabled tram (batch 6).
