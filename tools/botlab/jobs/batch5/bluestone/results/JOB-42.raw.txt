@@ -1,0 +1,264 @@
+JOB-42 raw results — automatic, by the Mac mini's b5-runner, 2026-12-19 02:04:26
+branch botlab-b5-bluestone, ran at b6a8f23f, exit code 0, wall time 51min
+(a written-up JOB-42.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-39c part 2 (JOB-42) load { 3.03 3.50 3.61 } | b5-caldera-art ce090442 (pinned) | 2026-12-19 01:12
+== c-turf: == caldera [turf 180s]: turf 30.9% vs 36% 
+RESULT_JSON {"simT":180,"simMs":68767,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.1,"splats":25,"water":0,"specials":11,"jumps":15,"cov":[30.9,36],"teamKD":[{"k":16,"d":9,"sp":0,"by":{}},{"k":9,"d":16,"sp":0,"by":{}}],"spUses":[{"blower":3,"stamp":3,"barrage":1},{"drainbow":2,"stamp":1,"zipcast
+== c-zones: == caldera [zones]: winner Alpha (time) | final 47 vs 65 (penalty +0/+23) | OT no 
+RESULT_JSON {"simT":300,"simMs":90661,"state":"finish","stuckPct":0.2,"stuckHoldPct":2.6,"splats":86,"water":0,"specials":14,"jumps":31,"cov":[25.5,22.2],"teamKD":[{"k":41,"d":45,"sp":2,"by":{"zooka":2}},{"k":45,"d":41,"sp":0,"by":{}}],"spUses":[{"bubbler":2,"storm":2,"barrage":3},{"zooka":3,"barrag
+== c-tower: == caldera [tower len 100/100]: winner Alpha (retake) | counts 71 vs 75 (score 71/75) | best push A 26.6m B 24.1m | OT 0.8s | sim 301s 
+RESULT_JSON {"map":"caldera","winner":0,"reason":"retake","counts":[71,75],"best":[26.6,24.1],"held":[145.5,140.3],"controlChanges":20,"cpClear":[1,0],"stuckPct":2.2,"console":0,"frameErrors":0,"mounts":[33,29],"ridersAvg":[1.06,1.05],"x":{"climbs":[32,25],"sjRider":16,"kills":111,"killsNear":[56,53
+== c-karp: == caldera [bazookarp L 58.1/58 m]: winner B (knockout) | counts 59 vs 0 | best A 24.3 m B 58 m | ko 226.3 | OT no | sim 226.3 s 
+RESULT karp caldera win=B reason=knockout ko=226.3 c=59/0 pops=7/7 carries=14 blasts=0 ot=no
+RESULT_JSON {"map":"caldera","winner":1,"reason":"knockout","koT":226.3,"counts":[59,0],"pops":[7,7],"firstPop":12.78,"carries":14,"plants":2,"blasts":{"own":0,"enemy":0},"resets":{},"ot":null,"stuckPct":0.2,"over5":0,"issueStuck":0,"clamped":0,"crushes":0,"console":0,"frameErrors":0}
+== c-boss: == caldera [boss 180s]: HULLBREAKER 38% HP left (max 93600, phase 2) | squad downs 6 | damage by weapon {"charger":3804,"blade":5466,"bow":11134,"twins":12367,"brush":2245,"spinner":10212,"mitts":12601} 
+RESULT_JSON {"simT":180,"simMs":31005,"state":"finish","stuckPct":1.1,"stuckHoldPct":1.3,"splats":6,"water":0,"specials":0,"jumps":1,"cov":[22.7,7.6],"teamKD":[{"k":0,"d":6,"sp":0,"by":{}},{"k":6,"d":0,"sp":0,"by":{}}],"spUses":[{},{}],"spEnds":[{},{}],"zipcheer":{"zipUses":0,"zips":0,"zipHits":0,"z
+== h-turf: == halyard [turf 180s]: turf 30.1% vs 47.8% 
+RESULT_JSON {"simT":180,"simMs":38248,"state":"finish","stuckPct":0,"stuckHoldPct":0,"splats":43,"water":0,"specials":4,"jumps":19,"cov":[30.1,47.8],"teamKD":[{"k":16,"d":27,"sp":0,"by":{}},{"k":27,"d":16,"sp":0,"by":{}}],"spUses":[{"zipcaster":1},{"crab":1,"kraken":1,"wail":1}],"spEnds":[{"zipcaste
+== b-turf: == bluestone [turf 180s]: turf 18.4% vs 44.2% 
+RESULT_JSON {"simT":180,"simMs":41243,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.1,"splats":43,"water":0,"specials":6,"jumps":23,"cov":[18.4,44.2],"teamKD":[{"k":13,"d":30,"sp":0,"by":{}},{"k":30,"d":13,"sp":0,"by":{}}],"spUses":[{"strike":1},{"barrage":3,"booyah":1,"wail":1}],"spEnds":[{"stri
+== a-turf: == aquarium [turf 180s]: turf 43.2% vs 26.7% 
+RESULT_JSON {"simT":180,"simMs":43437,"state":"finish","stuckPct":0,"stuckHoldPct":0,"splats":40,"water":0,"specials":4,"jumps":17,"cov":[43.2,26.7],"teamKD":[{"k":23,"d":17,"sp":0,"by":{}},{"k":17,"d":23,"sp":1,"by":{"barrage":1}}],"spUses":[{"barrage":3},{"jetpack":1}],"spEnds":[{"barrage_sticky":
+== sus halyard - day r1: "lavaHeld":null,"lavaY":null "Cissue":0.9,"Cdone":5.97   load 8.85
+== sus caldera low day r1: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.85,"Cdone":6.29   load 6.79
+== sus caldera high day r1: "lavaHeld":"high","lavaY":0.8 "Cissue":0.85,"Cdone":6.24   load 5.40
+== sus halyard - dusk r1: "lavaHeld":null,"lavaY":null "Cissue":0.97,"Cdone":6.12   load 5.24
+== sus caldera low dusk r1: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.83,"Cdone":6.5   load 4.33
+== sus caldera high dusk r1: "lavaHeld":"high","lavaY":0.8 "Cissue":0.84,"Cdone":6.45   load 3.67
+== sus halyard - day r2: "lavaHeld":null,"lavaY":null "Cissue":0.94,"Cdone":6.08   load 3.32
+== sus caldera low day r2: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.88,"Cdone":6.43   load 3.52
+== sus caldera high day r2: "lavaHeld":"high","lavaY":0.8 "Cissue":0.86,"Cdone":6.26   load 3.54
+== sus halyard - dusk r2: "lavaHeld":null,"lavaY":null "Cissue":0.94,"Cdone":6.24   load 3.51
+== sus caldera low dusk r2: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.78,"Cdone":6.42   load 3.01
+== sus caldera high dusk r2: "lavaHeld":"high","lavaY":0.8 "Cissue":0.84,"Cdone":6.38   load 3.12
+== sus halyard - day r3: "lavaHeld":null,"lavaY":null "Cissue":0.95,"Cdone":6   load 3.21
+== sus caldera low day r3: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.87,"Cdone":6.24   load 2.93
+== sus caldera high day r3: "lavaHeld":"high","lavaY":0.8 "Cissue":0.84,"Cdone":6.25   load 2.72
+== sus halyard - dusk r3: "lavaHeld":null,"lavaY":null "Cissue":0.92,"Cdone":6.03   load 2.70
+== sus caldera low dusk r3: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.85,"Cdone":6.61   load 3.35
+== sus caldera high dusk r3: "lavaHeld":"high","lavaY":0.8 "Cissue":0.88,"Cdone":6.59   load 3.54
+TypeError: Cannot read properties of undefined (reading 'toFixed')
+== ffcold-1: RESULT 6/6
+== caldera [turf, world caldera]: load 2046 ms | 430 frames (253 intro, 177 play) | worst intro 27.1 ms @4200 | worst play 9.9 ms @4230 | over 100 ms: 0 | worst gap between frames 59.9 ms @4336 (over 100: 0)
+== halyard [turf, world halyard]: load 2196 ms | 434 frames (253 intro, 181 play) | worst intro 19.2 ms @4197 | worst play 10.6 ms @4364 | over 100 ms: 0 | worst gap between frames 14.7 ms @1464 (over 100: 0)
+== ffcold-2: RESULT 6/6
+== caldera [turf, world caldera]: load 2024 ms | 434 frames (253 intro, 181 play) | worst intro 19.6 ms @4201 | worst play 12.2 ms @4601 | over 100 ms: 0 | worst gap between frames 15.5 ms @1485 (over 100: 0)
+== halyard [turf, world halyard]: load 2413 ms | 434 frames (253 intro, 181 play) | worst intro 15.5 ms @0 | worst play 12.9 ms @4583 | over 100 ms: 0 | worst gap between frames 15.4 ms @2749 (over 100: 0)
+== ffcold-3: RESULT 6/6
+== caldera [turf, world caldera]: load 2061 ms | 434 frames (253 intro, 181 play) | worst intro 17.7 ms @4201 | worst play 12 ms @4585 | over 100 ms: 0 | worst gap between frames 15.2 ms @1568 (over 100: 0)
+== halyard [turf, world halyard]: load 2294 ms | 434 frames (253 intro, 181 play) | worst intro 15.5 ms @0 | worst play 9.1 ms @4585 | over 100 ms: 0 | worst gap between frames 15.2 ms @151 (over 100: 0)
+== menu caldera 1: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the caldera menu at another time of day: worst seen frame 166.6 ms, seen frames over 10
+== menu halyard 1: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150.1 ms, seen frames over 10
+== menu caldera 2: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the caldera menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+== menu halyard 2: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+== menu caldera 3: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the caldera menu at another time of day: worst seen frame 166.7 ms, seen frames over 10
+== menu halyard 3: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+== menu caldera 4: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the caldera menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+== menu halyard 4: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+== check-maps (all stages), exit 1: every stage line not 'ok' and its issues:
+== check-maps caldera in its five modes, exit 0:
+== stage-audit caldera turf: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"caldera","mode":"turf","rows":1625}
+== stage-audit caldera zones: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"caldera","mode":"zones","rows":1625}
+== stage-audit caldera tower: RESULT 4/4  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"caldera","mode":"tower","rows":1625}
+== stage-audit caldera bazookarp: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"caldera","mode":"bazookarp","rows":1617}
+== stage-audit caldera boss: RESULT 1/1  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"caldera","mode":"boss","rows":1577}
+== caldera-art turf: RESULT 10/10  0 FAIL
+== caldera-art zones: RESULT 10/10  0 FAIL
+== caldera-art tower: RESULT 10/10  0 FAIL
+== caldera-art bazookarp: RESULT 10/10  0 FAIL
+== caldera-art boss: RESULT 10/10  0 FAIL
+== probe-props2 (turf): RESULT 3/3  0 FAIL
+== probe-cover2 (turf): RESULT 0/27  27 FAIL
+== beta-content (caldera): RESULT 9/9  0 FAIL | beta = "beta":["caldera"]
+== stage-mods: RESULT 36/36  0 FAIL
+== world-build: RESULT 5/5  0 FAIL
+== world-build-caldera: RESULT 5/5  0 FAIL
+== shelfsp (load before 8.75, wall 941 s)
+   RESULT 22/25  3 FAIL
+bc-1: RESULT 6/6 | longest idle 3 s | south end 24 s | longest spell 25 s @[-3.6,23.7]
+bc-2: RESULT 6/6 | longest idle 5 s | south end 15 s | longest spell 22 s @[-3.4,-23]
+bc-3: RESULT 6/6 | longest idle 5 s | south end 0 s | longest spell 26 s @[-2.6,-14.8]
+bc-4: RESULT 6/6 | longest idle 5 s | south end 5 s | longest spell 40 s @[-16.4,-24.5]
+bc-5: RESULT 5/6 | longest idle 6 s @[-1.8,1.2,-26.53] t44 | south end 39 s | longest spell 39 s @[-1.8,-25.8] | FAIL: no camp at the causeway's south end (under 30 s within 4.5 m of i
+bc-6: RESULT 6/6 | longest idle 6 s @[-3.05,1.2,-22.59] t143 | south end 23 s | longest spell 33 s @[4.9,5.3]
+bc-7: RESULT 6/6 | longest idle 3 s | south end 14 s | longest spell 28 s @[-2.6,-21.7]
+bc-8: RESULT 6/6 | longest idle 9 s @[-10.85,1.2,-28.68] t60 | south end 16 s | longest spell 25 s @[-10.8,-28.7]
+bc-9: RESULT 6/6 | longest idle 5 s | south end 12 s | longest spell 38 s @[-3,11.4]
+bc-10: RESULT 6/6 | longest idle 6 s @[2.64,1.2,-24.04] t108 | south end 15 s | longest spell 28 s @[-0.8,-25.2]
+probe-bosscamp RESULTs:    1 RESULT 5/6    9 RESULT 6/6 
+### done load { 6.40 7.03 6.47 } | top CPU: 227.1% fseventsd; 83.0% ApplicationsStorageExtension; 18.8% StorageManagementService; 11.8% fileproviderd; | Codex/ChatGPT: 2.5% codex; 2.4% codex;  | 02:04, 51 min
+
+## last 15 lines of job.log
+======== A5. probe-bosscamp x10 (MAP=caldera MODE=boss), 3 at a time   [1-min load before: 4.06 | top CPU: 88.1% ApplicationsStorageExtension; 39.7% Storage; 15.7% coreaudiod; 12.4% MenuBarAgent; | Codex/ChatGPT: 0.0% node; 0.0% SkyComputerUseService; ] 01:57
+bc-1: RESULT 6/6 | longest idle 3 s | south end 24 s | longest spell 25 s @[-3.6,23.7]
+bc-2: RESULT 6/6 | longest idle 5 s | south end 15 s | longest spell 22 s @[-3.4,-23]
+bc-3: RESULT 6/6 | longest idle 5 s | south end 0 s | longest spell 26 s @[-2.6,-14.8]
+bc-4: RESULT 6/6 | longest idle 5 s | south end 5 s | longest spell 40 s @[-16.4,-24.5]
+bc-5: RESULT 5/6 | longest idle 6 s @[-1.8,1.2,-26.53] t44 | south end 39 s | longest spell 39 s @[-1.8,-25.8] | FAIL: no camp at the causeway's south end (under 30 s within 4.5 m of i
+bc-6: RESULT 6/6 | longest idle 6 s @[-3.05,1.2,-22.59] t143 | south end 23 s | longest spell 33 s @[4.9,5.3]
+bc-7: RESULT 6/6 | longest idle 3 s | south end 14 s | longest spell 28 s @[-2.6,-21.7]
+bc-8: RESULT 6/6 | longest idle 9 s @[-10.85,1.2,-28.68] t60 | south end 16 s | longest spell 25 s @[-10.8,-28.7]
+bc-9: RESULT 6/6 | longest idle 5 s | south end 12 s | longest spell 38 s @[-3,11.4]
+bc-10: RESULT 6/6 | longest idle 6 s @[2.64,1.2,-24.04] t108 | south end 15 s | longest spell 28 s @[-0.8,-25.2]
+worst of 10: longest idle 9 s (bc-8) | south end 39 s (bc-5) | longest spell 40 s (bc-4 @[-16.4,-24.5])
+probe-bosscamp RESULTs:    1 RESULT 5/6    9 RESULT 6/6 
+
+### done load { 6.40 7.03 6.47 } | top CPU: 227.1% fseventsd; 83.0% ApplicationsStorageExtension; 18.8% StorageManagementService; 11.8% fileproviderd; | Codex/ChatGPT: 2.5% codex; 2.4% codex;  | 02:04, 51 min
+
+## cm-all.txt
+tidewater    411 pieces  ok
+kelpline     283 pieces  ok
+halyard      96 pieces  1 issue(s)
+   - half[41] ramp is 25.7° (max 24)
+halyard.zones 102 pieces  ok
+saltpan      148 pieces  ok
+saltpan.zones 154 pieces  ok
+crossmarket  184 pieces  ok
+crossmarket.zones 190 pieces  ok
+lockgate     198 pieces  ok
+terraces     588 pieces  ok
+terraces.zones 587 pieces  ok
+nantai       599 pieces  ok
+craters      1271 pieces  ok
+calamari     166 pieces  ok
+spirhalite   749 pieces  ok
+treehills    669 pieces  ok
+   eras objectives (nearest era piece): spawn 15.92 m (goods-wagon, turf); reach 84.53 m (boiler-house); tower 1.38 m (halo over the headroom, tower); karp 4.5 m (cab-shelter / a weir, bazookarp); zone 3.5 m (cab-shelter, zones); 28 river rails checked per era
+   eras static rules: Tartar's tower clear (18); 32 overhead pieces, the lowest 3.75 m over a route (halo [halo-6:a] #3; 22: ≥ 4.0); 20 overhead decks, 12 drop gaps ≤ 2.05 m (23); era-3 tops ≤ 5.4 m (26: ≤ 9); 12 swap groups (29–30); slots 64/65/66 and 2 remaps (39: ≤ 6, ≤ 4)
+   ACCEPTED (layout eras.accept.rule22): halo-6:a 3.75 m (the Halo 225° side over the balcony stair's top corner, 3.75 m (check-maps' measure): accepted blockout geometry, DESIGN §3.6 #3)
+   ACCEPTED (layout eras.accept.rule22): halo-6:b 3.75 m (the Halo 225° side over the balcony stair's top corner, 3.75 m (check-maps' measure): accepted blockout geometry, DESIGN §3.6 #3)
+bluestone#1  568 pieces  (strips over 25 m: 0)
+bluestone#2  590 pieces  (strips over 25 m: 0)
+bluestone#3  700 pieces  (strips over 25 m: 0)
+   eras: 52 groups; jump 1→2 4 / 4 groups per half, 26 blocks; jump 2→3 22 / 22, 130; era-only 21.9 %
+bluestone    712 pieces  ok
+aquarium     1768 pieces  ok
+caldera      1805 pieces  ok
+cargo        283 pieces  ok
+
+## cm-caldera.txt
+caldera      1805 pieces  ok
+caldera.zones 1805 pieces  ok
+caldera.tower 1805 pieces  ok
+caldera.bazookarp 1867 pieces  ok
+caldera.boss 1674 pieces  ok
+
+## ffcold-1.txt
+== caldera [turf, world caldera]: load 2046 ms | 430 frames (253 intro, 177 play) | worst intro 27.1 ms @4200 | worst play 9.9 ms @4230 | over 100 ms: 0 | worst gap between frames 59.9 ms @4336 (over 100: 0)
+   first frames: 13.4 ms (programs +0, textures +0) {"render":2.8,"hudUpdate":8.3,"hud":9} · 5.7 ms (programs +0, textures +0) {"render":2.8} · 4.7 ms (programs +0, textures +0) {"render":2.6}
+   lineup spinner/bobber/drainbow mitts/dash/barrage_waddle bow/bomb/barrage_mystery roller/sticky/slam brush/burst/storm blade/shaker/barrage mitts/seeker/barrage_sticky bucket/waddle/barrage_burst | warm 138 ms | forced: punch held (fists seen 4), flood on
+PASS caldera first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":27.1,"worstPlay":9.9,"over":0,"worstGap":59.9,"gaps":0,"loadMs":2046}
+PASS caldera no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS caldera no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+== halyard [turf, world halyard]: load 2196 ms | 434 frames (253 intro, 181 play) | worst intro 19.2 ms @4197 | worst play 10.6 ms @4364 | over 100 ms: 0 | worst gap between frames 14.7 ms @1464 (over 100: 0)
+   first frames: 16.1 ms (programs +0, textures +0) {"render":2.5,"hudUpdate":11.3,"hud":11.8} · 5.9 ms (programs +0, textures +0) {"render":3.5} · 5.4 ms (programs +0, textures +0) {"render":2.9}
+   lineup spinner/sentry/booyah mitts/bobber/zipcaster bow/dash/crab roller/bomb/surf brush/sticky/drainbow blade/burst/barrage_waddle mitts/shaker/barrage_mystery bucket/seeker/slam | warm 112 ms | forced: punch held (fists seen 4), flood on
+PASS halyard first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":19.2,"worstPlay":10.6,"over":0,"worstGap":14.7,"gaps":0,"loadMs":2196}
+PASS halyard no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS halyard no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+RESULT 6/6
+
+## ffcold-2.txt
+== caldera [turf, world caldera]: load 2024 ms | 434 frames (253 intro, 181 play) | worst intro 19.6 ms @4201 | worst play 12.2 ms @4601 | over 100 ms: 0 | worst gap between frames 15.5 ms @1485 (over 100: 0)
+   first frames: 13.2 ms (programs +0, textures +0) {"render":2.7,"hudUpdate":8.1,"hud":8.8} · 4.7 ms (programs +0, textures +0) {"render":2.1} · 4.2 ms (programs +0, textures +0) {"render":2.1}
+   lineup spinner/bobber/drainbow mitts/dash/barrage_waddle bow/bomb/barrage_mystery roller/sticky/slam brush/burst/storm blade/shaker/barrage mitts/seeker/barrage_sticky bucket/waddle/barrage_burst | warm 136 ms | forced: punch held (fists seen 4), flood on
+PASS caldera first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":19.6,"worstPlay":12.2,"over":0,"worstGap":15.5,"gaps":0,"loadMs":2024}
+PASS caldera no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS caldera no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+== halyard [turf, world halyard]: load 2413 ms | 434 frames (253 intro, 181 play) | worst intro 15.5 ms @0 | worst play 12.9 ms @4583 | over 100 ms: 0 | worst gap between frames 15.4 ms @2749 (over 100: 0)
+   first frames: 15.5 ms (programs +0, textures +0) {"render":2.6,"hudUpdate":10.4,"hud":10.9} · 5.5 ms (programs +0, textures +0) {"render":3.2} · 3.9 ms (programs +0, textures +0) {"render":2.2}
+   lineup spinner/sentry/booyah mitts/bobber/zipcaster bow/dash/crab roller/bomb/surf brush/sticky/drainbow blade/burst/barrage_waddle mitts/shaker/barrage_mystery bucket/seeker/slam | warm 113 ms | forced: punch held (fists seen 4), flood on
+PASS halyard first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":15.5,"worstPlay":12.9,"over":0,"worstGap":15.4,"gaps":0,"loadMs":2413}
+PASS halyard no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS halyard no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+RESULT 6/6
+
+## ffcold-3.txt
+== caldera [turf, world caldera]: load 2061 ms | 434 frames (253 intro, 181 play) | worst intro 17.7 ms @4201 | worst play 12 ms @4585 | over 100 ms: 0 | worst gap between frames 15.2 ms @1568 (over 100: 0)
+   first frames: 15.4 ms (programs +0, textures +0) {"render":2.1,"hudUpdate":10.7,"hud":11.6} · 5 ms (programs +0, textures +0) {"render":2.8} · 4.2 ms (programs +0, textures +0) {"render":2.1}
+   lineup spinner/bobber/drainbow mitts/dash/barrage_waddle bow/bomb/barrage_mystery roller/sticky/slam brush/burst/storm blade/shaker/barrage mitts/seeker/barrage_sticky bucket/waddle/barrage_burst | warm 141 ms | forced: punch held (fists seen 4), flood on
+PASS caldera first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":17.7,"worstPlay":12,"over":0,"worstGap":15.2,"gaps":0,"loadMs":2061}
+PASS caldera no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS caldera no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+== halyard [turf, world halyard]: load 2294 ms | 434 frames (253 intro, 181 play) | worst intro 15.5 ms @0 | worst play 9.1 ms @4585 | over 100 ms: 0 | worst gap between frames 15.2 ms @151 (over 100: 0)
+   first frames: 15.5 ms (programs +0, textures +0) {"render":3.2,"hudUpdate":10.4,"hud":10.8} · 5.9 ms (programs +0, textures +0) {"render":3.2} · 4.3 ms (programs +0, textures +0) {"render":2.4}
+   lineup spinner/sentry/booyah mitts/bobber/zipcaster bow/dash/crab roller/bomb/surf brush/sticky/drainbow blade/burst/barrage_waddle mitts/shaker/barrage_mystery bucket/seeker/slam | warm 117 ms | forced: punch held (fists seen 4), flood on
+PASS halyard first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":15.5,"worstPlay":9.1,"over":0,"worstGap":15.2,"gaps":0,"loadMs":2294}
+PASS halyard no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS halyard no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+RESULT 6/6
+
+## ffcold.txt
+cold load caldera: loadMs 2046 / 2024 / 2061 median 2046 | worst intro 27.1 ms @4200 | worst play 12.2 ms @4601 | worst gap 59.9 ms @4336 | gaps over 100 ms 0 / 0 / 0
+cold load halyard: loadMs 2196 / 2413 / 2294 median 2294 | worst intro 19.2 ms @4197 | worst play 12.9 ms @4583 | worst gap 15.4 ms @2749 | gaps over 100 ms 0 / 0 / 0
+
+## gate-c.txt
+method C: GPU ms per frame (Cdone) per round (x ratio to Halyard in the same round) | median ms, median ratio, worst round   [gate <= 1.2x]
+  day  halyard      r1 5.97           r2 6.08           r3 6.00           | median 6.00
+  day  caldera low  r1 6.29 (x1.05)   r2 6.43 (x1.06)   r3 6.24 (x1.04)   | median 6.29 x1.05, worst round x1.06
+  day  caldera high r1 6.24 (x1.05)   r2 6.26 (x1.03)   r3 6.25 (x1.04)   | median 6.25 x1.04, worst round x1.05
+  dusk halyard      r1 6.12           r2 6.24           r3 6.03           | median 6.12
+  dusk caldera low  r1 6.50 (x1.06)   r2 6.42 (x1.03)   r3 6.61 (x1.10)   | median 6.50 x1.06, worst round x1.10
+  dusk caldera high r1 6.45 (x1.05)   r2 6.38 (x1.02)   r3 6.59 (x1.09)   | median 6.45 x1.05, worst round x1.09
+
+## menu.txt
+== menu caldera 1: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the caldera menu at another time of day: worst seen frame 166.6 ms, seen frames over 10
+   -> dusk: gpuDrainMs 32 | lift worst [16.8,0.63,0.56,1.77,161,53,204] (over 100: 0) | after the lift over 100 ms: none
+   -> day: gpuDrainMs 33 | lift worst [16.8,0,0,1.94,180,57,286] (over 100: 0) | after the lift over 100 ms: none
+== menu halyard 1: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150.1 ms, seen frames over 10
+   -> dusk: gpuDrainMs 22 | lift worst [16.8,0.02,0.02,2.36,159,57,232] (over 100: 0) | after the lift over 100 ms: none
+   -> day: gpuDrainMs 96 | lift worst [16.8,0.09,0.08,2.04,170,61,305] (over 100: 0) | after the lift over 100 ms: none
+== menu caldera 2: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the caldera menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+   -> dusk: gpuDrainMs 41 | lift worst [16.8,0,0,2.2,167,53,232] (over 100: 0) | after the lift over 100 ms: none
+   -> day: gpuDrainMs 77 | lift worst [16.8,0.02,0.02,1.73,181,57,291] (over 100: 0) | after the lift over 100 ms: none
+== menu halyard 2: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+   -> dusk: gpuDrainMs 25 | lift worst [16.8,0.7,0.63,1.97,161,57,221] (over 100: 0) | after the lift over 100 ms: none
+   -> day: gpuDrainMs 84 | lift worst [16.8,0.27,0.23,1.77,174,61,281] (over 100: 0) | after the lift over 100 ms: none
+== menu caldera 3: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the caldera menu at another time of day: worst seen frame 166.7 ms, seen frames over 10
+   -> dusk: gpuDrainMs 34 | lift worst [16.8,0.71,0.63,1.67,167,53,213] (over 100: 0) | after the lift over 100 ms: none
+   -> day: gpuDrainMs 101 | lift worst [16.8,0,0,1.99,175,57,289] (over 100: 0) | after the lift over 100 ms: none
+== menu halyard 3: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+   -> dusk: gpuDrainMs 44 | lift worst [16.8,0.85,0.78,1.99,166,57,240] (over 100: 0) | after the lift over 100 ms: none
+   -> day: gpuDrainMs 88 | lift worst [16.8,0.91,0.85,1.77,174,61,293] (over 100: 0) | after the lift over 100 ms: none
+== menu caldera 4: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the caldera menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+   -> dusk: gpuDrainMs 24 | lift worst [16.8,0.37,0.32,1.71,169,53,228] (over 100: 0) | after the lift over 100 ms: none
+   -> day: gpuDrainMs 44 | lift worst [16.8,0.42,0.37,1.43,182,57,288] (over 100: 0) | after the lift over 100 ms: none
+== menu halyard 4: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+   -> dusk: gpuDrainMs 23 | lift worst [16.8,0.71,0.63,1.81,164,57,200] (over 100: 0) | after the lift over 100 ms: none
+   -> day: gpuDrainMs 83 | lift worst [16.8,0.05,0.03,1.97,177,61,288] (over 100: 0) | after the lift over 100 ms: none
+
+## perf-byhand.txt
+perf6 medians of 3 runs (fresh profile each; the 8 views averaged per run); caldera / Halyard (runs found: day|caldera 3, dusk|caldera 3, day|halyard 3, dusk|halyard 3)
+  day : calls 244 / 268 x0.91 | tris 2022675 / 3318220 x0.61 | cpuRender ms 6.05 / 6.86 x0.88   (caldera runs ms 6.34 / 6.05 / 5.99; Halyard 6.86 / 6.79 / 7.21)
+  dusk: calls 250 / 264 x0.95 | tris 2035455 / 3352083 x0.61 | cpuRender ms 6.06 / 7.65 x0.79   (caldera runs ms 6.15 / 5.77 / 6.06; Halyard 7.6 / 7.68 / 7.65)
+
+## perf.txt
+perf6 medians of 3 runs (fresh profile each); caldera / Halyard (runs found: day|caldera 3, dusk|caldera 3, day|halyard 3, dusk|halyard 3)
+
+## sus.txt
+== sus halyard - day r1: "lavaHeld":null,"lavaY":null "Cissue":0.9,"Cdone":5.97   load 8.85
+== sus caldera low day r1: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.85,"Cdone":6.29   load 6.79
+== sus caldera high day r1: "lavaHeld":"high","lavaY":0.8 "Cissue":0.85,"Cdone":6.24   load 5.40
+== sus halyard - dusk r1: "lavaHeld":null,"lavaY":null "Cissue":0.97,"Cdone":6.12   load 5.24
+== sus caldera low dusk r1: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.83,"Cdone":6.5   load 4.33
+== sus caldera high dusk r1: "lavaHeld":"high","lavaY":0.8 "Cissue":0.84,"Cdone":6.45   load 3.67
+== sus halyard - day r2: "lavaHeld":null,"lavaY":null "Cissue":0.94,"Cdone":6.08   load 3.32
+== sus caldera low day r2: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.88,"Cdone":6.43   load 3.52
+== sus caldera high day r2: "lavaHeld":"high","lavaY":0.8 "Cissue":0.86,"Cdone":6.26   load 3.54
+== sus halyard - dusk r2: "lavaHeld":null,"lavaY":null "Cissue":0.94,"Cdone":6.24   load 3.51
+== sus caldera low dusk r2: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.78,"Cdone":6.42   load 3.01
+== sus caldera high dusk r2: "lavaHeld":"high","lavaY":0.8 "Cissue":0.84,"Cdone":6.38   load 3.12
+== sus halyard - day r3: "lavaHeld":null,"lavaY":null "Cissue":0.95,"Cdone":6   load 3.21
+== sus caldera low day r3: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.87,"Cdone":6.24   load 2.93
+== sus caldera high day r3: "lavaHeld":"high","lavaY":0.8 "Cissue":0.84,"Cdone":6.25   load 2.72
+== sus halyard - dusk r3: "lavaHeld":null,"lavaY":null "Cissue":0.92,"Cdone":6.03   load 2.70
+== sus caldera low dusk r3: "lavaHeld":"low","lavaY":-0.6 "Cissue":0.85,"Cdone":6.61   load 3.35
+== sus caldera high dusk r3: "lavaHeld":"high","lavaY":0.8 "Cissue":0.88,"Cdone":6.59   load 3.54
