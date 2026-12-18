@@ -514,3 +514,22 @@ cells differing. So the lava still adds a few cells of its own now and then, and
      why with the cells' positions and the lead decides the bound: do not loosen the check yourself.
 3. The Mac mini is running net-lava ×6, probe-bosscamp ×30 and lava-bots ×5 at 6491f98f for the lead (JOB-39a). Those
    numbers are the lead's record and come on top of the reviewers' own runs, not instead of them.
+
+## Second addendum to round A3 (the lead, 2026-12-18 night): the Mac mini's early record at 6491f98f (JOB-39a)
+
+For the reviewers of acceptance review 4. These runs were at 6491f98f, BEFORE the builder's 99b6e713 (the hop from a
+stand; the swim cap reading the lava on the floor itself). They are the lead's numbers and no substitute for your own
+runs at the final head.
+
+- **net-lava ×6: 13/13 in all six**, lava cells 0 / 74098 and other cells 0 / 346797 differing in every run. With
+  JOB-38's three runs that is 1 run in 9 with lava cells differing (3 cells). The first addendum's ruling stands.
+- **probe-bosscamp ×30: 6/6 in all thirty**, but close to both bars. Longest idle: median 4 s, worst 9 s (bar: under 10;
+  at the causeway's south end (0.55, 1.2, −25.17) with a wedge attempt on). Round the south end: median 18 s, worst 29 s
+  twice (bar: under 30), and 9 of 30 runs at 25 s or more. A pass; the reviewer for play says whether a boss that spends
+  25–29 s there in a third of rounds still reads as camping when watched, and lists it as a minor if so.
+- **lava-bots ×5 at 6491f98f: 9/10, 10/10, 7/10, 10/10, 9/10.** One escape death in 3000 bot-trials (shelf trial 7: a
+  blade bot in paint mode ran +z at 5.8 m/s off the Slump shelf's edge at (−20.14, −0.46, 22.78), the machine at load 20)
+  and the swim check failed in 3 of 5 runs (11.8, 11.69 and 10.28 m/s within 1 m of the lava; 7 trials over 8 m/s). Both
+  are what 99b6e713 says it fixed. The gate has not moved: at the final head lava-bots passes every check five times in a
+  row with 0 escape deaths, and it must hold on a loaded machine too (run at least two of the five while a match or
+  another page test runs beside it). The Mac mini repeats its five at the final head for the lead.
