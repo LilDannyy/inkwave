@@ -595,7 +595,9 @@ const LAYOUT_CALDERA = {
   // distance and played its moves from one spot for the rest of the round
   // (fix round 5, review 5: noGo — the tips of the west Lakefront wedges, never a goal or a path's anchor: it walked or charged
   // in, could neither turn nor step out, and spent 70–88 s of a round there; the cells stay its ground: 817.5 m²)
-  boss: { floorY: 1.2, headroom: 4.6, maxRise: 0.65, roamAfter: 12, noGo: [[-20.5, -25.5, 3.5], [20.5, 25.5, 3.5]] },
+  // (fix round A3, the lead's carried minor: the boss camping at the causeway's south end, 1 in 30 — probe-bosscamp: 26 s
+  // there at (−0.5, −25.7)) noGo there too, and at its twin
+  boss: { floorY: 1.2, headroom: 4.6, maxRise: 0.65, roamAfter: 12, noGo: [[-20.5, -25.5, 3.5], [20.5, 25.5, 3.5], [1.0, -25.5, 3.5], [-1.0, 25.5, 3.5]] },
   single: SINGLE,
   half: HALF,
   decor: {
