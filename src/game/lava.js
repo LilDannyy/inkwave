@@ -1553,9 +1553,12 @@ export class StageLava {
     { const c = a.contacts, wb = c.wall && c.wallBlock >= 0 ? G.level.blocks[c.wallBlock] : null, n = c.wallNormal;
       if (wb && a.grounded && Math.abs(wb.aabbMax.y - ny) < 0.45 && n.x * move.x + n.z * move.z < -0.2) {
         const px = a.pos.x - n.x * 1.0, pz = a.pos.z - n.z * 1.0, gy = G.level.groundHeight(px, pz, ny + 0.5);
-        if (Math.abs(gy - ny) < 0.4 && !this.wet(px, pz, gy, 2)) b._escHop = { x: px, y: gy, z: pz, t: this.clock.t, nx };
+        if (Math.abs(gy - ny) < 0.4 && !this.wet(px, pz, gy, 2)) b._escHop = { x: px, y: gy, z: pz, t: this.clock.t, nx, esc: b.escN };   // [b5-caldera] esc
       } }
-    const H = b._escHop && b._escHop.nx === nx && this.clock.t - b._escHop.t < 1.2 ? b._escHop : null;
+    // [b5-caldera] (acceptance review 2, lava.js F8c: a hop spot belongs to the escape that found it — never one from an
+    // earlier escape or stamped later than now: the test rewinds the clock between cases, and a blade's spot left by a later
+    // case, 2.4 m west of race1's head step, steered its run and its hop into the lava once the clock reached its stamp)
+    const H = b._escHop && b._escHop.nx === nx && b._escHop.esc === b.escN && this.clock.t - b._escHop.t < 1.2 && this.clock.t >= b._escHop.t ? b._escHop : null;
     if (H) { const hx = H.x - a.pos.x, hz = H.z - a.pos.z, hl = Math.hypot(hx, hz); if (hl > 0.05) move.set(hx / hl, 0, hz / hl); }
     b._needJump = true; b.hopAt = H || (ny === nx.y ? nx : { x: nx.x, y: ny, z: nx.z });
     // (straight at a step up, nothing to fall off: bots.js's edge and water guards sit this frame out — the floor under
