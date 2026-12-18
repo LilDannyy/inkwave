@@ -536,3 +536,40 @@ runs at the final head.
   in the game; "the machine at load 20" above explains nothing. Frame length is tested by the rate instead: besides the
   five at the default, run lava-bots once at `hz=60` (what a player's match runs at) and once at `hz=15` (long frames),
   and hold both to the same checks. The Mac mini repeats its five at the final head for the lead, with one at `hz=15`.
+
+## Third addendum to round A3 (the lead, 2026-12-18 late): the Mac mini at 0c036e48 (JOB-39b), and three rulings on lava-bots
+
+For the reviewer for play of acceptance review 4 (and any builder after). The runs: ten of lava-bots
+(`only=ledges,stones,edges,shelf,swim`, 20 trials, 600 bot-trials a run: five alone at 30 Hz, three beside a Halyard
+match, one at `hz=15`, one at `hz=60`), at 0c036e48, which has 99b6e713 but NOT af8033b1 (the swim cap read every frame).
+The summary is `git show fork/botlab-b5-bluestone:tools/botlab/jobs/batch5/bluestone/results/JOB-39b.txt`, the four death
+trails in `JOB-39b.extra.txt` beside it.
+
+- Escape deaths as the page counts them: 0 in 6000 bot-trials (1 in 3000 at 6491f98f). lava.js 60/60 ×3.
+- The swim check failed in 7 of 10 runs (11.8 m/s recurs; 11 of 180 trials over 8 m/s; every worst swim in fight or paint
+  mode, never an escape; passes at `hz=15`, fails at 30 and 60). af8033b1 says it fixed this; it is to be shown at the
+  final head, at 30 AND 60 Hz.
+- Four lava deaths counted as "fight" (`esc` false): a Mitts leap from (7.14, 1.34, 7.59) flying 0.7 s at 10.68 m/s; a
+  blade leaving a ledge 2.3 m up at (19.8, 2.3, −9.99); a charger's dash at 20.6–23.2 m/s off the 1.4 m edge at
+  (−15.94, 1.39, 3.58); and **lbload-1, shelf trial 1: a blade bot in paint mode hopped off Alpha's twin shelf at
+  (19.49, 0.23, −21.64) at t 31.57 and died at 31.9, with "seeker/sp:kraken" in every trail sample.**
+
+**Ruling 1: what an escape death is.** The page calls a death an escape death when `_lavaEsc` was set in the last second.
+That lets the failure this round is about — a warning that did NOT start an escape — count as a "fight" death. From now
+on: a lava death of a bot that stood on a floor the coming rise covers, at any time between the warning and the end of
+the rise, is an escape death whether or not its escape flag was set. By that rule the shelf trial above is one (t 31.9 is
+inside the warning; the rise turns deadly at 33.8). lava-bots is to count it so.
+
+**Ruling 2: a bot in its special still escapes.** "In every brain mode" includes a bot whose special is running (the
+Kraken's seeker above; whatever state each other special puts the brain in) and a bot throwing a sub. One case in 6000
+may be rare only because a Kraken on a shelf at the warning is rare. Reviewer for play: build the repro (the shelf
+scenario with the shelf bots' specials full and set off at the warning; every special the bots' kits carry, at least 20
+trials each) and report deaths in the rise window by special. Any special that does not escape as a plain bot does is a
+MAJOR under major 2's gate; if none reproduces in 20 trials each, list the one death as a minor with its trail.
+
+**Ruling 3: the fight-death gate is a rate, judged on the runs together.** "At most 1 fight death per 360 bot-trials"
+over one 600-trial run allows 1, so two chance deaths in one run fail a line while the rate over the ten runs (4 in 6000,
+1 in 1500) is four times inside the rule. Judge it on the five runs' total (at most 8 in 3000; report the count and each
+trail). A run whose only failing line is that one, with the total inside the rule, does not break "five in a row". The
+three fight deaths above (leap, ledge, dash) are skill movement gone wrong and are accepted at this rate; say so if you
+see one kind recur at one place, which would be a map fault and not chance.
