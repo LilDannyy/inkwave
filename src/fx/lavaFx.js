@@ -262,7 +262,8 @@ export class LavaLook {
     // and tone), and this shader, keyed by the aRock attribute (kind, seed, u across the column) and in the rider's own
     // frame so it moves with it, adds rock grain, vesicles, cross-joints staggered column by column, chipped arrises, a
     // pale weathered cap course; the deck shows polygonal column ends. The rock keeps dark and cool at every time of day:
-    // the hemisphere's warm ground term is damped on it and its light pulled toward a cool grey.
+    // the hemisphere's warm ground term is damped on it and its light pulled toward a neutral grey (a cool tint turned the shaded
+    // side indigo under the dusk's lilac sky: the purple murk of polish item 5).
     basalt.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRock; varying vec3 vRk; varying vec3 vColP;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRk = aRock; vColP = position;');
@@ -304,8 +305,8 @@ vec3 cbV(vec2 x) { vec2 n = floor(x), f = fract(x); float F1 = 8.0, F2 = 8.0; ve
   } }`)
         .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(
           'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );',
-          'irradiance += ( vRk.x > 0.5 ? 0.85 : 1.0 ) * getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'))
-        .replace('#include <opaque_fragment>', `if (vRk.x > 0.5) { float lu = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)); outgoingLight = mix(outgoingLight, lu * vec3(0.9, 0.96, 1.08), 0.5); }
+          'irradiance += ( vRk.x > 0.5 ? 0.95 : 1.0 ) * getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'))
+        .replace('#include <opaque_fragment>', `if (vRk.x > 0.5) { float lu = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)); outgoingLight = mix(outgoingLight, vec3(lu), 0.8); }
 #include <opaque_fragment>`);
     };
     basalt.customProgramCacheKey = () => 'lava-organ-basalt-2';
@@ -762,7 +763,7 @@ function mergeGeos(list) {
 // column's front three facets (a polygonal column seen side-on), set in 1.2–8.5 cm from the face (never proud: Organ L's
 // side ink lies on the face), a dark groove between columns and at the corners, a tone of its own. Attribute aRock =
 // (kind, seed, u across the column) keys the rock shader: 1 a column, 2 a crown pipe, 3 a pale column end, 4 the deck.
-const ROCK_TONES = ['#3a3e46', '#3f434b', '#44484f', '#3c4048', '#41454d', '#373b42'];
+const ROCK_TONES = ['#3c3d41', '#414246', '#46474b', '#3e3f43', '#434448', '#393a3e'];
 function rockBuf() {
   const P = [], N = [], C = [], U = [], K = [], c = new THREE.Color(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3();
   const tri = (a, b, d, col, ka, kb, kd) => {
