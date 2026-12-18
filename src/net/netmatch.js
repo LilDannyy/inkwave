@@ -139,6 +139,7 @@ export class NetMatch {
     const et = this.match?.stage?.splatTime(c, radius);
     if (et !== undefined) { if (e.length < 13) e.push(0); if (e.length < 15) e.push(0, 9999); e.push(r2(et)); }
     this._rec(e);
+    return et !== undefined ? r2(et) : undefined;   // [b5-bluestone] the painter gates its own splat on the time it sent (paint.js)
   }
 
   recProj(p) {

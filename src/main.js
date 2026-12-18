@@ -1057,6 +1057,24 @@ class Game {
     catch (e) { console.warn('[inkwave] warm render', e); }
     finally { if (fx) fx.enabled = fxOn; for (const [p, on] of posts) p.enabled = on; for (const o of culled) o.frustumCulled = true; }
     this.warmMs = Math.round(performance.now() - t0);
+    this.gpuDrainMs = await this._gpuDrain();   // [b5-bluestone]
+  }
+  // [b5-bluestone] acceptance review 1: the GPU work queued behind the faded screen (this warm's frame, a new time of day's
+  // cloud bakes, env maps and looks: eras.js _warmClouds) finished BEFORE the fade lifts — gl.finish() returns at once in
+  // Chromium, so the first visible frames paid for it (a 166–850 ms frame as the fade lifted). A fence, polled once a frame
+  // (the main thread stays free), then one more black frame; never longer than maxMs.
+  async _gpuDrain(maxMs = 2000) {
+    const gl = G.renderer?.getContext?.();
+    if (!gl || typeof gl.fenceSync !== 'function' || gl.isContextLost?.()) return 0;
+    const t0 = performance.now(), tick = () => new Promise((r) => { const id = setTimeout(r, 50); requestAnimationFrame(() => { clearTimeout(id); r(); }); });
+    let s = null;
+    try { s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } catch (e) { return 0; }
+    if (!s) return 0;
+    try {
+      while (performance.now() - t0 < maxMs && !gl.isContextLost()) { await tick(); if (gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED) break; }
+    } finally { gl.deleteSync(s); }
+    await tick();
+    return Math.round(performance.now() - t0);
   }
 
   // Compile every shader variant a squidkid can use this match (all detail tiers, their cross-fades, squid form,

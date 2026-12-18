@@ -23,7 +23,8 @@
 // guard   a splat on a changing piece within 0.5 s of its flip claims nothing; after the guard it inks
 // fx      the warning's holograms and wire beads, Tartar's ring and pickup, the curtain riding the front, the synthesized
 //         sounds (era_bell, era_ring, era_kiosk, era_pickup, era_swell, era_front, era_pop)
-// frames  no frame over 50 ms during a jump (performance.now() round each simulated, rendered frame)
+// frames  no frame over 50 ms during a jump (performance.now() round each simulated, rendered frame), but the main jump's own
+//         front frame (J + 1.4–1.55: the lead's ruling) on its own line at 60 ms
 // sky     12c: the time-lapse from J to done (the sun swings, the clouds race, exposure and the grade held) and the new
 //         era's look settling at done (the env map rebuilt once); (fix round 3) run at dusk, where the eras' lights differ:
 //         from done the new era's lights and grade come in, and at done + 1.2 every value equals the new era's theme
@@ -44,6 +45,8 @@
   const { Hit } = await import('./src/game/physics.js');
   const parts = (/only=([\w,]+)/.exec(String(window.__pageArgs || ''))?.[1] || 'first,sched,flip,fall,shove,rescue,sjland,device,zip,guard,fx,frames,sky,freeze,modes').split(',');
   const dbg = g.debug;
+  // (the acceptance phase, item 2) PAGE_ARGS 'idle=N': N s of wall time with the game running before the parts start
+  { const idle = +(/idle=(\d+)/.exec(String(window.__pageArgs || ''))?.[1] || 0); if (idle) await new Promise((r) => setTimeout(r, idle * 1000)); }
   dbg.freeze();
   const calm = () => { for (const a of g.match.actors) { if (a.bot) a.bot.update = () => {}; if (a.intent) { a.intent.move?.set(0, 0, 0); a.intent.fire = a.intent.squid = a.intent.jump = a.intent.sub = a.intent.special = false; } } };
   calm();
@@ -416,6 +419,26 @@
     const replayIn = W.inkOk(halo, F + 0.3), replayOut = W.inkOk(halo, F + 0.55);
     R('step 8: the guard window — a splat on the Halo 0.3 s before its flip (absent) and 0.2 s after (guarded) claims nothing; 0.65 s after it inks; a replay is judged at its painter\'s time',
       early === 0 && guarded === 0 && late > 0 && !replayIn && replayOut, { early, guarded, late, replayIn, replayOut });
+    // (the acceptance phase, item 3: net-eras' 2 of 368 Iron Bridge cells) online, the painter's own splat is judged on the
+    // stage time its record carries (field 15, rounded to 0.01 s), as every receiver judges it — swept in 0.25 ms steps
+    // across the guard's edge (flip + 0.5 s), where an unrounded clock and its rounded record fall on opposite sides
+    {
+      const { NetMatch } = await import('./src/net/netmatch.js');
+      const clk = E.S.clock, t0 = clk.t, nm0 = __G.netm, fake = { applying: false, mute: 0, match: g.match, _rec() {} };
+      const hf = halo.faces.filter((f) => f >= 0 && L.faces[f].atlas), rows = [];
+      __G.netm = { mute: 0, applying: false, recSplat: (c, r, t, o) => NetMatch.prototype.recSplat.call(fake, c, r, t, o) };
+      try {
+        for (let k = -24; k <= 24; k++) {
+          P.clearFaces(hf);
+          clk.t = F + W.guard + k * 0.00025;
+          const sent = E.splatTime(), want = W.inkOk(halo, Math.round(sent * 100) / 100);
+          shoot();
+          const got = ink() > 0;
+          if (got !== want) rows.push({ dt: +(clk.t - F).toFixed(5), sent, want, got });
+        }
+      } finally { __G.netm = nm0; clk.t = t0; }
+      R('step 8 (acceptance item 3): online, a splat at the guard\'s edge is judged on the painter\'s screen as its record is judged everywhere (49 times from flip + 0.494 s to + 0.506 s: the verdicts agree)', rows.length === 0, { disagree: rows });
+    }
     tAt(J.doneAt + 0.5);
   }
 
@@ -441,13 +464,21 @@
     // frames: from J − 1 to done + 1.5
     const ft = [], top = []; let curt = null, um = 0;
     const upd = E.update.bind(E); E.update = (dt, t) => { const a0 = performance.now(); upd(dt, t); um = performance.now() - a0; };
+    // (the acceptance phase, item 2: each frame's render and its slowest blocking GL call too — [.., render ms, 'call ms'];
+    //  PAGE_ARGS 'glspy=1' times every state / draw / sync call of the frame, not only the usual blockers)
+    const RrM = g.R, rendM = RrM.render.bind(RrM), glM = __G.renderer.getContext(), glK = ['drawElements', 'drawArrays', 'bufferSubData', 'bufferData', 'texSubImage2D', 'texImage2D', 'uniformMatrix4fv', 'readPixels', 'getParameter', 'clear', 'useProgram'], glO = {};
+    let rm = 0, slowC = null;
+    RrM.render = (...a) => { const r0 = performance.now(); try { return rendM(...a); } finally { rm += performance.now() - r0; } };
+    if (/glspy=1/.test(String(window.__pageArgs || ''))) for (const k of Object.getOwnPropertyNames(Object.getPrototypeOf(glM))) { if (!glK.includes(k) && !/^(bindFramebuffer|blitFramebuffer|invalidateFramebuffer|flush|finish|getError|fenceSync|clientWaitSync|getSyncParameter|framebufferTexture2D|readBuffer|drawBuffers|bindTexture|activeTexture|texParameteri|copyTexSubImage2D|generateMipmap|renderbufferStorageMultisample|uniform\w+|vertexAttribPointer|bindVertexArray|bindBuffer|enable|disable|depthMask|colorMask|viewport|scissor|blendFunc\w*|depthFunc|getUniformLocation|getAttribLocation|getProgramParameter|getShaderParameter|getExtension|isContextLost|pixelStorei)$/.test(k)) continue; glK.push(k); }
+    for (const k of [...new Set(glK)]) { const f = glM[k]; if (typeof f !== 'function') continue; glO[k] = f; glM[k] = function (...a) { const c0 = performance.now(); try { return f.apply(this, a); } finally { const d = performance.now() - c0; if (d > 5 && (!slowC || d > slowC[1])) slowC = [k, +d.toFixed(1)]; } }; }
     while (E.S.clock.t < J.doneAt + 1.5) {
+      rm = 0; slowC = null;
       const pr0 = __G.renderer.info.programs?.length || 0, h0 = performance.memory?.usedJSHeapSize || 0, t0 = performance.now(); dbg.step(1000 / 60); const ms = performance.now() - t0; ft.push(ms);
-      top.push([+ms.toFixed(1), +(E.S.clock.t - J.at).toFixed(2), E.phase, (__G.renderer.info.programs?.length || 0) - pr0, +um.toFixed(2), Math.round(((performance.memory?.usedJSHeapSize || 0) - h0) / 1e5) / 10]);
+      top.push([+ms.toFixed(1), +(E.S.clock.t - J.at).toFixed(2), E.phase, (__G.renderer.info.programs?.length || 0) - pr0, +um.toFixed(2), Math.round(((performance.memory?.usedJSHeapSize || 0) - h0) / 1e5) / 10, +rm.toFixed(1), slowC ? slowC.join(' ') : '']);
       if (!curt && E.phase === 'jump' && E.front > 30) curt = { visible: fx.curtain?.visible, scale: +fx.curtain?.scale.x.toFixed(1), front: +E.front.toFixed(1) };
     }
     if (A) { A.play = orig; A.loop = origLoop; }
-    E.update = upd;
+    E.update = upd; RrM.render = rendM; for (const k in glO) glM[k] = glO[k];
     ft.sort((a, b) => a - b);
     const need = ['era_bell', 'era_ring', 'era_kiosk', 'era_pickup', 'era_swell', 'era_front:loop', 'era_pop'];
     if (parts.includes('fx')) {
@@ -457,7 +488,11 @@
       R('step 8: the sounds are synthesized in code (src/audio/sfx-eras.js) and play in order: the pre-bell, Tartar\'s rings and the kiosks, the pickup, the swell, the front\'s loop, the pops',
         need.every((n) => played.includes(n)) && need.filter((n) => !n.endsWith(':loop')).every((n) => SFX[n] && (SFX[n].build || SFX[n].loop)), { played: [...new Set(played)].filter((n) => n.startsWith('era_')) });
     }
-    if (parts.includes('frames')) R('step 8: no frame over 50 ms during a jump (each simulated and rendered frame from J − 0.5 to done + 1.5, performance.now())', ft[ft.length - 1] < 50,
+    // (acceptance review 2, minor: the lead's ruling — the main jump's own front frame, J + 1.4–1.55, predates the art, ~50 ms
+    //  on this machine: judged on its own line at 60 ms; every other frame of the window keeps the 50 ms bar)
+    const isFrontF = (x) => x[1] >= 1.4 && x[1] <= 1.55, frontF = top.filter(isFrontF).sort((a, b) => b[0] - a[0]), restF = top.filter((x) => !isFrontF(x)).sort((a, b) => b[0] - a[0]);
+    if (parts.includes('frames')) R('step 8: the main jump\'s own front frame (J + 1.4–1.55, ruled by the lead) under 60 ms', frontF.length > 0 && frontF[0][0] < 60, { front: frontF.slice(0, 3) });
+    if (parts.includes('frames')) R('step 8: no other frame over 50 ms during a jump (each simulated and rendered frame from J − 0.5 to done + 1.5, performance.now())', restF.length > 0 && restF[0][0] < 50,
       { baselineNoJump: { max: +base[base.length - 1].toFixed(1), p95: +base[Math.floor(base.length * 0.95)].toFixed(1) }, baselineInking: base2.slice(0, 4).map((x) => [+x[0].toFixed(1), x[1]]), frames: ft.length, worst: top.sort((a, b) => b[0] - a[0]).slice(0, 4), baseMs: W.stats.baseMs.slice(-6), compileMs: W.stats.compileMs, max: +ft[ft.length - 1].toFixed(1), p95: +ft[Math.floor(ft.length * 0.95)].toFixed(1), median: +ft[ft.length >> 1].toFixed(1), setThemeMs: W.stats.setThemeMs, envFinalMs: W.stats.envFinalMs, eraUpdateMaxMs: +Math.max(...top.map((x) => x[4])).toFixed(2) });
     if (parts.includes('frames')) {
       // the same seen by a viewer whose minimap lost its cached era bases: an online player on Bravo (the side flip:
