@@ -1,0 +1,94 @@
+JOB-39a (Mac mini M4), JOB-39 part 1, 2026-12-18. Report only: nothing was fixed, and no repo file outside this folder was changed.
+Runner wall time was 90 min, plus 43 min of follow-up runs by hand. Full lines are in JOB-39.raw.txt (the runner's output)
+and JOB-39a.rerun.txt (the follow-ups). Every tree was pinned with git archive into a temp dir, then deleted.
+
+MACHINE (1-min load before each block)
+- A1-2 diag 1.94 / 3.33, A3 bisect 4.07, B1 net-lava 5.15, B2 bosscamp 4.78, B3 lava-bots 11.17. Follow-ups: 2.49 at the start,
+  19.5-20.8 while the hp what-ifs ran beside two lava-bots, 4.46 before the last lava-bots, 3.90 at the end.
+- Busiest processes: fseventsd (up to 243 %), ApplicationsStorageExtension, sysmond, spotlightknowledged.updater.
+  Codex / ChatGPT stayed at 0-3 %.
+
+A. net-karp-steps part=lag, step 'lag 1' (netlag 150, jitter 60)
+A1-2. Diagnosed at 4ad827e6 with an instrumented temp copy (karp-lag-diag.cjs), x2. Both runs 8/9, lag 1 {host 0, guest 0}.
+- Before B fires, both screens: phase shielded, phaseT 0, shell intact, meter 0, hp 600. B's weaponId is shooter on both
+  B's screen and the host.
+- During B's 2 s of fire, with t from the sampler's start and fire starting at t 0.15 (host meter, every 100 ms):
+    diag-1: 0 to 0.5 | -36 -72 -108 -144 -180 -180 -252 -288 -324 -360 -360 -432 -468 -468 -540 -540 -576 (0.6 to 2.2) |
+            free / none / 0 from 2.3 on
+    diag-2: 0 to 0.5 | -36 -72 -108 -144 -180 -216 -252 -288 -324 -360 -396 -432 -468 -504 -540 -576 (0.6 to 2.1) |
+            free / none / 0 from 2.2 on
+  So the host's meter falls about 360 a second, and B's meter trails it by 0.3-0.4 s.
+- karp:burst events, team 1 (Bravo), by nid 2 (B), each with karp:phase shielded -> free at the same time:
+    host 2.22 s, B 2.44 s (diag-1)
+    host 2.12 s, B 2.29 s (diag-2)
+  The shell had taken 576 of 600 when it burst, about 1.6 s into B's hits.
+  B's screen logged 12 and 14 karp:hit events (team 1). The host logged none for B's shots.
+- So your hypothesis holds. The shell bursts during B's 2 s of fire and goes back to free with meter 0. At the check 0.9 s
+  later, both screens read 0.
+
+A3. Last 9/9 and first 8/9, with the unmodified test, one run per commit
+- This Mac had no part=lag run before JOB-38. So the good end is the karp-face head 4e3d92e4 (9/9 on your Mac, LEAD-REPORT
+  2026-10-17). It was 9/9 here too: lag 1 host -756, guest -756.
+- Last 9/9 here: dcbc17d3 (2026-10-17, Merge b5-karp-face: Bazookarp netcode and presentation). 9/9, lag 1 -684 / -684.
+- First 8/9 here: 08537605 (2026-10-17, Merge b5-karp-bots: Bazookarp bot behavior). Its first parent is dcbc17d3.
+  8/9, lag 1 {0, 0}. It is the first commit that has both the test (from karp-face) and karp-bots' tuning.
+- What it changed: src/config.js BAZOOKARP shell.hp, the opening Roe Shell's toughness, went from 1000 to 600. That is
+  karp-bots' balance tuning for the bots' first pop (SPEC §9.1: 6-12 s). It was not a weapon, kit or shell-damage change.
+  It came in two commits:
+    0485f186 (2026-10-10) 1000 -> 800
+    3168aebf (2026-10-16) 800 -> 600
+  The karp-bots commits themselves have no net-karp-steps.cjs (that came from karp-face), so they could not be run one at
+  a time.
+- The step assumes 2 s of a shooter leaves the opening shell intact. At 1000 hp it ends near -720 to -756; at 600 it
+  bursts after about 1.6 s.
+- What-if (a temp copy of 4ad827e6 with only shell.hp set back to 1000; not a fix, deleted afterwards): 9/9 x2, lag 1 -756
+  and -720.
+- A note on the runner's own A3 output: it names 05a5fcc5 (the aquarium merge) as first bad. That is wrong. After 3 real
+  steps (69d6631e bad, 05a5fcc5 bad, dcbc17d3 good), my script spent its other 15 steps on b5-stage-aquarium commits that
+  predate net-karp.cjs. Each of those was a harness error, counted as a skip. When the steps ran out, the script printed
+  the current bad bound. I then ran 08537605 by hand, as above.
+
+B. Highmark pre-record, fork/b5-caldera-art pinned at 6491f98f
+B1. net-lava.cjs x6 (WIPSTAGES=1 CLIENTS=2): 13/13 in all 6.
+- lava differ 0 / 74098 in all 6, and other differ 0 / 346797 in all 6. diffWhere n 0 (minY, maxY null; atWaterlines 0) in
+  all 6.
+- Lava cells inked: 5317, 4502, 4761, 2337, 3026, 3388. Both screens were the same in every run.
+- [JOB-38 at 4ad827e6: 3 / 74098 at the waterline in 1 of 3 runs]
+B2. probe-bosscamp x30 (MAP=caldera MODE=boss, WATCHDOG 900000, 3 at a time): RESULT 6/6 in all 30.
+- Longest idle, per run (gate: under 10 s), bc-1 to bc-30:
+    5 3 4 5 3 3 2 3 3 5 4 9 5 4 4 4 3 5 4 5 3 4 4 3 5 4 6 4 3 6
+  Median 4. Worst: 9 s, bc-12 at [0.55, 1.2, -25.17], t 17. That is at the causeway's south end, with a wedge attempt
+  (tryT 2) on. The next worst are 6 s (bc-27, bc-30).
+- Longest spell at the causeway's south end, per run (within 4.5 m; gate: under 30 s):
+    25 2 17 0 19 16 16 26 17 15 0 27 26 17 19 29 25 0 28 21 0 27 24 17 17 10 29 23 0 22
+  Median 18. Worst: 29 s, in both bc-16 and bc-27. 9 of 30 runs are at 25 s or more, so the gate has little margin left.
+- Longest spell anywhere (within 6 m of one spot; listed, not gated): 17-31 s in 28 runs. The two outliers are
+  42 s (bc-18 at [-7, -3.4]) and 40 s (bc-26 at [-0.3, -0.3]), both near mid.
+B3. lava-bots.js x5 (MAP=caldera MODE=turf, only=ledges,stones,edges,shelf,swim), 600 bot-trials a run
+- In the job, runs 1-3 ran 3 at a time and all hit the 900 s WATCHDOG before printing anything. That is a harness limit,
+  not a result. A run took 10-14 min alone or in a pair at load 4-11 (timing totals 582-799 s), and 28-30 min
+  in a pair at load up to 20. I reran those 3
+  with WATCHDOG 2400000 (2 at a time, then 1).
+- The 5 completed runs:
+    run           RESULT   escape deaths   fight deaths   swim max near lava
+    job-4         9/10     0               0              11.8 m/s (FAIL)
+    job-5         10/10    0               0              7.0
+    rerun-1       7/10     1 (shelf)       0              11.69 (FAIL)
+    rerun-2       10/10    0               1 (edges)      7.41
+    rerun-3       9/10     0               0              10.28 (FAIL)
+  rerun-1's 7/10 is 3 FAILs: shelf, swim and the gate.
+- Every escape death (1 in 3000 bot-trials): rerun-1, shelf trial 7, Sprinkle, blade, brain mode paint, t 32.42 s, at
+  [-20.14, -0.46, 22.78].
+  - It started at [-19.5, 0.12, 21.6] and switched fight -> paint at 31.67 s, with its paint target [-20.5, 1.2, 20.5].
+  - At 32.0 s it turned and ran +z at 5.3-5.8 m/s, away from that target. It left the ground at [-20.0, 0.09, 22.16]
+    (32.23 s) and was in the lava 0.19 s later.
+  - The trail's last fields read "coping", "mist" throughout.
+  - This run shared the machine with another lava-bots run and the karp what-ifs, at load up to 20.
+- The fight death, under the gate of at most 1 per 360: rerun-2, edges trial 7, Blotch, blaster, fight, t 66.85 s, at
+  [-14.29, 0.94, -1.27].
+- The swim check ("no swim faster than 8 m/s with the lava within 1 m"; the bots claim a 7 m/s cap within 2.5 m) failed
+  in 3 of 5 runs. Trials over 8 m/s, per run:
+    job-4    11.8, 9.78
+    rerun-1  11.69, 8.89
+    rerun-3  10.28, 9.61, 9.61
+  The 12 spots are the same in every run.

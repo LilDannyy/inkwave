@@ -1,0 +1,68 @@
+JOB-39a follow-ups, run by hand on the Mac mini after the runner's JOB-39 (report only; offscreen and muted via run.sh, SLOTS=3).
+K: net-karp-steps part=lag (unmodified) at 08537605, then x2 at a temp copy of 4ad827e6 with src/config.js shell.hp 600 -> 1000 (what-if only).
+LB: lava-bots.js at 6491f98f (MAP=caldera MODE=turf PAGE_ARGS='only=ledges,stones,edges,shelf,swim' WATCHDOG=2400000), r1+r2 together with K, then r3 alone.
+
+### rerun39 start 20:22 load 2.49
+   08537605 opening shell:  hp: 600, reformHp: 500
+== k-08537605-1 (load before 2.49): RESULT 8/9  1 FAIL | lag 1: FAIL {"host":0,"guest":0}
+   what-if copy of 4ad827e6, opening shell:  hp: 1000, reformHp: 500
+== k-4ad827e6-hp1000-1 (load before 19.54): RESULT 9/9  0 FAIL | lag 1: PASS {"host":-756,"guest":-756}
+== k-4ad827e6-hp1000-2 (load before 20.84): RESULT 9/9  0 FAIL | lag 1: PASS {"host":-720,"guest":-720}
+== lavabots-r1 (load before 2.49, wall 1770 s): RESULT 7/10  3 FAIL
+== lavabots-r2 (load before 2.49, wall 1711 s): RESULT 10/10  0 FAIL
+== lavabots-r3 (load before 4.46, wall 815 s): RESULT 9/10  1 FAIL
+### rerun39 done 21:05 load 3.90
+
+== lavabots-r1: every PASS / FAIL line
+PASS the lava module runs
+PASS ledges (the rise warning: the Slump shelf, the Casting Floor, the ford, the bays): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6],"other":[["Kelp","drop",30.65],["Kelp","bow",36.17],["Kelp","kraken",42.08]],"escapes":1611,"deaths":[]}
+PASS stones (the fall warning: every stone of both Races, race6 / race7 included): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[["Kelp","bow",72.7]],"escapes":3371,"deaths":[]}
+PASS edges: the spots stand on dry floor (≥ HIGH + kill), both halves  [[-19.25,1.42,9.5,1.4],[-25.5,1.42,-1.5,1.4],[20.5,1.22,-20.5,1.2],[-7.5,1.42,-22.5,1.4],[15.5,1.42,-1.5,1.4],[-8.5,1.22,-5.5,1.3],[-25.5,1.22,-18.5,1.2],[4.5,1.22,-13.5,1.2],[10.5,1.52,-23.5,1.5],[19.5,1.42,-10.5,1.4],[-17.5,1.22,-13.5,1.2],[-15.5,1.42,0.5,1.4]]
+PASS edges (dry 1.2 m edges over the Casting Floor, the Spillway, the heads: a rise, then a fall): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[["Kelp","drop",32.03],["Kelp","drop",40.9],["Kelp","bow",40.32]],"escapes":8789,"deaths":[]}
+FAIL shelf (review 3's ledges trial 16 as a repro: Bravo's Slump shelf, Alpha's twin, the Horn Step above; blade): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":1,"escapeDeaths":1,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,6,6,6,6,6],"other":[["Kelp","blade",41.88]],"escapes":5911,"deaths":[{"trial":7,"who":"Sprinkle","kit":"blade","cause":"lava","by":false,"t":32.42,"esc":true,"mode":"paint","at":[-20.14,-0.46,22.78],"start":[-19.5,0.12,21.6],"coarse":[[31.57,-19.48,0.1,21.61
+PASS swim (LOW: bots swimming in their own ink beside open lava, review 10's overshoot): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,5,6,6,6,6,6,6,6,6,5,6,6,6,6,6,6,6,6,6],"other":[["Kelp","blade",14.08],["Kelp","blade",12.98]],"escapes":6475,"deaths":[]}
+FAIL swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)  {"maxSwimNearLava":11.69,"perTrial":[0,7,7,7,1.45,7,7.83,7.98,0,8.89,7,7,0,7,7,7,0,5.6,11.69,7],"spots":[[-0.5,2.4,-34.5],[-27.5,1.2,-1.5],[25.5,1.2,-1.5],[23.5,2.6,-27.5],[-4.5,1.1999999999999997,-10.5],[-19.5,1.8,-22.5],[9.5,1.2,-21.5],[12.5,1.1999999999999997,-6.5],[-13.5,1.4,-1.5],[-7.5,1.2,-24.5],[-17.5,1.1999999999999997,-13.5],[19.5,1.2,-12.5]]}
+FAIL the gate: 0 escape deaths, ≤ 1 fight death per 360 bot-trials (600 here)  {"botTrials":600,"esc":1,"fight":0,"list":[["shelf",7,"Sprinkle","blade","paint","escape",32.42,[-20.14,-0.46,22.78]]]}
+PASS timing (wall s per scenario)  {"times":{"ledges":375.56,"stones":331.28,"edges":715.2,"shelf":210.52,"swim":119.83},"trials":20,"hz":30,"total":1752.39}
+RESULT 7/10
+
+== lavabots-r2: every PASS / FAIL line
+PASS the lava module runs
+PASS ledges (the rise warning: the Slump shelf, the Casting Floor, the ford, the bays): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[["Squiddo","blast",34.5],["Squiddo","drop",31.27],["Squiddo","roller",35.7],["Squiddo","blast",37.35]],"escapes":1409,"deaths":[]}
+PASS stones (the fall warning: every stone of both Races, race6 / race7 included): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[["Squiddo","roller",70.3]],"escapes":3156,"deaths":[]}
+PASS edges: the spots stand on dry floor (≥ HIGH + kill), both halves  [[-19.25,1.42,9.5,1.4],[-25.5,1.42,-1.5,1.4],[20.5,1.22,-20.5,1.2],[-7.5,1.42,-22.5,1.4],[15.5,1.42,-1.5,1.4],[-8.5,1.22,-5.5,1.3],[-25.5,1.22,-18.5,1.2],[4.5,1.22,-13.5,1.2],[10.5,1.52,-23.5,1.5],[19.5,1.42,-10.5,1.4],[-17.5,1.22,-13.5,1.2],[-15.5,1.42,0.5,1.4]]
+PASS edges (dry 1.2 m edges over the Casting Floor, the Spillway, the heads: a rise, then a fall): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":1,"escapeDeaths":0,"fightDeaths":1,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,5,6,6,6,6,6,6],"other":[["Squiddo","roller",30.85],["Squiddo","drop",32.12],["Squiddo","drop",40.97]],"escapes":9333,"deaths":[{"trial":7,"who":"Blotch","kit":"blaster","cause":"lava","by":false,"t":66.85,"esc":false,"mode":"fight","at":[-14.29,0.94,-1.27],"start":[-15.49,1.42,
+PASS shelf (review 3's ledges trial 16 as a repro: Bravo's Slump shelf, Alpha's twin, the Horn Step above; blade): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,5,6,6,6,6,6,6,6,6,6,6,6,6],"other":[["Squiddo","blade",42.2]],"escapes":6405,"deaths":[]}
+PASS swim (LOW: bots swimming in their own ink beside open lava, review 10's overshoot): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,5,6,6,6,5,6,6,6,6,6,6,6,6,6,6],"other":[["Squiddo","blade",12.72],["Squiddo","blade",16.12],["Squiddo","zooka",8.53]],"escapes":6970,"deaths":[]}
+PASS swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)  {"maxSwimNearLava":7.41,"perTrial":[7,7,7,7,0,7,0,7,6.59,7,7,7.1,3.52,7,7.41,7,0,7,7,7],"spots":[[-0.5,2.4,-34.5],[-27.5,1.2,-1.5],[25.5,1.2,-1.5],[23.5,2.6,-27.5],[-4.5,1.1999999999999997,-10.5],[-19.5,1.8,-22.5],[9.5,1.2,-21.5],[12.5,1.1999999999999997,-6.5],[-13.5,1.4,-1.5],[-7.5,1.2,-24.5],[-17.5,1.1999999999999997,-13.5],[19.5,1.2,-12.5]]}
+PASS the gate: 0 escape deaths, ≤ 1 fight death per 360 bot-trials (600 here)  {"botTrials":600,"esc":0,"fight":1,"list":[["edges",7,"Blotch","blaster","fight","fight",66.85,[-14.29,0.94,-1.27]]]}
+PASS timing (wall s per scenario)  {"times":{"ledges":367.08,"stones":314.45,"edges":644.96,"shelf":192.32,"swim":173.72},"trials":20,"hz":30,"total":1692.52}
+RESULT 10/10
+
+== lavabots-r3: every PASS / FAIL line
+PASS the lava module runs
+PASS ledges (the rise warning: the Slump shelf, the Casting Floor, the ford, the bays): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,5,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[["Marlo","drop",41.53],["Marlo","drop",33.92]],"escapes":1449,"deaths":[]}
+PASS stones (the fall warning: every stone of both Races, race6 / race7 included): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[["Marlo","shot",68.87]],"escapes":3051,"deaths":[]}
+PASS edges: the spots stand on dry floor (≥ HIGH + kill), both halves  [[-19.25,1.42,9.5,1.4],[-25.5,1.42,-1.5,1.4],[20.5,1.22,-20.5,1.2],[-7.5,1.42,-22.5,1.4],[15.5,1.42,-1.5,1.4],[-8.5,1.22,-5.5,1.3],[-25.5,1.22,-18.5,1.2],[4.5,1.22,-13.5,1.2],[10.5,1.52,-23.5,1.5],[19.5,1.42,-10.5,1.4],[-17.5,1.22,-13.5,1.2],[-15.5,1.42,0.5,1.4]]
+PASS edges (dry 1.2 m edges over the Casting Floor, the Spillway, the heads: a rise, then a fall): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,5,6,6,6,6,6,6,6,6,6,6],"other":[["Marlo","drop",71.32],["Marlo","brolly",80.2],["Marlo","brush",76.35]],"escapes":9424,"deaths":[]}
+PASS shelf (review 3's ledges trial 16 as a repro: Bravo's Slump shelf, Alpha's twin, the Horn Step above; blade): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[],"escapes":6660,"deaths":[]}
+PASS swim (LOW: bots swimming in their own ink beside open lava, review 10's overshoot): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,5,6,6,6,6,6,5,6,6,6,6,6,6,6,6,5,6,6],"other":[["Marlo","blade",11.93],["Marlo","blade",14.07],["Marlo","blade",11.65]],"escapes":7235,"deaths":[]}
+FAIL swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)  {"maxSwimNearLava":10.28,"perTrial":[0,6.01,0,4.96,0,9.61,0,7,6.89,5.6,7,7,0,10.28,7,7,0,9.61,7,7],"spots":[[-0.5,2.4,-34.5],[-27.5,1.2,-1.5],[25.5,1.2,-1.5],[23.5,2.6,-27.5],[-4.5,1.1999999999999997,-10.5],[-19.5,1.8,-22.5],[9.5,1.2,-21.5],[12.5,1.1999999999999997,-6.5],[-13.5,1.4,-1.5],[-7.5,1.2,-24.5],[-17.5,1.1999999999999997,-13.5],[19.5,1.2,-12.5]]}
+PASS the gate: 0 escape deaths, ≤ 1 fight death per 360 bot-trials (600 here)  {"botTrials":600,"esc":0,"fight":0,"list":[]}
+PASS timing (wall s per scenario)  {"times":{"ledges":150.49,"stones":149.9,"edges":318.9,"shelf":94.21,"swim":85.57},"trials":20,"hz":30,"total":799.08}
+RESULT 9/10
+
+== the escape death (rerun-1, shelf trial 7): its record without the trail, then the trail's last 12 samples [t, x, y, z, ground|air, speed, flag, mode, target, ..., ...]
+{"trial":7,"who":"Sprinkle","kit":"blade","cause":"lava","by":false,"t":32.42,"esc":true,"mode":"paint","at":[-20.14,-0.46,22.78],"start":[-19.5,0.12,21.6],"coarse":[[31.57,-19.48,0.1,21.61,"fight","-","",[0.5,1.2,-12.5]],[32.07,-19.81,0.1,21.23,"paint",1,"E",[-20.5,1.2,20.5]]]}
+[32.03,-19.77,0.1,21.05,"g",5.29,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.07,-19.81,0.1,21.23,"g",5.42,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.1,-19.84,0.1,21.41,"g",5.62,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.13,-19.88,0.1,21.59,"g",5.76,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.17,-19.92,0.1,21.78,"g",5.81,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.2,-19.96,0.1,21.97,"g",5.81,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.23,-20,0.09,22.16,"a",5.48,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.27,-20.04,0.06,22.32,"a",4.81,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.3,-20.07,0,22.46,"a",4.14,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.33,-20.09,-0.09,22.58,"a",3.48,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.37,-20.11,-0.21,22.67,"a",2.81,"","paint",[-20.5,1.2,20.5],"coping","mist"]
+[32.4,-20.13,-0.37,22.75,"a",2.14,"","paint",[-20.5,1.2,20.5],"coping","mist"]
