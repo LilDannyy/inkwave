@@ -1365,7 +1365,11 @@ export class BotBrain {
     // land there, steer back the way it came (air control pulls it back over the floor it left)
     // (not in a route's own hop — up the Organ columns the arc meets the next column's face and the model drops it into the
     // seam: it pulled the lookout claimants back off every hop)
-    if (it.jump && pathHop) { this._hopPath = true; this._hopTo = hopAt || (this.path && this.pi < this.path.length ? G.nav.nodes[this.path[this.pi]] : null); } else if (a.grounded) { this._hopPath = false; this._hopTo = null; }   // [b5-caldera] fix round 4: hopAt
+    // [b5-caldera] fix round A4 (lava-bots, three fight deaths off the Horn Step's east edge in the rise, mirrored: a route hop
+    // taken at a run along the step whose route node stood 33 m away — the flight was steered at it, east over the edge,
+    // with the air guard off): a route's hop is flown at its node only when the node is within a hop's reach (3.2 m); else
+    // it is a plain hop, under the air guard
+    if (it.jump && pathHop) { const n = hopAt || (this.path && this.pi < this.path.length ? G.nav.nodes[this.path[this.pi]] : null), far = !hopAt && !!n && Math.hypot(n.x - a.pos.x, n.z - a.pos.z) > 3.2; this._hopPath = !far; this._hopTo = far ? null : n; } else if (a.grounded) { this._hopPath = false; this._hopTo = null; }   // [b5-caldera] fix round 4: hopAt
     // [b5-caldera] fix round 3: a route's own hop is flown at the node it was made for (as a player commits to a jump): a
     // goal picked again mid-air turned a hop off the Casting Floor round toward the next goal and dropped it into the lake
     if (this._hopPath && this._hopTo && !a.grounded && !gOff && !this._climbAim) { const n = this._hopTo, dx = n.x - a.pos.x, dz = n.z - a.pos.z, d = Math.hypot(dx, dz); if (d > 0.3) it.move.set(dx / d, 0, dz / d); }
