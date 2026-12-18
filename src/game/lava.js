@@ -1036,7 +1036,12 @@ export class StageLava {
       for (const R of this.riders) if (R.r.sink && inRider(R.r, x, z, 0.3) && Math.abs(y - R.top) < 0.6 && !this._stoneUpAt(R, t1 + 1.5)) return true;
       return false;
     };
-    if (!lost(to.x, to.z, to.y)) return;
+    // [b5-caldera] fix round A4 (lava-bots edges at hz=60: a Zipcaster's return — a super jump home to where it was set off —
+    // aimed at a spot 2 m up in the air over the Casting Floor, where the bot had set it off mid-hop; the spot itself stood
+    // over the lava's reach, the floor under it did not, and the body came down from it into the rise) judged by the floor
+    // the landing comes down on, as well as the spot
+    const gTo = G.level ? G.level.groundHeight(to.x, to.z, to.y + 0.3) : to.y;
+    if (!lost(to.x, to.z, to.y) && !(gTo < to.y - 0.3 && lost(to.x, to.z, gTo))) return;
     const nav = G.nav, M = this.W.navMeta;
     let best = -1, bd = Infinity;
     if (nav) for (const n of nav.nodes) {
