@@ -24,6 +24,9 @@
   // (fix round 4, caldera review 4: the seconds on each half — z < 0 / z ≥ 0 — and the longest spell within 6 m of one spot)
   const half = [0, 0]; let camp = null, campMax = 0, campAt = null;
   let southEnd = 0, southMax = 0;
+  // (fix round A4, the lead's §7: a long fight at one spot is play, a spell with more than 10 s of neither attacking nor
+  // being hit is a camp — each second of a spell counted busy (a move running, a stun, or hp lost that second) or neither)
+  let hpPrev = boss.hp, maxNeither = 0, neitherAt = null, longest = null, southNeither = 0, southNeitherMax = 0;
   for (let t = 0; t < 150; t++) {
     step(1);
     const p = boss.pos; dist += Math.hypot(p.x - prev.x, p.z - prev.z);
@@ -36,7 +39,12 @@
       bad: boss.brain?._bad ? boss.brain._bad.length : null, unstick: boss.brain?._unstick ?? null, phase: boss.phase, move: boss.move?.id ?? null }; } } else still = 0;
     half[p.z < 0 ? 0 : 1]++;
     if (Math.min(Math.hypot(p.x - 1.5, p.z + 25.5), Math.hypot(p.x + 1.5, p.z - 25.5)) < 4.5) { if (++southEnd > southMax) southMax = southEnd; } else southEnd = 0;
-    if (!camp || Math.hypot(p.x - camp.x, p.z - camp.z) > 6) camp = { x: p.x, z: p.z, n: 0 }; else if (++camp.n > campMax) { campMax = camp.n; campAt = [+camp.x.toFixed(1), +camp.z.toFixed(1)]; }
+    const busy = !!(boss.move && boss.move.id) || !!boss.stunned || boss.hp < hpPrev - 1e-6; hpPrev = boss.hp;
+    if (!camp || Math.hypot(p.x - camp.x, p.z - camp.z) > 6) camp = { x: p.x, z: p.z, n: 0, busy: 0, neither: 0 }; else if (++camp.n > campMax) { campMax = camp.n; campAt = [+camp.x.toFixed(1), +camp.z.toFixed(1)]; }
+    if (busy) camp.busy++; else camp.neither++;
+    if (camp.n === campMax) longest = { s: campMax, busy: camp.busy, neither: camp.neither, at: campAt };
+    if (camp.neither > maxNeither) { maxNeither = camp.neither; neitherAt = [+camp.x.toFixed(1), +camp.z.toFixed(1), t]; }
+    if (southEnd > 0) { if (!busy) southNeither++; southNeitherMax = Math.max(southNeitherMax, southNeither); } else southNeither = 0;
     prev = p.clone(); seen.add(Math.round(p.x / 4) + ':' + Math.round(p.z / 4)); if (t % 10 === 0) trail.push([+p.x.toFixed(1), +p.z.toFixed(1)]);
     if (boss.move && boss.move.id) moves[boss.move.id] = (moves[boss.move.id] || 0) + (boss.moveT < 1 ? 1 : 0);
     if (boss.stunned && !lastStun) stuns++; lastStun = boss.stunned;
@@ -45,7 +53,8 @@
   const played = boss.log.moves.reduce((o, mv) => { o[mv[1]] = (o[mv[1]] || 0) + 1; return o; }, {});
   R('it roams (distance walked, 4 m cells visited)', dist > 50 && seen.size > 8, { dist_m: Math.round(dist), cells4m: seen.size, trail });
   R('it never stands idle 10 s or more (outside a move)', maxStill < 10, { maxIdle_s: maxStill, idleAt, brainKeys: Object.keys(boss.brain || {}).slice(0, 60) });
-  R('no camp at the causeway\'s south end (under 30 s within 4.5 m of it; the longest spell within 6 m of any one spot listed)', southMax < 30, { halves_s: half, longestSpell_s: campMax, at: campAt, southEnd_s: southMax, camps: boss.brain?._camps ?? null, backOuts: boss.brain?._backs ?? 0 });
+  R('no camp at the causeway\'s south end (under 30 s within 4.5 m of it, or a fight all through it: at most 10 s of neither; the longest spell within 6 m of any one spot listed)', southMax < 30 || southNeitherMax <= 10, { halves_s: half, longestSpell_s: campMax, at: campAt, southEnd_s: southMax, southEndNeither_s: southNeitherMax, camps: boss.brain?._camps ?? null, backOuts: boss.brain?._backs ?? 0 });
+  R('no spell at one spot (within 6 m) with more than 10 s of neither attacking nor being hit (the lead, A4 §7)', maxNeither <= 10, { maxNeither_s: maxNeither, neitherAt, longestSpell: longest });
   R('it plays its moves (charges included)', Object.keys(played).length >= 3, { played, stuns, hp: +(boss.hp / boss.maxHp).toFixed(2), dead: boss.dead });
   return out;
 })();

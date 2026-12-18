@@ -1692,7 +1692,7 @@ export class BotBrain {
   // [b5-caldera] fix round 6: does the flight as it flies now, steered along (ux, uz) (0, 0: no steer), come down dry?
   _airDry(a, ux, uz) {
     const u = [ux, uz], f = this._flight(a, a.vel.x, a.vel.y, a.vel.z, ux || uz ? () => u : null, 1.5), SM = G.match?.stage;
-    return f.gy > -Infinity && !(SM && SM.wet(f.x, f.z, f.gy, 0.5));
+    return f.gy > -Infinity && !(SM && SM.wet(f.x, f.z, f.gy, this._landAhead(f.t)));   // [b5-caldera] fix round A4: _landAhead
   }
   // [b5-caldera] fix round 3: in the air, the flight as the brain steers it now (the move held): does it come down on the
   // sea or the lava, or on nothing within 1.5 s? (no move: the ballistic _arcWet answers)
@@ -1704,8 +1704,14 @@ export class BotBrain {
     if (this.t - K.t < 0.1 && ux * K.ux + uz * K.uz > 0.9) return K.v;
     const u = [ux, uz], f = this._flight(a, a.vel.x, a.vel.y, a.vel.z, () => u, 1.5), SM = G.match?.stage;
     K.t = this.t; K.ux = ux; K.uz = uz;
-    return (K.v = !(f.gy > -Infinity) || !!(SM && SM.wet(f.x, f.z, f.gy, 0.5)));
+    return (K.v = !(f.gy > -Infinity) || !!(SM && SM.wet(f.x, f.z, f.gy, this._landAhead(f.t))));   // [b5-caldera] fix round A4: _landAhead
   }
+  // [b5-caldera] fix round A4 (lava-bots edges at 4491955b: a twins bot in paint mode hopped in place on the dry Horn Step in
+  // the rise warning, steered 3 m east in the air toward its paint goal and came down on the Casting Floor 0.13 s before it
+  // turned deadly: the air guard read the landing's floor 0.5 s ahead from take-off, and the lava's own "the bot's eyes"
+  // look (goalLook) only within 3 m of the bot) — a flight's landing is read as wet when the lava takes that floor by the
+  // landing plus 1.5 s (time to walk off it); an escaping bot keeps 0.5 s (its way out crosses its own drowning floor)
+  _landAhead(t) { return this._lavaEsc ? 0.5 : Math.max(0.5, (t || 0) + 1.5); }
   // [b5-caldera] a nav node (any: rider nodes too) within 1.5 m of (x, z) standing within 0.35 m of y
   _standable(x, y, z) {
     const N = G.nav, ix = Math.round((x - N.x0) / N.step), iz = Math.round((z - N.z0) / N.step);
@@ -1735,7 +1741,7 @@ export class BotBrain {
       if (!(gh > -Infinity && y <= gh + 0.05) && L.pointInside(_wv.set(x, y + 0.25, z), 0)) { ox += px - x; oz += pz - z; x = px; z = pz; if (down) gh = L.groundHeight(x, z, y + 0.3); }   // (a wall stops it: it drops where it was)
       px = x; pz = z;
       if (!down) continue;
-      if (gh > -Infinity && y <= gh + 0.05) return !!(SM && SM.wet(x, z, gh, 0.5));
+      if (gh > -Infinity && y <= gh + 0.05) return !!(SM && SM.wet(x, z, gh, this._landAhead(t)));   // [b5-caldera] fix round A4: _landAhead
     }
     return true;
   }

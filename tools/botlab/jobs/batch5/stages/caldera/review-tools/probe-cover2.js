@@ -33,10 +33,15 @@
     }
   }
   const rd = (x) => +x.toFixed(1);
-  R('paintable area in Alpha\'s half (m²): floors / walls; covered by dressing (ink hidden) / coplanar (z-fight)', tot.floorCov + tot.floorFight + tot.wallCov + tot.wallFight < 1, Object.fromEntries(Object.entries(tot).map(([k, x]) => [k, rd(x)])));
+  // (fix round A4, the lead's §9: a listing is not a failure — the totals and each tag's listing are information; the gates are
+  // floorFight 0 and wallFight 0, and no tag's paintable faces more than a third covered (the acceptance phase's polish item 6))
+  R('paintable area in Alpha\'s half (m²): floors / walls; covered by dressing (ink hidden) / coplanar (z-fight) — information', true, Object.fromEntries(Object.entries(tot).map(([k, x]) => [k, rd(x)])));
+  R('floorFight 0.0 (no paintable floor coplanar with dressing)', tot.floorFight < 0.05, { floorFight: rd(tot.floorFight) });
+  R('wallFight 0.0 (no paintable wall coplanar with dressing)', tot.wallFight < 0.05, { wallFight: rd(tot.wallFight) });
   for (const [t, r] of Object.entries(byTag).sort((a, b) => (b[1].floorCov + b[1].floorFight + b[1].wallCov + b[1].wallFight) - (a[1].floorCov + a[1].floorFight + a[1].wallCov + a[1].wallFight))) {
     const s = r.floorCov + r.floorFight + r.wallCov + r.wallFight; if (s < 0.5) continue;
-    R('tag ' + t, false, { dead: rd(r.dead || 0), floorA: rd(r.floorA), floorCov: rd(r.floorCov), floorFight: rd(r.floorFight), wallA: rd(r.wallA), wallCov: rd(r.wallCov), wallFight: rd(r.wallFight), by: Object.fromEntries(Object.entries(r.by).map(([k, x]) => [k, rd(x)])) });
+    const A = r.floorA + r.wallA, share = A > 0 ? s / A : 1;
+    R('tag ' + t + ' — ' + Math.round(share * 100) + ' % of its paintable faces covered (≤ a third)', share <= 0.34, { share: +share.toFixed(3), dead: rd(r.dead || 0), floorA: rd(r.floorA), floorCov: rd(r.floorCov), floorFight: rd(r.floorFight), wallA: rd(r.wallA), wallCov: rd(r.wallCov), wallFight: rd(r.wallFight), by: Object.fromEntries(Object.entries(r.by).map(([k, x]) => [k, rd(x)])) });
   }
   return out;
 })()
