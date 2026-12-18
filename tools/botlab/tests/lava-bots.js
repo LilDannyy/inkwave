@@ -51,6 +51,7 @@
   const r2 = (v) => Math.round(v * 100) / 100;
   const me = g.match.local, bots = g.match.actors.filter((a) => a.bot && a !== me);
   const revive = (a) => { if (a.specialActive) { __G.specials?.end?.(a, 'splat'); a.specialActive = null; }   // (fix round A4: no special carried over between trials — a Kraken)
+    a.weaponRunner?.reset?.();   // (fix round A4: nor a kit's state — a blade frozen mid-charge at one trial's end released its charged cut at the next one's first frame and lunged 1.05 m at 10.8 m/s off the shelf, before its brain had run)
     if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); a.intent.move.set(0, 0, 0); a.intent.squid = false; a.intent.jump = false; a.intent.fire = false; a.lastDamage = 99; a.lastAttacker = null; };
   const put = (a, p) => { revive(a); a.pos.copy(p); a.vel.set(0, 0, 0); a.grounded = false; a._lavaFoot = null; };
   const rid = (id) => Lv.riders.find((x) => x.r.id === id);
