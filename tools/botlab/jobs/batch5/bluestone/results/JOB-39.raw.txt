@@ -1,0 +1,104 @@
+JOB-39 raw results — automatic, by the Mac mini's b5-runner, 2026-12-18 20:19:45
+branch botlab-b5-bluestone, ran at 660f718a, exit code 0, wall time 90min
+(a written-up JOB-39.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-39a (part 1) load { 1.94 2.38 3.50 } | new-stages 4ad827e6, karp-face head 4e3d92e4, b5-caldera-art 6491f98f (pinned)
+== diag-1 (load before 1.94): RESULT 8/9  1 FAIL | lag 1: FAIL {"host":0,"guest":0}
+== diag-2 (load before 3.33): RESULT 8/9  1 FAIL | lag 1: FAIL {"host":0,"guest":0}
+   4e3d92e4 run 1 (load before 4.07): RESULT 9/9  0 FAIL | lag 1: PASS {"host":-756,"guest":-756}
+   69d6631e run 1 (load before 3.40): RESULT 8/9  1 FAIL | lag 1: FAIL {"host":0,"guest":0}
+   05a5fcc5 run 1 (load before 2.45): RESULT 8/9  1 FAIL | lag 1: FAIL {"host":0,"guest":0}
+   dcbc17d3 run 1 (load before 3.27): RESULT 9/9  0 FAIL | lag 1: PASS {"host":-684,"guest":-684}
+   2c7db1dd run 1 (load before 3.09): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   2c7db1dd run 2 (load before 3.18): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   34352d62 run 1 (load before 3.05): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   34352d62 run 2 (load before 3.49): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   f69bf57b run 1 (load before 3.01): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   f69bf57b run 2 (load before 2.92): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   ce77a317 run 1 (load before 2.86): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   ce77a317 run 2 (load before 3.19): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   f944e82b run 1 (load before 4.59): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   f944e82b run 2 (load before 4.74): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   30d91186 run 1 (load before 4.55): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   30d91186 run 2 (load before 4.48): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   eec81170 run 1 (load before 4.44): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   eec81170 run 2 (load before 6.86): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   2251d01d run 1 (load before 6.59): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   2251d01d run 2 (load before 6.01): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   fa5b6625 run 1 (load before 5.46): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   fa5b6625 run 2 (load before 5.46): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   134e08ab run 1 (load before 5.56): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   134e08ab run 2 (load before 5.29): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   4a16df3f run 1 (load before 5.58): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   4a16df3f run 2 (load before 5.77): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   41c6fdae run 1 (load before 5.73): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   41c6fdae run 2 (load before 5.49): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   b5ea80d2 run 1 (load before 5.03): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   b5ea80d2 run 2 (load before 4.89): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   4d76cee1 run 1 (load before 6.24): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   4d76cee1 run 2 (load before 5.29): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   a2a65214 run 1 (load before 4.86): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+   a2a65214 run 2 (load before 4.67): HARNESS ERROR Error: Cannot find module '/Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/tests/net-karp.cjs' | Require stack: | - /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-39-1218-1849/m-bis/tools/botlab/netpage.cjs |     at node:internal/modules/cjs/loader:1571:15 RESULT 0/1  
+== first bad commit: 05a5fcc5f9e0a641fcd8d7e06339ddf2a947789e  (steps 18; skipped: 2c7db1dd23851084fe97be668876d5ce76e4eb24 34352d62e3841195782fb65c00d9682364b3de97 f69bf57b3ada30f730f7360e01a3deb9cce8e5ba ce77a3173e4fd77019c077266ed130222d8111b7 f944e82b53e386411443f8a05e003eefd868a451 30d91186505874b481823ee26aed2b143bdd620e eec81170d535c06004f157691138ad6d13aed022 2251d01d656f72de525ee4ec72d3d5
+== its first parent 08537605 2026-10-17 Merge b5-karp-bots: Bazookarp bot behavior
+== net-lava-1 (load before 5.15): RESULT 13/13  0 FAIL
+== net-lava-2 (load before 2.96): RESULT 13/13  0 FAIL
+== net-lava-3 (load before 3.87): RESULT 13/13  0 FAIL
+== net-lava-4 (load before 3.28): RESULT 13/13  0 FAIL
+== net-lava-5 (load before 3.36): RESULT 13/13  0 FAIL
+== net-lava-6 (load before 3.18): RESULT 13/13  0 FAIL
+bc-1: RESULT 6/6 | longest idle 5 s | south end 25 s | longest spell 26 s @[-0.3,7.3]
+bc-2: RESULT 6/6 | longest idle 3 s | south end 2 s | longest spell 28 s @[3,23.4]
+bc-3: RESULT 6/6 | longest idle 4 s | south end 17 s | longest spell 30 s @[-2.3,-22.1]
+bc-4: RESULT 6/6 | longest idle 5 s | south end 0 s | longest spell 28 s @[-8.7,-2.7]
+bc-5: RESULT 6/6 | longest idle 3 s | south end 19 s | longest spell 31 s @[-1.2,6.2]
+bc-6: RESULT 6/6 | longest idle 3 s | south end 16 s | longest spell 28 s @[-2.8,-2.9]
+bc-7: RESULT 6/6 | longest idle 2 s | south end 16 s | longest spell 30 s @[-7.6,-0.5]
+bc-8: RESULT 6/6 | longest idle 3 s | south end 26 s | longest spell 28 s @[0.1,-18.9]
+bc-9: RESULT 6/6 | longest idle 3 s | south end 17 s | longest spell 24 s @[-3.2,-9.2]
+bc-10: RESULT 6/6 | longest idle 5 s | south end 15 s | longest spell 20 s @[-12.7,-0.2]
+bc-11: RESULT 6/6 | longest idle 4 s | south end 0 s | longest spell 29 s @[-1,14.8]
+bc-12: RESULT 6/6 | longest idle 9 s @[0.55,1.2,-25.17] t17 | south end 27 s | longest spell 27 s @[0.7,-25.2]
+bc-13: RESULT 6/6 | longest idle 5 s | south end 26 s | longest spell 30 s @[0.2,-10.7]
+bc-14: RESULT 6/6 | longest idle 4 s | south end 17 s | longest spell 17 s @[-2.3,24.2]
+bc-15: RESULT 6/6 | longest idle 4 s | south end 19 s | longest spell 26 s @[0.5,22.9]
+bc-16: RESULT 6/6 | longest idle 4 s | south end 29 s | longest spell 29 s @[-2,22.6]
+bc-17: RESULT 6/6 | longest idle 3 s | south end 25 s | longest spell 25 s @[0.6,-25.1]
+bc-18: RESULT 6/6 | longest idle 5 s | south end 0 s | longest spell 42 s @[-7,-3.4]
+bc-19: RESULT 6/6 | longest idle 4 s | south end 28 s | longest spell 27 s @[0.6,25.2]
+bc-20: RESULT 6/6 | longest idle 5 s | south end 21 s | longest spell 27 s @[-4.1,8.3]
+bc-21: RESULT 6/6 | longest idle 3 s | south end 0 s | longest spell 27 s @[11.8,-3.2]
+bc-22: RESULT 6/6 | longest idle 4 s | south end 27 s | longest spell 27 s @[-1.9,24.2]
+bc-23: RESULT 6/6 | longest idle 4 s | south end 24 s | longest spell 23 s @[-1.5,24.6]
+bc-24: RESULT 6/6 | longest idle 3 s | south end 17 s | longest spell 29 s @[-1,-24.3]
+bc-25: RESULT 6/6 | longest idle 5 s | south end 17 s | longest spell 29 s @[-3.2,4]
+bc-26: RESULT 6/6 | longest idle 4 s | south end 10 s | longest spell 40 s @[-0.3,-0.3]
+bc-27: RESULT 6/6 | longest idle 6 s @[-3.04,1.2,23.72] t50 | south end 29 s | longest spell 29 s @[-3.1,23.8]
+bc-28: RESULT 6/6 | longest idle 4 s | south end 23 s | longest spell 29 s @[-1.6,8.3]
+bc-29: RESULT 6/6 | longest idle 3 s | south end 0 s | longest spell 28 s @[-0.4,-0.9]
+bc-30: RESULT 6/6 | longest idle 6 s @[-0.5,1.2,-24.96] t72 | south end 22 s | longest spell 22 s @[5.3,7.7]
+probe-bosscamp RESULTs:   30 RESULT 6/6 
+== lava-bots-1: WATCHDOG  0 FAIL
+== lava-bots-2: WATCHDOG  0 FAIL
+== lava-bots-3: WATCHDOG  0 FAIL
+== lava-bots-4: RESULT 9/10  1 FAIL
+== lava-bots-5: RESULT 10/10  0 FAIL
+### done load { 6.87 7.74 10.05 } | top CPU: 220.4% fseventsd; 44.4% ApplicationsStorageExtension; 13.5% StorageManagementService; 10.2% Finder; | Codex/ChatGPT: 2.4% codex; 2.3% codex; 
+
+## last 15 lines of job.log
+   PASS shelf (review 3's ledges trial 16 as a repro: Bravo's S | lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS swim (LOW: bots swimming in their own ink beside open l | lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   FAIL swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)
+   PASS gate: escape 0 fight 0 of 600 bot-trials
+   timing total 584.64 s {"ledges":110.45,"stones":113.02,"edges":232.17,"shelf":69.01,"swim":59.99}
+== lava-bots-5: RESULT 10/10  0 FAIL
+   PASS ledges (the rise warning: the Slump shelf, the Casting  | lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS stones (the fall warning: every stone of both Races, ra | lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS edges (dry 1.2 m edges over the Casting Floor, the Spil | lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS shelf (review 3's ledges trial 16 as a repro: Bravo's S | lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS swim (LOW: bots swimming in their own ink beside open l | lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS gate: escape 0 fight 0 of 600 bot-trials
+   timing total 582.16 s {"ledges":108.55,"stones":111.8,"edges":233.94,"shelf":68.39,"swim":59.47}
+
+### done load { 6.87 7.74 10.05 } | top CPU: 220.4% fseventsd; 44.4% ApplicationsStorageExtension; 13.5% StorageManagementService; 10.2% Finder; | Codex/ChatGPT: 2.4% codex; 2.3% codex; 
