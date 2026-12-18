@@ -531,5 +531,8 @@ runs at the final head.
   blade bot in paint mode ran +z at 5.8 m/s off the Slump shelf's edge at (−20.14, −0.46, 22.78), the machine at load 20)
   and the swim check failed in 3 of 5 runs (11.8, 11.69 and 10.28 m/s within 1 m of the lava; 7 trials over 8 m/s). Both
   are what 99b6e713 says it fixed. The gate has not moved: at the final head lava-bots passes every check five times in a
-  row with 0 escape deaths, and it must hold on a loaded machine too (run at least two of the five while a match or
-  another page test runs beside it). The Mac mini repeats its five at the final head for the lead.
+  row with 0 escape deaths. Correction (the Mac mini's helper, the same night): lava-bots steps the game at a fixed rate
+  (`dbg.step(1000 / HZ)`, 30 Hz unless `PAGE_ARGS` says `hz=`), so a loaded machine changes the wall clock and nothing
+  in the game; "the machine at load 20" above explains nothing. Frame length is tested by the rate instead: besides the
+  five at the default, run lava-bots once at `hz=60` (what a player's match runs at) and once at `hz=15` (long frames),
+  and hold both to the same checks. The Mac mini repeats its five at the final head for the lead, with one at `hz=15`.
