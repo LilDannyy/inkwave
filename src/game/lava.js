@@ -1555,9 +1555,14 @@ export class StageLava {
     // in and out of enemy ink every few frames, the count restarted each time, and it stood there inking until the lava
     // had it: lava-bots ledges)
     if (b._inkFor !== nx) { b._inkFor = nx; b._inkT = 0; }
+    // [b5-caldera] fix round A4 (acceptance review 4, lava-bots ledges at hz=60: a blaster in enemy ink pressed against the
+    // 1.5 m coping at the Casting Floor's SE corner, its node 2.1 m in from the face, never inked its feet — that rule and
+    // the braking below read the distance to the NODE — and hopped 0.69 m at the face until the rise had it): both read
+    // the distance to the step's face along the line (+0.6 m: where a node usually stands past it), when that is nearer
+    const de = Math.min(dh, this._faceAt(a, nx, dh) + 0.6);
     // (cycle — a lookout claimant, no lava at its heels: 1.5 s of inking in every 2.5 s while its feet stay on enemy ink — the
     // second 1.5 s never came, and a bow whose shots missed its feet stood at a column's foot 10.75 s, Zone Control)
-    if (a.grounded && a.groundTeam === 2 && ny - a.pos.y > 0.6 && dh < 1.6 && (cycle ? (b._inkT = (b._inkT || 0) + dt) % 2.5 : (b._inkT = (b._inkT || 0) + dt)) < 1.5 && (a.ink ?? 100) > 8) { b._needJump = false; it.fire = inkTrigger(a); it.squid = false; move.set(0, 0, 0); b.guardOff = true; b.noProg = 0; b.perchUntil = b.t + 0.3; return { yaw: Math.atan2(a.pos.x - nx.x, a.pos.z - nx.z), pitch: -1.1, dist: 0.8 }; }
+    if (a.grounded && a.groundTeam === 2 && ny - a.pos.y > 0.6 && de < 1.6 && (cycle ? (b._inkT = (b._inkT || 0) + dt) % 2.5 : (b._inkT = (b._inkT || 0) + dt)) < 1.5 && (a.ink ?? 100) > 8) { b._needJump = false; it.fire = inkTrigger(a); it.squid = false; move.set(0, 0, 0); b.guardOff = true; b.noProg = 0; b.perchUntil = b.t + 0.3; return { yaw: Math.atan2(a.pos.x - nx.x, a.pos.z - nx.z), pitch: -1.1, dist: 0.8 }; }
     // (fix round 4: pressed against the step's face at a slant, actor.js keeps the run speed along the face — a charger
     // run into the island's face off Race 7 at ~40° slid along it at 5.7 m/s and off the stone's end into the lava,
     // lava-bots edges — so against that face its hop goes straight across it, to the top 1 m in (a route node can sit
@@ -1578,7 +1583,7 @@ export class StageLava {
     // [b5-caldera] (fix round A3, lava-bots shelf: the hop asked for while the brain's jump still cooled down 0.6 s, the body
     // ran on into the Horn Step's face at a slant and slid along it at 5.4 m/s off the Slump shelf's end into the lava) until
     // the hop can go, it stands at the step — braking — and hops from a stand
-    if (a.grounded && (b.jumpCd || 0) > 0.02 && !b._jRef && dh < 1.8) { move.set(0, 0, 0); b.noProg = 0; }
+    if (a.grounded && (b.jumpCd || 0) > 0.02 && !b._jRef && de < 1.8) { move.set(0, 0, 0); b.noProg = 0; }   // [b5-caldera] fix round A4: de
     // (straight at a step up, nothing to fall off: bots.js's edge and water guards sit this frame out — the floor under
     // the step's coping reads as lava in the last seconds, a sunk stone's seam as void, and they stopped it at the foot —
     // when the straight line there is floor under its feet all the way, but for the step's own last 0.8 m)
@@ -1586,9 +1591,19 @@ export class StageLava {
     return null;
   }
   // floor under the straight line from a toward (x, z), dh away, but for its last `tail` m (samples every 0.3 m)
+  // [b5-caldera] fix round A4: a solid at knee height there is the step itself (its body: the bot bumps its face, it does not
+  // fall) — the 1.5 m coping at the Casting Floor's SE corner has no floor under it, its node 2.1 m in: the line read as a
+  // gap, the run at the step was dropped for the route's steering, and the guards slid the bot along the face
   _lineFloor(a, x, z, dh, tail = 0.8) {
-    for (let d = 0.3; d < dh - tail; d += 0.3) { const gx = a.pos.x + ((x - a.pos.x) * d) / dh, gz = a.pos.z + ((z - a.pos.z) * d) / dh; if (!(G.level.groundHeight(gx, gz, a.pos.y + 0.5) > a.pos.y - 0.5)) return false; }
+    for (let d = 0.3; d < dh - tail; d += 0.3) { const gx = a.pos.x + ((x - a.pos.x) * d) / dh, gz = a.pos.z + ((z - a.pos.z) * d) / dh; if (!(G.level.groundHeight(gx, gz, a.pos.y + 0.5) > a.pos.y - 0.5) && !G.level.pointInside(_v.set(gx, a.pos.y + 0.3, gz), 0)) return false; }
     return true;
+  }
+  // [b5-caldera] fix round A4: the distance along the line toward node n (dh away) to the step's face — the first point
+  // with a top more than 0.4 m over the feet, or a solid at knee height (0.1 m samples, at most 3 m) — else dh
+  _faceAt(a, n, dh) {
+    const L = G.level, m = Math.min(dh, 3);
+    for (let d = 0.1; d < m; d += 0.1) { const gx = a.pos.x + ((n.x - a.pos.x) * d) / dh, gz = a.pos.z + ((n.z - a.pos.z) * d) / dh; if (L.groundHeight(gx, gz, a.pos.y + 2.2) > a.pos.y + 0.4 || L.pointInside(_v.set(gx, a.pos.y + 0.3, gz), 0)) return d; }
+    return dh;
   }
   // the lookouts' HIGH-pose nav nodes (the floats whose look says 'lookout')
   _lookNodes() {

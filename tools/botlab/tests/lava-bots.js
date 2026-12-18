@@ -17,6 +17,22 @@
 //            LOW; no swim over 8 m/s with the lava within 1 m
 //   edges  — 3 bots per team parked on the dry 1.2 m edges over the Casting Floors, the Spillways, the Slump heads (the
 //            north head's tip by the Horn Step, the lake corner) through a rise (24 → 46) and a fall (60 → 82)
+//   faces  — (fix round A4; only on request) acceptance review 4's hz=60 escape death as a class: 3 bots per team on
+//            drowning floor at the foot of a 1.3–1.9 m face (every such floor node, spread), standing in ENEMY ink (a hop
+//            reaches 0.73 m there), at the rise warning; kits rotate (blaster first: review 4's Casting Floor SE corner)
+// What is counted (fix round A4, the lead's ruling 1 said exactly, LEAD-NOTES "Fix round A4" §4):
+//   an ESCAPE death is a lava death, between a move's warning and its end, of a bot that stood (grounded on its own
+//   feet, no special carrying it) on a floor this move takes — a floor the lava reaches in a rise's window, a sinking
+//   stone in a fall's — at or after the warning, and has not since stood 0.5 s on dry floor. Its escape flag does not
+//   matter. Gate: 0. Every other lava death is a FIGHT death: a run's line allows ceil(botTrials / 360); the lead judges
+//   five runs together (at most 8 in 3000). Each death prints its trial, who, kit, mode, special, t, where, which kind
+//   and why (the last doomed floor and the last dry floor stood on, with their times).
+// The swim check (fix round A4): "lava" there is OPEN lava a body can enter — the surface over the floor now (the stage's
+//   wet: the floor under the level + kill, or no floor in the region) at the point AND all round the foot's ring
+//   (PLAYER.footRadius: physics.groundProbe holds a body up until its whole footprint is off, so a seam narrower than
+//   the foot never takes one; review 4 found a 0.2–0.35 m void seam at the deck-stair's foot at (±10.6, ±8.7) that the
+//   old check read as lava 1 m off) — on rings 0.5 m apart to 1 m, 12 directions; the bots' cap (bots.js _lavaNear /
+//   _lavaOpen) reads the same open lava on rings 0.5 m apart, 24 directions (every point of the check's among them)
 (async () => {
   const g = window.__inkwave, out = [];
   const R = (name, ok, info) => out.push({ name, ok: !!ok, info: info === undefined ? undefined : JSON.parse(JSON.stringify(info)) });
@@ -34,28 +50,40 @@
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
   const r2 = (v) => Math.round(v * 100) / 100;
   const me = g.match.local, bots = g.match.actors.filter((a) => a.bot && a !== me);
-  const revive = (a) => { if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); a.intent.move.set(0, 0, 0); a.intent.squid = false; a.intent.jump = false; a.intent.fire = false; a.lastDamage = 99; a.lastAttacker = null; };
+  const revive = (a) => { if (a.specialActive) { __G.specials?.end?.(a, 'splat'); a.specialActive = null; }   // (fix round A4: no special carried over between trials — a Kraken)
+    if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); a.intent.move.set(0, 0, 0); a.intent.squid = false; a.intent.jump = false; a.intent.fire = false; a.lastDamage = 99; a.lastAttacker = null; };
   const put = (a, p) => { revive(a); a.pos.copy(p); a.vel.set(0, 0, 0); a.grounded = false; a._lavaFoot = null; };
   const rid = (id) => Lv.riders.find((x) => x.r.id === id);
   const twin = (p) => V(-p.x, p.y, -p.z);
   const T0 = bots.filter((b) => b.team === 0), T1 = bots.filter((b) => b.team === 1);
   const bTeam = [T0, T1];
   // (fix round A3, swim: open lava there now — the surface over the floor, no look-ahead — on rings 0.5 m apart to r)
-  const lavaNow = (p, r) => { for (let d = 0.5; d <= r + 1e-6; d += 0.5) for (let k = 0; k < 12; k++) { const x = p.x + Math.cos(k * Math.PI / 6) * d, z = p.z + Math.sin(k * Math.PI / 6) * d, gy = lvl.groundHeight(x, z, p.y + 0.3); if (gy === -Infinity ? W.inRegion(x, z) : (gy < Lv.y && W.inRegion(x, z))) return true; } return false; };
+  // (fix round A4: OPEN lava — see the header — at the point and round the foot's ring)
+  const FR = (await import('./src/config.js')).PLAYER.footRadius + 0.01;
+  const wetPt = (x, z, y) => Lv.covers(x, z, lvl.groundHeight(x, z, y), 0);
+  const openLava = (x, z, y) => { if (!wetPt(x, z, y)) return false; for (let k = 0; k < 8; k++) if (!wetPt(x + Math.cos(k * Math.PI / 4) * FR, z + Math.sin(k * Math.PI / 4) * FR, y)) return false; return true; };
+  const lavaNow = (p, r) => { for (let d = 0.5; d <= r + 1e-6; d += 0.5) for (let k = 0; k < 12; k++) { if (openLava(p.x + Math.cos(k * Math.PI / 6) * d, p.z + Math.sin(k * Math.PI / 6) * d, p.y + 0.3)) return true; } return false; };
+  // (fix round A4, ruling 1: the move's window — a rise's warning and the rise, a fall's warning and the fall)
+  const win = () => { const st = Lv.st; if (!st) return 0; if ((st.warn && st.next?.to === 'high') || st.phase === 'rise') return 1; if ((st.warn && st.next?.to === 'low') || st.phase === 'fall') return 2; return 0; };
   // (every lava death of a crew bot, with its trail: t, x, y, z, grounded, |v|, move x / z, J S F, mode, foot kind, E, next node)
   const runTrial = (crewSpots, t0, secs) => {
     Lv.debugT(t0); for (let i = 0; i < 2; i++) dbg.step(1000 / 60);
     freezeBots();
     for (const b of bots) { const pad = lvl.spawnPads[b.team]; put(b, V(pad.x + (b.bot ? 0 : 0), pad.y + 0.1, pad.z)); b.invuln = 1e6; }
     { const pad = lvl.spawnPads[me.team]; put(me, V(pad.x, pad.y + 0.1, pad.z)); me.invuln = 1e6; }   // (on its pad: a bot super-jumping to a teammate hovering over the chute fell in)
+    // (fix round A4, review 4: no two crew bodies placed inside each other — the shelf's two base spots stood 1.0 m apart and
+    // a jitter put a Kraken blade 0.51 m from another body, shoved off the shelf on the first frame: spots kept ≥ 1.1 m apart)
+    { const placed = []; crewSpots = crewSpots.map(([b, p]) => { let q = p; for (let k = 0; k < 24 && placed.some((o) => Math.hypot(o.x - q.x, o.z - q.z) < 1.1 && Math.abs(o.y - q.y) < 1.2); k++) q = jit(p, 0.6 + k * 0.1); placed.push(q); return [b, q]; }); }
     const crew = crewSpots.map(([b]) => b);
     crewSpots.forEach(([b, p]) => { put(b, p); b.bot.update = idle.get(b); b.bot.path = null; b.bot.repath = 0; b.bot.goalTimer = 0; b.bot._lavaEsc = false; b.bot._look = null; b.invuln = 1e6; });
     Lv._lp = null;
     const deaths = [], trail = crew.map(() => []), coarse = crew.map(() => []), escAt = crew.map(() => -9);
+    // (ruling 1: per bot, the last doomed floor it stood on in this window, the last dry floor, and its dry time since)
+    const doom = crew.map(() => ({ on: false, dry: 0, lastDoom: null, lastDry: null }));
     let swimV = 0, swimAt = null;   // (fix round A3: the fastest swim with the lava within 1 m — scenario swim)
     // (fix round 3, the lead's gate: a death during an escape — escaping within its last 1 s — is unfair and fails at once;
     // the others are fight deaths, ≤ 1 per 360 bot-trials over the whole run)
-    const off = on('splatted', (e) => { const k = crew.indexOf(e.victim); if (k >= 0) deaths.push({ who: e.victim.name, kit: e.victim.weapon?.kind || e.victim.weapon?.id, cause: e.cause, by: !!e.attacker, t: r2(Lv.clock.t), esc: Lv.clock.t - escAt[k] < 1.0, mode: e.victim.bot?.mode, at: [r2(e.victim.pos.x), r2(e.victim.pos.y), r2(e.victim.pos.z)], start: crewSpots[k][1].toArray().map(r2), coarse: coarse[k].slice(), trail: trail[k].slice(-Math.round(1.6 * HZ)) }); });
+    const off = on('splatted', (e) => { const k = crew.indexOf(e.victim); if (k >= 0) { const D = doom[k], esc = !!win() && D.on; deaths.push({ who: e.victim.name, kit: e.victim.weapon?.kind || e.victim.weapon?.id, cause: e.cause, by: !!e.attacker, t: r2(Lv.clock.t), esc, why: esc ? 'stood on floor this move takes (last at ' + JSON.stringify(D.lastDoom) + '), no 0.5 s on dry since' : 'had reached dry floor (last doomed ' + JSON.stringify(D.lastDoom) + ', last dry ' + JSON.stringify(D.lastDry) + ', ' + r2(D.dry) + ' s dry)' + (win() ? '' : ' / outside a move\'s window'), flag: Lv.clock.t - escAt[k] < 1.0, mode: e.victim.bot?.mode, sp: e.victim.specialActive?.kind || null, at: [r2(e.victim.pos.x), r2(e.victim.pos.y), r2(e.victim.pos.z)], start: crewSpots[k][1].toArray().map(r2), coarse: coarse[k].slice(), trail: trail[k].slice(-Math.round(1.6 * HZ)) }); } });
     const n = Math.round(secs * HZ);
     for (let i = 0; i < n; i++) {
       dbg.step(1000 / HZ);
@@ -64,6 +92,9 @@
         const it = b.intent, bb = b.bot, nx = bb.path && bb.pi < bb.path.length ? nav.nodes[bb.path[bb.pi]] : null, f = b._lavaFoot?.f;
         let near = 9; for (const o of g.match.actors) if (o !== b && o.alive) near = Math.min(near, Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) + (Math.abs(o.pos.y - b.pos.y) > 1.2 ? 9 : 0));
         if (bb._lavaEsc) escAt[k] = Lv.clock.t;
+        { const D = doom[k], w = win(); if (!w) D.on = false;   // (ruling 1: standing = grounded on its own feet, no special or Super Jump carrying it)
+          if (w && b.grounded && !b.specialActive && !b.superJumpState) { const fk = Lv._foot(b).kind, at = [r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)];
+            if ((w === 1 && fk === 1) || (w === 2 && fk === 2)) { D.on = true; D.dry = 0; D.lastDoom = at; } else if (fk === 0) { D.dry += 1 / HZ; D.lastDry = at; if (D.dry >= 0.5) D.on = false; } } }
         const wr = b.weaponRunner, gb = b.ground?.block >= 0 ? lvl.blocks[b.ground.block] : null;
         let dev = ''; for (const d of __G.subs?.items || []) if (d.pos && d.state !== 'dead' && Math.hypot(d.pos.x - b.pos.x, d.pos.z - b.pos.z) < 1.5) dev += d.kind + ':' + d.state + ' ';
         const T = trail[k]; T.push([r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), b.grounded ? 'g' : 'a', r2(Math.hypot(b.vel.x, b.vel.z)), r2(it.move.x), r2(it.move.z), (it.jump ? 'J' : '') + (it.squid ? 'S' : '') + (it.fire ? 'F' : ''), bb.mode, f ? f.kind : '-', bb._lavaEsc ? 'E' : '', nx ? [r2(nx.x), r2(nx.y), r2(nx.z)] : null, r2(near),
@@ -91,7 +122,7 @@
     const all = res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d })));
     const esc = all.filter((d) => d.esc);
     gate.botTrials += res.length * n; gate.esc += esc.length; gate.fight += all.length - esc.length;
-    gate.list.push(...all.map((d) => [name.split(' ')[0], d.trial, d.who, d.kit, d.mode, d.esc ? 'escape' : 'fight', d.t, d.at]));
+    gate.list.push(...all.map((d) => [name.split(' ')[0], d.trial, d.who, d.kit, d.mode, d.sp, d.esc ? 'escape' : 'fight', d.t, d.at, d.why]));
     R(`${name}: ${res.length} trials × ${n} bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)`, esc.length === 0,
       { lavaDeaths: all.length, escapeDeaths: esc.length, fightDeaths: all.length - esc.length, botTrials: res.length * n, alive: res.map((r) => r.alive), other: res.flatMap((r) => r.other), escapes: res.reduce((s, r) => s + r.esc.reduce((a, b) => a + b, 0), 0), deaths: all.slice(0, 4) });
   };
@@ -162,6 +193,32 @@
     report('edges (dry 1.2 m edges over the Casting Floor, the Spillway, the heads: a rise, then a fall)', res, 6);
     times.edges = r2((performance.now() - t2) / 1000);
   }
+  // ---------------------------------------------------------------- faces (fix round A4): review 4's hz=60 escape death, as a class
+  // every drowning floor node at the foot of a 1.3–1.9 m face up to dry floor (a nav edge rising that much), Alpha's half,
+  // spread by farthest-point sampling (the Casting Floor's SE corner under the 1.5 m coping first), Bravo's twins; enemy
+  // ink laid round each spot (2.5 m), so a hop from there reaches only 0.73 m; from the rise warning (24.7) for 20 s
+  if (ONLY.includes('faces')) {
+    const t5 = performance.now(), res = [];
+    const KITS = (opt.kits || 'blaster,roller,charger,blade,shooter,brush').split(',');
+    const half = (n) => n.z < -1 || (n.x < -14 && n.z < 11);
+    const cands = nav.nodes.filter((n) => nav.valid[n.id] && M.kind[n.id] === 1 && half(n) && n.nb.some((e) => M.kind[e.to] === 0 && nav.nodes[e.to].y - n.y >= 1.3 && nav.nodes[e.to].y - n.y <= 1.9));
+    const pickF = []; { let best = null, bd = 9; for (const n of cands) { const d = Math.hypot(n.x - 10.3, n.z + 19.6); if (d < bd) { bd = d; best = n; } } if (best) pickF.push(best); }
+    while (pickF.length < 12 && pickF.length < cands.length) { let best = null, bd = -1; for (const n of cands) { const d = Math.min(...pickF.map((q) => Math.hypot(q.x - n.x, q.z - n.z)), 99); if (d > bd) { bd = d; best = n; } } pickF.push(best); }
+    const enemyInk = (p, team) => { for (const r of [0, 0.9, 1.8, 2.5]) for (let i = 0; i < (r ? 10 : 1); i++) { const an = (i / 10) * Math.PI * 2, x = p.x + Math.cos(an) * r, z = p.z + Math.sin(an) * r, gy = lvl.groundHeight(x, z, p.y + 0.4); if (Math.abs(gy - p.y) < 0.4) __G.paint.splat(V(x, gy + 0.05, z), 1.2, 1 - team, { instant: true }); } };
+    for (let tr = 0; tr < TRIALS; tr++) {
+      __G.paint.clear();
+      const spots = [];
+      for (let i = 0; i < 3; i++) { const n = pickF[(tr * 3 + i) % pickF.length], m = pickF[(tr * 3 + i + 1) % pickF.length]; spots.push([T0[(tr + i) % T0.length], V(n.x, n.y + 0.02, n.z)]); spots.push([T1[(tr + i) % T1.length], twin(V(m.x, m.y + 0.02, m.z))]); }
+      const seen = new Set(), uniq = spots.filter(([b]) => (seen.has(b) ? false : (seen.add(b), true)));
+      uniq.forEach(([b], i) => { const K = KITS[(tr + i) % KITS.length]; if (b.weapon?.kind !== K) b.setWeapon(K); });
+      for (const [b, p] of uniq) enemyInk(p, b.team);
+      res.push(runTrial(uniq.map(([b, p]) => [b, jit(p, 0.4)]), 24.7, 20));
+    }
+    __G.paint.clear();
+    report('faces (the rise warning, in enemy ink at the foot of a 1.3–1.9 m face: ' + pickF.length + ' spots of ' + cands.length + ')', res, 6);
+    R('faces: the spots', true, pickF.map((n) => [n.x, n.y, n.z]));
+    times.faces = r2((performance.now() - t5) / 1000);
+  }
   // ---------------------------------------------------------------- shelf (fix round A3): acceptance review 3's ledges trial 16, as a repro
   // a blade bot on Bravo's Slump shelf (-19.5, 0.1, 21.6) under the coping's node (-20.5, 2.3, 23.5) in the rise warning;
   // spots on the shelf, its twin (Alpha's), and the coping above it (where trial 16's bot walked down from), t0 29.8 / 31.5
@@ -207,7 +264,8 @@
     times.swim = r2((performance.now() - t4) / 1000);
   }
   // (the lead's gate, fix round 3: 0 deaths during an escape and at most 1 fight death per 360 bot-trials in total)
-  if (gate.botTrials) R(`the gate: 0 escape deaths, ≤ 1 fight death per 360 bot-trials (${gate.botTrials} here)`, gate.esc === 0 && gate.fight <= Math.max(1, Math.floor(gate.botTrials / 360)), gate);
+  // (fix round A4: a run's line allows ceil(botTrials / 360) fight deaths — 2 in 600; ruling 3: the lead judges five runs together)
+  if (gate.botTrials) R(`the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (${gate.botTrials} here: ${Math.ceil(gate.botTrials / 360)})`, gate.esc === 0 && gate.fight <= Math.ceil(gate.botTrials / 360), gate);
   R('timing (wall s per scenario)', true, { times, trials: TRIALS, hz: HZ, total: r2((performance.now() - t0) / 1000) });
   return out;
 })();

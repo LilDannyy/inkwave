@@ -1300,9 +1300,9 @@ export class BotBrain {
     if (it.squid && G.match?.lava && !gOff) {
       const C = (this._swC ||= { t: -1, near: false });
       const sv = Math.hypot(a.vel.x, a.vel.z), m0 = Math.hypot(it.move.x, it.move.z);
-      if (this.t - C.t > 0.1 || this.t < C.t || sv > 3 || m0 > 0.5) { C.t = this.t; C.near = this._lavaNear(a, sv > 6 || m0 > 0.5 ? 3.5 : 2.5); }   // (each frame once it moves: a swim reaches 90 % of 11.8 m/s in 0.18 s; from 3.5 m — braking to 8 m/s takes ~1 m)
+      if (this.t - C.t > 0.1 || this.t < C.t || sv > 3 || m0 > 0.5) { C.t = this.t; C.near = this._lavaNear(a, sv > 6 ? 3.5 : 2.5); }   // (each frame once it moves: a swim reaches 90 % of 11.8 m/s in 0.18 s; from 3.5 m once fast — braking to 8 m/s takes ~1 m — else 2.5 m, as the lead asked: [b5-caldera] fix round A4, review 4's minor, the cap acted within 3.5 m whenever the stick moved)
       // (and fast toward it: the lava along the way it slides in the next 0.35 s — braking from 11.8 to 7 takes ~1 m)
-      if (!C.near && sv > 7.5) { const SM = G.match?.stage, ux = a.vel.x / sv, uz = a.vel.z / sv; for (let d = 2.5; d <= sv * 0.35 + 2.5 && SM && !C.near; d += 0.5) for (const o of [-1, -0.5, 0, 0.5, 1]) { const x = a.pos.x + ux * d - uz * o, z = a.pos.z + uz * d + ux * o; if (SM.wet(x, z, G.level.groundHeight(x, z, a.pos.y + 0.3), 0)) { C.near = true; break; } } }
+      if (!C.near && sv > 7.5) { const SM = G.match?.stage, ux = a.vel.x / sv, uz = a.vel.z / sv; for (let d = 2.5; d <= sv * 0.35 + 2.5 && SM && !C.near; d += 0.5) for (const o of [-1, -0.5, 0, 0.5, 1]) { const x = a.pos.x + ux * d - uz * o, z = a.pos.z + uz * d + ux * o; if (this._lavaOpen(SM, x, z, a.pos.y + 0.3)) { C.near = true; break; } } }   // [b5-caldera] fix round A4: open lava, as _lavaNear
       const m = Math.hypot(it.move.x, it.move.z), cap = 7 / PLAYER.swimSpeed;
       if (C.near && m > cap) { it.move.x *= cap / m; it.move.z *= cap / m; this.mvMag = Math.min(this.mvMag, cap); }
     }
@@ -1743,10 +1743,21 @@ export class BotBrain {
   // lava seam between the Casting Floor and a coping slips between the 1.5 m ring's samples
   // [b5-caldera] fix round A3: the stage's hazard (the lava) on the floor itself now, no look-ahead, on rings 0.5 m apart to r
   // (the swim cap: _wetHi reads a kerb at knee height as ground, and a lava seam beside one went unseen)
+  // [b5-caldera] fix round A4 (acceptance review 4: the cap and lava-bots' swim check read different lava — the check
+  // found a 0.2–0.35 m void seam at the deck-stair's foot that the cap's ring mostly missed): both read OPEN lava now, lava
+  // a body can enter — wet (stage.wet, now) at the point and all round the foot's ring (physics.groundProbe holds a body up
+  // until its whole footprint is off a floor: a seam narrower than the foot can never take one) — and the cap's rings
+  // (0.5 m apart, 24 directions) hold every point of the check's (0.5 m apart to 1 m, 12 directions)
   _lavaNear(a, r) {
     const SM = G.match?.stage; if (!SM) return false;
-    for (let d = 0.5; d <= r + 1e-6; d += 0.5) { const n = d < 1.6 ? 16 : 24; for (let k = 0; k < n; k++) { const t = (k * 2 * Math.PI) / n, x = a.pos.x + Math.cos(t) * d, z = a.pos.z + Math.sin(t) * d; if (SM.wet(x, z, G.level.groundHeight(x, z, a.pos.y + 0.3), 0)) return true; } }   // (16–24 a ring: a 0.4 m seam slipped between 12)
+    for (let d = 0.5; d <= r + 1e-6; d += 0.5) for (let k = 0; k < 24; k++) { const t = (k * 2 * Math.PI) / 24; if (this._lavaOpen(SM, a.pos.x + Math.cos(t) * d, a.pos.z + Math.sin(t) * d, a.pos.y + 0.3)) return true; }
     return false;
+  }
+  _lavaOpen(SM, x, z, y) {
+    if (!SM.wet(x, z, G.level.groundHeight(x, z, y), 0)) return false;
+    const f = PLAYER.footRadius + 0.01;
+    for (let k = 0; k < 8; k++) { const u = x + Math.cos(k * Math.PI / 4) * f, v = z + Math.sin(k * Math.PI / 4) * f; if (!SM.wet(u, v, G.level.groundHeight(u, v, y), 0)) return false; }
+    return true;
   }
   _wetWithin(a, r) {
     for (let d = 0.5; d <= r + 1e-6; d += 0.5) for (let k = 0; k < 12; k++) { const t = (k * Math.PI) / 6; if (this._wetHi(a.pos.x + Math.cos(t) * d, a.pos.z + Math.sin(t) * d, a.pos.y)) return true; }
