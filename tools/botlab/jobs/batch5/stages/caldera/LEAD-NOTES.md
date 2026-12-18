@@ -413,3 +413,71 @@ the lead and do not block.** On pass the lead removes `beta: true`.
     `paint:false` blocks' tops and sides, cells under dressing, the Bazookarp variant's extra pieces. Turf 0.28 % and zones
     0.65 % (longest 3 s) are fine.
   - Zone Control fails the Organ-lookout claim check when the only long kit is a bow: it never held a lookout.
+
+## Fix round A3 (the lead, 2026-12-18): two majors left, then the badge comes off
+
+Where it stands: three acceptance reviews, all REDO (11 blocking → 2 → 2). Acceptance review 3 at 0b79d2b6 (code 49a44232,
+`review:caldera-acceptance#3`, sheets `out/accept3/`) found every hard limit, probe, audit, match, card, decal and the GPU
+gate holding, and two majors. I looked at its sheets myself and agree with both. This branch now also carries new-stages
+4ad827e6 (Bluestone Junction finished and merged: `paint.js` paints an own online splat as its record carries it,
+`main.js` drains the GPU behind the fade, `match.cjs` counts a stuck bot by the game's own `holdingOnPurpose` rule,
+`run.sh FRESH=1`, the `goalPick` stage hook). Bluestone Junction is done; this is the last stage with the badge.
+
+### The list (in this order)
+1. **MAJOR: the Organs' shaded faces are near-black from the Pour Floor** (`out/accept3/a3-organs-dark.jpg`; Organ L's
+   face from review 1's pour-L camera at HIGH: luma 13.9 by day, 8.4 at dusk; 35.8 / 27.6 one round earlier). Keep the
+   basalt (the columns, joints, caps: they are right, and from the island in the sun they read well) and keep it neutral
+   (no tan, no planks, no indigo). Lift the shaded side: the rock's sky / hemisphere term and albedo, and a warm bounce from
+   the lava on the lower faces that grows as the lava nears (polish item 5: "the Organs lit at dusk by the lava's glow on
+   near faces"). **Gate:** pour-L at HIGH, Organ L's face mean luma ≥ 30 by day and ≥ 22 at dusk with the joints visible;
+   in each of the four sets the count of committed-camera views with more than 25 % of the frame under luma 20 at or under
+   review 2's counts (day-low 8, day-high 20, dusk-high 50, dusk-low 72); the dusk "violet" share of the Organ views no
+   higher than at 49a44232. Proof: same-camera before / after pairs (49a44232 against your head) of pour-L, pour-AB,
+   island-L, island-AB, close-L at LOW and HIGH, day and dusk, and every `lava:organ*` cluster in all four sets. Show the
+   Pour Floor's side in every Organ claim, not only the sunlit side.
+2. **MAJOR: an escape death in lava-bots.js** (1 run in 3: `ledges` trial 16, a blade bot in paint mode on Bravo's Slump
+   shelf at (-19.5, 0.1, 21.6) during the rise warning: it stood 1.2 s under a nav node 2.2 m above its feet, jumped at
+   it, fell back into the rising lava; the escape flag was raised only after take-off). An escape death is unfair by my
+   round-3 rule. Find the cause with the test's own trail and fix it there: the warning must start an escape for a bot
+   standing on soon-wet floor whatever its brain mode, and no route hop may aim at a node more than a kid's reach (1.8 m)
+   above the feet. Check the mirrored shelf (Alpha's) and the other shelves of the same kind. **Gate:** the trial as a
+   repro ×20 with 0 escape deaths, lava-bots.js 7/7 five times in a row, lava.js 60/60 three times in a row.
+3. **RULING, rule 47 part e (the Tide Boards #842 / #1668 and the gauge machine house #711):** a top that a squid reaches
+   by climbing an inkable face, and from which going on the climb's own way or to either side puts it in the lava, is a
+   trap, and the map standard has no traps. Close the climb, by paint flags only (the geometry stays frozen):
+   - the two Tide Boards are notice boards with a poster over the face: `paint: false` on the board pieces (the tenth and
+     eleventh granted pieces; caldera-art's list of granted tags grows by exactly these);
+   - the gauge machine house keeps inkable walls wherever going over the top lands dry; a face whose climb ends in the
+     lava gets a non-inkable top course deep enough that the climb stops under the lip, or `paint: false` on that face
+     alone if a course cannot stop it.
+   **Gate:** part e's listed tries (pushing on, steering left, steering right) show 0 deaths on these three at all six
+   levels, and that list becomes gated in lava-audit. The Tide Board push-off minor closes with this.
+4. **Carried engine minors, now due** (each: fix and prove, or show with a run that it cannot happen any more):
+   - the boss camping at the causeway's south end (1 in 30 in October): relocate after two camps or mark the spot noGo;
+     recreate the probe as `review-tools/probe-bosscamp.js`, commit it, run it ×10 (the lead runs ×30 on the Mac mini);
+   - a bot squid overshooting a lava edge at LOW at about 11.8 m/s: cap swim speed within 2.5 m of a lava edge in the
+     bots' lava look-ahead; recreate review 10's case as a check in lava-bots.js.
+5. **Review 3's minors** (all of them are cheap beside the two majors; do them):
+   - the Organ step plates, grab handles and the lookout lamp within the 8.5 cm dressing rule (cut foot-holds with a
+     tread, a flush yellow nosing), and caldera-art.js checks the riders' look meshes against that rule;
+   - the Slump hornito with a spatter crown and an irregular silhouette on its off-limits top; the gauge deck and the
+     stilling drum with a steel kerb angle, formwork joints and scuppers; the bollards with a cast mushroom head and a
+     rope coil; the capstan's drum head and bars so that it is not "a green box with a lid";
+   - the smooth dark band under the rim strata (find the mesh by a raycast from `terrace-parapet.1.0`'s camera) given
+     strata or colour bands, and the rim's end rounded into the Spillway gorge wall;
+   - decal 04 moved onto the Casting Hall's drawn face, or its leftover ring removed; decal 05 larger on the castings;
+   - the slag pot's dressing opened to at most a third of its faces.
+6. **Last:** re-bake every variant if any level face or paint flag changed (stage-audit "lightmap applied, not stale" in
+   turf / zones / tower / bazookarp / boss), re-render the four cards if the Organs' look changed at card distance.
+
+### What stands
+Everything under "Rules that stand" above. The hard limits: check-maps 1805 / 1867 / 1674; climb-audit, cover-map,
+spawn-mid, tower-check and lava-audit as the blockout at 8082e99a (paint flags excepted as ruled, now eleven pieces);
+probe-props2 totals 0 in five modes; probe-cover2 floorFight 0 and wallFight 0; caldera-art 8/8 in five modes. Shared
+engine files: small edits tagged `[b5-caldera]`; `paint.js`, `main.js`, `netmatch.js`, `eras.js` are not yours to change.
+The Mac mini is back, but only the lead sends it work: GPU method C, perf6 and the ×30 runs are the lead's record.
+Builders and reviewers run everything else on this machine.
+
+### Acceptance review 4
+Two independent reviewers at the same head, one for the looks and one for play and the engine, each with its own runs.
+The stage passes when neither has a blocker or a major. Then the lead removes `beta: true`.
