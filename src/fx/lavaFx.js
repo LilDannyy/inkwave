@@ -183,7 +183,6 @@ varying vec2 vUv;
 void main() { vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`;
-const ORGAN_PIPE = '#55595f';   // [b5-caldera] the crown pipes' colour: the rock shader's key for them
 const PT_VS = /* glsl */`
 attribute float aSize; attribute float aA; attribute vec3 aCol; varying float vA; varying vec3 vCol;
 // [b5-caldera] (acceptance review 1: at dusk an ember or steam puff within a metre or two of the camera drew as a sprite
@@ -256,52 +255,59 @@ export class LavaLook {
     const W = this.W;
     this.rid = [];
     const basalt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0, flatShading: true });
-    // [b5-caldera] (acceptance polish 3) the columns' rock: on the body colour only (bands, steps and caps keep theirs), in
-    // the column's own frame so it rides with it — a tone per facet, rock grain, irregular cross-joint grooves and chipped,
-    // darker arrises at the six edges: columnar basalt, not a flat grey prism
-    {
-      const bc = new THREE.Color(LOOK.basalt), pc = new THREE.Color(ORGAN_PIPE);
-      basalt.onBeforeCompile = (sh) => {
-        sh.uniforms.uBasC = { value: new THREE.Vector3(bc.r, bc.g, bc.b) };
-        sh.uniforms.uPipC = { value: new THREE.Vector3(pc.r, pc.g, pc.b) };
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vColP;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvColP = position;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vColP; uniform vec3 uBasC, uPipC;
+    // [b5-caldera] (acceptance review 2: the Organs read as timber crates at dusk and as a panelled grey box by day — a
+    // mid-grey multiplied by a fixed groove grid on flat hex faces, the dusk's warm bounce turning it tan) the columns'
+    // rock is built as a cluster of columns in the look mesh (organRock: each column its own width, faceted front, inset
+    // and tone), and this shader, keyed by the aRock attribute (kind, seed, u across the column) and in the rider's own
+    // frame so it moves with it, adds rock grain, vesicles, cross-joints staggered column by column, chipped arrises, a
+    // pale weathered cap course; the deck shows polygonal column ends. The rock keeps dark and cool at every time of day:
+    // the hemisphere's warm ground term is damped on it and its light pulled toward a cool grey.
+    basalt.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRock; varying vec3 vRk; varying vec3 vColP;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRk = aRock; vColP = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRk; varying vec3 vColP;
 float cbH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float cbN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(cbH(i), cbH(i + vec2(1, 0)), f.x), mix(cbH(i + vec2(0, 1)), cbH(i + vec2(1, 1)), f.x), f.y); }`)
-          .replace('#include <color_fragment>', `#include <color_fragment>
-#ifdef USE_COLOR
-{ float isB = 1.0 - step(0.03, distance(vColor.rgb, uBasC)), isP = 1.0 - step(0.012, distance(vColor.rgb, uPipC));
-  if (isB > 0.5 || isP > 0.5) {
-    float ang = atan(vColP.z, vColP.x) + 3.14159265, sec = ang / 1.04719755, fi0 = floor(sec), fu0 = fract(sec);
-    // [b5-caldera] (acceptance review 1: Organ L read as a banded crate) a wide column (the lookout, r 2.5) is a cluster of
-    // columns: each facet split into four, dark vertical grooves between them, a tone and a joint rhythm of its own each
-    // (the cross-joints stagger from column to column), and a lighter, uneven cap course at the top
-    float rad = length(vColP.xz), N = (isB > 0.5 && rad > 1.8) ? 4.0 : 1.0;
-    float su = fu0 * N, sj = floor(su), sf = fract(su), fi = fi0 * 5.0 + sj, fu = N > 1.5 ? fu0 : fu0;
-    vec2 q = vec2(ang * 1.1, vColP.y);
-    float tone = N > 1.5 ? 0.68 + 0.5 * cbH(vec2(fi, 3.7)) : 0.78 + 0.38 * cbH(vec2(fi, 3.7));
-    float grain = 0.74 + 0.3 * cbN(q * vec2(6.0, 4.0)) + 0.14 * cbN(q * vec2(31.0, 23.0));
-    float ves = step(0.82, cbN(q * vec2(40.0, 34.0)));                     // vesicles: dark pits in the rock
-    float streak = 0.9 + 0.12 * cbN(vec2(ang * 7.0, vColP.y * 0.6));       // weathering streaks down the facets
-    grain *= (1.0 - 0.35 * ves) * streak;
-    float yj = vColP.y + 0.07 * sin(ang * 2.0 + fi * 1.7) + 0.05 * (cbN(vec2(ang * 3.0, fi)) - 0.5) + 0.45 * cbH(vec2(fi, 5.3));
-    float pj = N > 1.5 ? 1.3 + 1.0 * cbH(vec2(fi, 9.1)) : 0.62 + 0.22 * cbH(vec2(fi, 9.1)), jf = abs(fract(yj / pj) - 0.5) * pj;
-    float joint = 1.0 - smoothstep(0.012, 0.03, jf);
-    float edge = min(fu, 1.0 - fu) * 1.04719755;
-    float chip = (1.0 - smoothstep(0.02, 0.06 + 0.05 * cbN(vec2(vColP.y * 4.0, fi)), edge));
-    float light = 1.0 + 0.10 * smoothstep(0.03, 0.0, edge) * step(0.5, cbN(vec2(vColP.y * 6.0, fi * 2.0)));
-    float vg = N > 1.5 ? 1.0 - smoothstep(0.025, 0.07, min(sf, 1.0 - sf) * rad * 1.04719755 / N) : 0.0;
-    float capH = 0.22 + 0.3 * cbH(vec2(fi, 1.3)), cap = isB > 0.5 && N > 1.5 ? smoothstep(-capH - 0.04, -capH, vColP.y) : 0.0;
-    diffuseColor.rgb *= tone * grain * (1.0 - 0.7 * joint) * (1.0 - 0.4 * chip) * light * (1.0 - 0.85 * vg);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.5 + 0.035, cap * (1.0 - vg));
-  } }
-#endif`);
-      };
-      basalt.customProgramCacheKey = () => 'lava-organ-basalt';
-    }
+  return mix(mix(cbH(i), cbH(i + vec2(1, 0)), f.x), mix(cbH(i + vec2(0, 1)), cbH(i + vec2(1, 1)), f.x), f.y); }
+vec3 cbV(vec2 x) { vec2 n = floor(x), f = fract(x); float F1 = 8.0, F2 = 8.0; vec2 id = vec2(0.0);
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), o = vec2(cbH(n + g), cbH(n + g + 17.3)), r = g + 0.15 + 0.7 * o - f; float d = dot(r, r);
+    if (d < F1) { F2 = F1; F1 = d; id = n + g; } else if (d < F2) F2 = d; }
+  return vec3(sqrt(F2) - sqrt(F1), cbH(id + 3.1), cbH(id + 7.7)); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+{ float kind = floor(vRk.x + 0.5), sd = vRk.y, u = vRk.z;
+  if (kind > 0.5 && kind < 3.5) {
+    vec2 q = vec2(vColP.x * 0.8 + vColP.z * 0.6 + u * 0.4, vColP.y), q2 = vec2(vColP.z * 0.8 - vColP.x * 0.6, vColP.y);
+    float grain = 0.80 + 0.24 * cbN(q * vec2(5.0, 3.0)) + 0.12 * cbN(q2 * vec2(27.0, 19.0));
+    float ves = step(0.86, cbN(q * vec2(73.0, 61.0)));                         // vesicles: small dark pits
+    float streak = 0.90 + 0.14 * cbN(vec2(u * 3.0 + sd * 17.0, vColP.y * 0.45)); // weathering streaks down the column
+    grain *= (1.0 - 0.25 * ves) * streak;
+    if (kind < 2.5) {
+      // cross-joints: each column its own pitch and phase, the joint a little out of level and wavering (never a grid)
+      float pj = (kind > 1.5 ? 0.45 : 0.75) + 0.8 * cbH(vec2(sd * 91.0, 2.3));
+      float yj = vColP.y + pj * cbH(vec2(sd * 53.0, 7.1)) + 0.10 * (u - 0.5) * (cbH(vec2(sd, 4.0)) - 0.5) * 4.0 + 0.014 * (cbN(vec2(u * 5.0 + sd * 9.0, vColP.y * 2.0)) - 0.5);
+      float jf = abs(fract(yj / pj) - 0.5) * pj, joint = 1.0 - smoothstep(0.010, 0.026, jf);
+      float jn = 1.0 - smoothstep(0.026, 0.07, jf);                             // the joint's broken lip, a shade darker
+      float arr = 1.0 - smoothstep(0.0, 0.09, min(u, 1.0 - u));                   // the column's arrises
+      float chip = arr * step(0.5, cbN(vec2(vColP.y * 4.0, sd * 13.0 + u)));     // chipped: fresher, lighter rock
+      float capH = 0.18 + 0.32 * cbH(vec2(sd * 7.0, 1.3)), cap = smoothstep(-capH - 0.05, -capH, vColP.y);
+      diffuseColor.rgb *= grain * (1.0 - 0.62 * joint) * (1.0 - 0.18 * jn) * (1.0 - 0.38 * arr);
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.45 + 0.012, chip * 0.7);
+      if (kind < 1.5) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.55 + 0.03, cap * 0.85);
+    } else diffuseColor.rgb *= 0.85 + 0.3 * grain;                                // kind 3: a pale weathered column end
+  } else if (kind > 3.5) {
+    // kind 4: the deck — the tops of the columns, polygons with dark joints between them, each a tone of its own
+    vec3 v = cbV(vColP.xz * 1.7 + sd * 13.0);
+    float jt = 1.0 - smoothstep(0.03, 0.08, v.x);
+    diffuseColor.rgb *= (0.86 + 0.24 * v.y) * (0.9 + 0.16 * cbN(vColP.xz * 9.0)) * (1.0 - 0.55 * jt);
+  } }`)
+        .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(
+          'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );',
+          'irradiance += ( vRk.x > 0.5 ? 0.85 : 1.0 ) * getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'))
+        .replace('#include <opaque_fragment>', `if (vRk.x > 0.5) { float lu = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)); outgoingLight = mix(outgoingLight, lu * vec3(0.9, 0.96, 1.08), 0.5); }
+#include <opaque_fragment>`);
+    };
+    basalt.customProgramCacheKey = () => 'lava-organ-basalt-2';
     const pumice = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, emissive: '#000000' });
     // before a fall the stones crack and glow: charred fissures with a crimson-ember glow in them, in a net of cracks (the
     // pale stone between stays pale — a red emissive over the whole pale pumice read bubblegum pink; a bright glow over
@@ -338,61 +344,29 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
         return;
       }
       const g = new THREE.Group(); g.name = 'lava:rider:' + r.id;
-      // 1. Columnar basalt with horizontal joint lines and lighter cap edge
-      const parts = [
-        colourGeo(new THREE.CylinderGeometry(r.r, r.r, r.depth, 6, 1, false, Math.PI / 2).translate(0, -r.depth / 2, 0), LOOK.basalt),
-        colourGeo(new THREE.CylinderGeometry(r.r + 0.01, r.r + 0.01, 0.08, 6, 1, false, Math.PI / 2).translate(0, -0.04, 0), '#787e88'),
-        colourGeo(new THREE.CylinderGeometry(r.r - 0.02, r.r - 0.02, 0.04, 6, 1, false, Math.PI / 2).translate(0, -0.01, 0), LOOK.basaltTop),
-      ];
-      // Horizontal joint grooves every 0.9 m down the column ([b5-caldera] not on the lookout: rings all round it read as
-      // slabs stacked in a crate — its joints are the rock shader's, staggered column by column)
-      for (let jy = -0.9; r.look?.role !== 'lookout' && -jy < r.depth - 0.3; jy -= 0.9) {
-        parts.push(colourGeo(new THREE.CylinderGeometry(r.r - 0.015, r.r - 0.015, 0.04, 6, 1, false, Math.PI / 2).translate(0, jy, 0), '#22252a'));
-        parts.push(colourGeo(new THREE.CylinderGeometry(r.r + 0.008, r.r + 0.008, 0.02, 6, 1, false, Math.PI / 2).translate(0, jy + 0.03, 0), '#6c727c'));
-      }
-      // Hexagonal crown pipes with lighter caps
+      // 1. [b5-caldera] (acceptance review 2) the columns' rock: a cluster of basalt columns (organRock), staggered joints,
+      // the deck their polygonal ends — no full-round rings, bands or cap course (they read as planks and crate battens)
+      const seed = i * 1.37 + 0.5, ap = r.r * Math.cos(Math.PI / 6);
+      const parts = [organRock(r.r, -r.depth, 0, seed)];
+      // the crown pipes: basalt columns of their own, their ends at varied heights under a pale weathered bevel
+      let pk = 0;
       for (const q of r.parts) if (!q.body && q.pipe) {
-        const rr = q.hx / Math.cos(Math.PI / 6), h = q.y1 - q.y0;
-        parts.push(
-          colourGeo(new THREE.CylinderGeometry(rr, rr, h, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, (q.y0 + q.y1) / 2, q.oz), ORGAN_PIPE),   // [b5-caldera] (the rock shader: grain, cross-joints)
-          colourGeo(new THREE.CylinderGeometry(rr * 0.92, rr * 0.92, 0.05, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, q.y1 + 0.02, q.oz), '#8a909a'),
-          colourGeo(new THREE.CylinderGeometry(rr + 0.02, rr + 0.02, 0.08, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, q.y0 + 0.04, q.oz), '#2b2e34')
-        );
+        const rr = q.hx / Math.cos(Math.PI / 6);
+        parts.push(pipeRock(rr, q.y0, q.y1, seed * 3 + pk++).rotateY(q.yaw).translate(q.ox, 0, q.oz),
+          rockTag(colourGeo(new THREE.CylinderGeometry(rr + 0.02, rr + 0.02, 0.08, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, q.y0 + 0.04, q.oz), '#2b2e34')));
       }
-      for (const q of r.parts) if (!q.body && !q.pipe) parts.push(colourGeo(new THREE.BoxGeometry(q.hx * 2, q.y1 - q.y0, q.hz * 2).rotateY(q.yaw).translate(q.ox, (q.y0 + q.y1) / 2, q.oz), LOOK.basalt));
+      // the lookout's stub (a 1.2 m box of cover): a squared basalt block, jointed as the columns
+      for (const q of r.parts) if (!q.body && !q.pipe) parts.push(rockTag(colourGeo(new THREE.BoxGeometry(q.hx * 2, q.y1 - q.y0, q.hz * 2).rotateY(q.yaw).translate(q.ox, (q.y0 + q.y1) / 2, q.oz), '#3b3f46'), 1, seed + 0.31));
+      const tag0 = parts.length;
 
-      // Organ Pipes dynamic set dressing: riveted iron bands, bright galvanised checkerplate steps, yellow safety nosings
+      // Organ Pipes dynamic set dressing: galvanised checkerplate steps, yellow safety nosings
       if (r.look?.type === 'caldera_organ') {
         const isLookout = r.look?.role === 'lookout';
-        // 0. Columnar basalt masonry jointing: horizontal course lines & corner bevels
-        for (const jy of isLookout ? [] : [-0.3, -1.1, -2.1]) {   // [b5-caldera] (the lookout: the shader's joints)
-          if (-jy < r.depth) {
-            parts.push(colourGeo(new THREE.CylinderGeometry(r.r + 0.012, r.r + 0.012, 0.035, 6, 1, false, Math.PI / 2).translate(0, jy, 0), '#24272c'));
-          }
-        }
-        // Lighter basalt cap stone course below deck
-        parts.push(colourGeo(new THREE.CylinderGeometry(r.r + 0.018, r.r + 0.018, 0.08, 6, 1, false, Math.PI / 2).translate(0, -0.04, 0), '#6c727c'));
-        // Vertical corner chamfers along the 6 hexagonal column facets
-        const colH = Math.min(r.depth, 3.2);
-        for (let a = 0; a < 6; a++) {
-          const ang = (a * Math.PI) / 3;
-          parts.push(colourGeo(new THREE.BoxGeometry(0.04, colH, 0.04).translate(Math.cos(ang) * (r.r + 0.005), -colH / 2, Math.sin(ang) * (r.r + 0.005)), '#32363d'));
-        }
-        // 1. Riveted hexagonal wrought-iron bands around column
-        for (const by of isLookout ? [-1.6] : [-0.6, -1.6, -2.6]) {   // [b5-caldera] (one iron band on the lookout)
-          if (-by < r.depth) {
-            parts.push(colourGeo(new THREE.CylinderGeometry(r.r + 0.035, r.r + 0.035, 0.12, 6, 1, false, Math.PI / 2).translate(0, by, 0), '#282b30'));
-            for (let a = 0; a < 6; a++) {
-              const ang = (a * Math.PI) / 3;
-              parts.push(colourGeo(new THREE.BoxGeometry(0.05, 0.05, 0.05).translate(Math.cos(ang) * (r.r + 0.045), by, Math.sin(ang) * (r.r + 0.045)), '#626872'));
-            }
-          }
-        }
         // 2. Climbable step links: bright galvanised checkerplate with high-visibility yellow nosing
         const stepFaces = isLookout ? [1] : [-1, 1];
         for (const sf of stepFaces) {
           const zSign = sf; // +1 facing south (island / lower column), -1 facing north
-          const cz = zSign * (r.r - 0.02);
+          const cz = zSign * (ap - 0.02);   // [b5-caldera] (on the flat: r.r is the corner radius, which left the steps 0.2–0.3 m off the face)
           const numSteps = isLookout ? 4 : 2;
           for (let s = 0; s < numSteps; s++) {
             const sy = -0.35 - s * 0.42;
@@ -412,24 +386,17 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
         }
         // 3. Lookout platform dressing (organL)
         if (isLookout) {
-          // Top deck rim curb
-          parts.push(colourGeo(new THREE.CylinderGeometry(r.r + 0.02, r.r + 0.02, 0.12, 6, 1, false, Math.PI / 2).translate(0, 0.06, 0), '#282b30'));
-          // Crown acoustic organ pipes along rear/north rim
-          for (let p = -2; p <= 2; p++) {
-            const py = 0.5 + Math.abs(p) * 0.25;
-            const px = p * 0.28, pz = -(r.r - 0.15);
-            parts.push(colourGeo(new THREE.CylinderGeometry(0.07, 0.07, py, 10).translate(px, py / 2, pz), '#4a5058'));
-            parts.push(colourGeo(new THREE.CylinderGeometry(0.08, 0.08, 0.04, 10).translate(px, py - 0.02, pz), '#b89438'));
-            parts.push(colourGeo(new THREE.CylinderGeometry(0.04, 0.04, 0.02, 8).translate(px, py, pz), '#181a1d'));
-          }
+          // [b5-caldera] (acceptance review 2) no deck curb (its cap lay 0.12 m over the deck and its ink) and no thin pipes
+          // off the lake flat (they stood 0.19 m out from the face, on nothing)
           // Caged inspection bulkhead lamp facing south (toward mid / Pour Floor)
-          const lz = r.r + 0.06;
+          const lz = ap + 0.06;   // [b5-caldera] (on the flat)
           parts.push(colourGeo(new THREE.BoxGeometry(0.22, 0.32, 0.12).translate(0, -0.4, lz), '#243e32'));
           parts.push(colourGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 10).rotateX(Math.PI / 2).translate(0, -0.4, lz + 0.07), '#fff2a8'));
           parts.push(colourGeo(new THREE.BoxGeometry(0.24, 0.34, 0.03).translate(0, -0.4, lz + 0.10), '#d4a034'));
         }
       }
       // (only the lookouts cast shadows: the short columns' shadows cost a draw call per cascade for little)
+      for (let k = tag0; k < parts.length; k++) rockTag(parts[k]);
       const m = new THREE.Mesh(mergeGeos(parts), basalt); m.castShadow = r.look?.role === 'lookout'; m.receiveShadow = true; g.add(m);
       g.rotation.y = r.yaw;
       g.position.set(r.x, r.top0, r.z);
@@ -781,13 +748,82 @@ const UPV = new THREE.Vector3(0, 1, 0), v2 = new THREE.Vector3();
 function colourGeo(g, hex) { const n = g.index ? g.toNonIndexed() : g, c = new THREE.Color(hex), col = new Float32Array(n.attributes.position.count * 3); for (let i = 0; i < col.length; i += 3) { col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; } n.setAttribute('color', new THREE.BufferAttribute(col, 3)); return n; }
 // merge non-indexed geometries' position / normal / colour / uv (what they share)
 function mergeGeos(list) {
-  const keys = ['position', 'normal', 'color', 'uv'].filter((k) => list.every((g) => g.attributes[k]));
+  const keys = ['position', 'normal', 'color', 'uv', 'aRock'].filter((k) => list.every((g) => g.attributes[k]));
   const out = new THREE.BufferGeometry();
   for (const k of keys) { const size = list[0].attributes[k].itemSize, n = list.reduce((a, g) => a + g.attributes[k].count, 0), arr = new Float32Array(n * size); let o = 0; for (const g of list) { arr.set(g.attributes[k].array, o); o += g.attributes[k].array.length; } out.setAttribute(k, new THREE.BufferAttribute(arr, size)); }
   if (!out.attributes.normal) out.computeVertexNormals();
   out.computeBoundingSphere();
   for (const g of list) g.dispose();
   return out;
+}
+// [b5-caldera] (acceptance review 2) the Organs' rock as a cluster of basalt columns, look only (the collider is the
+// rider's hex): each flat of the hex (corners on ±x, as the rider's boxes) split into columns of their own width, each
+// column's front three facets (a polygonal column seen side-on), set in 1.2–8.5 cm from the face (never proud: Organ L's
+// side ink lies on the face), a dark groove between columns and at the corners, a tone of its own. Attribute aRock =
+// (kind, seed, u across the column) keys the rock shader: 1 a column, 2 a crown pipe, 3 a pale column end, 4 the deck.
+const ROCK_TONES = ['#3a3e46', '#3f434b', '#44484f', '#3c4048', '#41454d', '#373b42'];
+function rockBuf() {
+  const P = [], N = [], C = [], U = [], K = [], c = new THREE.Color(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3();
+  const tri = (a, b, d, col, ka, kb, kd) => {
+    e1.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); e2.set(d[0] - a[0], d[1] - a[1], d[2] - a[2]); n.crossVectors(e1, e2).normalize();
+    c.set(col);
+    for (const [v, k] of [[a, ka], [b, kb], [d, kd]]) { P.push(v[0], v[1], v[2]); N.push(n.x, n.y, n.z); C.push(c.r, c.g, c.b); U.push(0, 0); K.push(k[0], k[1], k[2]); }
+  };
+  // a quad: a → b along the foot (the angle increasing, x toward z), then c over b and d over a; k* each corner's aRock
+  const quad = (a, b, cc, d, col, ka, kb, kc, kd) => { tri(a, cc, b, col, ka, kc, kb); tri(a, d, cc, col, ka, kd, kc); };
+  const geo = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aRock', new THREE.Float32BufferAttribute(K, 3)); return g; };
+  return { tri, quad, geo };
+}
+function organRock(r, y0, y1, seed) {
+  const B = rockBuf(), ap = r * Math.cos(Math.PI / 6), G0 = 0.07;
+  const corner = (k) => [r * Math.cos((k * Math.PI) / 3), r * Math.sin((k * Math.PI) / 3)];
+  for (let k = 0; k < 6; k++) {
+    const A = corner(k), Bc = corner(k + 1), mx = (A[0] + Bc[0]) / 2, mz = (A[1] + Bc[1]) / 2, nx = mx / ap, nz = mz / ap;
+    const tx = (Bc[0] - A[0]) / r, tz = (Bc[1] - A[1]) / r;
+    // the columns along this flat: widths 0.42–0.8 m (r 2.5) or 0.42–0.62 m (r 1.5), the last one taking the rest
+    const cuts = [0]; let s = 0, i = 0; const wMax = r > 2 ? 0.8 : 0.62;
+    while (s < r) { const w = 0.42 + (wMax - 0.42) * rnd(seed * 31 + k * 7.1 + i * 3.3); if (r - (s + w) < 0.36) { s = r; } else s += w; cuts.push(Math.min(s, r)); i++; }
+    for (let j = 0; j + 1 < cuts.length; j++) {
+      const sd = rnd(seed * 17 + k * 5.3 + j * 1.9), s0 = cuts[j], s1 = cuts[j + 1], w = s1 - s0;
+      const co = 0.012 + 0.03 * rnd(sd * 41 + 2), tl = 0.14 + 0.1 * rnd(sd * 13), tr = 0.86 - 0.1 * rnd(sd * 23);
+      const dl = co + 0.012 * rnd(sd * 7), dr = co + 0.012 * rnd(sd * 11);
+      // profile across the column: (t, inset) — groove edge, shoulder, shoulder, groove edge
+      const prof = [[0, G0], [tl, dl], [tr, dr], [1, G0]];
+      const col = ROCK_TONES[Math.floor(rnd(sd * 97) * ROCK_TONES.length)];
+      const pt = (t, d, y) => [A[0] + tx * (s0 + w * t) - nx * d, y, A[1] + tz * (s0 + w * t) - nz * d];
+      for (let f = 0; f + 1 < prof.length; f++) {
+        const [ta, da] = prof[f], [tb, db] = prof[f + 1];
+        B.quad(pt(ta, da, y0), pt(tb, db, y0), pt(tb, db, y1), pt(ta, da, y1), col, [1, sd, ta], [1, sd, tb], [1, sd, tb], [1, sd, ta]);
+      }
+    }
+    // the groove at the corner between this flat's last column and the next flat's first: a dark fillet closes it
+    const nk = corner(k + 1), n2x = Math.cos(((k + 1) * Math.PI) / 3 + Math.PI / 6), n2z = Math.sin(((k + 1) * Math.PI) / 3 + Math.PI / 6);
+    const pa = [nk[0] - nx * G0, 0, nk[1] - nz * G0], pb = [nk[0] - n2x * G0, 0, nk[1] - n2z * G0];
+    B.quad([pa[0], y0, pa[2]], [pb[0], y0, pb[2]], [pb[0], y1, pb[2]], [pa[0], y1, pa[2]], '#1e2125', [1, 0.5, 0], [1, 0.5, 0], [1, 0.5, 0], [1, 0.5, 0]);
+  }
+  // the deck: the columns' ends, a polygon net (the shader), the hex at the face (ink lies on it)
+  for (let k = 0; k < 6; k++) { const A = corner(k), Bc = corner(k + 1); B.tri([0, y1 + 0.01, 0], [Bc[0] * 0.995, y1 + 0.01, Bc[1] * 0.995], [A[0] * 0.995, y1 + 0.01, A[1] * 0.995], '#6a6e74', [4, seed, 0], [4, seed, 0], [4, seed, 0]); }
+  return B.geo();
+}
+// a crown pipe: a hex basalt column (radius rr, flats on its collider's ±z), its top at y1 + dy (within ±8 cm of the
+// collider's) under a pale, bevelled weathered end
+function pipeRock(rr, y0, y1, seed) {
+  const B = rockBuf(), dy = -0.06 + 0.12 * rnd(seed * 3.7), yt = y1 + dy, yc = yt - 0.05 - 0.04 * rnd(seed * 5.1);
+  const col = ROCK_TONES[Math.floor(rnd(seed * 9.3) * ROCK_TONES.length)];
+  const cn = (k, rad, y) => { const a = (k * Math.PI) / 3; return [rad * Math.cos(a), y, rad * Math.sin(a)]; };
+  for (let k = 0; k < 6; k++) {
+    B.quad(cn(k, rr, y0), cn(k + 1, rr, y0), cn(k + 1, rr, yc), cn(k, rr, yc), col, [2, seed, 0], [2, seed, 1], [2, seed, 1], [2, seed, 0]);
+    // the bevelled end: the rim chamfered in to 0.8, pale weathered rock
+    B.quad(cn(k, rr, yc), cn(k + 1, rr, yc), cn(k + 1, rr * 0.8, yt), cn(k, rr * 0.8, yt), '#8c8f93', [3, seed, 0], [3, seed, 1], [3, seed, 1], [3, seed, 0]);
+    B.tri([0, yt + 0.012, 0], cn(k + 1, rr * 0.8, yt), cn(k, rr * 0.8, yt), '#9a9da0', [3, seed, 0.5], [3, seed, 1], [3, seed, 0]);
+  }
+  return B.geo();
+}
+// a geometry's aRock (a part the rock shader leaves alone: kind 0; or kind / seed with u from the part's own uv)
+function rockTag(g, kind = 0, seed = 0) {
+  const n = g.attributes.position.count, a = new Float32Array(n * 3), uv = g.attributes.uv;
+  for (let i = 0; i < n; i++) { a[i * 3] = kind; a[i * 3 + 1] = seed; a[i * 3 + 2] = uv ? uv.getX(i) : 0; }
+  g.setAttribute('aRock', new THREE.BufferAttribute(a, 3)); return g;
 }
 // a lumpy rock filling a w × h × d box (its top at y = 0, its base at −h), vertex-coloured pumice
 function rockGeo(w, h, d, seed) {
