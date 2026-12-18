@@ -922,10 +922,10 @@ export function registerArch(D, H) {
               ptor(B, 'metal', K.red, 0.15, 0.016, xs - 0.32, yw, zf + 0.062, {});                              // the wheel's rim
               for (const a of [0, HP]) pbox(B, 'metal', K.red, 0.28, 0.018, 0.014, xs - 0.32, yw, zf + 0.062, { rz: a + 0.4 });
               pcyl(B, 'metal', K.red, 0.035, 0.03, xs - 0.32, yw, zf + 0.062, { rx: HP, seg: 8 });              // the hub
-              pcyl(B, 'metal', K.ironDk, 0.1, 0.05, xs + 0.3, yw - 0.08, zf + 0.025, { rx: HP, seg: 12 });      // the stub
-              pcyl(B, 'metal', K.ironDk, 0.15, 0.025, xs + 0.3, yw - 0.08, zf + 0.05, { rx: HP, seg: 14 });   // its flange
+              pcyl(B, 'metal', '#6a727c', 0.1, 0.05, xs + 0.3, yw - 0.08, zf + 0.025, { rx: HP, seg: 12 });      // the stub ([b5-caldera] fix round A3: galvanised, not black)
+              pcyl(B, 'metal', '#7a838c', 0.15, 0.025, xs + 0.3, yw - 0.08, zf + 0.05, { rx: HP, seg: 14 });   // its flange
               for (let k = 0; k < 8; k++) { const a = (k * PI) / 4; psph(B, NS('metal'), K.ironLt, 0.016, xs + 0.3 + Math.cos(a) * 0.12, yw - 0.08 + Math.sin(a) * 0.12, zf + 0.066); }
-              pcyl(B, 'metal', '#1a1b1d', 0.06, 0.005, xs + 0.3, yw - 0.08, zf + 0.065, { rx: HP, seg: 12 });  // the blanked bore
+              pcyl(B, 'metal', '#3c4248', 0.06, 0.005, xs + 0.3, yw - 0.08, zf + 0.065, { rx: HP, seg: 12 });  // the blanked bore
               B.pop();
             }
           }

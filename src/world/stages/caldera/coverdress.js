@@ -154,12 +154,47 @@ export function registerCoverDress(D, H) {
       }
       for (const a of [0.6, 3.3]) { B.add('metal', KIT.cylGeo(0.045, 0.045, 0.03, 8), K.brass, Math.sin(a) * (A + 0.012), h - 0.13, Math.cos(a) * (A + 0.012), { rx: HP, ry: a }); }
     },
+    // [b5-caldera] (fix round A3, review 3: "a plain pale concrete block on the gauge deck at mid") the gauge deck's cast
+    // concrete as poured work: a riveted steel kerb angle along its top edge (under the edge: nothing on the walkable top),
+    // the formwork's board seams and panel joints with their tie-holes, and cast-iron scuppers with their rust streaks —
+    // the bands between probe-cover2's sample rows, the joints 2 cm wide (each face stays open to ink)
+    'gauge-deck'(B, w, d, h) {
+      const kc = '#4e555d';
+      band(B, 'metal', kc, w, d, h - 0.055, 0.08, 0.03);                              // the kerb angle's face
+      band(B, 'metal', '#3a4047', w, d, h - 0.1, 0.012, 0.04);                         // its toe
+      for (const y of gaps(h)) band(B, 'paint', '#8d8f92', w, d, y, 0.012, 0.007);    // board seams
+      for (const f of facesOf(w, d)) on(B, f, 0, (len) => {
+        for (let x = -len / 2 + 0.25; x < len / 2 - 0.1; x += 0.5) B.add('metal', sphG(0.014, 6, 4), K.ironLt, x, h - 0.055, 0.033, {});   // the kerb's rivets
+        const nP = Math.max(1, Math.round(len / 1.2));
+        for (let i = 1; i < nP; i++) pbox(B, 'paint', '#7e8084', 0.02, h - 0.16, 0.007, -len / 2 + (i * len) / nP, (h - 0.12) / 2, 0.0035);   // panel joints
+        for (let i = 0; i < nP; i++) for (const y of [h * 0.3, h * 0.62]) B.add('paint', KIT.cylGeo(0.022, 0.022, 0.008, 8), '#5c5e62', -len / 2 + ((i + 0.25) * len) / nP, y, 0.004, { rx: HP });   // tie-holes
+        for (const x of [-len * 0.3, len * 0.3]) {   // a scupper: a cast spout under the kerb, its rust streak down the face
+          pbox(B, 'metal', K.iron, 0.16, 0.07, 0.07, x, h - 0.2, 0.035);
+          pbox(B, 'metal', K.ironDk, 0.1, 0.02, 0.075, x, h - 0.225, 0.037);
+          pbox(B, 'paint', '#7a5a46', 0.07, h * 0.45, 0.007, x, h - 0.24 - h * 0.225, 0.0035);
+        }
+      });
+    },
+    // [b5-caldera] (fix round A3) the stilling drum: a riveted steel well — hoops, rivet rows, a flanged inlet, its stencil
+    'stilling-drum'(B, w, d, h, blk) {
+      const R = blk.R, A = R * Math.cos(PI / 8);
+      const ring = (y, t, c) => B.lathe('metal', c, [[A - 0.05, 0], [A + 0.05, 0], [A + 0.05, t], [A - 0.05, t]], 0, y, 0, { seg: 24, closed: true });
+      ring(0.02, 0.06, K.ironDk); ring(h - 0.12, 0.06, K.ironDk);
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * 2 * PI, f = [Math.sin(a) * A, Math.cos(a) * A, Math.sin(a), Math.cos(a), 2 * R * Math.sin(PI / 8)];
+        on(B, f, 0, (len) => {
+          for (let y = 0.2; y < h - 0.2; y += 0.14) for (const x of [-len / 2 + 0.06, len / 2 - 0.06]) B.add('metal', sphG(0.015, 6, 4), K.ironLt, x, y, 0.004, {});
+          if (k === 2) { B.add('metal', KIT.cylGeo(0.11, 0.11, 0.06, 12), K.iron, 0, h * 0.42, 0.03, { rx: HP }); B.add('metal', KIT.cylGeo(0.16, 0.16, 0.02, 12), K.ironDk, 0, h * 0.42, 0.06, { rx: HP }); }
+          if (k === 0 || k === 4) stencil(B, 'STILLING WELL', h * 0.62, 0.06, K.yellow);
+        });
+      }
+    },
     // a slag buggy: the cast skip (a rolled rim with slag run down it, trunnions on its ends, lifting lugs) on a wheeled
     // chassis — four spoked wheels on the long faces, axle boxes, a dark undercarriage between them, a towing eye
     'slag-pot'(B, w, d, h) {
       band(B, 'metal', K.ironDk, w, d, h - 0.05, 0.1, 0.06);
       band(B, 'paint', K.slag, w, d, h - 0.115, 0.03, 0.03);
-      band(B, 'paint', '#1b1817', w, d, 0.17, 0.34, 0.008);                       // the chassis' shade under the skip
+      // [b5-caldera] (fix round A3, review 3: the slag pot 46 % covered) no chassis shade band over the faces' foot: the wheels and frame read without it
       band(B, 'metal', K.ironDk, w, d, 0.36, 0.06, 0.04);                         // the skip's foot ring on the frame
       const F = facesOf(w, d), long = w >= d, ends = long ? [F[2], F[3]] : [F[0], F[1]], sides = long ? [F[0], F[1]] : [F[2], F[3]];
       for (const f of ends) on(B, f, 0, () => {
@@ -306,6 +341,16 @@ export function registerCoverDress(D, H) {
           rod(B, 'rubber', K.black, [pts[i][0] + 0.045, pts[i][1] * h, 0.025], [pts[i + 1][0] + 0.045, pts[i + 1][1] * h, 0.025], 0.023, { seg: 4 });
         }
       });
+      // [b5-caldera] (fix round A3, review 3: "a cube of lava rock") the spatter crown on its off-limits top (a roof: rule 47
+      // slides a kid off it) — welded clots round the rim and a ragged ring round a glowing mouth, all within 8.5 cm of the top,
+      // so the silhouette breaks into a chimney's lumpy crown
+      {
+        const top = (x, z, r, c, sy) => B.add('rubber', tplIco(), c, x, h + 0.008, z, { sx: r, sy: Math.min(0.068, r * sy * 0.5), sz: r, ry: rnd() * 3 });
+        for (let k = 0; k < 14; k++) { const a = (k / 14) * 2 * PI + rnd() * 0.3, rr = 0.42 + rnd() * 0.12; top(Math.cos(a) * rr * w / 1.4, Math.sin(a) * rr * d / 1.4, 0.1 + rnd() * 0.08, rnd() < 0.5 ? '#6e6058' : '#7a5a4c', 0.9); }
+        for (let k = 0; k < 9; k++) { const a = (k / 9) * 2 * PI + rnd() * 0.4, rr = 0.2 + rnd() * 0.05; top(Math.cos(a) * rr, Math.sin(a) * rr, 0.07 + rnd() * 0.04, rnd() < 0.5 ? K.scoria : '#3a2a26', 0.8); }
+        B.add('glow', KIT.cylGeo(0.13, 0.15, 0.012, 10), K.glow, 0, h + 0.007, 0, { glow: 1.1 });
+        B.add('paint', KIT.cylGeo(0.2, 0.22, 0.01, 12), '#2a1c18', 0, h + 0.005, 0, {});
+      }
       crack(0, [[0, 0.12], [0.06, 0.32], [-0.03, 0.5], [0.05, 0.68], [-0.02, 0.86]]);
       crack(2, [[0.1, 0.2], [0.02, 0.38], [0.09, 0.55], [0.0, 0.8]]);
       crack(1, [[-0.15, 0.1], [-0.05, 0.3], [-0.12, 0.47], [-0.02, 0.62]]);
