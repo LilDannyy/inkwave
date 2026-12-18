@@ -14,7 +14,7 @@ const death = (sc, d) => {
   const T = d.trail || [], last = T[T.length - 1];
   const top = T.reduce((m, r) => Math.max(m, +r[5] || 0), 0);
   let off = null; for (let k = T.length - 1; k > 0; k--) if (T[k][4] === 'a' && T[k - 1][4] === 'g') { off = T[k]; break; }
-  const kind = d.esc ? 'escape (flag)' : d.rule ? 'ESCAPE BY RULING 1' : 'fight';
+  const kind = ('rule2' in d ? (d.rule2 ? 'ESCAPE (corrected ruling 1)' : 'fight (corrected ruling 1)') + `, dry stand ${d.dryMax} s` : '') + ('rule2' in d ? ' | first reading: ' : '') + (d.esc ? 'escape (flag)' : d.rule ? 'escape by ruling 1 as first worded' : 'fight');
   console.log(`      death: ${sc} trial ${d.trial} | ${d.who} | ${d.kit} | mode ${d.mode} | ${kind} | t ${d.t} | at ${JSON.stringify(d.at)} | start ${JSON.stringify(d.start)}`
     + ` | speed at the end ${last ? last[5] : '?'} m/s, trail top ${r2(top)} m/s | left the ground ${off ? `t ${off[0]} at [${off[1]}, ${off[2]}, ${off[3]}]` : '(not in the trail)'}`);
   if ('win' in d) {
@@ -33,12 +33,13 @@ for (const l of L) {
   const v = nm.slice(0, 4), sc = nm.slice(5).split(' ')[0];
   if (/no crew bot dies in the lava during an escape/.test(nm)) {
     const rule = j.ruleEscapeDeaths;
-    console.log(`   ${v} ${sc}: lava deaths ${j.lavaDeaths} (escape ${j.escapeDeaths}, fight ${j.fightDeaths}${rule != null ? `; escape deaths by ruling 1: ${rule}` : ''}) of ${j.botTrials} bot-trials${j.escEver != null ? ` | bot-trials with _lavaEsc set: ${j.escEver}` : ''}`);
+    console.log(`   ${v} ${sc}: lava deaths ${j.lavaDeaths} (escape ${j.escapeDeaths}, fight ${j.fightDeaths}${j.ruleEscapeDeaths2 != null ? `; escape by the corrected ruling 1: ${j.ruleEscapeDeaths2}, on the line (dry stand 0.3..0.7 s): ${j.onLine2}` : ''}${rule != null ? `; by ruling 1 as first worded: ${rule}` : ''}) of ${j.botTrials} bot-trials${j.escEver != null ? ` | bot-trials with _lavaEsc set: ${j.escEver}` : ''}`);
     tot.lava += j.lavaDeaths || 0; tot.flag += j.escapeDeaths || 0; tot.fight += j.fightDeaths || 0; tot.rule += rule || 0;
     for (const d of j.deaths || []) if (d.cause === 'lava') death(sc, d);
   } else if (/^shelfsp /.test(nm.slice(5))) {
-    console.log(`   ${v} shelfsp ${j.sp}: ${j.trials} trials, ${j.botTrials} bot-trials | specials set off ${j.spStarted} | lava deaths ${j.lavaDeaths}, in a rise window ${j.inRiseWindow}, escape by ruling 1 ${j.escapeDeathsByRule} (flagged ${j.flagged})`
+    console.log(`   ${v} shelfsp ${j.sp}: ${j.trials} trials, ${j.botTrials} bot-trials | specials set off ${j.spStarted} | lava deaths ${j.lavaDeaths}, in a rise window ${j.inRiseWindow}${j.escapeDeathsByRule2 != null ? `, by the corrected ruling 1: escape ${j.escapeDeathsByRule2}, fight ${j.fightDeathsByRule2}, on the line ${j.onLine2}` : ''}, by ruling 1 as first worded ${j.escapeDeathsByRule} (flagged ${j.flagged})`
       + ` | bot-trials with _lavaEsc set ${j.escEver}, while the special ran ${j.escWhileSp} | alive per trial ${JSON.stringify(j.alive)} | other deaths ${JSON.stringify(j.other)}${j.errs && j.errs.length ? ' | ERRORS ' + JSON.stringify(j.errs) : ''} | ${j.wall} s`);
+    if (j.list2 && j.list2.length) console.log(`      every death [trial, who, t, corrected ruling 1, dry stand s, special at the death, at]: ${JSON.stringify(j.list2)}`);
     for (const d of j.deaths || []) death('shelfsp ' + j.sp, d);
   } else if (/^the gate:/.test(nm.slice(5))) console.log(`   ${v} gate: escape ${j.esc} fight ${j.fight} of ${j.botTrials} bot-trials`);
   else if (/^swim: no swim faster/.test(nm.slice(5))) {
@@ -47,4 +48,4 @@ for (const l of L) {
   } else if (/^timing/.test(nm.slice(5))) console.log(`   timing total ${j.total} s ${JSON.stringify(j.times)}`);
   else if (v === 'FAIL') console.log(`   ${l.slice(0, 400)}`);
 }
-if (tot.lava) console.log(`   run total: lava deaths ${tot.lava}: escape (flag) ${tot.flag}, escape by ruling 1 ${tot.rule}, fight ${tot.fight}`);
+if (tot.lava) console.log(`   run total: lava deaths ${tot.lava}: escape (flag) ${tot.flag}, by ruling 1 as first worded ${tot.rule}, fight ${tot.fight}`);
