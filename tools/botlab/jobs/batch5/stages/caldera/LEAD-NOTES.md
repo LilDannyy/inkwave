@@ -631,13 +631,37 @@ level the lava will have when the bot lands, but trace it, do not take my word.
   places above among the starts; 0 lava deaths in three runs of 20 trials at 30 Hz and one at `hz=60`. Say how many leaps
   were taken and how many refused: a gate passed by bots that never leap proves nothing.
 
-### 3. A bot in its special still escapes (ruling 2 of the third addendum)
-The one death that is not a Mitts leap: a blade bot in paint mode, its Kraken running ("seeker/sp:kraken" in every trail
-sample), hopped off Alpha's twin shelf at (19.49, 0.23, −21.64) at t 31.57, inside the warning, with no escape started.
-Build the repro (the shelf scenario, the shelf bots' special gauges full and the special set off at the warning; every
-special the bots' kits carry, 20 trials each) and make the warning start the escape whatever the special does to the
-brain. Gate: 0 deaths in the rise window in 20 trials for each special. If the reviewer for play or the Mac mini (its
-block A2) has built this repro already, start from theirs.
+### 3. Specials by the lava: the return of a Jetpack or a Zipcaster, the Surf, and the bots that set them off
+The Mac mini built ruling 2's repro (JOB-39c block A2, `JOB-39c.txt` and `.extra.txt` on `fork/botlab-b5-bluestone`; its
+test copy is `lava-bots-rule2.cjs`, ceb792d9 there: start from it): the shelf scenario, the special set off at the
+warning, 20 trials for each of the 23 specials, 2760 bot-trials. Twenty specials: 0 lava deaths, the Kraken among them
+(its bots set the escape in 57 of 120, each time while the Kraken ran; the one Kraken hop of JOB-39b did not come back).
+All 26 deaths come from three:
+- **Jetpack 9, Zipcaster 16.** Both end by carrying the body back to the spot it was set off from (the Jetpack about 7 s
+  in, up some 10 m and down in 1.3 s; the Zipcaster about 8.5 s in, an arc 14 m high, 1.5 s). Set off on a shelf at 31.6,
+  the bot comes down at 40.0 on a spot the rise has covered and dies on landing. This is not a bot fault: a player's
+  return does the same.
+- **Surf 1.** The bot was sliding at 9.4 m/s against its own move input at its first recorded frame, lava still LOW.
+
+**The lead's rule (for kids and bots alike): a special's return never lands anybody in the lava.** When a special takes
+the body back to where it was set off and that spot is covered by the lava at landing (or stands in drowned ground with
+no footing), the return lands on the nearest dry floor instead: the node the lava's own `rescue()` would choose (`lava.js`
+has the finder and its 12 m rule), flown to, not teleported at the last frame; the return marker on the ground moves there
+as soon as the spot is doomed (from the warning on, for a floor this rise covers), so the player sees where they will come
+down. No invulnerability beyond what the special's landing already gives. A stage hook, not a change to the specials'
+rule on every other stage: ask the stage module where the return may land (`stageMods`), default "where it was set off".
+Online: the owner's screen decides and every screen shows the same landing (check with a 2-client run).
+- Bots, on top of that: no bot sets off a special that moves or parks its body (Jetpack, Zipcaster, Surf, and any other
+  whose bot code steers the body) from a floor the coming rise covers once the warning is on, and a bot in such a special
+  is steered by the same lava look-ahead as on foot (the Surf's slide off the shelf). `botSpecials.js` has the danger
+  model: use it.
+- Gate: the Mac mini's repro at 30 Hz, 20 trials for each of the 23 specials: 0 lava deaths, and for Jetpack and
+  Zipcaster the landing spots listed (each on dry floor, at most 12 m from the launch spot). A page check for the kid:
+  set off each of the two on the Slump shelf at the warning and on the island at LOW, land dry, the marker moved. The
+  2-client check. And the 26 death trails' places re-run by hand: none dies.
+- The tracker in that repro mis-read two things, and lava-bots must not: a body is "standing" only when it is grounded on
+  its own feet, not while a special carries it (the Zipcaster reads grounded through its zip and its arc); a bot lifted
+  by a special before its first grounded frame still started on the floor it was put on.
 
 ### 4. What lava-bots counts (ruling 1, said exactly; ruling 3 in the test)
 The Mac mini read ruling 1 by its letter and it caught bots that had already escaped. Said exactly:
@@ -670,9 +694,31 @@ up the cells' positions: the lead decides the bound.
    (the strata run round into the gorge) or end it behind the gorge wall.
 Same-camera pairs from the committed cameras, looked at, as always.
 
-### 7. The boss at the causeway's south end: no work unless review 4 (play) asks
-probe-bosscamp ×30 on the Mac mini passed every run, close to both bars (worst idle 9 s under 10; worst spell 29 s under
-30; 9 of 30 runs at 25 s or more). Listed so nobody "fixes" the probe's bars.
+### 7. The boss at the causeway's south end is not closed
+probe-bosscamp on the Mac mini: ×30 at 6491f98f passed every run, close to both bars (worst idle 9 s under 10; worst spell
+round the south end 29 s under 30; 9 of 30 runs at 25 s or more). ×10 at ce090442: one run FAILED, 39 s round the south end
+(bc-5), worst idle 9 s again. October's rate was 1 in 30; the noGo on goals and anchors has not changed it.
+- The bar is about camping: standing or pacing with nothing to do. Make the probe say, for the longest spell at one spot,
+  how many seconds of it the boss was attacking or being hit and how many it was neither. A long fight at one spot is play;
+  a spell with more than 10 s of "neither" is a camp.
+- Fix the camp, not the bar: the other option of the carried minor, a relocation (after about 10 s at one spot with no
+  target in reach and no hit taken, the boss picks a goal at least 15 m away), on top of the noGo.
+- Gate: probe-bosscamp ×20 here and ×40 on the Mac mini: no spell with more than 10 s of "neither", worst idle under 10 s
+  with at least 2 s to spare, no run at 30 s or more round the south end unless the probe shows a fight all through it.
+
+### 8. Stuck bots in the Mac mini's matches on this stage (one match each, at ce090442)
+- Tower Command: two stuck episodes over 5 s, both the charger Marlo at the perch (9.5, 4.65, 11.1): 9.75 s and 5.5 s. The
+  counter is the game's own `holdingOnPurpose`, so the game did not think it was holding. Find out which: a charger that
+  holds a perch on purpose must say so (and leave it when the tower has passed out of its reach), a charger that cannot
+  get down from 4.65 m is a nav fault at that perch and its mirror. Gate: three Tower Command matches here, no bot stuck
+  over 5 s.
+- Boss Battle: one stuck episode of 6.25 s (it is in that run's ISSUELOG). Name the place and the cause; fix it if it is
+  the stage's.
+- Turf War, Zones, Bazookarp: none. All five matches: 0 lava deaths, console clean.
+
+### 9. Small things
+- probe-cover2 prints each tag's listing as a FAIL line, so its RESULT reads 0/27 while floorFight and wallFight are 0. A
+  listing is not a failure: print listings as information and keep RESULT for the gates.
 
 ### What stands, and the end of the round
 Hard limits as in round A3 (check-maps 1805 / 1867 / 1674; probe-props2 0 in five modes; probe-cover2 floorFight 0 and
