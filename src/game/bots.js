@@ -1289,20 +1289,23 @@ export class BotBrain {
     }
     this.mvMag += (ml - this.mvMag) * (1 - Math.exp(-14 * dt));
     it.move.set(Math.sin(this.mvYaw) * this.mvMag, 0, Math.cos(this.mvYaw) * this.mvMag);
-    // [b5-caldera] fix round A3 (review 10's minor: a bot squid swimming at 11.8 m/s overshot a lava edge at LOW — the look-
-    // ahead's stop came too late at that speed): within 2.5 m of the lava a swimming bot asks for at most 7 m/s (read each 0.1 s)
-    if (it.squid && G.match?.lava && !gOff) {
-      const C = (this._swC ||= { t: -1, near: false });
-      if (this.t - C.t > 0.1 || this.t < C.t) { C.t = this.t; C.near = this._wetWithin(a, 2.5); }
-      const m = Math.hypot(it.move.x, it.move.z), cap = 7 / PLAYER.swimSpeed;
-      if (C.near && m > cap) { it.move.x *= cap / m; it.move.z *= cap / m; this.mvMag = Math.min(this.mvMag, cap); }
-    }
     // edge guard (after the smoothing, which can swing the heading past what _avoidWater checked): never steer off a
     // deck into the sea. Probe the ground a stopping distance ahead; if it's water, slide along the edge (whichever
     // diagonal is safe) or stop.
     // [b5-caldera] also with no move asked (momentum), and a frame or two off the ground stepping down a lip (a 0.1 m coping)
     const gNear = a.grounded || (a.vel.y <= 0.8 && a.pos.y - G.level.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05) < 0.35);   // (a rising Organ, a step-up's tiny hop)
     if ((this.mvMag > 0.05 || Math.hypot(a.vel.x, a.vel.z) > 1.0) && gNear && !a.climbing && !gOff) this._edgeGuard(a, it.move);
+    // [b5-caldera] fix round A3 (review 10's minor: a bot squid swimming at 11.8 m/s overshot a lava edge at LOW — the look-
+    // ahead's stop came too late at that speed): within 2.5 m of the lava a swimming bot asks for at most 7 m/s (read each 0.1 s; after the edge guard, whose slide along an edge asks for full speed)
+    if (it.squid && G.match?.lava && !gOff) {
+      const C = (this._swC ||= { t: -1, near: false });
+      const sv = Math.hypot(a.vel.x, a.vel.z);
+      if (this.t - C.t > 0.1 || this.t < C.t || sv > 8) { C.t = this.t; C.near = this._lavaNear(a, 2.5); }   // (every frame while fast: 0.1 s at 11.8 m/s is 1.2 m)
+      // (and fast toward it: the lava along the way it slides in the next 0.35 s — braking from 11.8 to 7 takes ~1 m)
+      if (!C.near && sv > 7.5) { const SM = G.match?.stage, ux = a.vel.x / sv, uz = a.vel.z / sv; for (let d = 2.5; d <= sv * 0.35 + 2.5 && SM && !C.near; d += 0.5) for (const o of [-0.5, 0, 0.5]) { const x = a.pos.x + ux * d - uz * o, z = a.pos.z + uz * d + ux * o; if (SM.wet(x, z, G.level.groundHeight(x, z, a.pos.y + 0.3), 0)) { C.near = true; break; } } }
+      const m = Math.hypot(it.move.x, it.move.z), cap = 7 / PLAYER.swimSpeed;
+      if (C.near && m > cap) { it.move.x *= cap / m; it.move.z *= cap / m; this.mvMag = Math.min(this.mvMag, cap); }
+    }
     // stuck recovery, based on progress toward the current waypoint: hop → skip the waypoint → replan
     const trying = this.path && wantMove && !a.specialActive?.pin && !(CHARGES[w.kind] && (a.weaponRunner.charging || a.weaponRunner.burstT > 0));   // ([b5-zipcheer] pin: a Cheer Orb's lift holds us)
     if (!trying) this.noProg = 0;
@@ -1738,6 +1741,13 @@ export class BotBrain {
   }
   // [b5-caldera] fix round 3: the sea or the lava anywhere within r of the actor (rings 0.5 m apart, 12 directions): a 0.4 m
   // lava seam between the Casting Floor and a coping slips between the 1.5 m ring's samples
+  // [b5-caldera] fix round A3: the stage's hazard (the lava) on the floor itself now, no look-ahead, on rings 0.5 m apart to r
+  // (the swim cap: _wetHi reads a kerb at knee height as ground, and a lava seam beside one went unseen)
+  _lavaNear(a, r) {
+    const SM = G.match?.stage; if (!SM) return false;
+    for (let d = 0.5; d <= r + 1e-6; d += 0.5) for (let k = 0; k < 12; k++) { const t = (k * Math.PI) / 6, x = a.pos.x + Math.cos(t) * d, z = a.pos.z + Math.sin(t) * d; if (SM.wet(x, z, G.level.groundHeight(x, z, a.pos.y + 0.3), 0)) return true; }
+    return false;
+  }
   _wetWithin(a, r) {
     for (let d = 0.5; d <= r + 1e-6; d += 0.5) for (let k = 0; k < 12; k++) { const t = (k * Math.PI) / 6; if (this._wetHi(a.pos.x + Math.cos(t) * d, a.pos.z + Math.sin(t) * d, a.pos.y)) return true; }
     return false;

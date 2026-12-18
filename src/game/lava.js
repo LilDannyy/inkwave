@@ -1575,6 +1575,10 @@ export class StageLava {
     const H = b._escHop && b._escHop.nx === nx && b._escHop.esc === b.escN && this.clock.t - b._escHop.t < 1.2 && this.clock.t >= b._escHop.t ? b._escHop : null;
     if (H) { const hx = H.x - a.pos.x, hz = H.z - a.pos.z, hl = Math.hypot(hx, hz); if (hl > 0.05) move.set(hx / hl, 0, hz / hl); }
     b._needJump = true; b.hopAt = H || (ny === nx.y ? nx : { x: nx.x, y: ny, z: nx.z });
+    // [b5-caldera] (fix round A3, lava-bots shelf: the hop asked for while the brain's jump still cooled down 0.6 s, the body
+    // ran on into the Horn Step's face at a slant and slid along it at 5.4 m/s off the Slump shelf's end into the lava) until
+    // the hop can go, it stands at the step — braking — and hops from a stand
+    if (a.grounded && (b.jumpCd || 0) > 0.02 && !b._jRef && dh < 1.8) { move.set(0, 0, 0); b.noProg = 0; }
     // (straight at a step up, nothing to fall off: bots.js's edge and water guards sit this frame out — the floor under
     // the step's coping reads as lava in the last seconds, a sunk stone's seam as void, and they stopped it at the foot —
     // when the straight line there is floor under its feet all the way, but for the step's own last 0.8 m)

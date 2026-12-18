@@ -40,6 +40,8 @@
   const twin = (p) => V(-p.x, p.y, -p.z);
   const T0 = bots.filter((b) => b.team === 0), T1 = bots.filter((b) => b.team === 1);
   const bTeam = [T0, T1];
+  // (fix round A3, swim: open lava there now — the surface over the floor, no look-ahead — on rings 0.5 m apart to r)
+  const lavaNow = (p, r) => { for (let d = 0.5; d <= r + 1e-6; d += 0.5) for (let k = 0; k < 12; k++) { const x = p.x + Math.cos(k * Math.PI / 6) * d, z = p.z + Math.sin(k * Math.PI / 6) * d, gy = lvl.groundHeight(x, z, p.y + 0.3); if (gy === -Infinity ? W.inRegion(x, z) : (gy < Lv.y && W.inRegion(x, z))) return true; } return false; };
   // (every lava death of a crew bot, with its trail: t, x, y, z, grounded, |v|, move x / z, J S F, mode, foot kind, E, next node)
   const runTrial = (crewSpots, t0, secs) => {
     Lv.debugT(t0); for (let i = 0; i < 2; i++) dbg.step(1000 / 60);
@@ -50,7 +52,7 @@
     crewSpots.forEach(([b, p]) => { put(b, p); b.bot.update = idle.get(b); b.bot.path = null; b.bot.repath = 0; b.bot.goalTimer = 0; b.bot._lavaEsc = false; b.bot._look = null; b.invuln = 1e6; });
     Lv._lp = null;
     const deaths = [], trail = crew.map(() => []), coarse = crew.map(() => []), escAt = crew.map(() => -9);
-    let swimV = 0;   // (fix round A3: the fastest swim with the lava within 1 m — scenario swim)
+    let swimV = 0, swimAt = null;   // (fix round A3: the fastest swim with the lava within 1 m — scenario swim)
     // (fix round 3, the lead's gate: a death during an escape — escaping within its last 1 s — is unfair and fails at once;
     // the others are fight deaths, ≤ 1 per 360 bot-trials over the whole run)
     const off = on('splatted', (e) => { const k = crew.indexOf(e.victim); if (k >= 0) deaths.push({ who: e.victim.name, kit: e.victim.weapon?.kind || e.victim.weapon?.id, cause: e.cause, by: !!e.attacker, t: r2(Lv.clock.t), esc: Lv.clock.t - escAt[k] < 1.0, mode: e.victim.bot?.mode, at: [r2(e.victim.pos.x), r2(e.victim.pos.y), r2(e.victim.pos.z)], start: crewSpots[k][1].toArray().map(r2), coarse: coarse[k].slice(), trail: trail[k].slice(-Math.round(1.6 * HZ)) }); });
@@ -67,14 +69,16 @@
         const T = trail[k]; T.push([r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), b.grounded ? 'g' : 'a', r2(Math.hypot(b.vel.x, b.vel.z)), r2(it.move.x), r2(it.move.z), (it.jump ? 'J' : '') + (it.squid ? 'S' : '') + (it.fire ? 'F' : ''), bb.mode, f ? f.kind : '-', bb._lavaEsc ? 'E' : '', nx ? [r2(nx.x), r2(nx.y), r2(nx.z)] : null, r2(near),
           [r2(b.vel.x), r2(b.vel.z)], bb._mvStage || null, gb ? (gb.tag || '#' + gb.id) + (gb.roof ? '/roof' : '') + (gb.rail ? '/rail' : '') + (gb.dynamic ? '/dyn' : '') : null, (b.sub?.kind || '') + (wr?.mainLocked ? '/L' : '') + (wr?.glide ? '/G' : '') + (wr?.aimingSub ? '/A' : '') + (b.specialActive ? '/sp:' + b.specialActive.kind : '') + (bb.guardOff ? '/gOff' : ''), dev || null]);
         bb._mvStage = null;
-        if (SWIMV && b.form === 'squid' && b.grounded && bb._wetWithin(b, 1.0)) swimV = Math.max(swimV, Math.hypot(b.vel.x, b.vel.z));
+        if (SWIMV && b.form === 'squid' && b.intent.squid && b.submerged && b.grounded && !b.superJumpState && !b.specialActive && lavaNow(b.pos, 1.0)) {   // (swimming: not a Super Jump's landing nor a special's ride)
+          const v = Math.hypot(b.vel.x, b.vel.z); if (v > swimV) { swimV = v; swimAt = [r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), bb.mode, bb._lavaEsc ? 'E' : '', r2(Math.hypot(it.move.x, it.move.z))]; }
+        }
         if (T.length > 2 * HZ) T.shift();
         if (i % Math.round(HZ / 2) === 0) coarse[k].push([r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), bb.mode, f ? f.kind : '-', bb._lavaEsc ? 'E' : '', bb.goal >= 0 && nav.nodes[bb.goal] ? [r2(nav.nodes[bb.goal].x), r2(nav.nodes[bb.goal].y), r2(nav.nodes[bb.goal].z)] : null]);
       });
     }
     off();
     freezeBots();
-    return { deaths: deaths.filter((d) => d.cause === 'lava'), other: deaths.filter((d) => d.cause !== 'lava').map((d) => [d.who, d.cause, d.t]), alive: crew.filter((b) => b.alive).length, esc: crew.map((b) => b.bot.escN || 0), swimV };
+    return { deaths: deaths.filter((d) => d.cause === 'lava'), other: deaths.filter((d) => d.cause !== 'lava').map((d) => [d.who, d.cause, d.t]), alive: crew.filter((b) => b.alive).length, esc: crew.map((b) => b.bot.escN || 0), swimV, swimAt };
   };
   // (fix round 3: a jittered spot stays on its floor — one jittered over the lake's edge fell in at the trial's start)
   const jit = (p, r) => { for (let k = 0; k < 8; k++) { const q = V(p.x + (Math.random() - 0.5) * r, p.y, p.z + (Math.random() - 0.5) * r), gy = lvl.groundHeight(q.x, q.z, p.y + 0.5); if (Math.abs(gy - (p.y - 0.02)) < 0.15 && lvl.groundHeight(q.x + 0.3, q.z, p.y + 0.5) > p.y - 0.4 && lvl.groundHeight(q.x - 0.3, q.z, p.y + 0.5) > p.y - 0.4 && lvl.groundHeight(q.x, q.z + 0.3, p.y + 0.5) > p.y - 0.4 && lvl.groundHeight(q.x, q.z - 0.3, p.y + 0.5) > p.y - 0.4) return q; } return V(p.x, p.y, p.z); };
@@ -199,7 +203,7 @@
     SWIMV = false; __G.paint.clear();
     report('swim (LOW: bots swimming in their own ink beside open lava, review 10\'s overshoot)', res, 6);
     const vmax = Math.max(0, ...res.map((r) => r.swimV));
-    R('swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)', vmax <= 8, { maxSwimNearLava: r2(vmax), perTrial: res.map((r) => r2(r.swimV)), spots: pickS.map((n) => [n.x, n.y, n.z]) });
+    R('swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)', vmax <= 8, { maxSwimNearLava: r2(vmax), worst: res.reduce((w, r) => (r.swimV > (w?.[0] ?? -1) ? [r2(r.swimV), r.swimAt] : w), null), perTrial: res.map((r) => r2(r.swimV)), spots: pickS.map((n) => [n.x, n.y, n.z]) });
     times.swim = r2((performance.now() - t4) / 1000);
   }
   // (the lead's gate, fix round 3: 0 deaths during an escape and at most 1 fight death per 360 bot-trials in total)
