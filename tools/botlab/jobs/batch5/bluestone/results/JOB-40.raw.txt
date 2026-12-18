@@ -1,0 +1,54 @@
+JOB-40 raw results — automatic, by the Mac mini's b5-runner, 2026-12-18 22:10:34
+branch botlab-b5-bluestone, ran at 1f9fda8e, exit code 0, wall time 58min
+(a written-up JOB-40.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-39b (JOB-40) load { 1.78 2.52 3.95 } | new-stages 986bc9ed, b5-caldera-art 0c036e48 (pinned)
+== lag-1 (load before 1.80): RESULT 9/9  0 FAIL | lag 1: PASS {"host":-288,"guest":-288}
+== lag-2 (load before 3.46): RESULT 9/9  0 FAIL | lag 1: PASS {"host":-288,"guest":-288}
+== lag-3 (load before 2.88): RESULT 9/9  0 FAIL | lag 1: PASS {"host":-288,"guest":-288}
+== nolag-1 (load before 3.79): RESULT 9/9  0 FAIL | lag 1: PASS {"host":-216,"guest":-216}
+======== B1. lava-bots.js x5 at 0c036e48, one at a time (only=ledges,stones,edges,shelf,swim, WATCHDOG 2400000)   [1-min load before: 4.68 | top CPU: 134.0% ApplicationsStorageExtension; 49.1% com.apple.Virtualization.VirtualMachine; 47.7% fseventsd; 24.6% sysmond; | Codex/ChatGPT: 2.2% codex; 2.1% codex; ]
+== lb-1 (load before 4.68, wall 320 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+== lb-2 (load before 4.58, wall 333 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 8/10  2 FAIL
+== lb-3 (load before 4.42, wall 325 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 10/10  0 FAIL
+== lb-4 (load before 5.23, wall 323 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+== lb-5 (load before 4.38, wall 334 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 10/10  0 FAIL
+== lbload-1 (load before 4.97, wall 335 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+   load before 4.97 | Halyard match ended at +40 s: RESULT_JSON {"simT":180,"simMs":23944,"state":"finish","stuckPct":0,"stuckHoldPct":0,"spla |    STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0 CONSOLE 0 unique warning/error line(s) 
+== lbload-2 (load before 4.92, wall 344 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+   load before 4.92 | Halyard match ended at +37 s: RESULT_JSON {"simT":180,"simMs":22384,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.2," |    STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0 CONSOLE 0 unique warning/error line(s) 
+== lbload-3 (load before 4.31, wall 336 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+   load before 4.31 | Halyard match ended at +41 s: RESULT_JSON {"simT":180,"simMs":25521,"state":"finish","stuckPct":0,"stuckHoldPct":0,"spla |    STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0 CONSOLE 0 unique warning/error line(s) 
+== lbhz15-1 (load before 4.68, wall 256 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim;hz=15)
+   RESULT 10/10  0 FAIL
+======== B3. lava.js x3 at 0c036e48 (MAP=caldera MODE=turf, WATCHDOG 1800000), one at a time   [1-min load before: 3.65 | top CPU: 24.9% com.apple.Virtualization.VirtualMachine; 13.2% coreaudiod; 7.6% sysmond; 2.5% FineTune; | Codex/ChatGPT: 0.0% node; 0.0% SkyComputerUseService; ]
+== lava-1 (load before 3.65, wall 118 s): RESULT 60/60  0 FAIL
+== lava-2 (load before 4.40, wall 115 s): RESULT 60/60  0 FAIL
+== lava-3 (load before 3.35, wall 111 s): RESULT 60/60  0 FAIL
+### done load { 3.63 4.06 4.44 } | top CPU: 226.6% fseventsd; 41.6% ApplicationsStorageExtension; 13.2% StorageManagementService; 12.3% Finder; | Codex/ChatGPT: 2.5% codex; 2.5% codex; 
+
+## last 15 lines of job.log
+   PASS ledges: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS stones: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS edges: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS shelf: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS swim: lava deaths 0 (escape 0, fight 0) of 120 bot-trials
+   PASS swim cap: fastest within 1 m of the lava 7 m/s | trials over 8 m/s: 0 of 20 []
+   PASS gate: escape 0 fight 0 of 600 bot-trials
+   timing total 242.24 s {"ledges":44.37,"stones":46.15,"edges":96.09,"shelf":31.03,"swim":24.61}
+
+======== B3. lava.js x3 at 0c036e48 (MAP=caldera MODE=turf, WATCHDOG 1800000), one at a time   [1-min load before: 3.65 | top CPU: 24.9% com.apple.Virtualization.VirtualMachine; 13.2% coreaudiod; 7.6% sysmond; 2.5% FineTune; | Codex/ChatGPT: 0.0% node; 0.0% SkyComputerUseService; ]
+== lava-1 (load before 3.65, wall 118 s): RESULT 60/60  0 FAIL
+== lava-2 (load before 4.40, wall 115 s): RESULT 60/60  0 FAIL
+== lava-3 (load before 3.35, wall 111 s): RESULT 60/60  0 FAIL
+
+### done load { 3.63 4.06 4.44 } | top CPU: 226.6% fseventsd; 41.6% ApplicationsStorageExtension; 13.2% StorageManagementService; 12.3% Finder; | Codex/ChatGPT: 2.5% codex; 2.5% codex; 
