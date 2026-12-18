@@ -122,6 +122,11 @@ export function buildBackdrop(kit, data = {}) {
       // 7 strata height tiers with rich distinct rockwork coloring
       const tiers = [
         { y: -32.0, col: K.basaltBase },                        // Sub-crater base (seals Rule 42)
+        // [b5-caldera] fix round A4 (acceptance review 4: through the Spillway's notch, under the strata, the wall's deep foot
+        // read as a flat navy band of facets — one base colour from −32 to −7) three deep beds under the two of round A3
+        { y: -25.0, col: isScar ? K.tuffLt : K.tuffStrata },
+        { y: -19.0, col: K.basalt },
+        { y: -13.0, col: isScar ? K.scoriaStrata : K.scoriaRed },
         // [b5-caldera] (fix round A3, review 3: the smooth dark band under the strata, terrace-parapet.1.0 — its ray meets this
         // wall 76 m out at y −9 … +1, all one basalt-base colour) two more beds down to the lava: a tuff bed and a basalt bed
         { y: -7.0,  col: isScar ? K.tuffLt : K.tuffStrata },
@@ -143,8 +148,8 @@ export function buildBackdrop(kit, data = {}) {
       // band's face rises to just under it, the rib juts LEDGE m (its underside a dark shade line), and its top is the bed's own
       // shelf (lit by the sun alone) stepping back to the next band — so each stratum reads as a hard bed with a shadow under it. The band faces
       // themselves stay near vertical: an overhanging face read as grey slabs hung on the wall in the day card)
-      const STRATA_OFF = [0, 0.5, -0.3, -0.4, 0.6, -0.5, 1.1, -1.0, 0.8, -0.8, 0];
-      const LEDGE = [0, 0.8, 0.7, 0.7, 0.9, 0.8, 1.2, 0.9, 1.1, 0.7, 0];
+      const STRATA_OFF = [0, 0.4, -0.3, 0.5, 0.5, -0.3, -0.4, 0.6, -0.5, 1.1, -1.0, 0.8, -0.8, 0];   // [b5-caldera] fix round A4: 14 tiers
+      const LEDGE = [0, 0.8, 0.7, 0.9, 0.8, 0.7, 0.7, 0.9, 0.8, 1.2, 0.9, 1.1, 0.7, 0];
       const cos = Math.cos(rad), sin = Math.sin(rad);
       for (let ti = 0; ti < tiers.length; ti++) {
         const { y, col } = tiers[ti];
@@ -172,7 +177,7 @@ export function buildBackdrop(kit, data = {}) {
       }
     }
 
-    const nTiers = 11, nIn = 3 * nTiers - 4;   // [b5-caldera] (9: two more beds; fix round A3: 11, two more down to the lava)   // (inner: base, under-rib / rib edge / shelf per band, crest; outer: one per tier)
+    const nTiers = 14, nIn = 3 * nTiers - 4;   // [b5-caldera] fix round A4: 14 (three deep beds)   // [b5-caldera] (9: two more beds; fix round A3: 11, two more down to the lava)   // (inner: base, under-rib / rib edge / shelf per band, crest; outer: one per tier)
     const vPerSec = nIn + nTiers;
     for (let si = 0; si < sectors; si++) {
       const nextS = (si + 1) % sectors;
@@ -333,7 +338,14 @@ export function buildBackdrop(kit, data = {}) {
     const getR0 = (aDeg, rad) => {
       const inSpillA = aDeg > -76 && aDeg < -40;
       const inSpillB = aDeg > 104 && aDeg < 140;
-      if (inSpillA || inSpillB) return 36.0;
+      // [b5-caldera] fix round A4 (acceptance review 4: "the rim's rounded end at each Spillway gorge reads as a plain dark
+      // spike from the bridge" — a ray at it meets THIS apron, not the rim: its first ring stood at r 36 in the notch's
+      // sectors and at the rim's back, ~130 m, in the next sector, and the quad between them was a 95 m sliver standing up
+      // from the gorge's mouth to the crest's height, in front of the rim) a notch sector at the notch's edge (within 8°)
+      // starts where its rim neighbour does: the sliver now lies behind the rim wall, and the gorge's mouth opens one
+      // sector in
+      const dE = Math.min(Math.abs(aDeg + 76), Math.abs(aDeg + 40), Math.abs(aDeg - 104), Math.abs(aDeg - 140));
+      if ((inSpillA || inSpillB) && dE >= 8) return 36.0;
       const rx = 82.0, rz = 108.0;
       let rRim = 1.0 / Math.sqrt((Math.cos(rad) / rx) ** 2 + (Math.sin(rad) / rz) ** 2);
       rRim += BULGE(aDeg) * Math.max(0, 96.0 - rRim);

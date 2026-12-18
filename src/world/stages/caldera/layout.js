@@ -528,7 +528,8 @@ const IRON_PLATE = PATTERN.metalpanel, ASHLAR = PATTERN.brick;   // (coursed sto
 const TAG_LOOK = {
   'ladle-stand': [IRON_PLATE, '#4a6656'], 'ladle-cradle': [IRON_PLATE, '#4a6656'], 'valve-chest': [IRON_PLATE, '#5a6068'],
   'vent-hood': [IRON_PLATE, '#5a6068'], 'slag-pot': [IRON_PLATE, '#5e4a40'], 'mooring-bollard': [IRON_PLATE, '#3a4045'],
-  'chain-bollard': [IRON_PLATE, '#3a4045'], 'race-bollard': [IRON_PLATE, '#3a4045'],   // [b5-caldera] (fix round A3: cast-iron bollards, not tarred timber) capstan: [IRON_PLATE, '#4f6a5a'],
+  'chain-bollard': [IRON_PLATE, '#3a4045'], 'race-bollard': [IRON_PLATE, '#3a4045'],   // [b5-caldera] (fix round A3: cast-iron bollards, not tarred timber)
+  capstan: [IRON_PLATE, '#4f6a5a'],   // [b5-caldera] fix round A4: back on its own line (090c9efc's comment above had swallowed it)
   'drain-grates': [IRON_PLATE, '#5a6068'], 'drum-stack': [PATTERN.metal, '#7a3a2e'], 'cable-drum': [PATTERN.planks, '#9a7b58'],
   'stilling-drum': [IRON_PLATE, '#66707a'], 'lamp-post-rack': [PATTERN.wood, '#b08a5c'], 'gallery-lamp': [IRON_PLATE, '#3e6a56'],
   'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [SURF.glaze, '#7e5e50'],

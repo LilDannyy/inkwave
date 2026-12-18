@@ -19,11 +19,13 @@
 
 import { HALL_LINE, PAD, PIT } from './geo.js';
 import { LAYOUT, OFFICE } from './layout.js';
+import { makeKit } from '../bluestone/kit.js';   // [b5-caldera] fix round A4: its letters (the Casting Hall's roundel)
 
 export function registerArch(D, H) {
   const { THREE, PI, TAU, HP } = H;
   const NS = (m) => (H.noShadow ? H.noShadow(m) : m);
   const D_ = PI / 180;
+  let LET = (...a) => { LET = makeKit(D, H).letters; return LET(...a); };   // [b5-caldera] fix round A4 (made on first use)
 
   // Industrial Foundry Palette (DESIGN §5.3):
   const K = {
@@ -169,15 +171,22 @@ export function registerArch(D, H) {
       }
 
       // Large central arched Rose Window with radiant tracery and glowing orange furnace backlight
+      // [b5-caldera] fix round A4 (acceptance review 4, decal 04: the rose window's glow and spokes lay behind the brick face
+      // and only the front of its iron ring poked 2.5 cm through, a dark ring on the brick that the A3 report took for the
+      // spawn shield) the ring is now the frame of the foundry's cast-iron roundel, proud of the brick: HIGHMARK FOUNDRY in
+      // raised cream letters 0.55 m tall, BELLOWS CALDERA over it and EST. 1931 under it (decal 04's words, read from the
+      // gallery and across the Casting Floor)
       const rwX = mx, rwY = 7.2, rwR = 2.4;
-      pbox(B, 'glow', K.orange, rwR * 2, rwR * 2, 0.12, rwX, rwY, z0 - 0.25, { glow: 2.2 });
-      // Iron circular frame and radial spokes
-      ptor(B, 'metal', K.ironDk, rwR, 0.12, rwX, rwY, z0 - 0.12);
-      ptor(B, NS('metal'), K.iron, rwR * 0.5, 0.08, rwX, rwY, z0 - 0.12);
-      for (let k = 0; k < 12; k++) {
-        const a = k * (PI / 6);
-        strut(B, NS('metal'), K.iron, [rwX, rwY, z0 - 0.12], [rwX + Math.cos(a) * rwR, rwY + Math.sin(a) * rwR, z0 - 0.12], 0.07);
-      }
+      B.add('metal', cylG(rwR - 0.06, 0.05, 48), '#2f3236', rwX, rwY, fz + 0.025, { rx: HP });   // the cast disc, 5 cm proud
+      B.add('metal', torG(rwR, 0.13, 8, 56), K.ironDk, rwX, rwY, fz - 0.05, {});                 // the frame (8 cm proud: the rest in the brick)
+      B.add(NS('metal'), torG(rwR - 0.32, 0.035, 6, 48), K.ironLt, rwX, rwY, fz + 0.055, {});    // a bead inside it
+      for (let k = 0; k < 16; k++) { const a = (k * PI) / 8; psph(B, NS('metal'), K.ironLt, 0.035, rwX + Math.cos(a) * (rwR - 0.2), rwY + Math.sin(a) * (rwR - 0.2), fz + 0.07); }   // its bolts
+      B.push(rwX, rwY, fz + 0.05, 0);
+      LET(B, 'HIGHMARK', { h: 0.55, y: 0.18, c: K.cream, wt: 0.22, dep: 0.04, track: 0.1 });
+      LET(B, 'FOUNDRY', { h: 0.55, y: -0.62, c: K.cream, wt: 0.22, dep: 0.04, track: 0.1 });
+      LET(B, 'BELLOWS CALDERA', { h: 0.2, y: 1.12, c: '#c8c0ac', wt: 0.2, dep: 0.03, track: 0.14 });
+      LET(B, 'EST. 1931', { h: 0.26, y: -1.32, c: '#c8c0ac', wt: 0.2, dep: 0.03, track: 0.14 });
+      B.pop();
 
       // Gable Pediment across the center roofline (rises to 16.5 m)
       const pedW = 16.0, pedH = 4.2;

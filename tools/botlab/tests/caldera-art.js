@@ -208,6 +208,21 @@
     const granted = np.filter((b) => GRANTED.has(b.tag)).length, wantG = MODE === 'boss' ? null : 11;
     R('paint:false only on the granted pieces (nine + the two Tide Boards) and the blockout\'s cliffs; noPaint only on the gauge machine house\'s two ends', !odd.length && !nfOdd.length, { byTag, odd, noPaintFaces: nf, granted, mode: MODE });
   }
+  // 5c. [b5-caldera] (fix round A4, acceptance review 4: a stray line comment in layout.js swallowed the capstan's TAG_LOOK
+  // entry, and it fell back to stack()'s cracked basalt) every object of the acceptance phase's looks wears its own surface:
+  // each of these tags, where this mode builds it, is never the stage's rock (basalt / tuff) — the list is the test's own, so
+  // an entry lost from the table fails here
+  {
+    const LOOKS = ['ladle-stand', 'ladle-cradle', 'valve-chest', 'vent-hood', 'slag-pot', 'mooring-bollard', 'chain-bollard', 'race-bollard', 'capstan',
+      'drain-grates', 'drum-stack', 'cable-drum', 'stilling-drum', 'lamp-post-rack', 'gallery-lamp', 'gauge-post', 'ferry-castings', 'slump-hornito',
+      'gauge-pier', 'socket-collar', 'tide-board', 'lamp-plinth', 'cairn', 'outcrop', 'terrace-parapet', 'ladle-parapet', 'gauge-post-parapet', 'urn',
+      'sand-bin', 'casting-bed', 'moulding-floor', 'pattern-bay', 'surge-office', 'winch-house', 'gauge-machine-house', 'flask-stack', 'pattern-crates',
+      'chain-bin', 'mould-stack'];
+    const ROCK = new Set([SURF.basalt, SURF.tuff]), bad = {}, seen = {};
+    for (const b of L.blocks) { if (!b || !LOOKS.includes(b.tag)) continue; seen[b.tag] = (seen[b.tag] || 0) + 1; if (ROCK.has(b.pattern)) bad[b.tag] = (bad[b.tag] || 0) + 1; }
+    const capstan = L.blocks.filter((b) => b && b.tag === 'capstan').map((b) => [b.pattern, b.color]);
+    R('every looked object wears its own surface, not the stage rock (the capstan among them: iron plate)', !Object.keys(bad).length && (MODE === 'boss' || capstan.length > 0), { bad, tags: Object.keys(seen).length, capstan, mode: MODE });
+  }
   // 6. Coplanar lids and covered paintable faces (Review 2 probe)
   const coverParts = [];
   for (const it of dressingFor('caldera')) {

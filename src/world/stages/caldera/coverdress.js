@@ -353,6 +353,34 @@ export function registerCoverDress(D, H) {
         B.add('glow', KIT.cylGeo(0.13, 0.15, 0.012, 10), K.glow, 0, h + 0.007, 0, { glow: 1.1 });
         B.add('paint', KIT.cylGeo(0.2, 0.22, 0.01, 12), '#2a1c18', 0, h + 0.005, 0, {});
       }
+      // [b5-caldera] fix round A4 (acceptance review 4: still "a box of rock" at eye level; the crown on the top does not show
+      // from 1.7 m) the body itself, on its faces within 8.5 cm: a chimney built up of spatter — three ragged courses whose
+      // ledges step in as they rise (7.5, 5.5, 3.5 cm proud: a taper read from any side), each a row of welded clots
+      // wrapping the arrises with drips hanging from it, between probe-cover2's sample rows so the faces stay open to ink;
+      // clots welded over the arrises up the upper third, standing over the top's edge (a roof: within 8.5 cm of it); and a
+      // glowing crack that branches round the north-east arris
+      {
+        const G3 = gaps(h);   // (h 1.3: 0.325, 0.65, 0.975)
+        G3.forEach((y, i) => {
+          const pr = [0.075, 0.055, 0.035][i] ?? 0.03;
+          for (const f of facesOf(w, d)) on(B, f, 0, (len) => {
+            for (let x0 = -len / 2; x0 < len / 2 + 0.05; x0 += 0.13 + rnd() * 0.07) {
+              const r = 0.06 + rnd() * 0.035, x = Math.max(-len / 2 - 0.035 + r * 1.2, Math.min(len / 2 + 0.035 - r * 1.2, x0));   // (round the arris by 3.5 cm at most: within 8.5 cm)
+              B.add('rubber', tplIco(), rnd() < 0.5 ? '#a07a62' : '#8e6a56', x, y + (rnd() - 0.5) * 0.05, pr * 0.45, { sx: r * 1.25, sy: Math.min(0.065, r * 0.85), sz: pr * 0.55, rz: rnd() * 0.6 - 0.3 });   // (pale, weathered spatter: the courses read against the dark body)
+              if (rnd() < 0.45) B.add('rubber', tplIco(), '#24181a', x + (rnd() - 0.5) * 0.06, y - 0.08 - rnd() * 0.06, pr * 0.3, { sx: 0.04, sy: 0.08 + rnd() * 0.06, sz: pr * 0.35 });   // a drip under the ledge
+            }
+          });
+        });
+        // clots over the arrises in the upper third, the top ones standing up to 6 cm over the top's edge
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = h * 0.66; y < h + 0.02; y += 0.12 + rnd() * 0.06) {
+          const r = 0.07 + rnd() * 0.012;
+          B.add('rubber', tplIco(), rnd() < 0.5 ? '#6e6058' : '#7a5a4c', sx * (w / 2 - 0.01), Math.min(y, h + 0.06 - r * 0.8), sz * (d / 2 - 0.01), { sx: r, sy: r * 0.8, sz: r, ry: rnd() * 3 });
+        }
+        // the crack round the arris at (+w/2, +d/2): up face +z to its corner, on round face +x (its local x = −d/2 there)
+        crack(0, [[w * 0.2, 0.18], [w * 0.32, 0.36], [w / 2 - 0.02, 0.48]]);
+        crack(2, [[-d / 2 + 0.02, 0.48], [-d * 0.32, 0.6], [-d * 0.22, 0.74], [-d * 0.3, 0.9]]);
+        crack(2, [[-d * 0.32, 0.6], [-d * 0.12, 0.56]]);   // (a branch)
+      }
       crack(0, [[0, 0.12], [0.06, 0.32], [-0.03, 0.5], [0.05, 0.68], [-0.02, 0.86]]);
       crack(2, [[0.1, 0.2], [0.02, 0.38], [0.09, 0.55], [0.0, 0.8]]);
       crack(1, [[-0.15, 0.1], [-0.05, 0.3], [-0.12, 0.47], [-0.02, 0.62]]);
