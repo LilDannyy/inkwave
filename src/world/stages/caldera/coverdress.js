@@ -162,8 +162,10 @@ export function registerCoverDress(D, H) {
       const kc = '#4e555d';
       band(B, 'metal', kc, w, d, h - 0.055, 0.08, 0.03);                              // the kerb angle's face
       band(B, 'metal', '#3a4047', w, d, h - 0.1, 0.012, 0.04);                         // its toe
-      for (const y of gaps(h)) band(B, 'paint', '#8d8f92', w, d, y, 0.012, 0.007);    // board seams
-      for (const f of facesOf(w, d)) on(B, f, 0, (len) => {
+      // (the −z face carries the CASTING FLOOR sign, decal 06: kerb only there — no seams, joints or scuppers across the sign)
+      const F = facesOf(w, d);
+      for (const f of [F[0], F[2], F[3]]) on(B, f, 0, (len) => { for (const y of gaps(h)) pbox(B, 'paint', '#8d8f92', len, 0.012, 0.007, 0, y, 0.0035); });   // board seams
+      for (const f of [F[0], F[2], F[3]]) on(B, f, 0, (len) => {
         for (let x = -len / 2 + 0.25; x < len / 2 - 0.1; x += 0.5) B.add('metal', sphG(0.014, 6, 4), K.ironLt, x, h - 0.055, 0.033, {});   // the kerb's rivets
         const nP = Math.max(1, Math.round(len / 1.2));
         for (let i = 1; i < nP; i++) pbox(B, 'paint', '#7e8084', 0.02, h - 0.16, 0.007, -len / 2 + (i * len) / nP, (h - 0.12) / 2, 0.0035);   // panel joints
