@@ -10,6 +10,9 @@
 //            the rise warning (24.7 → 44.7: the ledges turn deadly at 38.8)
 //   stones — 3 bots per team on the Pumice stones at HIGH (58 → 79: the fall warning at 60, the stones deadly at 76.2),
 //            rotating through all seven stones of each half (Race 1–5 and the second Race's 6–7)
+//   shelf  — (fix round A3; only on request) acceptance review 3's escape death as a repro: 3 bots per team (blades by
+//            default, kit=…) on Bravo's Slump shelf under the coping's 2.2 m face, Alpha's twin, and the Horn Step above,
+//            from the rise warning (29.8 / 31.5) for 12 s
 //   edges  — 3 bots per team parked on the dry 1.2 m edges over the Casting Floors, the Spillways, the Slump heads (the
 //            north head's tip by the Horn Step, the lake corner) through a rise (24 → 46) and a fall (60 → 82)
 (async () => {
@@ -149,6 +152,24 @@
     }
     report('edges (dry 1.2 m edges over the Casting Floor, the Spillway, the heads: a rise, then a fall)', res, 6);
     times.edges = r2((performance.now() - t2) / 1000);
+  }
+  // ---------------------------------------------------------------- shelf (fix round A3): acceptance review 3's ledges trial 16, as a repro
+  // a blade bot on Bravo's Slump shelf (-19.5, 0.1, 21.6) under the coping's node (-20.5, 2.3, 23.5) in the rise warning;
+  // spots on the shelf, its twin (Alpha's), and the coping above it (where trial 16's bot walked down from), t0 29.8 / 31.5
+  // (not in the default run: PAGE_ARGS 'only=shelf;trials=20[;kit=blade]')
+  if (ONLY.includes('shelf')) {
+    const t3 = performance.now(), res = [];
+    const KIT = opt.kit || 'blade';
+    const base = [V(-19.5, 0.12, 21.6), V(-20.3, 0.12, 21.0), V(-21.45, 2.32, 15.8)];
+    for (let tr = 0; tr < TRIALS; tr++) {
+      const spots = [];
+      for (let i = 0; i < 3; i++) { spots.push([T0[(tr + i) % T0.length], base[i]]); spots.push([T1[(tr + i) % T1.length], twin(base[i])]); }
+      const seen = new Set(), uniq = spots.filter(([b]) => (seen.has(b) ? false : (seen.add(b), true)));
+      for (const [b] of uniq) if (b.weapon?.kind !== KIT) b.setWeapon(KIT);
+      res.push(runTrial(uniq.map(([b, p]) => [b, jit(p, 0.5)]), tr % 2 ? 31.5 : 29.8, 12));
+    }
+    report('shelf (review 3\'s ledges trial 16 as a repro: Bravo\'s Slump shelf, Alpha\'s twin, the Horn Step above; ' + KIT + ')', res, 6);
+    times.shelf = r2((performance.now() - t3) / 1000);
   }
   // (the lead's gate, fix round 3: 0 deaths during an escape and at most 1 fight death per 360 bot-trials in total)
   if (gate.botTrials) R(`the gate: 0 escape deaths, ≤ 1 fight death per 360 bot-trials (${gate.botTrials} here)`, gate.esc === 0 && gate.fight <= Math.max(1, Math.floor(gate.botTrials / 360)), gate);

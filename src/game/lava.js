@@ -1406,6 +1406,9 @@ export class StageLava {
     if (this._escPlan && M.kind[to] === 2) { const R = this.riders[M.rider[to]]; if (R && R.r.sink) return R.solid && this._stoneUpAt(R, this.clock.t + metres * LAVA.sPerM + 0.5) ? 0 : Infinity; }   // (an escape: botAct)
     if (this._pb?._look && (M.kind[to] === 1 || (M.kind[to] === 2 && this.W.riders[M.rider[to]]?.sink))) return Infinity;   // (nor any floor the lava takes)
     const s = this.shut(to, this.clock.t + metres * LAVA.sPerM);
+    // [b5-caldera] (fix round A3) in a rise's warning and the rise, a floor this rise covers is only a way out (the warning
+    // starts an escape there, botAct): a route that ran down onto it walked into the escape it then needed
+    if (!s && !this._escPlan && M.kind[to] === 1 && this._rising() && this.maxOver(this.clock.t, this.clock.t + this._riseSpan()) >= M.shutY[to]) return LAVA.soft;
     return s === 2 ? Infinity : s ? LAVA.soft : 0;
   }
   navNode(id, start) {
@@ -1414,7 +1417,7 @@ export class StageLava {
     const t = this.clock.t;
     if (M.kind[id] === 2) { if (this.shut(id, t) === 2) return false; return start || this.shut(id, t + 4) === 0; }
     if (start) return true;
-    return this.maxOver(t, t + LAVA.goalLook) < M.shutY[id];
+    return this.maxOver(t, t + (this._rising() ? Math.max(LAVA.goalLook, this._riseSpan()) : LAVA.goalLook)) < M.shutY[id];   // [b5-caldera] fix round A3
   }
   // paint goals: never floor the lava takes soon, nor a rider leaving its pose; the Organ lookouts while they stand at a
   // pose are worth going up (the lookout ×2.2, the steps ×1.4: the matches showed bots seldom went up on their own)
@@ -1443,6 +1446,9 @@ export class StageLava {
       if (bad && !b._lavaEsc) { if (b._look) b._look.path = null; b.path = null; b.repath = 0.06 * (k++ % 6); b.goalTimer = 0; }   // (staggered: not every route in one frame)
     }
   }
+  // [b5-caldera] (fix round A3) a rise is announced or running; the s from now that its warning and the rise still span (+1)
+  _rising() { const st = this.st, nx = st && st.next; return !!st && ((st.warn && !!nx && nx.to === 'high') || st.phase === 'rise'); }
+  _riseSpan() { const T = this.sched.T; return T.warn + T.rise + 1; }
   // bots.js: escape a drowning floor or a sinking stone (still shooting: the aim is the brain's), else null
   botAct(b, dt, it, move, vis) {
     const a = b.a, M = this.W.navMeta, nav = G.nav;
@@ -1454,7 +1460,11 @@ export class StageLava {
       const f = this._foot(a), s = f.node, k = f.kind, t = this.clock.t;
       let need = false;
       const esc = s >= 0 ? (M.escD[s] || 0) / LAVA.escape[0] + LAVA.escape[1] : LAVA.escape[1];
-      if (k === 1) { const left = this._timeTo(a.pos.y - LAVA.navLead, t, 16); need = left < esc; }
+      // [b5-caldera] (fix round A3, acceptance review 3's lava-bots ledges trial 16: a blade bot routed in paint mode down onto
+      // Bravo's Slump shelf in the rise warning stood 1.2 s at a climb up a 2.2 m face, let go of it and fell back into the
+      // lava, its escape raised only in the air) the rise's warning — and the rise — start an escape for a bot on a floor
+      // this rise covers, whatever its brain mode
+      if (k === 1) { const left = this._timeTo(a.pos.y - LAVA.navLead, t, 24); need = left < esc || (this._rising() && left < this._riseSpan()); }
       else if (k === 2) need = !this._stoneUpAt(f.R, t + 4) || !this._stoneUpAt(f.R, t + esc) || (s >= 0 && (this.shut(s, t + 4) === 2 || this.shut(s, t + esc) === 2));
       // (fix round 3) a duel on a stone that holds the bot still for 0.75 s (its dodge hops are refused beside the lava, its
       // strafe by the stone's edges): it steps along the Race to the head instead — the escape's walk, while it shoots

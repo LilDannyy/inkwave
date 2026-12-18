@@ -1333,6 +1333,9 @@ export class BotBrain {
     // (lava-bots edges: a twins bot hopped off the Horn Step's 1.2 m edge into the lava); a route's own hop with the sea or
     // the lava within 1.5 m only where its flight, steered at the route's node as the brain steers it, comes down on that
     // node's top (a Cutlass bot's hop up to the Ladle Road slid along the road's face and dropped into the lava beside it)
+    // [b5-caldera] fix round A3 (the lead: no route hop aims at a node more than a kid's reach, 1.8 m, above the feet — a hop
+    // can't make it, and beside the lava it comes back down off the face: lava-bots ledges trial 16, review 3)
+    if (it.jump && pathHop && a.grounded && !a.climbing && !this._climbAim) { const hn = hopAt || (this.path && this.pi < this.path.length ? G.nav.nodes[this.path[this.pi]] : null); if (hn && hn.y - a.pos.y > 1.8) { it.jump = false; this._jRef = true; } }
     if (it.jump && a.grounded && !a.climbing && !this._clHop && !this._climbAim && (!gOff || (hopChk && pathHop && hopAt))) {   // [b5-caldera] fix round 4: hopChk
       let bad;
       if (rolls) bad = !this._rollSafe(a, it.move, w.rollDist) || !this._hopSafe(a, it.move) || this._nearWetHi(a, 3.0);
