@@ -13,6 +13,8 @@
 //   shelf  — (fix round A3; only on request) acceptance review 3's escape death as a repro: 3 bots per team (blades by
 //            default, kit=…) on Bravo's Slump shelf under the coping's 2.2 m face, Alpha's twin, and the Horn Step above,
 //            from the rise warning (29.8 / 31.5) for 12 s
+//   swim   — (fix round A3; only on request) review 10's overshoot: bots swimming in their own ink beside open lava at
+//            LOW; no swim over 8 m/s with the lava within 1 m
 //   edges  — 3 bots per team parked on the dry 1.2 m edges over the Casting Floors, the Spillways, the Slump heads (the
 //            north head's tip by the Horn Step, the lake corner) through a rise (24 → 46) and a fall (60 → 82)
 (async () => {
@@ -48,6 +50,7 @@
     crewSpots.forEach(([b, p]) => { put(b, p); b.bot.update = idle.get(b); b.bot.path = null; b.bot.repath = 0; b.bot.goalTimer = 0; b.bot._lavaEsc = false; b.bot._look = null; b.invuln = 1e6; });
     Lv._lp = null;
     const deaths = [], trail = crew.map(() => []), coarse = crew.map(() => []), escAt = crew.map(() => -9);
+    let swimV = 0;   // (fix round A3: the fastest swim with the lava within 1 m — scenario swim)
     // (fix round 3, the lead's gate: a death during an escape — escaping within its last 1 s — is unfair and fails at once;
     // the others are fight deaths, ≤ 1 per 360 bot-trials over the whole run)
     const off = on('splatted', (e) => { const k = crew.indexOf(e.victim); if (k >= 0) deaths.push({ who: e.victim.name, kit: e.victim.weapon?.kind || e.victim.weapon?.id, cause: e.cause, by: !!e.attacker, t: r2(Lv.clock.t), esc: Lv.clock.t - escAt[k] < 1.0, mode: e.victim.bot?.mode, at: [r2(e.victim.pos.x), r2(e.victim.pos.y), r2(e.victim.pos.z)], start: crewSpots[k][1].toArray().map(r2), coarse: coarse[k].slice(), trail: trail[k].slice(-Math.round(1.6 * HZ)) }); });
@@ -64,19 +67,21 @@
         const T = trail[k]; T.push([r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), b.grounded ? 'g' : 'a', r2(Math.hypot(b.vel.x, b.vel.z)), r2(it.move.x), r2(it.move.z), (it.jump ? 'J' : '') + (it.squid ? 'S' : '') + (it.fire ? 'F' : ''), bb.mode, f ? f.kind : '-', bb._lavaEsc ? 'E' : '', nx ? [r2(nx.x), r2(nx.y), r2(nx.z)] : null, r2(near),
           [r2(b.vel.x), r2(b.vel.z)], bb._mvStage || null, gb ? (gb.tag || '#' + gb.id) + (gb.roof ? '/roof' : '') + (gb.rail ? '/rail' : '') + (gb.dynamic ? '/dyn' : '') : null, (b.sub?.kind || '') + (wr?.mainLocked ? '/L' : '') + (wr?.glide ? '/G' : '') + (wr?.aimingSub ? '/A' : '') + (b.specialActive ? '/sp:' + b.specialActive.kind : '') + (bb.guardOff ? '/gOff' : ''), dev || null]);
         bb._mvStage = null;
+        if (SWIMV && b.form === 'squid' && b.grounded && bb._wetWithin(b, 1.0)) swimV = Math.max(swimV, Math.hypot(b.vel.x, b.vel.z));
         if (T.length > 2 * HZ) T.shift();
         if (i % Math.round(HZ / 2) === 0) coarse[k].push([r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), bb.mode, f ? f.kind : '-', bb._lavaEsc ? 'E' : '', bb.goal >= 0 && nav.nodes[bb.goal] ? [r2(nav.nodes[bb.goal].x), r2(nav.nodes[bb.goal].y), r2(nav.nodes[bb.goal].z)] : null]);
       });
     }
     off();
     freezeBots();
-    return { deaths: deaths.filter((d) => d.cause === 'lava'), other: deaths.filter((d) => d.cause !== 'lava').map((d) => [d.who, d.cause, d.t]), alive: crew.filter((b) => b.alive).length, esc: crew.map((b) => b.bot.escN || 0) };
+    return { deaths: deaths.filter((d) => d.cause === 'lava'), other: deaths.filter((d) => d.cause !== 'lava').map((d) => [d.who, d.cause, d.t]), alive: crew.filter((b) => b.alive).length, esc: crew.map((b) => b.bot.escN || 0), swimV };
   };
   // (fix round 3: a jittered spot stays on its floor — one jittered over the lake's edge fell in at the trial's start)
   const jit = (p, r) => { for (let k = 0; k < 8; k++) { const q = V(p.x + (Math.random() - 0.5) * r, p.y, p.z + (Math.random() - 0.5) * r), gy = lvl.groundHeight(q.x, q.z, p.y + 0.5); if (Math.abs(gy - (p.y - 0.02)) < 0.15 && lvl.groundHeight(q.x + 0.3, q.z, p.y + 0.5) > p.y - 0.4 && lvl.groundHeight(q.x - 0.3, q.z, p.y + 0.5) > p.y - 0.4 && lvl.groundHeight(q.x, q.z + 0.3, p.y + 0.5) > p.y - 0.4 && lvl.groundHeight(q.x, q.z - 0.3, p.y + 0.5) > p.y - 0.4) return q; } return V(p.x, p.y, p.z); };
   // (fix round 3: the trail also keeps the move the stage's botAct left, the velocity, the floor's tag and the bot's sub
   // state, and any device within 1.5 m — what overrode an escape's move, what pushed a body over a lip)
   { const orig = Lv.botAct; Lv.botAct = function (b, dt, it, move, vis) { const r = orig.call(this, b, dt, it, move, vis); b._mvStage = [Math.round(move.x * 100) / 100, Math.round(move.z * 100) / 100]; return r; }; }
+  let SWIMV = false;
   const gate = { botTrials: 0, esc: 0, fight: 0, list: [] };
   const report = (name, res, n) => {
     const all = res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d })));
@@ -170,6 +175,32 @@
     }
     report('shelf (review 3\'s ledges trial 16 as a repro: Bravo\'s Slump shelf, Alpha\'s twin, the Horn Step above; ' + KIT + ')', res, 6);
     times.shelf = r2((performance.now() - t3) / 1000);
+  }
+  // ---------------------------------------------------------------- swim (fix round A3): review 10's overshoot, recreated
+  // 3 bots per team on dry ground beside open lava at LOW, their own ink laid round them (1.5–7 m) so they swim; brains on
+  // for 12 s. No lava death, and no swim faster than 8 m/s with the lava within 1 m (uncapped they reach the swim's 11.8)
+  if (ONLY.includes('swim')) {
+    const t4 = performance.now(), res = [];
+    Lv.debugT(5); dbg.step(16);
+    const LY = Lv.y, wetNow = (x, z, y) => { const gy = lvl.groundHeight(x, z, y + 0.3); return gy === -Infinity ? W.inRegion(x, z) : !!Lv.wet(x, z, gy, 0); };
+    const cands = nav.nodes.filter((n) => nav.valid[n.id] && M.kind[n.id] === 0 && n.y > LY + 0.6 && n.y < 3 && n.z < -1 && [0, 1, 2, 3, 4, 5, 6, 7].some((k) => wetNow(n.x + Math.cos(k * Math.PI / 4) * 3, n.z + Math.sin(k * Math.PI / 4) * 3, n.y)));
+    const pickS = [];
+    while (pickS.length < 12 && cands.length) { let best = null, bd = -1; for (const n of cands) { const d = Math.min(...pickS.map((q) => Math.hypot(q.x - n.x, q.z - n.z)), 99); if (d > bd) { bd = d; best = n; } } pickS.push(best); }
+    const inkRing = (p, team) => { for (const r of [1.5, 3, 4.5, 6, 7]) for (let i = 0; i < 12; i++) { const an = (i / 12) * Math.PI * 2 + r, x = p.x + Math.cos(an) * r, z = p.z + Math.sin(an) * r, gy = lvl.groundHeight(x, z, p.y + 0.6); if (gy > LY + 0.2 && Math.abs(gy - p.y) < 1.4) __G.paint.splat(V(x, gy + 0.05, z), 1.6, team, { instant: true }); } };
+    SWIMV = true;
+    for (let tr = 0; tr < TRIALS; tr++) {
+      __G.paint.clear();
+      const spots = [];
+      for (let i = 0; i < 3; i++) { const n = pickS[(tr * 3 + i) % pickS.length], m = pickS[(tr * 3 + i + 5) % pickS.length]; spots.push([T0[(tr + i) % T0.length], V(n.x, n.y + 0.02, n.z)]); spots.push([T1[(tr + i) % T1.length], twin(V(m.x, m.y + 0.02, m.z))]); }
+      const seen = new Set(), uniq = spots.filter(([b]) => (seen.has(b) ? false : (seen.add(b), true)));
+      for (const [b, p] of uniq) inkRing(p, b.team);
+      res.push(runTrial(uniq.map(([b, p]) => [b, p]), 5, 12));
+    }
+    SWIMV = false; __G.paint.clear();
+    report('swim (LOW: bots swimming in their own ink beside open lava, review 10\'s overshoot)', res, 6);
+    const vmax = Math.max(0, ...res.map((r) => r.swimV));
+    R('swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)', vmax <= 8, { maxSwimNearLava: r2(vmax), perTrial: res.map((r) => r2(r.swimV)), spots: pickS.map((n) => [n.x, n.y, n.z]) });
+    times.swim = r2((performance.now() - t4) / 1000);
   }
   // (the lead's gate, fix round 3: 0 deaths during an escape and at most 1 fight death per 360 bot-trials in total)
   if (gate.botTrials) R(`the gate: 0 escape deaths, ≤ 1 fight death per 360 bot-trials (${gate.botTrials} here)`, gate.esc === 0 && gate.fight <= Math.max(1, Math.floor(gate.botTrials / 360)), gate);

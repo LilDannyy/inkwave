@@ -1289,6 +1289,14 @@ export class BotBrain {
     }
     this.mvMag += (ml - this.mvMag) * (1 - Math.exp(-14 * dt));
     it.move.set(Math.sin(this.mvYaw) * this.mvMag, 0, Math.cos(this.mvYaw) * this.mvMag);
+    // [b5-caldera] fix round A3 (review 10's minor: a bot squid swimming at 11.8 m/s overshot a lava edge at LOW — the look-
+    // ahead's stop came too late at that speed): within 2.5 m of the lava a swimming bot asks for at most 7 m/s (read each 0.1 s)
+    if (it.squid && G.match?.lava && !gOff) {
+      const C = (this._swC ||= { t: -1, near: false });
+      if (this.t - C.t > 0.1 || this.t < C.t) { C.t = this.t; C.near = this._wetWithin(a, 2.5); }
+      const m = Math.hypot(it.move.x, it.move.z), cap = 7 / PLAYER.swimSpeed;
+      if (C.near && m > cap) { it.move.x *= cap / m; it.move.z *= cap / m; this.mvMag = Math.min(this.mvMag, cap); }
+    }
     // edge guard (after the smoothing, which can swing the heading past what _avoidWater checked): never steer off a
     // deck into the sea. Probe the ground a stopping distance ahead; if it's water, slide along the edge (whichever
     // diagonal is safe) or stop.
