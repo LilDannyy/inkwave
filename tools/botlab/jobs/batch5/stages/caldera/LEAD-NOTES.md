@@ -573,3 +573,101 @@ over one 600-trial run allows 1, so two chance deaths in one run fail a line whi
 trail). A run whose only failing line is that one, with the total inside the rule, does not break "five in a row". The
 three fight deaths above (leap, ledge, dash) are skill movement gone wrong and are accepted at this rate; say so if you
 see one kind recur at one place, which would be a map fault and not chance.
+
+## Fix round A4 (the lead, 2026-12-19): the bots by the lava, the online cell gate, four looks minors
+
+Binding for whoever builds next. It comes on top of whatever acceptance review 4's two reviewers list as blocker or major
+(those first), and it replaces the open ends of "Fix round A3" and its three addenda: what they ruled stands, this is the
+work list. The looks half of review 4 PASSED at 9ebae3eb (code af8033b1): the Organs are done. Do not touch their shader.
+
+Where the stage stands, from the Mac mini's record at ce090442 (code af8033b1; JOB-39c, `JOB-41.raw.txt` on
+`fork/botlab-b5-bluestone`): lava.js 60/60 ×6, lava-audit 46/46 (rule 47: 0 deaths, 0 flings, 0 perches; part e 0 deaths
+in every steering mode), lava-karp 10/10, lava-match 7/7, net-lava 13/13 ×6 with 0 cells differing. What does not hold is
+lava-bots: no five in a row on either machine.
+
+### 1. The swim cap must hold in every brain mode, at 30 and 60 Hz
+The check you wrote ("no swim over 8 m/s within 1 m of the lava") failed in 4 of 5 runs at 30 Hz on the Mac mini at
+af8033b1 (fastest 10.18, 10.89, 10.9, 11.51 m/s; 1–3 of 20 trials over 8) and in both runs at `hz=60` (9.2, 11.75). It
+passed at `hz=15`. Your own five had one miss. Every worst case is a bot in FIGHT mode, not escaping, move intent 0.59–1,
+at about (±10.5, ±9.7), (−10.34, 20.8) and (4.52, −23.43). Three attempts have moved where the cap reads the lava; none
+asked why a fighting bot is not capped at all. Trace one failing trial frame by frame (who writes the move intent last in
+a fight frame: strafe, dodge, chase, retreat, the edge guard's slide) and put the cap where no later writer can undo it.
+- Gate: the swim check passes ten runs in a row here, eight at 30 Hz and two at `hz=60`, 20 trials each, and the Mac mini
+  repeats five and two for the lead.
+- If the cap cannot hold without making a fighting bot beside the lava a sitting duck, show that with numbers (its time
+  alive and its hits in a fight by the lava, capped against uncapped) and stop: the lead then sets the check's bound. Do
+  not loosen the check yourself.
+
+### 2. Mitts bots leap, and lunge, into the lava
+Every lava death but one in the Mac mini's last 10,800 bot-trials is a Mitts bot in fight mode, and they recur:
+- leaps of 9.26–10.9 m/s from DRY floor into the lava while it is up or moving: from (7.14, 1.34, 7.59) at t 69.9 (the
+  fall); from the Spillway Bridge (y 2.3) at t 41.0, landing (−17.04, 0.52, 32.91) (the rise); off the causeway (y 1.2)
+  at t 71.4 (the fall); off the Socket Collar (y 1.3) at t 36.2 (the rise);
+- and at `hz=60`, edges trial 8: a Mitts bot stood 1.8 s on the Ladle Road (y 2.4) pushing toward its next node
+  (−27.5, 2.4, 25.5), then moved about 2 m in two frames, some 100° off its push, over the road's edge and 3.6 m down into
+  the lava at (−27.07, −1.48, 29.67), t 39.38.
+The ruling of review 7 stands (a leap is skill movement, but "a leap's landing must obey the bots' 2 s look-ahead"). It
+does not obey it when the lava is not at LOW: I expect the landing test reads the floor as the nav has it and not the
+level the lava will have when the bot lands, but trace it, do not take my word.
+- Fix: a bot's kit leap (and any other kit move that throws the body: the lunge, the glove smash's step, a dash) is
+  refused when its landing, or any point of its flight below the lava's level at that moment, is in the lava as it WILL
+  be at landing time: the level now, plus the rise through the flight and the look-ahead.
+- Find what the 2 m shift is (a kit move, a shove by another actor, or the collision solver throwing out a body that was
+  stuck) and fix its cause. If the bot was stuck for 1.8 s at that node on the Ladle Road, that is a nav fault of its own:
+  find it and every node like it.
+- Gate: a `mitts` scenario in lava-bots (only on request, like `shelf`): Mitts bots on both teams in fight mode with
+  enemies in reach across and beside the lava, started so that the rise and the fall both fall inside the trial, the four
+  places above among the starts; 0 lava deaths in three runs of 20 trials at 30 Hz and one at `hz=60`. Say how many leaps
+  were taken and how many refused: a gate passed by bots that never leap proves nothing.
+
+### 3. A bot in its special still escapes (ruling 2 of the third addendum)
+The one death that is not a Mitts leap: a blade bot in paint mode, its Kraken running ("seeker/sp:kraken" in every trail
+sample), hopped off Alpha's twin shelf at (19.49, 0.23, −21.64) at t 31.57, inside the warning, with no escape started.
+Build the repro (the shelf scenario, the shelf bots' special gauges full and the special set off at the warning; every
+special the bots' kits carry, 20 trials each) and make the warning start the escape whatever the special does to the
+brain. Gate: 0 deaths in the rise window in 20 trials for each special. If the reviewer for play or the Mac mini (its
+block A2) has built this repro already, start from theirs.
+
+### 4. What lava-bots counts (ruling 1, said exactly; ruling 3 in the test)
+The Mac mini read ruling 1 by its letter and it caught bots that had already escaped. Said exactly:
+- An **escape death** is a lava death, between the warning and the end of the rise, of a bot that was on a floor this
+  rise covers at or after the warning and has not since stood for 0.5 s on a floor the rise does not cover. The escape
+  flag does not matter. Gate: 0.
+- Every other lava death is a **fight death**: a bot that had reached dry floor and then leapt, dashed or fell in. Judged
+  as a rate: a run's line allows `ceil(botTrials / 360)` (2 in a 600-trial run), and the five runs together at most 8 in
+    3000. Items 2 and 3 should bring the count near 0 anyway.
+- lava-bots prints for every lava death: trial, who, kit, brain mode, special if one runs, t, where, which of the two it
+  is and why (the last covered floor and the last dry floor with their times).
+- Gate for the round: lava-bots, every scenario (`only=ledges,stones,edges,shelf,swim,mitts` and the specials repro),
+  passes every line five times in a row at 30 Hz and twice at `hz=60` here; the Mac mini repeats it for the lead.
+
+### 5. net-lava's cell check becomes absolute (the first addendum, item 2)
+Unchanged. On this branch the Mac mini has now seen 12 runs of 12 with 0 lava cells and 0 other cells differing (at
+6491f98f and at ce090442); the one run with 3 lava cells was at new-stages 4ad827e6, before round A3's lava.js edits. So:
+make the check `differ === 0` for the lava cells and for the other cells, run it ten times in a row here, and say what
+you found about the three cells (reproduce at 4ad827e6's lava.js if you can). If it fails once in the ten, stop and write
+up the cells' positions: the lead decides the bound.
+
+### 6. The looks reviewer's four minors (review 4, `out/accept4-looks/review-looks.json`)
+1. A regression of round A3: a stray line comment in `layout.js` took the capstan's iron-plate look away; its faces now
+   carry the stage's cracked-stone pattern. Restore it, and add the capstan's look to caldera-art's checks so a comment
+   cannot do that again.
+2. The Slump hornito still reads as a box: a spatter cone has a slumped, irregular outline, not four faces with a crown.
+3. Decal 04 is still not on the Casting Hall (the ring there is on the drawn hall face, not on the spawn barrier as the
+   A3 report said). Put it where a player on the Casting Floor sees it, and correct the report's sentence.
+4. The rim's rounded end at each Spillway gorge reads as a plain dark spike from the bridge: give the shoulder its beds
+   (the strata run round into the gorge) or end it behind the gorge wall.
+Same-camera pairs from the committed cameras, looked at, as always.
+
+### 7. The boss at the causeway's south end: no work unless review 4 (play) asks
+probe-bosscamp ×30 on the Mac mini passed every run, close to both bars (worst idle 9 s under 10; worst spell 29 s under
+30; 9 of 30 runs at 25 s or more). Listed so nobody "fixes" the probe's bars.
+
+### What stands, and the end of the round
+Hard limits as in round A3 (check-maps 1805 / 1867 / 1674; probe-props2 0 in five modes; probe-cover2 floorFight 0 and
+wallFight 0; caldera-art in five modes; the paint grants: eleven pieces and the gauge machine house's two ends). At the
+final head: lava.js 60/60 three times in a row, lava-audit 46/46, lava-karp 10/10, lava-match 7/7, net-lava ten in a row,
+stage-audit in five modes, one Turf War each on Halyard and Bluestone with no bot stuck over 5 s (bots.js is shared), a
+re-bake if any level face or paint flag changed. `paint.js`, `main.js`, `netmatch.js`, `eras.js` are not yours. Then two
+reviewers again (the looks half only on item 6 and regressions), and the badge comes off when neither has a blocker or a
+major.
