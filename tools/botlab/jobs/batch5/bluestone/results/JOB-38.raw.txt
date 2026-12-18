@@ -1,0 +1,258 @@
+JOB-38 raw results — automatic, by the Mac mini's b5-runner, 2026-12-18 18:22:59
+branch botlab-b5-bluestone, ran at 61d314b9, exit code 0, wall time 86min
+(a written-up JOB-38.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-38 Bluestone Junction's acceptance record on new-stages 4ad827e6 (pinned) load { 2.10 2.26 2.17 }
+== eras-jump frames x10 (front = the main jump's own front frame J+1.4-1.55, 60 ms line; main [ms, J+s, phase, programs, eraUpd, heapMB, render, slowGL] | bravo / sunset [ms, J+s, eraUpd, render, rest, prog, tex, geo])
+frames-1: RESULT 4/5 | front PASS 32.4 ms @J+1.45 | other FAIL main [371.5,2.03,"jump",0,0,5.2,368.8,""] | side PASS bravo [10.3,3.97,1.3,1.4,7.6,0,0,2] sunset [14,4.28,0.1,13.3,0.6,0,0,0]
+frames-2: RESULT 5/5 | front PASS 31.3 ms @J+1.48 | other PASS main [31.3,1.48,"jump",0,0.1,0,30.6,"uniformMatrix4fv 27.2"] | side PASS bravo [10.8,0.02,2.3,4.2,4.3,0,0,1] sunset [13,3.97,1.2,1.8,10,0,0,2]
+frames-3: RESULT 5/5 | front PASS 32.7 ms @J+1.48 | other PASS main [32.7,1.48,"jump",0,0,0,31.4,""] | side PASS bravo [10.4,0.02,2.3,3.7,4.4,0,0,0] sunset [12.5,3.97,1.3,1.2,10,0,0,2]
+frames-4: RESULT 5/5 | front PASS 33.1 ms @J+1.45 | other PASS main [33.1,1.45,"jump",0,0,0,31.8,"uniformMatrix4fv 29.1"] | side PASS bravo [10.2,3.97,1.1,1.6,7.5,0,0,2] sunset [13.7,4.27,0.1,13,0.6,0,0,0]
+frames-5: RESULT 5/5 | front PASS 30.9 ms @J+1.45 | other PASS main [30.9,1.45,"jump",0,0.1,0,29.9,""] | side PASS bravo [10.6,3.97,1.3,1.7,7.6,0,0,2] sunset [14.4,4.27,0,13.8,0.6,0,0,0]
+frames-6: RESULT 5/5 | front PASS 25.7 ms @J+1.47 | other PASS main [25.7,1.47,"jump",0,0.2,0,24.4,"uniformMatrix4fv 22"] | side PASS bravo [10.3,3.97,1.3,1.3,7.7,0,0,2] sunset [12.8,3.97,1.3,1.3,10.2,0,0,2]
+frames-7: RESULT 4/5 | front PASS 32.2 ms @J+1.47 | other FAIL main [386.6,3.02,"jump",0,0,2.6,384.3,"uniformMatrix4fv 380.7"] | side PASS bravo [11.5,3.97,1.4,1.9,8.2,0,0,2] sunset [13.4,3.97,1.3,1.8,10.3,0,0,2]
+frames-8: RESULT 5/5 | front PASS 33.2 ms @J+1.45 | other PASS main [33.2,1.45,"jump",0,0,0,32.2,""] | side PASS bravo [10.5,3.97,1.3,1.3,7.9,0,0,2] sunset [14.5,3.97,1.8,1.6,11.1,0,0,2]
+frames-9: RESULT 5/5 | front PASS 34.7 ms @J+1.45 | other PASS main [34.7,1.45,"jump",0,0,3.4,34.1,""] | side PASS bravo [9.6,3.97,1.1,1.2,7.3,0,0,2] sunset [13,3.97,1.2,1.4,10.4,0,0,2]
+frames-10: RESULT 5/5 | front PASS 33.2 ms @J+1.47 | other PASS main [33.2,1.47,"jump",0,0.1,0,32.6,"uniformMatrix4fv 29.3"] | side PASS bravo [10.7,0.02,2.5,4.3,3.9,0,0,1] sunset [16.4,4.28,0,15.7,0.7,0,0,0]
+== sus halyard e0 day r1: "Cissue":0.94,"Cdone":5.92  load 3.13
+== sus bluestone e1 day r1: "Cissue":0.73,"Cdone":5.24  load 3.18
+== sus bluestone e2 day r1: "Cissue":0.78,"Cdone":5.57  load 3.42
+== sus bluestone e3 day r1: "Cissue":0.81,"Cdone":5.63  load 3.25
+== sus halyard e0 dusk r1: "Cissue":0.94,"Cdone":6.1  load 2.88
+== sus bluestone e1 dusk r1: "Cissue":0.76,"Cdone":5.68  load 3.07
+== sus bluestone e2 dusk r1: "Cissue":0.79,"Cdone":5.67  load 2.86
+== sus bluestone e3 dusk r1: "Cissue":0.81,"Cdone":5.89  load 2.93
+== sus halyard e0 day r2: "Cissue":0.91,"Cdone":6.01  load 2.82
+== sus bluestone e1 day r2: "Cissue":0.74,"Cdone":5.29  load 2.84
+== sus bluestone e2 day r2: "Cissue":0.78,"Cdone":5.39  load 3.40
+== sus bluestone e3 day r2: "Cissue":0.83,"Cdone":5.72  load 4.06
+== sus halyard e0 dusk r2: "Cissue":0.97,"Cdone":6.06  load 3.73
+== sus bluestone e1 dusk r2: "Cissue":0.81,"Cdone":5.52  load 3.62
+== sus bluestone e2 dusk r2: "Cissue":0.78,"Cdone":5.72  load 3.04
+== sus bluestone e3 dusk r2: "Cissue":0.8,"Cdone":5.9  load 2.96
+== sus halyard e0 day r3: "Cissue":0.94,"Cdone":6.09  load 2.96
+== sus bluestone e1 day r3: "Cissue":0.78,"Cdone":5.3  load 2.99
+== sus bluestone e2 day r3: "Cissue":0.77,"Cdone":5.44  load 2.48
+== sus bluestone e3 day r3: "Cissue":0.79,"Cdone":5.54  load 2.23
+== sus halyard e0 dusk r3: "Cissue":0.9,"Cdone":6.03  load 2.84
+== sus bluestone e1 dusk r3: "Cissue":0.82,"Cdone":5.63  load 2.46
+== sus bluestone e2 dusk r3: "Cissue":0.79,"Cdone":5.65  load 2.64
+== sus bluestone e3 dusk r3: "Cissue":0.81,"Cdone":5.86  load 3.00
+== ffcold-1: RESULT 6/6
+== bluestone [turf, world bluestone]: load 2551 ms | 434 frames (253 intro, 181 play) | worst intro 17.9 ms @4201 | worst play 8.6 ms @4250 | over 100 ms: 0 | worst gap between frames 15.3 ms @268 (over 100: 0)
+== halyard [turf, world halyard]: load 2340 ms | 434 frames (253 intro, 181 play) | worst intro 14.9 ms @0 | worst play 9.1 ms @5350 | over 100 ms: 0 | worst gap between frames 15.5 ms @3800 (over 100: 0)
+== ffcold-2: RESULT 6/6
+== bluestone [turf, world bluestone]: load 2654 ms | 434 frames (253 intro, 181 play) | worst intro 16.3 ms @0 | worst play 14.2 ms @4332 | over 100 ms: 0 | worst gap between frames 15.6 ms @3002 (over 100: 0)
+== halyard [turf, world halyard]: load 2364 ms | 433 frames (253 intro, 180 play) | worst intro 19.3 ms @4199 | worst play 9.9 ms @4249 | over 100 ms: 0 | worst gap between frames 15.9 ms @1767 (over 100: 0)
+== ffcold-3: RESULT 6/6
+== bluestone [turf, world bluestone]: load 2612 ms | 433 frames (253 intro, 180 play) | worst intro 19.2 ms @4200 | worst play 10.5 ms @4251 | over 100 ms: 0 | worst gap between frames 15.6 ms @835 (over 100: 0)
+== halyard [turf, world halyard]: load 2214 ms | 434 frames (253 intro, 181 play) | worst intro 19.8 ms @4199 | worst play 11.8 ms @4366 | over 100 ms: 0 | worst gap between frames 15.1 ms @183 (over 100: 0)
+== menu bluestone 1: LIFT 1/1: worst frame from the last black frame to 2 s after it 33.2 ms, over 100 ms 0 | RESULT 0/1 starts from the bluestone menu at another time of day: worst seen frame 166.7 ms, seen frames over 
+== menu halyard 1: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150.1 ms, seen frames over 10
+== menu bluestone 2: LIFT 0/1: worst frame from the last black frame to 2 s after it 116.6 ms, over 100 ms 1 | RESULT 0/1 starts from the bluestone menu at another time of day: worst seen frame 166.6 ms, seen frames over 
+== menu halyard 2: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+== menu bluestone 3: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the bluestone menu at another time of day: worst seen frame 166.6 ms, seen frames over 
+== menu halyard 3: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+== menu bluestone 4: LIFT 1/1: worst frame from the last black frame to 2 s after it 33.3 ms, over 100 ms 0 | RESULT 0/1 starts from the bluestone menu at another time of day: worst seen frame 183.2 ms, seen frames over 
+== menu halyard 4: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150.1 ms, seen frames over 10
+== net-eras-1: RESULT 14/14  0 FAIL | Iron Bridge PASS "cells":368,"inked":46,"differ":0 "footprintMismatch":0
+== net-eras-2: RESULT 14/14  0 FAIL | Iron Bridge PASS "cells":368,"inked":92,"differ":0 "footprintMismatch":0
+== net-eras-3: RESULT 14/14  0 FAIL | Iron Bridge PASS "cells":368,"inked":90,"differ":0 "footprintMismatch":0
+== net-eras-lag-1: RESULT 8/8  0 FAIL | Iron Bridge PASS "cells":368,"inked":90,"differ":0 "footprintMismatch":0
+== net-eras-lag-2: RESULT 8/8  0 FAIL | Iron Bridge PASS "cells":368,"inked":89,"differ":0 "footprintMismatch":0
+== net-eras-lag-3: RESULT 8/8  0 FAIL | Iron Bridge PASS "cells":368,"inked":88,"differ":0 "footprintMismatch":0
+== net-blower-team: RESULT 6/6  0 FAIL  (load 5.64)
+== net-clock: RESULT 4/4  0 FAIL  (load 4.16)
+== net-deploy: RESULT 7/7  0 FAIL  (load 4.75)
+== net-drainbow: RESULT 11/11  0 FAIL  (load 4.75)
+== net-holds: RESULT 7/7  0 FAIL  (load 4.89)
+== net-jump-ui: RESULT 21/21  0 FAIL  (load 3.95)
+== net-karp: RESULT 22/22  0 FAIL  (load 4.20)
+== net-karp-steps-face: RESULT 16/16  0 FAIL  (load 2.65)
+== net-karp-steps-lag: RESULT 8/9  1 FAIL  (load 3.01)
+FAIL lag 1. B's shots move the host's meter (kh), B follows within a snapshot  {"host":0,"guest":0}
+== net-karp-crush: RESULT 4/4  0 FAIL  (load 3.85)
+== net-karp-host-bots: RESULT 7/7  0 FAIL  (load 3.72)
+== net-karp-host-cargo: RESULT 4/4  0 FAIL  (load 3.49)
+== net-karp-full: RESULT 11/11  0 FAIL  (load 4.30)
+== net-late-special: RESULT 29/29  0 FAIL  (load 5.18)
+== net-lava: RESULT 12/13  1 FAIL  (load 3.27)
+FAIL at the results screen the lava cells agree between the two screens at least as well as the same run's other cells do (splats across the waterline through a rise and a fall: the painter's stage time, field 15)  {"lava":{"n":74098,"differ":3,"ratio":0.99996,"inked":[3287,3287]},"other":{"n":34766
+== net-lobbykit: RESULT 16/16  0 FAIL  (load 4.54)
+== net-mock: RESULT 11/11  0 FAIL  (load 4.16)
+== net-picker: RESULT 5/5  0 FAIL  (load 3.92)
+== net-pipes: RESULT 17/17  0 FAIL  (load 3.97)
+== net-pipes-leave: RESULT 7/7  0 FAIL  (load 4.25)
+== net-practice: RESULT 29/29  0 FAIL  (load 3.14)
+== net-server: RESULT 27/27  0 FAIL  (load 2.60)
+== net-splatfeed: RESULT 4/4  0 FAIL  (load 2.78)
+== net-sprules: RESULT 14/14  0 FAIL  (load 2.93)
+== net-stageclock: RESULT 3/3  0 FAIL  (load 2.94)
+== net-stagemods: RESULT 10/10  0 FAIL  (load 3.69)
+== net-sub-bobber: RESULT 11/11  0 FAIL  (load 5.00)
+== net-sub-dash: RESULT 7/7  0 FAIL  (load 4.68)
+== net-sub-glide: RESULT 11/11  0 FAIL  (load 4.21)
+== net-sub-sentry: RESULT 12/12  0 FAIL  (load 4.82)
+== net-subscaf: RESULT 4/4  0 FAIL  (load 4.00)
+== net-surf: RESULT 13/13  0 FAIL  (load 3.26)
+== net-tower: RESULT 5/5  0 FAIL  (load 2.58)
+== net-turf: RESULT 9/9  0 FAIL  (load 3.35)
+== net-zipcheer: RESULT 10/10  0 FAIL  (load 2.99)
+== net-zones: RESULT 5/5  0 FAIL  (load 3.25)
+== online tests in tools/botlab/tests: 35 files; runs here: 42 logs (6 net-eras); runs with a FAIL line: 2
+== b-turf: 
+== b-zones: 
+== b-tower: 
+== b-karp: RESULT karp bluestone win=A reason=time ko=- c=7/89 pops=20/10 carries=30 blasts=0 ot=no 
+== bazookarp load on bluestone, console lines at every level (30 s match): CONSOLE 0 unique warning/error line(s)
+RESULT karp bluestone win=A reason=time ko=- c=98/100 pops=1/1 carries=2 blasts=0 ot=no
+RESULT_JSON {"map":"bluestone","winner":0,"reason":"time","koT":null,"counts":[98,100],"pops":[1,1],"firstPop":11.6,"carries":2,"plants":0,"blasts":{"own":0,"enemy":0},"resets":{},"ot":null,"stuckPct":0,"over5":0,"issueStuck":0,"clamped":0,"crushes":0,"console":0,"frameErrors":0}
+== stage-audit bluestone turf: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"turf","rows":1142}
+== stage-audit bluestone zones: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"zones","rows":1142}
+== stage-audit bluestone tower: RESULT 4/4  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"tower","rows":1141}
+== stage-audit bluestone bazookarp: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"bazookarp","rows":1161}
+== stage-audit bluestone boss: RESULT 1/1  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"boss","rows":1142}
+== beta-content: RESULT 9/9  0 FAIL | beta = "beta":["caldera"]
+== stage-mods (testbox): RESULT 36/36  0 FAIL
+### done load { 9.05 12.02 7.84 } | top CPU: 212.0% fseventsd; 50.2% ApplicationsStorageExtension; 34.3% Storage; 12.9% StorageManagementService; | Codex/ChatGPT: 2.4% codex; 2.2% codex; 
+
+## last 15 lines of job.log
+CONSOLE 0 unique warning/error line(s)
+== bazookarp load on bluestone, console lines at every level (30 s match): CONSOLE 0 unique warning/error line(s)
+RESULT karp bluestone win=A reason=time ko=- c=98/100 pops=1/1 carries=2 blasts=0 ot=no
+RESULT_JSON {"map":"bluestone","winner":0,"reason":"time","koT":null,"counts":[98,100],"pops":[1,1],"firstPop":11.6,"carries":2,"plants":0,"blasts":{"own":0,"enemy":0},"resets":{},"ot":null,"stuckPct":0,"over5":0,"issueStuck":0,"clamped":0,"crushes":0,"console":0,"frameErrors":0}
+
+======== i. stage-audit per mode, beta-content, stage-mods   [1-min load before: 18.52 | top CPU: 53.5% ApplicationsStorageExtension; 4.8% coreaudiod; 4.8% fileproviderd; 4.2% Storage; | Codex/ChatGPT: 0.0% node; 0.0% SkyComputerUseService; ]
+== stage-audit bluestone turf: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"turf","rows":1142}
+== stage-audit bluestone zones: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"zones","rows":1142}
+== stage-audit bluestone tower: RESULT 4/4  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"tower","rows":1141}
+== stage-audit bluestone bazookarp: RESULT 3/3  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"bazookarp","rows":1161}
+== stage-audit bluestone boss: RESULT 1/1  0 FAIL | PASS lightmap applied (baked for this build, not stale)  {"id":"bluestone","mode":"boss","rows":1142}
+== beta-content: RESULT 9/9  0 FAIL | beta = "beta":["caldera"]
+== stage-mods (testbox): RESULT 36/36  0 FAIL
+
+### done load { 9.05 12.02 7.84 } | top CPU: 212.0% fseventsd; 50.2% ApplicationsStorageExtension; 34.3% Storage; 12.9% StorageManagementService; | Codex/ChatGPT: 2.4% codex; 2.2% codex; 
+
+## ffcold-1.txt
+== bluestone [turf, world bluestone]: load 2551 ms | 434 frames (253 intro, 181 play) | worst intro 17.9 ms @4201 | worst play 8.6 ms @4250 | over 100 ms: 0 | worst gap between frames 15.3 ms @268 (over 100: 0)
+   first frames: 16.7 ms (programs +0, textures +0) {"render":2.2,"hudUpdate":11.5,"hud":12.2} · 4.7 ms (programs +0, textures +0) {"render":2.9} · 4.2 ms (programs +0, textures +0) {"render":2.4}
+   lineup shooter/sticky/barrage_burst mitts/burst/barrage_seeker brolly/shaker/barrage_mist blaster/seeker/bubbler spinner/waddle/sonar charger/torpedo/strike bow/tracer/zooka roller/boomerang/wail | warm 499 ms | forced: punch held (fists seen 2), flood on
+PASS bluestone first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":17.9,"worstPlay":8.6,"over":0,"worstGap":15.3,"gaps":0,"loadMs":2551}
+PASS bluestone no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS bluestone no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+== halyard [turf, world halyard]: load 2340 ms | 434 frames (253 intro, 181 play) | worst intro 14.9 ms @0 | worst play 9.1 ms @5350 | over 100 ms: 0 | worst gap between frames 15.5 ms @3800 (over 100: 0)
+   first frames: 14.9 ms (programs +0, textures +0) {"render":2.2,"hudUpdate":10.6,"hud":11.1} · 5.8 ms (programs +0, textures +0) {"render":3.5} · 3.8 ms (programs +0, textures +0) {"render":2.3}
+   lineup spinner/sentry/booyah mitts/bobber/zipcaster bow/dash/crab roller/bomb/surf brush/sticky/drainbow blade/burst/barrage_waddle mitts/shaker/barrage_mystery bucket/seeker/slam | warm 115 ms | forced: punch held (fists seen 4), flood on
+PASS halyard first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":14.9,"worstPlay":9.1,"over":0,"worstGap":15.5,"gaps":0,"loadMs":2340}
+PASS halyard no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS halyard no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+RESULT 6/6
+
+## ffcold-2.txt
+== bluestone [turf, world bluestone]: load 2654 ms | 434 frames (253 intro, 181 play) | worst intro 16.3 ms @0 | worst play 14.2 ms @4332 | over 100 ms: 0 | worst gap between frames 15.6 ms @3002 (over 100: 0)
+   first frames: 16.3 ms (programs +0, textures +0) {"render":2.2,"hudUpdate":11.3,"hud":11.8} · 5 ms (programs +0, textures +0) {"render":2.8} · 4 ms (programs +0, textures +0) {"render":2.5}
+   lineup shooter/sticky/barrage_burst mitts/burst/barrage_seeker brolly/shaker/barrage_mist blaster/seeker/bubbler spinner/waddle/sonar charger/torpedo/strike bow/tracer/zooka roller/boomerang/wail | warm 483 ms | forced: punch held (fists seen 2), flood on
+PASS bluestone first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":16.3,"worstPlay":14.2,"over":0,"worstGap":15.6,"gaps":0,"loadMs":2654}
+PASS bluestone no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS bluestone no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+== halyard [turf, world halyard]: load 2364 ms | 433 frames (253 intro, 180 play) | worst intro 19.3 ms @4199 | worst play 9.9 ms @4249 | over 100 ms: 0 | worst gap between frames 15.9 ms @1767 (over 100: 0)
+   first frames: 13.6 ms (programs +0, textures +0) {"render":2.4,"hudUpdate":8.7,"hud":9.4} · 4.9 ms (programs +0, textures +0) {"render":3} · 4.2 ms (programs +0, textures +0) {"render":2.3}
+   lineup spinner/sentry/booyah mitts/bobber/zipcaster bow/dash/crab roller/bomb/surf brush/sticky/drainbow blade/burst/barrage_waddle mitts/shaker/barrage_mystery bucket/seeker/slam | warm 105 ms | forced: punch held (fists seen 4), flood on
+PASS halyard first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":19.3,"worstPlay":9.9,"over":0,"worstGap":15.9,"gaps":0,"loadMs":2364}
+PASS halyard no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS halyard no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+RESULT 6/6
+
+## ffcold-3.txt
+== bluestone [turf, world bluestone]: load 2612 ms | 433 frames (253 intro, 180 play) | worst intro 19.2 ms @4200 | worst play 10.5 ms @4251 | over 100 ms: 0 | worst gap between frames 15.6 ms @835 (over 100: 0)
+   first frames: 13.2 ms (programs +0, textures +0) {"render":3.2,"hudUpdate":7.9,"hud":8.4} · 4.5 ms (programs +0, textures +0) {"render":2.1} · 3.1 ms (programs +0, textures +0) {}
+   lineup shooter/sticky/barrage_burst mitts/burst/barrage_seeker brolly/shaker/barrage_mist blaster/seeker/bubbler spinner/waddle/sonar charger/torpedo/strike bow/tracer/zooka roller/boomerang/wail | warm 502 ms | forced: punch held (fists seen 2), flood on
+PASS bluestone first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":19.2,"worstPlay":10.5,"over":0,"worstGap":15.6,"gaps":0,"loadMs":2612}
+PASS bluestone no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS bluestone no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+== halyard [turf, world halyard]: load 2214 ms | 434 frames (253 intro, 181 play) | worst intro 19.8 ms @4199 | worst play 11.8 ms @4366 | over 100 ms: 0 | worst gap between frames 15.1 ms @183 (over 100: 0)
+   first frames: 12.5 ms (programs +0, textures +0) {"render":2.2,"hudUpdate":7.9,"hud":8.4} · 5.7 ms (programs +0, textures +0) {"render":3.3} · 4.3 ms (programs +0, textures +0) {"render":2.7}
+   lineup spinner/sentry/booyah mitts/bobber/zipcaster bow/dash/crab roller/bomb/surf brush/sticky/drainbow blade/burst/barrage_waddle mitts/shaker/barrage_mystery bucket/seeker/slam | warm 118 ms | forced: punch held (fists seen 4), flood on
+PASS halyard first frames under 100 ms, and no gap between them over 100 ms  {"worstIntro":19.8,"worstPlay":11.8,"over":0,"worstGap":15.1,"gaps":0,"loadMs":2214}
+PASS halyard no shader program compiled in the first frames (a Mitts punch and a flood forced at the first frame of play)  {"programs":0,"inFrames":0,"punched":true,"flood":true,"first":[]}
+PASS halyard no shader program compiled in 20 s more of play, every special charged (first use of every kit, sub and special in the lineup)  {"programs":0,"frameErrors":0,"first":[]}
+console errors: none
+RESULT 6/6
+
+## ffcold.txt
+cold load bluestone: loadMs 2551 / 2654 / 2612 median 2612 | worst intro 19.2 ms @4200 | worst play 14.2 ms @4332 | worst gap 15.6 ms @3002 (gaps over 100 ms per run: 0 / 0 / 0)
+cold load halyard: loadMs 2340 / 2364 / 2214 median 2340 | worst intro 19.8 ms @4199 | worst play 11.8 ms @4366 | worst gap 15.9 ms @1767 (gaps over 100 ms per run: 0 / 0 / 0)
+
+## gate-c.txt
+method C: GPU ms per frame (Cdone) per round, (x ratio to Halyard in the same round) | median ms, median ratio   [gate <= 1.2x]
+  day  halyard       r1 5.92           r2 6.01           r3 6.09           | median 6.01
+  day  bluestone e1  r1 5.24 (x0.89)   r2 5.29 (x0.88)   r3 5.30 (x0.87)   | median 5.29 x0.88
+  day  bluestone e2  r1 5.57 (x0.94)   r2 5.39 (x0.90)   r3 5.44 (x0.89)   | median 5.44 x0.90
+  day  bluestone e3  r1 5.63 (x0.95)   r2 5.72 (x0.95)   r3 5.54 (x0.91)   | median 5.63 x0.95
+  dusk halyard       r1 6.10           r2 6.06           r3 6.03           | median 6.06
+  dusk bluestone e1  r1 5.68 (x0.93)   r2 5.52 (x0.91)   r3 5.63 (x0.93)   | median 5.63 x0.93
+  dusk bluestone e2  r1 5.67 (x0.93)   r2 5.72 (x0.94)   r3 5.65 (x0.94)   | median 5.67 x0.94
+  dusk bluestone e3  r1 5.89 (x0.97)   r2 5.90 (x0.97)   r3 5.86 (x0.97)   | median 5.89 x0.97
+
+## menu.txt
+== menu bluestone 1: LIFT 1/1: worst frame from the last black frame to 2 s after it 33.2 ms, over 100 ms 0 | RESULT 0/1 starts from the bluestone menu at another time of day: worst seen frame 166.7 ms, seen frames over 
+   -> dusk: gpuDrainMs 25 | lift worst [16.8,0.63,0.56,2.16,179,80,219] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 1
+   -> day: gpuDrainMs 442 | lift worst [33.2,0.95,0.85,2.09,194,85,300] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 0
+== menu halyard 1: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150.1 ms, seen frames over 10
+   -> dusk: gpuDrainMs 38 | lift worst [16.8,0.05,0.03,2.27,162,57,219] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 1
+   -> day: gpuDrainMs 91 | lift worst [16.8,0.56,0.49,1.69,177,61,281] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 0
+== menu bluestone 2: LIFT 0/1: worst frame from the last black frame to 2 s after it 116.6 ms, over 100 ms 1 | RESULT 0/1 starts from the bluestone menu at another time of day: worst seen frame 166.6 ms, seen frames over 
+   -> dusk: gpuDrainMs 17 | lift worst [16.8,0.32,0.27,2.29,177,59,238] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 1
+   -> day: gpuDrainMs 438 | lift worst [116.6,0.95,0.49,2.23,185,64,311] (over 100: 1: 116.6 ms @2.23 s) | after the lift over 100 ms: none | seen over 100: 1
+== menu halyard 2: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+   -> dusk: gpuDrainMs 28 | lift worst [16.8,0.7,0.63,1.97,159,57,241] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 1
+   -> day: gpuDrainMs 85 | lift worst [16.8,0.49,0.42,1.77,173,61,320] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 0
+== menu bluestone 3: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the bluestone menu at another time of day: worst seen frame 166.6 ms, seen frames over 
+   -> dusk: gpuDrainMs 15 | lift worst [16.8,0.78,0.7,2.06,176,80,219] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 1
+   -> day: gpuDrainMs 188 | lift worst [16.8,0.98,0.95,2.14,187,85,317] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 0
+== menu halyard 3: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150 ms, seen frames over 100 
+   -> dusk: gpuDrainMs 14 | lift worst [16.8,0.85,0.78,1.95,165,57,226] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 1
+   -> day: gpuDrainMs 84 | lift worst [16.8,0.91,0.85,1.56,173,61,283] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 0
+== menu bluestone 4: LIFT 1/1: worst frame from the last black frame to 2 s after it 33.3 ms, over 100 ms 0 | RESULT 0/1 starts from the bluestone menu at another time of day: worst seen frame 183.2 ms, seen frames over 
+   -> dusk: gpuDrainMs 12 | lift worst [16.8,0,0,3.24,176,81,226] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 1
+   -> day: gpuDrainMs 275 | lift worst [33.3,0.95,0.85,2.18,189,85,317] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 0
+== menu halyard 4: LIFT 1/1: worst frame from the last black frame to 2 s after it 16.8 ms, over 100 ms 0 | RESULT 0/1 starts from the halyard menu at another time of day: worst seen frame 150.1 ms, seen frames over 10
+   -> dusk: gpuDrainMs 42 | lift worst [16.8,0.02,0.02,2.27,160,57,250] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 1
+   -> day: gpuDrainMs 89 | lift worst [16.8,0.56,0.49,1.74,173,61,317] (over 100: 0) | after the lift over 100 ms: none | seen over 100: 0
+
+## perf.txt
+perf6 medians of 3 runs (fresh profile each); Bluestone / Halyard (runs found: day|bluestone 3, dusk|bluestone 3, day|halyard 3, dusk|halyard 3)
+  day : calls 219 / 257 x0.85 | tris 1529087 / 3311009 x0.46 | cpuRender ms 5.48 / 7.37 x0.74
+  dusk: calls 234 / 261 x0.90 | tris 1552371 / 3350094 x0.46 | cpuRender ms 5.37 / 7.60 x0.71
+
+## sus.txt
+== sus halyard e0 day r1: "Cissue":0.94,"Cdone":5.92  load 3.13
+== sus bluestone e1 day r1: "Cissue":0.73,"Cdone":5.24  load 3.18
+== sus bluestone e2 day r1: "Cissue":0.78,"Cdone":5.57  load 3.42
+== sus bluestone e3 day r1: "Cissue":0.81,"Cdone":5.63  load 3.25
+== sus halyard e0 dusk r1: "Cissue":0.94,"Cdone":6.1  load 2.88
+== sus bluestone e1 dusk r1: "Cissue":0.76,"Cdone":5.68  load 3.07
+== sus bluestone e2 dusk r1: "Cissue":0.79,"Cdone":5.67  load 2.86
+== sus bluestone e3 dusk r1: "Cissue":0.81,"Cdone":5.89  load 2.93
+== sus halyard e0 day r2: "Cissue":0.91,"Cdone":6.01  load 2.82
+== sus bluestone e1 day r2: "Cissue":0.74,"Cdone":5.29  load 2.84
+== sus bluestone e2 day r2: "Cissue":0.78,"Cdone":5.39  load 3.40
+== sus bluestone e3 day r2: "Cissue":0.83,"Cdone":5.72  load 4.06
+== sus halyard e0 dusk r2: "Cissue":0.97,"Cdone":6.06  load 3.73
+== sus bluestone e1 dusk r2: "Cissue":0.81,"Cdone":5.52  load 3.62
+== sus bluestone e2 dusk r2: "Cissue":0.78,"Cdone":5.72  load 3.04
+== sus bluestone e3 dusk r2: "Cissue":0.8,"Cdone":5.9  load 2.96
+== sus halyard e0 day r3: "Cissue":0.94,"Cdone":6.09  load 2.96
+== sus bluestone e1 day r3: "Cissue":0.78,"Cdone":5.3  load 2.99
+== sus bluestone e2 day r3: "Cissue":0.77,"Cdone":5.44  load 2.48
+== sus bluestone e3 day r3: "Cissue":0.79,"Cdone":5.54  load 2.23
+== sus halyard e0 dusk r3: "Cissue":0.9,"Cdone":6.03  load 2.84
+== sus bluestone e1 dusk r3: "Cissue":0.82,"Cdone":5.63  load 2.46
+== sus bluestone e2 dusk r3: "Cissue":0.79,"Cdone":5.65  load 2.64
+== sus bluestone e3 dusk r3: "Cissue":0.81,"Cdone":5.86  load 3.00
