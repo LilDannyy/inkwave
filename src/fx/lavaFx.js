@@ -265,10 +265,12 @@ export class LavaLook {
     // the hemisphere's warm ground term is damped on it and its light pulled toward a neutral grey (a cool tint turned the shaded
     // side indigo under the dusk's lilac sky: the purple murk of polish item 5).
     basalt.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRock; varying vec3 vRk; varying vec3 vColP;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRk = aRock; vColP = position;');
+      sh.uniforms.uLavaS = W.uniforms.uLavaS;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRock; varying vec3 vRk; varying vec3 vColP; varying vec3 vRkW; varying vec3 vRkN;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRk = aRock; vColP = position;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvRkW = (modelMatrix * vec4(transformed, 1.0)).xyz; vRkN = normalize(mat3(modelMatrix) * objectNormal);');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRk; varying vec3 vColP;
+varying vec3 vRk; varying vec3 vColP; varying vec3 vRkW; varying vec3 vRkN; uniform vec4 uLavaS;
 float cbH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float cbN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(cbH(i), cbH(i + vec2(1, 0)), f.x), mix(cbH(i + vec2(0, 1)), cbH(i + vec2(1, 1)), f.x), f.y); }
@@ -305,11 +307,18 @@ vec3 cbV(vec2 x) { vec2 n = floor(x), f = fract(x); float F1 = 8.0, F2 = 8.0; ve
   } }`)
         .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(
           'irradiance += getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );',
-          'irradiance += ( vRk.x > 0.5 ? 0.95 : 1.0 ) * getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'))
-        .replace('#include <opaque_fragment>', `if (vRk.x > 0.5) { float lu = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)); outgoingLight = mix(outgoingLight, vec3(lu), 0.8); }
+          'irradiance += ( vRk.x > 0.5 ? ROCK_HEMI : 1.0 ) * getHemisphereLightIrradiance( hemisphereLights[ i ], geometryNormal );'))
+        .replace('#include <opaque_fragment>', `if (vRk.x > 0.5) { float lu = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)); outgoingLight = mix(outgoingLight, vec3(lu), 0.8);
+  // [b5-caldera] (fix round A3) the lava's warm bounce on the faces next to it: on the sides (not the deck), strongest at
+  // the surface and fading over the next few metres, so it grows as the lava nears (the shaded side from the Pour Floor)
+  float bdy = vRkW.y - uLavaS.x, bside = 1.0 - 0.9 * max(normalize(vRkN).y, 0.0);
+  float bnc = (ROCK_BNC_K * exp(-max(bdy, 0.0) * ROCK_BNC_FALL) + ROCK_BNC_FLOOR) * step(-0.05, bdy) * bside;
+  outgoingLight += diffuseColor.rgb * vec3(ROCK_BNC_COL) * bnc; }
 #include <opaque_fragment>`);
+      sh.fragmentShader = '#define ROCK_HEMI ' + ROCK_LIGHT.hemi.toFixed(3) + '\n#define ROCK_BNC_K ' + ROCK_LIGHT.bounce.toFixed(3) + '\n#define ROCK_BNC_FALL ' + ROCK_LIGHT.fall.toFixed(3)
+        + '\n#define ROCK_BNC_FLOOR ' + ROCK_LIGHT.floor.toFixed(3) + '\n#define ROCK_BNC_COL ' + ROCK_LIGHT.col.map((v) => v.toFixed(3)).join(', ') + '\n' + sh.fragmentShader;
     };
-    basalt.customProgramCacheKey = () => 'lava-organ-basalt-2';
+    basalt.customProgramCacheKey = () => 'lava-organ-basalt-3';
     const pumice = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, emissive: '#000000' });
     // before a fall the stones crack and glow: charred fissures with a crimson-ember glow in them, in a net of cracks (the
     // pale stone between stays pale — a red emissive over the whole pale pumice read bubblegum pink; a bright glow over
@@ -358,7 +367,7 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
           rockTag(colourGeo(new THREE.CylinderGeometry(rr + 0.02, rr + 0.02, 0.08, 6, 1, false, Math.PI / 6).rotateY(q.yaw).translate(q.ox, q.y0 + 0.04, q.oz), '#2b2e34')));
       }
       // the lookout's stub (a 1.2 m box of cover): a squared basalt block, jointed as the columns
-      for (const q of r.parts) if (!q.body && !q.pipe) parts.push(rockTag(colourGeo(new THREE.BoxGeometry(q.hx * 2, q.y1 - q.y0, q.hz * 2).rotateY(q.yaw).translate(q.ox, (q.y0 + q.y1) / 2, q.oz), '#3b3f46'), 1, seed + 0.31));
+      for (const q of r.parts) if (!q.body && !q.pipe) parts.push(rockTag(colourGeo(new THREE.BoxGeometry(q.hx * 2, q.y1 - q.y0, q.hz * 2).rotateY(q.yaw).translate(q.ox, (q.y0 + q.y1) / 2, q.oz), '#575a60'), 1, seed + 0.31));
       const tag0 = parts.length;
 
       // Organ Pipes dynamic set dressing: galvanised checkerplate steps, yellow safety nosings
@@ -763,7 +772,11 @@ function mergeGeos(list) {
 // column's front three facets (a polygonal column seen side-on), set in 1.2–8.5 cm from the face (never proud: Organ L's
 // side ink lies on the face), a dark groove between columns and at the corners, a tone of its own. Attribute aRock =
 // (kind, seed, u across the column) keys the rock shader: 1 a column, 2 a crown pipe, 3 a pale column end, 4 the deck.
-const ROCK_TONES = ['#3c3d41', '#414246', '#46474b', '#3e3f43', '#434448', '#393a3e'];
+// [b5-caldera] (fix round A3: the shaded side read near-black from the Pour Floor) the charcoal lifted ~1.45× (#55575c–#64666b),
+// still neutral; ROCK_LIGHT: the hemisphere term on the rock and the lava's warm bounce (k at the surface, its fall per metre,
+// a floor over the whole side, its colour)
+const ROCK_TONES = ['#57585e', '#5e6066', '#66676d', '#5a5b61', '#616368', '#53545a'];
+const ROCK_LIGHT = { hemi: 1.35, bounce: 0.4, fall: 0.8, floor: 0.0, col: [1.0, 0.42, 0.26] };
 function rockBuf() {
   const P = [], N = [], C = [], U = [], K = [], c = new THREE.Color(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), n = new THREE.Vector3();
   const tri = (a, b, d, col, ka, kb, kd) => {
@@ -801,7 +814,7 @@ function organRock(r, y0, y1, seed) {
     // the groove at the corner between this flat's last column and the next flat's first: a dark fillet closes it
     const nk = corner(k + 1), n2x = Math.cos(((k + 1) * Math.PI) / 3 + Math.PI / 6), n2z = Math.sin(((k + 1) * Math.PI) / 3 + Math.PI / 6);
     const pa = [nk[0] - nx * G0, 0, nk[1] - nz * G0], pb = [nk[0] - n2x * G0, 0, nk[1] - n2z * G0];
-    B.quad([pa[0], y0, pa[2]], [pb[0], y0, pb[2]], [pb[0], y1, pb[2]], [pa[0], y1, pa[2]], '#1e2125', [1, 0.5, 0], [1, 0.5, 0], [1, 0.5, 0], [1, 0.5, 0]);
+    B.quad([pa[0], y0, pa[2]], [pb[0], y0, pb[2]], [pb[0], y1, pb[2]], [pa[0], y1, pa[2]], '#2c2f33', [1, 0.5, 0], [1, 0.5, 0], [1, 0.5, 0], [1, 0.5, 0]);
   }
   // the deck: the columns' ends, a polygon net (the shader), the hex at the face (ink lies on it)
   for (let k = 0; k < 6; k++) { const A = corner(k), Bc = corner(k + 1); B.tri([0, y1 + 0.01, 0], [Bc[0] * 0.995, y1 + 0.01, Bc[1] * 0.995], [A[0] * 0.995, y1 + 0.01, A[1] * 0.995], '#6a6e74', [4, seed, 0], [4, seed, 0], [4, seed, 0]); }
