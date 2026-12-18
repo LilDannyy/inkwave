@@ -1296,13 +1296,13 @@ export class BotBrain {
     const gNear = a.grounded || (a.vel.y <= 0.8 && a.pos.y - G.level.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05) < 0.35);   // (a rising Organ, a step-up's tiny hop)
     if ((this.mvMag > 0.05 || Math.hypot(a.vel.x, a.vel.z) > 1.0) && gNear && !a.climbing && !gOff) this._edgeGuard(a, it.move);
     // [b5-caldera] fix round A3 (review 10's minor: a bot squid swimming at 11.8 m/s overshot a lava edge at LOW — the look-
-    // ahead's stop came too late at that speed): within 2.5 m of the lava a swimming bot asks for at most 7 m/s (read each 0.1 s; after the edge guard, whose slide along an edge asks for full speed)
+    // ahead's stop came too late at that speed): within 2.5 m of the lava a swimming bot asks for at most 7 m/s (after the edge guard, whose slide along an edge asks for full speed)
     if (it.squid && G.match?.lava && !gOff) {
       const C = (this._swC ||= { t: -1, near: false });
-      const sv = Math.hypot(a.vel.x, a.vel.z);
-      if (this.t - C.t > 0.1 || this.t < C.t || sv > 8) { C.t = this.t; C.near = this._lavaNear(a, 2.5); }   // (every frame while fast: 0.1 s at 11.8 m/s is 1.2 m)
+      const sv = Math.hypot(a.vel.x, a.vel.z), m0 = Math.hypot(it.move.x, it.move.z);
+      if (this.t - C.t > 0.1 || this.t < C.t || sv > 3 || m0 > 0.5) { C.t = this.t; C.near = this._lavaNear(a, sv > 6 || m0 > 0.5 ? 3.5 : 2.5); }   // (each frame once it moves: a swim reaches 90 % of 11.8 m/s in 0.18 s; from 3.5 m — braking to 8 m/s takes ~1 m)
       // (and fast toward it: the lava along the way it slides in the next 0.35 s — braking from 11.8 to 7 takes ~1 m)
-      if (!C.near && sv > 7.5) { const SM = G.match?.stage, ux = a.vel.x / sv, uz = a.vel.z / sv; for (let d = 2.5; d <= sv * 0.35 + 2.5 && SM && !C.near; d += 0.5) for (const o of [-0.5, 0, 0.5]) { const x = a.pos.x + ux * d - uz * o, z = a.pos.z + uz * d + ux * o; if (SM.wet(x, z, G.level.groundHeight(x, z, a.pos.y + 0.3), 0)) { C.near = true; break; } } }
+      if (!C.near && sv > 7.5) { const SM = G.match?.stage, ux = a.vel.x / sv, uz = a.vel.z / sv; for (let d = 2.5; d <= sv * 0.35 + 2.5 && SM && !C.near; d += 0.5) for (const o of [-1, -0.5, 0, 0.5, 1]) { const x = a.pos.x + ux * d - uz * o, z = a.pos.z + uz * d + ux * o; if (SM.wet(x, z, G.level.groundHeight(x, z, a.pos.y + 0.3), 0)) { C.near = true; break; } } }
       const m = Math.hypot(it.move.x, it.move.z), cap = 7 / PLAYER.swimSpeed;
       if (C.near && m > cap) { it.move.x *= cap / m; it.move.z *= cap / m; this.mvMag = Math.min(this.mvMag, cap); }
     }
@@ -1745,7 +1745,7 @@ export class BotBrain {
   // (the swim cap: _wetHi reads a kerb at knee height as ground, and a lava seam beside one went unseen)
   _lavaNear(a, r) {
     const SM = G.match?.stage; if (!SM) return false;
-    for (let d = 0.5; d <= r + 1e-6; d += 0.5) for (let k = 0; k < 12; k++) { const t = (k * Math.PI) / 6, x = a.pos.x + Math.cos(t) * d, z = a.pos.z + Math.sin(t) * d; if (SM.wet(x, z, G.level.groundHeight(x, z, a.pos.y + 0.3), 0)) return true; }
+    for (let d = 0.5; d <= r + 1e-6; d += 0.5) { const n = d < 1.6 ? 16 : 24; for (let k = 0; k < n; k++) { const t = (k * 2 * Math.PI) / n, x = a.pos.x + Math.cos(t) * d, z = a.pos.z + Math.sin(t) * d; if (SM.wet(x, z, G.level.groundHeight(x, z, a.pos.y + 0.3), 0)) return true; } }   // (16–24 a ring: a 0.4 m seam slipped between 12)
     return false;
   }
   _wetWithin(a, r) {
