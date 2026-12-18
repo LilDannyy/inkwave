@@ -117,6 +117,10 @@ export function buildBackdrop(kit, data = {}) {
       // 7 strata height tiers with rich distinct rockwork coloring
       const tiers = [
         { y: -32.0, col: K.basaltBase },                        // Sub-crater base (seals Rule 42)
+        // [b5-caldera] (fix round A3, review 3: the smooth dark band under the strata, terrace-parapet.1.0 — its ray meets this
+        // wall 76 m out at y −9 … +1, all one basalt-base colour) two more beds down to the lava: a tuff bed and a basalt bed
+        { y: -7.0,  col: isScar ? K.tuffLt : K.tuffStrata },
+        { y: -4.5,  col: K.basalt },
         { y: -2.0,  col: isScar ? K.scar1977 : K.basaltDk },    // Foot above scree
         // [b5-caldera] (acceptance review 2: under the strata the wall was a wide smooth band) two more beds down the foot
         { y: crestY * 0.1, col: isScar ? K.tuffLt : K.tuffStrata },
@@ -134,8 +138,8 @@ export function buildBackdrop(kit, data = {}) {
       // band's face rises to just under it, the rib juts LEDGE m (its underside a dark shade line), and its top is the bed's own
       // shelf (lit by the sun alone) stepping back to the next band — so each stratum reads as a hard bed with a shadow under it. The band faces
       // themselves stay near vertical: an overhanging face read as grey slabs hung on the wall in the day card)
-      const STRATA_OFF = [0, -0.4, 0.6, -0.5, 1.1, -1.0, 0.8, -0.8, 0];
-      const LEDGE = [0, 0.7, 0.9, 0.8, 1.2, 0.9, 1.1, 0.7, 0];
+      const STRATA_OFF = [0, 0.5, -0.3, -0.4, 0.6, -0.5, 1.1, -1.0, 0.8, -0.8, 0];
+      const LEDGE = [0, 0.8, 0.7, 0.7, 0.9, 0.8, 1.2, 0.9, 1.1, 0.7, 0];
       const cos = Math.cos(rad), sin = Math.sin(rad);
       for (let ti = 0; ti < tiers.length; ti++) {
         const { y, col } = tiers[ti];
@@ -163,7 +167,7 @@ export function buildBackdrop(kit, data = {}) {
       }
     }
 
-    const nTiers = 9, nIn = 3 * nTiers - 4;   // [b5-caldera] (9: two more beds)   // (inner: base, under-rib / rib edge / shelf per band, crest; outer: one per tier)
+    const nTiers = 11, nIn = 3 * nTiers - 4;   // [b5-caldera] (9: two more beds; fix round A3: 11, two more down to the lava)   // (inner: base, under-rib / rib edge / shelf per band, crest; outer: one per tier)
     const vPerSec = nIn + nTiers;
     for (let si = 0; si < sectors; si++) {
       const nextS = (si + 1) % sectors;

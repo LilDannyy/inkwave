@@ -410,6 +410,11 @@ export function register(D, H) {
       }
       for (const sz of [-1, 1]) for (let u = -w / 2 + 0.1; u <= w / 2 - 0.08; u += 0.11) B.box('metal', K.ironLt, 0.045, 0.07, 0.04, u, 0.36, sz * (d / 2 + 0.02), { rz: 0.35 });
       B.box('metal', K.ironRust, 0.34, 0.06, 0.04, 0.2, 0.52, d / 2 + 0.045, { rz: -0.3, r: 0.015 });   // the pawl
+      // [b5-caldera] (fix round A3, review 3: still "a green box with a lid") the drum head on its off-limits top (a roof: rule
+      // 47 slides a kid off it): a cast dome, four bar sockets round it and two capstan bars shipped across them, all under 8 cm
+      B.lathe('metal', K.ironDk, [[0, 0.062], [0.28, 0.058], [0.44, 0.034], [0.5, 0.004], [0, 0.004]], 0, h, 0, { seg: 20 });
+      for (let k = 0; k < 4; k++) { const a = (k * PI) / 2 + PI / 4; B.box('metal', K.iron, 0.13, 0.05, 0.13, Math.cos(a) * 0.43, h + 0.025, Math.sin(a) * 0.43, { ry: a, r: 0.015 }); }
+      for (const a of [PI / 4, -PI / 4]) B.box('wood', K.wood, Math.min(w, d) * 1.15, 0.045, 0.065, 0, h + 0.056, 0, { ry: a, r: 0.012 });
       // 7. Side gear access inspection panels on flanks
       for (const sx of [-1, 1]) {
         B.box('metal', K.ironDk, 0.028, 0.44, 0.44, sx * (w / 2 + 0.016), h * 0.52, 0, { r: 0.02 });
