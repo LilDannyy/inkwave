@@ -130,14 +130,19 @@ caldera-art checks the grants (item 5).
   tread and a yellow nosing ≤ 7.75 cm out, handles in their own recess, the lamp ≤ 8 cm; caldera-art checks every rider look-mesh
   vertex against the solid faces at LOW and HIGH (0 of 13,596 over). The climb still reads (organL:4.0.0, :15.0.0, :17.0.2 in the sheets).
 - **Hornito: spatter crown** on its off-limits top (clots round the rim, a ragged ring round a glowing mouth, ≤ 8 cm) — the top's
-  silhouette is broken; the body stays the collider's box (`f3-objects-*.jpg`). **Gauge deck**: a riveted steel kerb angle under its edge,
+  silhouette is broken; the body stays the collider's box (`f3-objects-*.jpg`). *[Corrected in round A4: the crown on the off-limits
+  top cannot be seen from any eye-level view (slump-hornito.0.0–0.2, 1.0–1.2); the A4 courses on the faces are what changed there.]* **Gauge deck**: a riveted steel kerb angle under its edge,
   board seams, panel joints with tie-holes, cast scuppers with rust streaks (not across the CASTING FLOOR sign: 7681f489); **stilling drum**:
   hoops, rivets, a flanged inlet, a stencil. **Bollards**: cast iron, not tarred timber (the cap, mushroom lip and rope turns were
   there; the timber look was the box's material). **Capstan**: a cast drum head, four bar sockets and two bars on its off-limits top.
+  *[Corrected in round A4: the same commit, 090c9efc, put the capstan's TAG_LOOK entry inside a line comment, so its faces wore the
+  stage's cracked basalt (capstan.0.0–0.2 in every set) — not "done"; restored in b07bced3.]*
 - **The smooth dark band under the rim strata: FIXED.** A raycast from terrace-parapet.1.0's camera (`ray.js`) hit the backdrop's crater
   wall 76 m out at y −9 … +1: one basalt-base colour below the old lowest bed. Two more beds down to the lava (a tuff bed and a basalt bed
   with ribs). **The rim's end** rounds down into each Spillway gorge over 12° (smoothstep). Rule 42 passes. `f3-backdrop.jpg`.
-- **Decal 04 on the casting hall: NOT a decal problem.** casting-hall.0.1's "ring" is the spawn barrier's hex shield seen in front of the
+- *[Corrected in round A4: wrong. A raycast through the barrier meets the drawn hall face; the ring was the rose window's iron frame
+  poking 2.5 cm through the brick, the window itself behind it. It is now the frame of a cast-iron roundel carrying decal 04's words:
+  casting-hall.0.1, b07bced3.]* ~~**Decal 04 on the casting hall: NOT a decal problem.**~~ casting-hall.0.1's "ring" is the spawn barrier's hex shield seen in front of the
   hall's brick (the view looks through it; the arcs are its edge): taking the gable mural off the hidden collider wall changed nothing
   in the shot (tried, reverted). Decal 04 reads on the cupola house. **Decal 05 larger on the castings: not done** — one mural carries one
   placement for every face it is on (the 0.9 m lamp plinth limits it) and all 12 mural slots (`uMurA[12]`, levelMaterial.js) are used.
@@ -164,6 +169,7 @@ Bake: byte-identical (above). Cards re-rendered (the Organs changed at card dist
    keeps goals off the spot, not targets. A fix belongs to the boss's targeting (src/boss/), not this stage.
 3. **Decal 05 larger on the castings**: not possible without a free mural slot (all 12 used) or a per-face placement in the engine.
    **Decal 04**: the "ring" in casting-hall.0.1 is the spawn shield seen in front of the wall, not the decal; nothing to fix there.
+   *[Corrected in round A4: wrong — see item 5 above.]*
 4. The hornito and the bollards keep their collider boxes' outline (dressing only within 8.5 cm): their tops and faces read as what they
    are; the silhouette below the crown stays square.
 5. The lead's three addenda to round A3 arrived while my last gates ran (the third after them) and are not done here: net-lava's
