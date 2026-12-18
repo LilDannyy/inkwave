@@ -481,3 +481,36 @@ Builders and reviewers run everything else on this machine.
 ### Acceptance review 4
 Two independent reviewers at the same head, one for the looks and one for play and the engine, each with its own runs.
 The stage passes when neither has a blocker or a major. Then the lead removes `beta: true`.
+
+## Addendum to round A3 (the lead, 2026-12-18 evening): net-lava's cell check after Bluestone's paint fix
+
+For the two reviewers of acceptance review 4 and for any builder after them. Written while the A3 builder was in its last
+gates; it has not read this.
+
+**What changed under the test.** This branch merged new-stages 4ad827e6 (at 788a5b95), which carries Bluestone's online
+paint fix (`paint.js` / `netmatch.js`, `[b5-bluestone]`: the painter paints its own splat exactly as the record carries
+it). Since then the "other cells" of two screens agree exactly. `net-lava.cjs`'s results-screen check is relative: "the
+lava cells agree at least as well as the same run's other cells". It used to pass because the other cells always differed
+by 325–703. Now any lava cell that differs fails it.
+
+**What the Mac mini measured** (JOB-38, Bluestone's record at 4ad827e6, which ran every `net-*.cjs` once): net-lava 12/13
+in 1 run of 3. Lava cells: 3 of 74098 differ, all at a waterline. Other cells: 0 of 347661. The two reruns: 13/13, 0 lava
+cells differing. So the lava still adds a few cells of its own now and then, and the test has become a coin toss on them.
+
+**The lead's ruling.**
+1. This is a MINOR for acceptance review 4, not a major: at most a handful of cells at a waterline, the same result on
+   both screens, nothing a player can see. Reviewer for play: run net-lava ×3 as you would have, report each run's lava
+   differ / n, other differ / n and `diffWhere`, and list it as a minor with those numbers. Do not return `redo` for it
+   alone. It IS a major if any run shows more than 10 lava cells differing, a differing cell away from a waterline, or a
+   different result on the two screens.
+2. It does not ship as it is, though: a gate that fails 1 run in 3 is not a gate. The fix is due before the badge comes
+   off, on the lead's order (in round A4 if there is one, else a small round of its own):
+   - find why a splat across the waterline can leave a cell inked on one screen and burned on the other now that the
+     splat's own geometry and stage time are the record's (the painter's `et` is `sentEt`; look at when each screen's
+     lava burns cells against when the splat lands, and at the level each screen reads for that `et`). `lava.js` is
+     yours; `paint.js` and `netmatch.js` are not: if the cause is there, stop and write it up for the lead;
+   - the check becomes absolute: lava cells differ 0 and other cells differ 0 at the results screen, ×10 in a row here;
+     the same for the late joiner's and the live guest's lava cells (they already ask for 0). If 0 cannot be had, say
+     why with the cells' positions and the lead decides the bound: do not loosen the check yourself.
+3. The Mac mini is running net-lava ×6, probe-bosscamp ×30 and lava-bots ×5 at 6491f98f for the lead (JOB-39a). Those
+   numbers are the lead's record and come on top of the reviewers' own runs, not instead of them.
