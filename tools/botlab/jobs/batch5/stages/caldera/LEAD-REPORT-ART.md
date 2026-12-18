@@ -166,7 +166,14 @@ Bake: byte-identical (above). Cards re-rendered (the Organs changed at card dist
    **Decal 04**: the "ring" in casting-hall.0.1 is the spawn shield seen in front of the wall, not the decal; nothing to fix there.
 4. The hornito and the bollards keep their collider boxes' outline (dressing only within 8.5 cm): their tops and faces read as what they
    are; the silhouette below the crown stays square.
-5. The lead's addenda (net-lava's absolute cell check; lava-bots at hz=60 / hz=15) are for review 4 and the next round: not run here.
+5. The lead's three addenda to round A3 arrived while my last gates ran (the third after them) and are not done here: net-lava's
+   absolute cell check; lava-bots at hz=60 / hz=15 (the swim check at 60 Hz included); ruling 1 of the third addendum (lava-bots to count
+   any lava death of a bot that stood on floor the coming rise covers, between the warning and the end of the rise, as an escape death —
+   the page still counts by `_lavaEsc` within 1 s; my five runs at af8033b1 had 2 "fight" deaths, both in the `stones` scenario at the
+   fall (run 1: roller, t 67.65 at (16.37, 0.87, −22.31); run 3: mitts, t 69.97 at (13.15, 0.91, 18.67)) — outside a rise's window, so they
+   stay fight deaths under that rule; 2 in 3000 bot-trials, inside ruling 3's rate); ruling 2's special-by-special shelf repro (a bot in its
+   special or throwing a sub must still escape: the warning rule in botAct is mode-blind, but a running special may own the brain's move —
+   not verified).
 6. lava-audit's 44 LOW and la-a ran at 5064495d, 44 HIGH and 47 b at 99b6e713: the kid's rules, the lava rules and the geometry did not
    change after them (the later commits touch bots.js, lava.js's bot code and dressing); la-a (rules 14 … 46, incl. 42) re-ran at 7681f489.
 
