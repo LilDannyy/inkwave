@@ -419,5 +419,84 @@
     "fix": "Rest each 'fixed' claim on the sweep's views in all four sets (the Organs at dusk included), and run lava.js three times in a row at the head before claiming it clean."
    }
   ]
+ },
+ "review:caldera-acceptance#3": {
+  "review": "review:caldera-acceptance#3",
+  "reviewer": "independent acceptance reviewer (Claude Opus 5.5), acceptance review 3",
+  "head": "0b79d2b6 (code 49a44232; cards e09cea42)",
+  "date": "2026-12-18",
+  "verdict": "redo",
+  "summary": "Very close, but it does not go beside Halyard Marina tonight. Both of review 2's majors are fixed by my own runs. (1) Review 2's major 1 was the Organ Pipes reading as timber crates and a panelled box. They now read as columnar basalt from the island and wherever the sun is on them: clusters of columns of their own widths, staggered joints, vesicles, pale caps, and hex crown columns. There are no planks or battens in any of the four sets, and the step plates read as a climb. (2) Review 2's major 2 was F8c failing in lava.js. lava.js now passes 60/60 three times in a row, and the builder's blade repro gives 456/456 over 6 reps at the head. Every hard limit holds. Geometry is identical to 8082e99a except paint:false on the nine granted tags. check-maps gives 1805 / 1867 / 1674. climb-audit, cover-map (the grid is identical), spawn-mid, tower-check and every lava-audit part match the blockout. The bake is fresh in all five modes. probe-props2 totals are 0 in five modes; probe-cover2 gives floorFight 0 and wallFight 0; caldera-art passes 8/8 in five modes. The four bot matches had 0 lava deaths, and the longest stuck episode was 3.5 s. There are 0 dusk glints, and the ink metric's worst frame is 2.05 % against Halyard's 7.4 %. The cards are at Halyard's brightness. perf6 and GPU method C (1.09-1.13x Halyard) are within the limits. All eight decals read, and Boss Battle no longer has lamps on the floor. Two majors remain. (1) The fix for review 2's major went too dark. Seen from the Pour Floor (mid), the Organs' shaded faces are now near-black silhouettes in all four sets. Organ L's face from review 1's pour-L camera at HIGH measures luma 13.9 by day and 8.4 at dusk; it was 35.8 / 27.6. From mid, the basalt detail asked for in polish item 3 is lost, and polish item 5 asks for the Organs to be lit at dusk. (2) lava-bots.js failed its gate in the first of my three runs at the head: one escape death, a blade bot on Bravo's Slump shelf during the rise warning. The other two runs were clean. The minors are carried polish: the hornito, the gauge deck, the bollards, decal 04 on the casting hall, the crater's smooth band, the Organ step plates standing 21 cm proud, the slag pot's covered wall, and the engine minors for the lead.",
+  "checks": {
+   "geometry_frozen": "PASS: dump2.mjs layoutFor(LAYOUT, mode) at head vs review 2's 4165ca64 dump: identical in turf / zones / tower / bazookarp / boss; vs 8082e99a only the 10 paint:false lines (stone-crate, chain-bin, pattern-crates, flask-stack x2, mould-stack, ingot-stack, ingot-pile, ingot-rack x2); build/check-maps.mjs caldera 1805, caldera.zones 1805, caldera.tower 1805, caldera.bazookarp 1867, caldera.boss 1674, all ok",
+   "audits_vs_blockout": "PASS: climb-audit 91 / 0 bad; cover-map 99.2 % within 5 m, largest open 8 m, grid md5 identical to review 2's (itself byte-identical to 8082e99a); spawn-mid 5.95 / 6.27 s (70.2 / 74 m); tower-check len 100/100, holes 0, issues 0, 3 climbs 1 drop, both rides knockout; lava-audit rules 14,21,22,25,38,42,45,46 9/9 (lines identical to review 2), 44 LOW 23/23 (largest running 13.66 m), 44 HIGH 25/25 (14.74 m; steered 13.13 m), 47 a,c,d,e 2/2, 47 b low,high 2/2, r30,r60 2/2, r90 2/2, f50 2/2",
+   "stage_audit": "PASS: 'lightmap applied (baked for this build, not stale)' in turf 1625, zones 1625, tower 1625, bazookarp 1617, boss 1577 rows",
+   "probes": "probe-props2 3/3 in all five modes, totals {ghost 0, onTop 0, rider 0, lava 0, body 0} (boss: no decor lamp built); probe-cover2 floorFight 0, wallFight 0, floorCov 7.8, wallCov 109.6 m2 (dead 177.6); caldera-art.js 8/8 in all five modes (0 colliders, Pour Floor centre 0 vertices below 7 m, 0 ghosts on walkable tops, 0 in lava, lamps on plinths per mode, 0 m2 coplanar floor / wall); paint:false exactly on the nine granted tags",
+   "tests": "lava.js 60/60, 60/60, 60/60 (F8c roller / blaster / bow, F10 first attempt each); the builder's F8c repro with a blade (w1=blade, rep=6) 456/456, hist bad 0; lava-bots 5/7 (1 escape + 1 fight death), then 7/7, 7/7; lava-karp 10/10; stage-mods (MAP=testbox) 36/36; world-build (MAP=halyard) 5/5",
+   "bot_matches": "lava-match turf 180 s 7/7 (stuck 0.21 %, none listed; lookLong [8.2, 16]), zones 300 s 7/7 (0.46 %, longest 3.5 s), tower 180 s 7/7 (0.24 %), bazookarp 180 s 7/7 (0.56 %, longest 3 s): 0 lava deaths, 0 sea falls, no bot stuck for 5 s or more",
+   "sweeps": "stage-sweep.cjs in all four sets from the committed review-tools/views-<set>.json, BEFORE = review 2's sweeps: 509 views x 152 clusters each, CONSOLE 0, 14 NO EYE-LEVEL clusters as before; every first-view overview page of every set and all 21 all-view pages of dusk-high looked at (out/accept3/a3-sweep-<set>-first-p00..p06.jpg)",
+   "dusk": "dusk-low / dusk-high: 0 / 0 views with > 0.5 % of the frame at luma >= 225 (worst 0.17 %, gauge-post-parapet.0.2); mean luma 63.3 / 63.6",
+   "ink": "review-tools/ink-shoot.sh + inkmetric.py, K5a/b/c x tangerine-cobalt / aqua-cherry x LOW / HIGH: day max 0.10 %, dusk max 2.05 % (K5b aqua-cherry HIGH); Halyard's worst 7.4 %: PASS (out/accept3/a3-ink.jpg)",
+   "cards": "PASS: committed caldera-day.webp mean 116.4 / top third 158.9 (halyard-day 118.0 / 174.0), caldera-dusk 88.0 / 112.7 (halyard-dusk 86.7, brief 91) (out/accept3/a3-cards.jpg)",
+   "perf6": "PASS (perf6's eight views, DEFAULT_SETTINGS, 2 rounds alternated): draw calls caldera day 256 / 236 LOW, 257 / 223 HIGH vs Halyard 262 / 255; dusk 270 / 249 LOW, 263 / 253 HIGH vs Halyard 248 / 246 (mean over Halyard's by 4.7 % at dusk, inside Halyard's own 246-270 spread across reviews 2 and 3); cpuRender caldera 3.35-3.86 ms vs Halyard 4.47-4.97 ms; triangles 1.89-1.96 M vs 2.95-2.99 M",
+   "gpu_method_C": "PASS: gpu-sustained.js method C ('done / frame') at perf6's views, caldera HIGH / Halyard / caldera LOW alternated, 5 rounds, each started at a 1-minute load under 6; medians day LOW 5.58 vs 5.12 ms (1.09x), day HIGH 5.59 (1.09x), dusk LOW 5.84 vs 5.23 (1.12x), dusk HIGH 5.90 (1.13x)",
+   "pictures_audio": "PASS: no audio files added since 8e78f191; every committed picture of the stage is JPEG under 300 KB"
+  },
+  "issues": [
+   {
+    "severity": "major",
+    "title": "From the Pour Floor (mid), the Organs' shaded faces are now near-black silhouettes in all four sets: review 2's darker-basalt fix overshot",
+    "evidence": "Review 1's pour-L camera (from (-2.5, 3.0, -12.5), on the Pour Floor, looking west at Organ L) at HIGH: the mean luma of Organ L's face (x 400-980, y 150-700 of 1280 x 720) was 35.8 by day and 27.6 at dusk at 4165ca64. At 49a44232 it is 13.9 by day and 8.4 at dusk. The surrounding rock walls read at about 60. In the sweeps from the committed cameras, the number of views with more than 25 % of the frame below luma 20 rose from 8 to 31 (day-low), 20 to 39 (day-high), 50 to 70 (dusk-high) and 72 to 92 (dusk-low), almost all of them Organ views. Examples: day-low lava:organL:0.0.1 and :13.0.1, day-high and dusk-high lava:organL:13.0.0 (from the causeway at (-4.5, 2.9, -20.5)), and day / dusk pour-L HIGH. In each, Organ L's east face is a black block, and its columns and joints are barely visible (tools/botlab/jobs/batch5/stages/caldera/out/accept3/a3-organs-dark.jpg, before / after). From the island (west, sunlit) the basalt reads well (tools/botlab/jobs/batch5/stages/caldera/out/accept3/a3-organs.jpg). The cause is in src/fx/lavaFx.js: a neutral charcoal albedo of #393a3e-#46474b, the hemisphere term scaled by 0.95, and the lit colour pulled 80 % to its own grey. The faces away from the sun therefore get almost no light, and the lava's glow does not reach the faces next to it. Polish item 3 asks for the Organs to read as columnar basalt at LOW and HIGH. Polish item 5 asks for the Organs at dusk to be lit by lamps and the lava's glow on near faces. The Pour Floor is mid, where a player looks at the lookout most.",
+    "fix": "Keep the neutral, non-tan rock, but lift its shaded side. Raise the basalt albedo about 1.4-1.6x (to about #55585e-#64676c), or raise the hemisphere term on the rock back to 1.0-1.2 and keep the 80 % grey pull, which is what removed the tan. Add a warm lava bounce on the lower faces: an emissive or irradiance term from below that grows as the lava nears, scaled by the lava's glow and the face's height over L, as the level shader does for other near-lava faces. Optionally add a weak cool rim term so the column edges catch light. Target: pour-L HIGH face luma of at least 30 by day and at least 22 at dusk, with the joints visible, and no planks or tan at dusk (re-check dusk-high organB:0.0.0 and organL:3.0.0). Re-shoot pour-L / pour-AB / island-L / island-AB at LOW and HIGH, day and dusk, and the lava:organ* clusters in all four sets."
+   },
+   {
+    "severity": "major",
+    "title": "lava-bots.js failed its gate in 1 of 3 runs at the head: one escape death (blade, Bravo's Slump shelf, the rise warning)",
+    "evidence": "tools/botlab/tests/lava-bots.js at 0b79d2b6, run three times, each at a 1-minute load under 6. The runs gave 5/7, 7/7 and 7/7. Run 1 failed 'ledges' and the gate ('0 escape deaths, <= 1 fight death per 360 bot-trials': esc 1, fight 1). The escape death was in ledges trial 16, Loop with a blade, starting at (-26.5, 0, -5.5). It walked in paint mode to Bravo's shelf at (-19.5, 0.1, 21.6) and stood there about 1.2 s (stall flags 'F' then 'S'), jittering against the face under a nav node at (-20.5, 2.3, 23.5), 2.2 m above its feet. At 33.0 s it jumped at 5.25 m/s toward the node, could not reach it, and fell back into the rising lava at (-20.06, -0.52, 22.45). The escape flag ('E') appears only at 33.23 s, after take-off; it died at 33.32 s. The fight death, in trial 5, was the same bot launched from the coping at (-20.5, 2.4, 11.4) and coming down in the Slump. That is allowed by the gate. Review 2's run, the builder's runs and JOB-36 / JOB-37 were all 7/7. The lead's rule (LEAD-NOTES, fix round 3) is that an escape death is unfair. Log: scratchpad caldera-accept3/t-lava-bots.log; the reruns t-lava-bots2.log and t-lava-bots3.log were clean.",
+    "fix": "Trace it with the test's trail. A bot in paint mode on the shelf during a rise warning sat about 1.2 s at a 2.2 m face and was never switched to an escape until it was airborne. Check that the rise warning starts an escape for a bot standing on soon-wet floor whatever its brain mode, and that a route hop toward a node more than 1.8 m above the feet is refused (hopCheck), as escapes already do. Make sure the _escHop change (esc: b.escN) did not leave the paint-mode route without a hop spot. Then run lava-bots.js clean three times in a row."
+   },
+   {
+    "severity": "minor",
+    "title": "A few eye-level objects still read as generic boxes: the Slump hornito, the gauge deck / stilling drum concrete, the bollards; the capstan only a little better",
+    "evidence": "Sweep shots, before 4165ca64 / after 49a44232 (tools/botlab/jobs/batch5/stages/caldera/out/accept3/a3-objects.jpg). The valve chest now reads as valves: a red handwheel on a spindle and a flanged stub (valve-chest.0.2). capstan.0.0 is still a green box with a lid; mooring-bollard.0.0 and chain-bollard.1.0 are crates with rope or chain turns, almost unchanged. slump-hornito.0.0 is still a cube of lava rock with one glowing crack. gauge-deck.0.0 and stilling-drum.0.0 are a plain pale concrete block on the gauge deck at mid. The builder's report lists these as unfinished. Each object is nameable, so none of this blocks.",
+    "fix": "As in review 2: bollards with a cast-iron mushroom head and a rope coil (torus) standing proud within 8.5 cm; the capstan's fluted drum head; the hornito's spatter crown on its off-limits top (not walkable: rule 47 rescues from it); the gauge deck with a riveted steel kerb angle, formwork joints and scuppers on its faces."
+   },
+   {
+    "severity": "minor",
+    "title": "The Organ step plates and the lookout lamp stand 17-21 cm proud of the faces with no collider (the 8.5 cm dressing rule)",
+    "evidence": "src/fx/lavaFx.js _riders: each step plate is BoxGeometry(0.82, 0.06, 0.24) at cz + zSign*0.11 with cz = ap - 0.02, so it runs from 3 cm inside the flat to 21 cm out. The grab handles sit 15.5 cm out and the lookout lamp's plate 17.5 cm out. None of them collides, so a kid climbing the Organ, or standing against it on the island, passes through them. caldera-art.js checks the 8.5 cm rule only on walkable tops, so riders are not covered. The plates do read as a climb (lava:organL:4.0.0 and :15.0.0 in all four sets), which polish item 3 asks for.",
+    "fix": "Recess the climb into the 8.5 cm envelope. Use foot-holds cut into the column (a dark notch with a galvanised tread at most 8 cm proud) and a yellow nosing flush with the face, and keep the grab handles at most 8 cm out. Extend caldera-art.js's 8.5 cm check to the riders' look meshes."
+   },
+   {
+    "severity": "minor",
+    "title": "Backdrop: the smooth dark band under the rim strata is still there; the rim's cut end into the Spillway gorge is still square",
+    "evidence": "day-low terrace-parapet.1.0: under the two new strata beds there is still a wide, plain navy band with a row of small rocks on a ledge. The builder's report calls it unidentified and open. The second ridges past the Spillway gorges and the extra strata beds landed (review 1's bk-mid-SE / NW cameras, tools/botlab/jobs/batch5/stages/caldera/out/accept3/a3-boss-backdrop.jpg). Nothing floats and rule 42 passes.",
+    "fix": "Find the mesh (raycast from terrace-parapet.1.0's camera at the band and log the hit object's name) and give it strata relief or colour bands; round the rim's end into the gorge wall."
+   },
+   {
+    "severity": "minor",
+    "title": "Decal 04 on the casting hall still shows as a faint ring; decal 05's plate is small",
+    "evidence": "casting-hall.0.1 in day-low and dusk-high is a dark arc on the brick (tools/botlab/jobs/batch5/stages/caldera/out/accept3/a3-decals-day-low.jpg, a3-decals-dusk-high.jpg). The builder says the mural sits on a hidden collider wall. 04 reads on the cupola house (cupola-house.0.1); 05 reads on the plinth (lamp-plinth.1.1) and, small, on the ferry castings (ferry-castings.1.2); 06, 07, 08, 09, 10 and 11 read in both sets.",
+    "fix": "Move decal 04's gable mural onto the drawn hall face (props), or drop the leftover ring from the hidden wall."
+   },
+   {
+    "severity": "minor",
+    "title": "Covered wall: the slag pot is 46 % covered by its dressing",
+    "evidence": "probe-cover2 at the head: slag-pot 2.2 / 4.8 m2 (46 %), surge-office 45 / 165.2 (27 %), firebrick-store 9.9 / 39.1 (25 %), every other tag lower. The cairn and the gauge machine house are now under a third, as the report says. floorFight 0 and wallFight 0.",
+    "fix": "Open the slag pot's cover dressing to at most a third of its faces, or move a band between probe-cover2's sample rows."
+   },
+   {
+    "severity": "minor",
+    "title": "Engine minors carried for the lead: rule 47 part e ruling, boss camp 1/30, the squid's overshoot at LOW",
+    "evidence": "lava-audit 47 a,c,d,e 2/2 with part e listed, not gated (tide-board #842 / #1668, gauge-machine-house #711). The report says the boss-camp and overshoot probes were 'not started'.",
+    "fix": "The lead rules on #842 / #1668 / #711; recreate probe-bosscamp10 and review 10's overshoot case."
+   },
+   {
+    "severity": "minor",
+    "title": "The report against the pictures: two claims not supported by my runs",
+    "evidence": "LEAD-REPORT-ART.md says 'the rock stays charcoal at every time of day' and that the Organs read as basalt. From the Pour Floor they are near-black (major 1; the report's own a2f sheets show only sunlit or island-side views). The report's 'lava-bots 7/7' was not reproduced on my first run (5/7, major 2); my next two runs were 7/7. Confirmed as reported: lava.js 60/60 x3; the F8c fix (456/456 with a blade); geometry; check-maps; the audits; the bake; probe-props2; probe-cover2 0 / 0 / 7.8 / 109.6; caldera-art 8/8; the four matches; the dusk glints at 0; the boss lamps; decal 05; the Spillway ridges; GPU; the cards; the honest open list.",
+    "fix": "Show each Organ claim from the Pour Floor's side as well (pour-L / pour-AB and the lava:organL:13 / 14 views), and run lava-bots three times in a row before calling it clean."
+   }
+  ]
  }
 }
