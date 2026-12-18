@@ -1,0 +1,119 @@
+JOB-38 (Mac mini M4): Bluestone Junction's acceptance record on new-stages 4ad827e6 (pinned with git archive), 2026-12-18.
+Wall time 86 min. Full lines are in JOB-38.raw.txt. In brackets: JOB-37's baseline at 8e78f191, where there is one.
+(origin/new-stages has since moved to 1322d682, which changes notes only. This job stayed on 4ad827e6 as asked.)
+
+MACHINE
+- 1-min load before each block: frames 2.1 (2.0-3.5 across the 10 runs), GPU 3.7, perf6 3.0, cold 2.9, menu 3.8, net-eras 2.7,
+  other online tests 6.7 (2.6-5.6 per test), matches 3.3, audits 18.5. At the end: 9.1.
+  [JOB-37: 22.8 at the start, 5-17 during the frames runs]
+- The two Codex / ChatGPT processes are no longer at ~99 %: codex 4.1 % and 4.0 % at the start, 0-0.2 % in the middle blocks,
+  2.4 % and 2.2 % at the end. ChatGPT's processes stayed at 0-0.2 %. Nothing was killed.
+- The busy processes now are macOS's own: fseventsd (99 % at the start, 212 % at the end), ApplicationsStorageExtension
+  (up to 94 %), sysmond (up to 62 %) and Storage. They raised the load to 18.5 before the stage audits. The audits passed anyway.
+
+a. eras-jump only=frames x10, one at a time
+- RESULT: 8 runs 5/5, 2 runs 4/5 (frames-1, frames-7).
+- Front frame (the main jump's own frame, J+1.45-1.48, 60 ms bar): PASS in 10 of 10, 25.7-34.7 ms.
+- Frames of 100 ms or more: 2 of 10 runs [JOB-37: 2 of 10, 300-385 ms]. Both are main-jump frames in the jump phase.
+    frames-1 (load 2.1): 371.5 ms @J+2.03. render 368.8, era update 0, no new program, no GL call named.
+    frames-7 (load 2.5): 386.6 ms @J+3.02. render 384.3, era update 0, no new program; one uniformMatrix4fv took 380.7 ms.
+  This time the load was 2.1-2.5, not 5-7. So these stalls are not machine noise.
+- No other frame is over 50 ms. Side jumps: bravo 9.6-11.5 ms, sunset 12.5-16.4 ms, in all 10 runs.
+
+b. net-eras x3 and lagged x3 (netlag=150, netjitter=50, only=turf)
+- net-eras: 14/14, 14/14, 14/14 [13/14, 14/14, 14/14].
+- lagged: 8/8, 8/8, 8/8 [7/8].
+- Iron Bridge: cells 368 in all six. differ 0, footprintMismatch 0 in all six [1 of 368 differed in net-1 and the lagged run].
+  So the paint.js fix (an own online splat painted exactly as its record carries it) holds on every run.
+
+c. Every other online test (tools/botlab/tests/net-*.cjs) once, with its header's CLIENTS / Q / URLQ
+- 35 files; net-eras is in b. That leaves 36 runs: net-karp-steps runs as part=face and part=lag, and net-karp-host as part=bots
+  and part=cargo. 34 of the 36 pass all their checks.
+- Two FAILs:
+    net-lava 12/13 [beta1 JOB-16: 13/13]. The failing check is "the lava cells agree between the two screens at least as well as
+      the run's other cells". It compares two ratios. Lava cells: 3 of 74098 differ (ratio 0.99996, all 3 at the waterline,
+      y -0.58). Other cells: 0 of 347661 differ (ratio 1).
+      Before the paint.js fix, the other cells always differed by 325-703, so a lava ratio of 0.9990-0.9998 passed. Now the other
+      cells agree exactly. The lava ratio is the best this Mac has recorded, but it is no longer at least as good as the other cells.
+      This FAIL comes from the fix making the comparison stricter. Lava's agreement did not get worse.
+      Reruns at 4ad827e6 (after the job): 13/13 and 13/13, lava 0 of 74098 differ and other 0 of 347661. So it is 1 of 3 runs.
+    net-karp-steps part=lag 8/9 (no earlier run on this Mac): "lag 1. B's shots move the host's meter (kh)" read
+      {"host":0,"guest":0}. B fired at the shell for 2 s and neither screen's meter moved. The other 8 lag steps passed, including
+      B's grab, the retreat, the fuse ring and the same results on both screens.
+      It is repeatable:
+        Reruns at 4ad827e6 with the header's URLQ (netlag=150, netjitter=60): 8/9, 8/9, 8/9, the same FAIL each time.
+        Once without the lag (no URLQ): 8/9, the same FAIL. So lag is not the cause.
+      Diagnostic run: a temp copy of the test printed both screens' karp state at the check (the repo was not changed).
+        Both screens: phase "free", shell "none", meter 0, holder none, count 100/100.
+        B was alive, team 1, at [0,0,6], with a shooter; the shell centre was [0,1.3,0].
+        B's ink after the 2 s of fire: 100 and 99.05.
+      So when step 1 starts, the karp has no shell for B's shots to move. Unlike step 3, step 1 does not call toPond() first.
+      B also used almost no ink.
+- Pass, same count as the last record on this Mac:
+    net-drainbow 11/11, net-mock 11/11, net-practice 29/29, net-surf 13/13, net-zones 5/5, net-tower 5/5, net-stagemods 10/10,
+    net-pipes 17/17, net-lobbykit 16/16, net-sub-bobber 11/11 (beta1 JOB-16).
+    net-karp 22/22 (JOB-16 22/22; beta1 JOB-3 21/22 x2).
+    net-server 27/27, net-picker 5/5, net-splatfeed 4/4, net-turf 9/9 (verify21).
+    net-deploy 7/7 (deploy JOB-9), net-holds 7/7 (holds JOB-7), net-jump-ui 21/21 (jumpui JOB-7), net-sprules 14/14 (sprules JOB-5),
+    net-stageclock 3/3 (stages JOB-2), net-zipcheer 10/10 (zipcheer JOB-4), net-clock 4/4 (bluestone fr2).
+    net-karp-host part=bots 7/7 (beta1 JOB-3: 7/7).
+- Pass, first run on this Mac: net-blower-team 6/6, net-karp-steps part=face 16/16, net-karp-crush 4/4, net-karp-host part=cargo 4/4,
+  net-karp-full 11/11, net-late-special 29/29, net-pipes-leave 7/7, net-sub-dash 7/7, net-sub-glide 11/11, net-sub-sentry 12/12,
+  net-subscaf 4/4.
+
+d. GPU method C (Cdone, ms per frame), Halyard e0 and Bluestone e1/e2/e3 alternated, 3 rounds. Gate <= 1.2x: MET everywhere.
+  day  Halyard       6.01 median (5.92 / 6.01 / 6.09)
+       Bluestone e1  r1 5.24 x0.89  r2 5.29 x0.88  r3 5.30 x0.87  | median 5.29 x0.88
+       Bluestone e2  r1 5.57 x0.94  r2 5.39 x0.90  r3 5.44 x0.89  | median 5.44 x0.90
+       Bluestone e3  r1 5.63 x0.95  r2 5.72 x0.95  r3 5.54 x0.91  | median 5.63 x0.95
+  dusk Halyard       6.06 median (6.10 / 6.06 / 6.03)
+       Bluestone e1  r1 5.68 x0.93  r2 5.52 x0.91  r3 5.63 x0.93  | median 5.63 x0.93
+       Bluestone e2  r1 5.67 x0.93  r2 5.72 x0.94  r3 5.65 x0.94  | median 5.67 x0.94
+       Bluestone e3  r1 5.89 x0.97  r2 5.90 x0.97  r3 5.86 x0.97  | median 5.89 x0.97
+  Worst ratio x0.97 (dusk e3). [JOB-34 at 6fbfaeb6: x0.87-0.94]
+
+e. perf6, a fresh profile each run, median of 3, Bluestone / Halyard
+  day:  calls 219 / 257 x0.85 | tris 1529087 / 3311009 x0.46 | cpuRender 5.48 / 7.37 ms x0.74
+  dusk: calls 234 / 261 x0.90 | tris 1552371 / 3350094 x0.46 | cpuRender 5.37 / 7.60 ms x0.71
+  Bluestone is lower on all three. [JOB-34: calls x0.84-0.96, tris x0.41-0.45, cpuRender x0.70-0.82]
+
+f. first-frames-cold.sh STAGES=bluestone,halyard x3: RESULT 6/6 in all three.
+  Bluestone loadMs 2551 / 2654 / 2612, median 2612 [JOB-34: 2885]. Halyard 2340 / 2364 / 2214, median 2340 [JOB-34: 2349].
+  Worst intro frame: Bluestone 19.2 ms @4200, Halyard 19.8 ms @4199. Worst play frame: Bluestone 14.2 ms @4332, Halyard 11.8 ms @4366.
+  No gap between frames over 100 ms in any run (worst 15.6 / 15.9 ms). [JOB-34: one 170 ms gap in 1 of 3 Bluestone runs]
+
+g. menu-start.cjs --disable-gpu-shader-disk-cache, DIAG=1, alternated x4.
+   Each run starts a dusk match from the day menu, then a day match.
+- LIFT (the frames as the fade lifts):
+    Bluestone 3 of 4 runs PASS. 7 of 8 starts have a worst lift frame of 16.8-33.3 ms.
+      The FAIL: run 2's day start, 116.6 ms @2.23 s (fade 0.95 -> 0.49), gpuDrainMs 438.
+    Halyard 4 of 4 PASS; all 8 starts 16.8 ms.
+- After the lift: no frame over 100 ms in any of the 16 starts (slowAfter empty everywhere).
+- gpuDrainMs per start:
+    Bluestone dusk 25 / 17 / 15 / 12, day 442 / 438 / 188 / 275.
+    Halyard dusk 38 / 28 / 14 / 42, day 91 / 85 / 84 / 89.
+- Time spent black: Bluestone 1217-1617 ms, Halyard 900-1167 ms.
+- The older RESULT bar (no seen frame over 100 ms) is 0/1 in all 8 runs, on both stages. In each case it is the same single frame
+  at the click of the dusk start, 0.45-0.49 s in, before the fade begins (opacity 0 at both ends):
+  Bluestone 166.6-183.2 ms, Halyard 150.0-150.1 ms. Day starts have no such frame.
+- No earlier menu-start run on this Mac to compare with.
+
+h. A match per mode on bluestone
+- Turf 3:00: bots on new ground within 30 s: jump 1>2 8/8 (median 4 s), 2>3 8/8 (median 7.45 s)
+  [5/8 (median 18.4 s), then 8/8 (median 10.9 s)]. 0 shoves, 0 inside appearing pieces, stuck 0 %.
+- Zones: 1>2 4/8, 2>3 5/8 [4/8, 5/8]. stuck 0.2 % [0.4 %], longest 1 s.
+- Tower: 1>2 2/8, 2>3 3/8 [0/8, 3/8]. stuck 0.1 %. Longest 0.5 s (Fizz, charger, perch). 0 s stuck by the tower's side.
+- Bazookarp: win A by time, 7 / 89. Longest stuck 0.5 s (Zest, spinner, retreat, [21.9,0,44.1]) [2 s].
+- Stuck episodes over 5 s: none in any of the four. Issue-log stuck-bot entries: 0. CONSOLE: 0 warning / error lines in all four.
+- The 30 s bazookarp load with console lines at every level: 0 lines [one debug line: "no lightmap for bluestone.bazookarp"].
+
+i. Audits
+- stage-audit bluestone, "lightmap applied (baked for this build, not stale)" PASS for every mode:
+    turf 3/3 (rows 1142), zones 3/3 (1142), tower 4/4 (1141), bazookarp 3/3 (1161), boss 1/1 (1142).
+  [bazookarp: FAIL, no bake, 2/3]
+- beta-content RESULT 9/9, beta = ["caldera"].
+- stage-mods MAP=testbox RESULT 36/36.
+
+RUNNER NOTE
+- The Mac mini's runner now reads an optional '# timeout: <h>' line in a JOB's first 12 lines: that job's limit in whole hours,
+  1-8; the default is still 3. JOB-38 used 6. This changes the runner only, not the repo.
