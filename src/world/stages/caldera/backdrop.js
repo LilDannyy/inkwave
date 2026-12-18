@@ -112,6 +112,11 @@ export function buildBackdrop(kit, data = {}) {
       let crestY = 12.5 + 2.5 * Math.cos(aDeg * 2 * D_) + (rnd() - 0.5) * 1.0;
       if (inSpillAlpha || inSpillBravo) {
         crestY = 4.8 + (rnd() - 0.5) * 1.2; // Spillway drop
+      } else {
+        // [b5-caldera] (fix round A3, review 3: the rim's cut end into the Spillway gorge was square) the crest rounds down into
+        // the gorge over the 12° either side of the notch (a smoothstep shoulder), so the rim ends in a rolled spur
+        const dA = Math.min(Math.abs(aDeg + 76), Math.abs(aDeg + 40), Math.abs(aDeg - 104), Math.abs(aDeg - 140));
+        if (dA < 12) { const t = dA / 12, k = t * t * (3 - 2 * t); crestY = 4.8 + (crestY - 4.8) * (0.35 + 0.65 * k); }
       }
 
       // 7 strata height tiers with rich distinct rockwork coloring
