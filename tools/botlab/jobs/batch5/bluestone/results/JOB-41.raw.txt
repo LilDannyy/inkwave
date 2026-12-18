@@ -1,0 +1,56 @@
+JOB-41 raw results — automatic, by the Mac mini's b5-runner, 2026-12-19 01:11:24
+branch botlab-b5-bluestone, ran at 08bb45a6, exit code 0, wall time 141min
+(a written-up JOB-41.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-39c part 1 (JOB-41) load { 2.26 2.42 3.04 } | b5-caldera-art ce090442 (pinned; code head af8033b1) | 2026-12-18 22:49
+== lb30-1 (load before 2.26, wall 350 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+== lb30-2 (load before 5.13, wall 320 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+== lb30-3 (load before 5.06, wall 346 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+== lb30-4 (load before 4.07, wall 329 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 10/10  0 FAIL
+== lb30-5 (load before 4.02, wall 335 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim)
+   RESULT 9/10  1 FAIL
+== lb60-1 (load before 5.21, wall 506 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim;hz=60)
+   RESULT 9/10  1 FAIL
+== lb60-2 (load before 4.67, wall 496 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim;hz=60)
+   RESULT 8/10  2 FAIL
+== lb15-1 (load before 4.44, wall 269 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim;hz=15)
+   RESULT 10/10  0 FAIL
+== A1 totals (from the gate lines): "esc":0,"fight":1 "esc":0,"fight":0 "esc":0,"fight":0 "esc":0,"fight":0 "esc":0,"fight":0 
+== lava-1 (load before 3.90, wall 114 s): RESULT 60/60  0 FAIL
+== lava-2 (load before 4.25, wall 114 s): RESULT 60/60  0 FAIL
+== lava-3 (load before 3.62, wall 112 s): RESULT 60/60  0 FAIL
+== lava-4 (load before 3.83, wall 114 s): RESULT 60/60  0 FAIL
+== lava-5 (load before 3.64, wall 114 s): RESULT 60/60  0 FAIL
+== lava-6 (load before 4.74, wall 112 s): RESULT 60/60  0 FAIL
+== lava-audit (load before 3.81, wall 2992 s): RESULT 46/46  0 FAIL
+== lava-karp (load before 4.39, wall 21 s): RESULT 10/10  0 FAIL
+== lava-match (load before 3.71, wall 56 s): RESULT 7/7  0 FAIL
+== net-lava-1 (load before 3.48): RESULT 13/13  0 FAIL
+== net-lava-2 (load before 3.08): RESULT 13/13  0 FAIL
+== net-lava-3 (load before 3.43): RESULT 13/13  0 FAIL
+== net-lava-4 (load before 3.47): RESULT 13/13  0 FAIL
+== net-lava-5 (load before 4.53): RESULT 13/13  0 FAIL
+== net-lava-6 (load before 2.86): RESULT 13/13  0 FAIL
+### done load { 3.77 3.78 3.72 } | top CPU: 245.0% fseventsd; 94.1% ApplicationsStorageExtension; 44.6% com.apple.Virtualization.VirtualMachine; 40.4% Storage; | Codex/ChatGPT: 2.9% codex; 2.8% codex;  | 01:11
+
+## last 15 lines of job.log
+======== A4. net-lava.cjs x6 (WIPSTAGES=1 CLIENTS=2)   [1-min load before: 3.48 | top CPU: 64.0% ApplicationsStorageExtension; 11.5% coreaudiod; 3.5% launchservicesd; 3.4% FineTune; | Codex/ChatGPT: 0.0% node; 0.0% SkyComputerUseService; ] 00:41
+== net-lava-1 (load before 3.48): RESULT 13/13  0 FAIL
+   PASS lava 0 / 74098 (ratio 1, inked 4279,4279) | other 0 / 346797 (ratio 1) | diffWhere n 0 minY null maxY null atWaterlines 0
+== net-lava-2 (load before 3.08): RESULT 13/13  0 FAIL
+   PASS lava 0 / 74098 (ratio 1, inked 4668,4668) | other 0 / 346797 (ratio 1) | diffWhere n 0 minY null maxY null atWaterlines 0
+== net-lava-3 (load before 3.43): RESULT 13/13  0 FAIL
+   PASS lava 0 / 74098 (ratio 1, inked 3445,3445) | other 0 / 346797 (ratio 1) | diffWhere n 0 minY null maxY null atWaterlines 0
+== net-lava-4 (load before 3.47): RESULT 13/13  0 FAIL
+   PASS lava 0 / 74098 (ratio 1, inked 3456,3456) | other 0 / 346797 (ratio 1) | diffWhere n 0 minY null maxY null atWaterlines 0
+== net-lava-5 (load before 4.53): RESULT 13/13  0 FAIL
+   PASS lava 0 / 74098 (ratio 1, inked 4343,4343) | other 0 / 346797 (ratio 1) | diffWhere n 0 minY null maxY null atWaterlines 0
+== net-lava-6 (load before 2.86): RESULT 13/13  0 FAIL
+   PASS lava 0 / 74098 (ratio 1, inked 4929,4929) | other 0 / 346797 (ratio 1) | diffWhere n 0 minY null maxY null atWaterlines 0
+
+### done load { 3.77 3.78 3.72 } | top CPU: 245.0% fseventsd; 94.1% ApplicationsStorageExtension; 44.6% com.apple.Virtualization.VirtualMachine; 40.4% Storage; | Codex/ChatGPT: 2.9% codex; 2.8% codex;  | 01:11
