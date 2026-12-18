@@ -615,6 +615,17 @@ level the lava will have when the bot lands, but trace it, do not take my word.
 - Find what the 2 m shift is (a kit move, a shove by another actor, or the collision solver throwing out a body that was
   stuck) and fix its cause. If the bot was stuck for 1.8 s at that node on the Ladle Road, that is a nav fault of its own:
   find it and every node like it.
+- What the Mac mini's trail says about that shift (it is not a kit move): for at least the last second before it,
+  another living actor stood 0.03 m from the bot horizontally, within 1.2 m in height; the two overlapped (the coarse
+  trail has the bot there from about t 37.05). The bot pushed at 1.9 m/s and did not move. Then its position went 1.08 m
+  and 0.92 m in two frames while its own velocity read 1.85 and 1.37 m/s, and the gap to the other actor went 0.03, 1.09,
+  2.0 m. No jump, swim, fire, special or sub device in play. So: an overlap of two actors resolved by throwing one out,
+  over the road's edge. First establish how two living actors come to overlap there: the test's own placement (edges
+  joins two half-trials), a respawn, a Super Jump landing, or play. If only the test's placement does it, fix the test
+  and list the throw-out as information. If play can do it, the resolving of an overlap must not throw a body: bound it
+  (over several frames, at no more than walking speed, never over an edge into a stage hazard), a small tagged edit in
+  the shared file, and show with a Turf War on Halyard and one on Bluestone that nothing else moved (stuck, console,
+  scores in the usual range).
 - Gate: a `mitts` scenario in lava-bots (only on request, like `shelf`): Mitts bots on both teams in fight mode with
   enemies in reach across and beside the lava, started so that the rise and the fall both fall inside the trial, the four
   places above among the starts; 0 lava deaths in three runs of 20 trials at 30 Hz and one at `hz=60`. Say how many leaps
