@@ -202,7 +202,7 @@ export function registerCoverDress(D, H) {
       for (const f of ends) on(B, f, 0, () => {
         B.add('metal', KIT.cylGeo(0.13, 0.13, 0.07, 14), K.iron, 0, h * 0.62, 0.035, { rx: HP });
         B.add('metal', KIT.cylGeo(0.07, 0.07, 0.075, 10), K.ironLt, 0, h * 0.62, 0.038, { rx: HP });
-        pbox(B, 'metal', K.iron, 0.3, 0.2, 0.03, 0, h * 0.62 - 0.17, 0.021);
+        pbox(B, 'metal', K.iron, 0.3, 0.16, 0.03, 0, h * 0.62 - 0.13, 0.021);   // ([b5-caldera] fix round A3: clear of probe-cover2's row under it — the faces ≤ a third covered)
         pbox(B, 'metal', K.ironDk, 0.22, 0.08, 0.05, 0, 0.2, 0.026);             // the towing eye's block and its ring
         B.add('metal', torG(0.055, 0.014, 4, 12), K.ironLt, 0, 0.13, 0.04, {});
       });

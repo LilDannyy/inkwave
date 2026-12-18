@@ -202,7 +202,7 @@
     const BLOCKOUT = new Set(['caldera-wall']);
     const np = L.blocks.filter((b) => b && b.solid && !b.paint && !b.hidden && !b.grate && !b.rail && !b.dynamic && b.lavaRider == null);
     const byTag = {}; for (const b of np) byTag[b.tag || '#' + b.id] = (byTag[b.tag || '#' + b.id] || 0) + 1;
-    const odd = Object.keys(byTag).filter((t) => !GRANTED.has(t) && !BLOCKOUT.has(t));
+    const odd = Object.keys(byTag).filter((t) => !GRANTED.has(t) && !BLOCKOUT.has(t) && !/^karp-/.test(t));   // (karp-*: Bazookarp's own weir, gateposts and signs, its engine's pieces)
     const nf = L.blocks.filter((b) => b && b.noPaint && b.noPaint.length).map((b) => [b.tag || '#' + b.id, b.noPaint.length]);
     const nfOdd = nf.filter(([t, k]) => t !== 'gauge-machine-house' || k !== 2);
     const granted = np.filter((b) => GRANTED.has(b.tag)).length, wantG = MODE === 'boss' ? null : 11;
