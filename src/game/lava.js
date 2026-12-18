@@ -1559,7 +1559,10 @@ export class StageLava {
     // (fix round 3: the 1.5 s counts per step, never reset while the ink under it flickers — a brush's swipes left its feet
     // in and out of enemy ink every few frames, the count restarted each time, and it stood there inking until the lava
     // had it: lava-bots ledges)
-    if (b._inkFor !== nx) { b._inkFor = nx; b._inkT = 0; }
+    // [b5-caldera] fix round A4: per STEP, not per node — a route stepping between two nodes on one step's top reset the count
+    // each time (lava-bots faces: a roller inked 10 s at a 1.2 m face, its next node flipping between (25.5, 1.4, 1.5) and
+    // (26.5, 1.4, 2.5))
+    if (!b._inkFor || Math.hypot(b._inkFor.x - nx.x, b._inkFor.z - nx.z) > 1.6 || Math.abs(b._inkFor.y - nx.y) > 0.4) { b._inkFor = nx; b._inkT = 0; }
     // [b5-caldera] fix round A4 (acceptance review 4, lava-bots ledges at hz=60: a blaster in enemy ink pressed against the
     // 1.5 m coping at the Casting Floor's SE corner, its node 2.1 m in from the face, never inked its feet — that rule and
     // the braking below read the distance to the NODE — and hopped 0.69 m at the face until the rise had it): both read
@@ -1567,7 +1570,15 @@ export class StageLava {
     const de = Math.min(dh, this._faceAt(a, nx, dh) + 0.6);
     // (cycle — a lookout claimant, no lava at its heels: 1.5 s of inking in every 2.5 s while its feet stay on enemy ink — the
     // second 1.5 s never came, and a bow whose shots missed its feet stood at a column's foot 10.75 s, Zone Control)
-    if (a.grounded && a.groundTeam === 2 && ny - a.pos.y > 0.6 && de < 1.6 && (cycle ? (b._inkT = (b._inkT || 0) + dt) % 2.5 : (b._inkT = (b._inkT || 0) + dt)) < 1.5 && (a.ink ?? 100) > 8) { b._needJump = false; it.fire = inkTrigger(a); it.squid = false; move.set(0, 0, 0); b.guardOff = true; b.noProg = 0; b.perchUntil = b.t + 0.3; return { yaw: Math.atan2(a.pos.x - nx.x, a.pos.z - nx.z), pitch: -1.1, dist: 0.8 }; }
+    if (a.grounded && a.groundTeam === 2 && ny - a.pos.y > 0.6 && de < 1.6 && (cycle ? (b._inkT = (b._inkT || 0) + dt) % 2.5 : (b._inkT = (b._inkT || 0) + dt)) < 1.5 && (a.ink ?? 100) > 8) {
+      b._needJump = false; it.fire = inkTrigger(a); it.squid = false; move.set(0, 0, 0); b.guardOff = true; b.noProg = 0; b.perchUntil = b.t + 0.3;
+      // [b5-caldera] fix round A4 (lava-bots faces: a roller in enemy ink at the foot of a 1.2 m face fired standing — one flick
+      // behind it, then a roll that paints nothing while still — and never inked its feet): a kit that paints by moving (roller,
+      // brush) rolls 0.6 s straight back from the step, then the ink under it is its own (the guards on: away from the step
+      // may be toward the lava)
+      if (ROLL_INK.has(a.weapon?.kind) && ((cycle ? b._inkT % 2.5 : b._inkT) < 0.6)) { const ux = a.pos.x - nx.x, uz = a.pos.z - nx.z, ul = Math.hypot(ux, uz) || 1; move.set(ux / ul, 0, uz / ul); b.guardOff = false; it.fire = true; return { yaw: Math.atan2(ux, uz), pitch: -0.6, dist: 1.2 }; }
+      return { yaw: Math.atan2(a.pos.x - nx.x, a.pos.z - nx.z), pitch: -1.1, dist: 0.8 };
+    }
     // (fix round 4: pressed against the step's face at a slant, actor.js keeps the run speed along the face — a charger
     // run into the island's face off Race 7 at ~40° slid along it at 5.7 m/s and off the stone's end into the lava,
     // lava-bots edges — so against that face its hop goes straight across it, to the top 1 m in (a route node can sit
@@ -1759,6 +1770,7 @@ const LOOK_PROG = 1;   // s without headway toward the top before a busy claiman
 // (fix round 3) the trigger while a bot inks the floor at its feet (an escaper at a step, a claimant at a column): a charge
 // kit (charger, bow, spinner) lets go of a charge worth a shot, so the shot leaves while it is aimed down — held, it went
 // off only once the aim had moved on, and the deck stayed the other team's
+const ROLL_INK = new Set(['roller', 'brush']);   // [b5-caldera] fix round A4: the kits that ink by moving (_stepUp)
 const inkTrigger = (a) => { const wr = a.weaponRunner; return !(wr && wr.charging && (wr.charge || 0) >= 0.35); };
 const FOOT_DRY = Object.freeze({ kind: 0, node: -1 });
 // (review 8) the rescue off cover standing in drowned ground: within r m (none: held on up to wait s in all for one, then up
