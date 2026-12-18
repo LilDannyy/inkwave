@@ -597,8 +597,9 @@ const LAYOUT_CALDERA = {
   half: HALF,
   decor: {
     lamps: [
-      [-3.0, -14.5], [3.0, -14.5],      // Pour Floor lamp plinths
-      [-3.0, -19.5], [3.0, -19.5],      // Causeway lamp plinths
+      // (acceptance review 2: on their plinths only — Boss Battle builds no plinth, so no lamp: variants.js layoutFor)
+      [-3.0, -14.5, { notIn: 'boss' }], [3.0, -14.5, { notIn: 'boss' }],      // Pour Floor lamp plinths
+      [-3.0, -19.5, { notIn: 'boss' }], [3.0, -19.5, { notIn: 'boss' }],      // Causeway lamp plinths
     ],
     palms: [],
     flags: [[-6.0, 12.0, -68.5], [6.0, 12.0, -68.5]],

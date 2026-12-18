@@ -157,7 +157,12 @@
     const onPlinth = (Math.abs(x) === 3.0 && (Math.abs(z + 14.5) < 0.1 || Math.abs(z + 19.5) < 0.1));
     return !onPlinth;
   });
-  R('decor lamps stand only on the 4 plinths', lamps.length === 4 && badLamps.length === 0, { total: lamps.length, badLamps });
+  // (acceptance review 2: and in the level's own mode each built lamp stands on a lamp plinth's top — Boss Battle builds
+  // none, so it builds no lamp)
+  const built = (L.layout?.decor?.lamps || []).flatMap(([x, z]) => [[x, z], [-x, -z]]), bare = [];
+  for (const [x, z] of built) { const gy = L.groundHeight(x, z, 50), on = L.blocks.find((b) => b.tag === 'lamp-plinth' && Math.abs(b.center.x - x) < 0.5 && Math.abs(b.center.z - z) < 0.5 && Math.abs(b.center.y + b.half.y - gy) < 0.02); if (!on) bare.push([x, z, +gy.toFixed(2)]); }
+  const wantN = inMode({ notIn: 'boss' }, MODE) ? 8 : 0;
+  R('decor lamps stand only on the 4 plinths (and their twins), in this mode on a plinth\'s top: ' + MODE, lamps.length === 4 && badLamps.length === 0 && built.length === wantN && !bare.length, { total: lamps.length, badLamps, mode: MODE, built: built.length, wantN, bare });
 
   // 5. Stage surfaces applied on blocks
   const usedPatterns = new Set(L.blocks.map(b => b.pattern));

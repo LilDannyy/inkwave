@@ -21,7 +21,10 @@ export function hasVariant(layout, dressing, mode) {
 export function layoutFor(layout, mode) {
   const half = layout.half.filter((d) => inMode(d, mode));
   if (mode === 'bazookarp' && layout.bazookarp) half.push(...karpKitPieces(layout.bazookarp, layout));   // [b5-karp] (never into layout.half itself)
-  return { ...layout, single: layout.single.filter((d) => inMode(d, mode)), half };
+  // [b5-caldera] a decor lamp may carry its mode flags as a third element ([x, z, { notIn: 'boss' }]): a lamp standing on
+  // a plinth that mode does not build (Highmark Foundry's Boss Battle) is left out with it
+  const lamps = layout.decor?.lamps, decor = lamps?.some((l) => l[2]) ? { ...layout.decor, lamps: lamps.filter((l) => !l[2] || inMode(l[2], mode)).map(([x, z]) => [x, z]) } : layout.decor;
+  return { ...layout, single: layout.single.filter((d) => inMode(d, mode)), half, ...(decor ? { decor } : {}) };
 }
 
 // world / lightmap key: '<id>' for the shared build, '<id>.<mode>' for a mode variant

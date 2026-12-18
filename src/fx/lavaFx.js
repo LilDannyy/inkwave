@@ -32,12 +32,13 @@ export const LAVA_ICON = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M
 
 // ---------------------------------------------------------------------------------------------------- the level shader
 const PARS = /* glsl */`
-uniform sampler2D uLavaMap; uniform vec4 uLavaBox; uniform vec4 uLavaS; uniform vec4 uLavaW;
+uniform sampler2D uLavaMap; uniform vec4 uLavaBox; uniform vec4 uLavaS; uniform vec4 uLavaW; uniform float uLavaR;
 float gLavaIn = 0.0; float gLavaRind = 0.0;
 float lavaMaskAt(vec2 xz) { vec2 q = (xz - uLavaBox.xy) * uLavaBox.zw; if (q.x <= 0.0 || q.y <= 0.0 || q.x >= 1.0 || q.y >= 1.0) return 0.0; return texture2D(uLavaMap, q).r; }
 // (how near open lava: G at LOW, B at HIGH, mixed by uLavaW.w — the glow lights what stands in or over the lava only)
 float lavaProxAt(vec2 xz) { vec2 q = (xz - uLavaBox.xy) * uLavaBox.zw; vec2 p = texture2D(uLavaMap, q).gb; return mix(p.x, p.y, uLavaW.w); }`;
 const BASE = /* glsl */`
+  if (vWNorm.y > 0.6) gBaseRough = max(gBaseRough, uLavaR);   // [b5-caldera] (the dusk glints)
   gLavaIn = lavaMaskAt(vWPos.xz);
   if (gLavaIn > 0.01 && vWPos.y < uLavaS.y + 0.1) {
     float lhm = uLavaS.y, ly = vWPos.y;

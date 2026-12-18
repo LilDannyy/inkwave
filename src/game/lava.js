@@ -90,6 +90,7 @@ export class LavaWorld {
       uLavaMap: { value: this.map }, uLavaBox: { value: new THREE.Vector4(this.box.x0, this.box.z0, 1 / (this.box.nx * RES), 1 / (this.box.nz * RES)) },
       uLavaS: { value: new THREE.Vector4(this.low, this.high, this.low, 0) },    // L, HIGH, LOW, time
       uLavaW: { value: new THREE.Vector4(0, 0, 0, 0) },                          // warn pulse (+rise / −fall), moving (−1 … 1), agitation, rest
+      uLavaR: { value: 0 },   // [b5-caldera] the floors' least roughness (StageLava.update: at dusk, against the low sun's glints)
     };
     this.y = this.low;
     this.nav = null; this.navProblems = [];
@@ -645,6 +646,9 @@ export class StageLava {
 
   update(dt, t) {
     const m = this.m;
+    // [b5-caldera] (acceptance review 2: at dusk the low sun left a white glint on pale plate floors — capstan.0.1, gallery-lamp
+    // .1.1) the level's up-facing faces no glossier than 0.8 under the sunset theme
+    this.W.uniforms.uLavaR.value = G.env?.theme === 'sunset' ? 0.8 : 0;
     this._wb = null;   // (whose update `wet` reads for: set by botHold inside each bot's own update)
     this._frame = (this._frame || 0) + 1;   // (noPush's per-frame cache)
     if (!this.placed && (m.state === 'playing' || m.attract || m.practice)) this.placeRiders();
