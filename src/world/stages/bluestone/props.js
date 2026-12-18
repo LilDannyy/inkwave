@@ -239,6 +239,28 @@ export function register(D, H) {
       B.box('wood', '#4b3326', 2.7, 0.16, 6.0, 0, 3.08, 0, { r: 0.04 });              // the roof
       B.box('wood', '#d9c7a0', 1.2, 0.2, 4.6, 0, 3.24, 0);                            // the clerestory
       B.box('metal', '#3a3a36', 2.2, 0.08, 0.08, 0, 1.0, -3.0); B.box('metal', '#3a3a36', 2.2, 0.08, 0.08, 0, 1.0, 3.0);   // the dashboards
+      // (acceptance review 1, minor 4: the dado read as one plain cream panel) the coachbuilder's work, as the grip car has
+      // it: the dado in three lined panels (maroon lining, a gilt line inside it), CABLE TRAMWAYS in maroon across the middle one, the route
+      // board along the clerestory (FLOUNDERS ST), the fleet number in gilt on each end's dash panel
+      const { letters, pbox } = KIT, MR = '#6e2f2a', GILT = '#c9a45a';
+      for (const sd of [1, -1]) tramFace(B, sd * 1.276, 0, 0, sd, 0, () => {
+        for (const [cx, pw] of [[-2.1, 1.26], [0, 2.6], [2.1, 1.26]]) {
+          for (const [w, hh, c, dz] of [[pw, 0.9, MR, 0.004], [pw - 0.12, 0.78, GILT, 0.008]]) {
+            pbox(B, 'wood', c, w, 0.03, 0.01, cx, 1.35 + hh / 2, dz); pbox(B, 'wood', c, w, 0.03, 0.01, cx, 1.35 - hh / 2, dz);
+            pbox(B, 'wood', c, 0.03, hh, 0.01, cx - w / 2, 1.35, dz); pbox(B, 'wood', c, 0.03, hh, 0.01, cx + w / 2, 1.35, dz);
+          }
+        }
+        letters(B, 'CABLE TRAMWAYS', { h: 0.19, y: 1.25, z: 0.012, c: MR, flat: true, wt: 0.24, track: 0.14, mat: 'wood' });
+      });
+      for (const sd of [1, -1]) tramFace(B, sd * 0.61, 0, 0, sd, 0, () => {
+        B.box('wood', '#1f2a24', 3.6, 0.17, 0.02, 0, 3.24, 0.005);                     // the route board (dark green)
+        letters(B, 'FLOUNDERS ST', { h: 0.11, y: 3.185, z: 0.018, c: '#e9dcb8', flat: true, wt: 0.2, track: 0.14, mat: 'wood' });
+      });
+      for (const sd of [1, -1]) tramFace(B, 0, 0, sd * 2.856, 0, sd, () => {
+        pbox(B, 'wood', MR, 1.0, 0.62, 0.01, 0, 1.35, 0.004);                           // the dash panel
+        pbox(B, 'wood', GILT, 0.9, 0.025, 0.01, 0, 1.62, 0.008); pbox(B, 'wood', GILT, 0.9, 0.025, 0.01, 0, 1.08, 0.008);
+        letters(B, '14', { h: 0.3, y: 1.2, z: 0.012, c: GILT, flat: true, wt: 0.22, mat: 'wood' });
+      });
     },
   };
   // (fix round 2, review 2 issue 3: the two later trams were blank slabs; DESIGN §2.10 / §5.2)

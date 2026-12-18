@@ -421,7 +421,13 @@
         me.pos.set(-22.4, 0, -21.6); me.character.root.visible = true; me.character.setVisible?.(true);
         cam([-22.4, 1.9, -27.6], [-22.4, 0.9, -21.6], 64); step(0.05);   // (just north of the tram's end: the cart between the eye and the player)
         lu.uSeeOn.value = 1; lu.uSeeB.value.set(-22.4, 1.0, -21.6);
+        // (acceptance item 7: the check flaked once under load, 22/255 inside the window) the prepass pair is grabbed with
+        // the kid hidden: its shading follows a sky snapshot refreshed by wall time (character.js skyColors, 250 ms), so on
+        // a slow machine the two grabs could light it differently; the window is the level's (uSeeB), and what shows
+        // through it — the street behind the cart — still tells a prepass twin that wrote depth there
+        me.character.root.visible = false;
         const A = grab(); for (const t of tw) t.visible = false; const B = grab(); W._levelProgram(e);
+        me.character.root.visible = true;
         lu.uSeeOn.value = 1; const C0 = grab(); lu.uSeeOn.value = 0; const C1 = grab();
         const d = diff(A, B, [0, 0, 1, 1]), open = diff(C0, C1, [0.3, 0.2, 0.7, 0.8]);
         diffs.push({ e, at: 'see-through', max: d.max, mean: d.mean, windowOpens: open.mean });

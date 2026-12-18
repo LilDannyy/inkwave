@@ -34,6 +34,8 @@ import { G } from '../core/ctx.js';
 const MAX_QUADS = 6000;
 const RIP_N = 24;
 const _rel = new THREE.Vector3();
+// [b5-bluestone] an own splat online, as its record carries it (netmatch.js recSplat's r2 / r3)
+const _wireC = new THREE.Vector3(), _wireS = new THREE.Vector3(), _q2 = (x) => Math.round(x * 100) / 100, _q3 = (x) => Math.round(x * 1000) / 1000;
 
 const K = { shot: 0, line: 1, blast: 2, bomb: 3, trail: 4, drop: 5, roll: 6, speck: 7 };
 const K_SHOT = 0, K_LINE = 1, K_BLAST = 2, K_BOMB = 3, K_TRAIL = 4, K_DROP = 5, K_ROLL = 6, K_SPECK = 7, K_RECT = 8;   // (rect: importGrid's stamps)
@@ -540,9 +542,20 @@ export class PaintSystem {
     // online: other players' ghost rounds never paint (their owner's splats arrive instead); yours are recorded
     const nm = G.netm;
     const replay = !!(opts.replay || (nm && nm.applying));
+    // [b5-bluestone] online, the painter's own splat is gated on the stage time its record carries (rounded to 0.01 s on
+    // the wire), not its unrounded clock: a splat within 5 ms of a flip's guard edge was judged differently on two screens
+    let sentEt;
     if (nm && !opts.cosmetic) {
       if (nm.mute > 0) return 0;
-      if (!replay) { if (opts.seed === undefined) opts.seed = Math.random(); nm.recSplat(center, radius, team, opts); }
+      if (!replay) {
+        if (opts.seed === undefined) opts.seed = Math.random();
+        sentEt = nm.recSplat(center, radius, team, opts);
+        // [b5-bluestone] the painter paints what it sent: the record's centre, radius (0.01 m), seed and stretch (0.001) —
+        // the unrounded ones put a fringe cell on the other side of the edge test on its screen only (acceptance review 2)
+        const st = opts.stretch, sx = st ? _q3(st.x) : 0, sy = st ? _q3(st.y) : 0, sz = st ? _q3(st.z) : 0;
+        center = _wireC.set(_q2(center.x), _q2(center.y), _q2(center.z)); radius = _q2(radius);
+        opts = { ...opts, seed: _q3(opts.seed), stretch: sx || sy || sz ? _wireS.set(sx, sy, sz) : undefined, stretchAmt: sx || sy || sz ? _q2(opts.stretchAmt ?? 1) : undefined };
+      }
     }
     const seed = opts.seed ?? Math.random();
     const cosmetic = !!opts.cosmetic;
@@ -566,7 +579,7 @@ export class PaintSystem {
     // [b5-stagehooks] stage modules: every splat; the painter's stage time (a replay's opts.et) for the block gate and the clip
     const SM = cosmetic ? null : G.match?.stage;
     if (SM) SM.onSplat(center, radius, team, opts);
-    const BG = cosmetic ? null : this.blockGate, et = SM || BG || this.clip ? opts.et ?? (SM ? SM.t : 0) : 0;
+    const BG = cosmetic ? null : this.blockGate, et = SM || BG || this.clip ? opts.et ?? sentEt ?? (SM ? SM.t : 0) : 0;   // [b5-bluestone] sentEt
     this._clip = !cosmetic && this.clip ? this.clip.clipAt(et) : -1e9;
     const st = opts.stretch;
     let sAmt = st ? (opts.stretchAmt ?? 1) : 0;

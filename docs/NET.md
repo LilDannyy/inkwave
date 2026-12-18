@@ -152,7 +152,9 @@ replicated state (form, grounded, climbing, weapon pose flags, turn rate) plus t
 events (`['tr' …]`, `['ev' …]`) played on the same timeline, so a remote roller flick or dodge roll is the real clip.
 
 **Ink and hits.** Every splat is sent by whoever painted it and replayed exactly (seeded shape), so all screens show
-the same turf; other players' shots are visual-only ghosts. Hits are decided by the shooter's screen and applied by
+the same turf — the painter paints its own splat as the record carries it (centre and radius to 0.01 m, seed and
+stretch to 0.001: `paint.splat`, `[b5-bluestone]`), or a fringe cell lands on the other side of the edge test on its
+screen alone; other players' shots are visual-only ghosts. Hits are decided by the shooter's screen and applied by
 the victim's owner (`{k:'hit'}`); splats, specials and respawns are forwarded as events. The host's final count is the
 result on every screen.
 

@@ -591,10 +591,13 @@ export class EraWorld {
   // of GPU each on an M4) — so a jump only cross-fades the sky to the new look's and swaps the texture (no bake in a jump).
   // Eras whose clouds are the environment's own bake (the theme setTheme last baked) need none; the cache keeps one target
   // per look, reused when the time of day changes
-  _warmClouds() {
+  // (acceptance, item 6) slice: a time of day switched while the world is up (the menu backdrop, a tool) — one bake, one env
+  // map or one look's frame per call (the era update calls it every frame until done), no gl.finish: no frame over 100 ms
+  _warmClouds(slice = false) {
     const env = this.env;
     if (!env?.cloudBakeInto || !env._stageTheme || !env.theme) return 0;
-    this._cloudTheme = env.theme;
+    if (slice && this._noSlice) slice = false;   // (the before / after measure: menu-tod.cjs)
+    if (!slice) this._cloudTheme = env.theme;
     const C = this._cloudCache || (this._cloudCache = new Map()), want = new Map(), save = this.envEra;
     for (const e of [1, 2, 3]) { this.envEra = e; const T = env._stageTheme(env.theme); want.set(cloudKey(T), T); }
     this.envEra = save;
@@ -603,14 +606,25 @@ export class EraWorld {
     const spare = [];
     for (const [k, rt] of C) if (!want.has(k)) { C.delete(k); spare.push(rt); }
     const t = now(); let n = 0;
-    for (const [k, T] of want) if (!C.has(k)) { C.set(k, env.cloudBakeInto(T, spare.pop() || env._makeCloudRT())); n++; }
+    for (const [k, T] of want) if (!C.has(k)) { C.set(k, env.cloudBakeInto(T, spare.pop() || env._makeCloudRT())); n++; if (slice) break; }
     for (const rt of spare) rt.dispose();
+    if (slice && n) { this.stats.warmSlices = (this.stats.warmSlices || 0) + 1; this._lookTodo = null; return n; }
     // each era's env map (PMREM) too, with its clouds: the settle swaps it in by reference, no PMREM pass in a jump
     const EM = this._envCache || (this._envCache = new Map()), all = new Map();
     for (const e of [1, 2, 3]) { this.envEra = e; const T = env._stageTheme(env.theme); all.set(cloudKey(T), T); }
     this.envEra = save;
     for (const [k, rt] of EM) if (!all.has(k)) { EM.delete(k); rt.dispose(); }
-    if (env.envMapFor) for (const [k, T] of all) if (!EM.has(k)) { const ct = this._cloudTex(T); if (ct) { EM.set(k, env.envMapFor(T, ct)); n++; } }
+    if (env.envMapFor) for (const [k, T] of all) if (!EM.has(k)) { const ct = this._cloudTex(T); if (ct) { EM.set(k, env.envMapFor(T, ct)); n++; if (slice) break; } }
+    if (slice) {
+      this.stats.warmSlices = (this.stats.warmSlices || 0) + 1;
+      if (n) { this._lookTodo = null; return n; }
+      // then each look drawn once, one a frame; done: this time of day is warm
+      if (!this._lookTodo) this._lookTodo = [...all];
+      const lk = this._lookTodo.shift();
+      if (lk) { this._warmLooks(new Map([lk])); return 1; }
+      this._lookTodo = null; this._cloudTheme = env.theme;
+      return 0;
+    }
     if (n) this._warmLooks(all);
     // (the bakes' GPU work finished here, at load, so none of it is still queued when the intro or a jump draws)
     if (n) { try { env.renderer?.getContext?.().finish(); } catch (e) { /* (a headless page) */ } this.stats.cloudBakes = (this.stats.cloudBakes || 0) + n; this.stats.cloudWarmMs = Math.round(now() - t); }
@@ -866,7 +880,7 @@ export class StageEras {
     if (t > this.lastT && t - this.lastT < 1.0) this._events(this.lastT, t, list);
     this.lastT = t;
     this._view(t, list);
-    if (W._cloudTheme !== undefined && W.env && W.env.theme !== W._cloudTheme) W._warmClouds();   // (a time of day switched after the load's warm: tests, tools)
+    if (W._cloudTheme !== undefined && W.env && W.env.theme !== W._cloudTheme && !W.jumping) W._warmClouds(true);   // [acceptance item 6: sliced]   // (a time of day switched after the load's warm: tests, tools)
     if (this.cur || this._visit) this._botTick(t, this.cur);
     // a minimap base still missing (a drop the load did not see: the time of day changed mid-match) is rebuilt outside a
     // jump, one per frame (~0.1 s each): from J to done only cached bases are swapped
@@ -1024,6 +1038,8 @@ export class StageEras {
     let n = 0;
     for (const a of this.m.actors) {
       const b = a.bot;
+      // (acceptance item 4) at a done, a bot painting picks its next goal now — goalPick offers the era's fresh ground
+      if (b && e !== null && !a.remote) b.goalTimer = 0;
       if (!b || !b.path) continue;
       if (e === null) { b.path = null; b.repath = 0; n++; continue; }
       for (let i = Math.max(1, b.pi | 0); i < b.path.length; i++) if (!nav.edge(b.path[i - 1], b.path[i])) { b.path = null; b.repath = 0; n++; break; }
@@ -1621,6 +1637,19 @@ export class StageEras {
   // per-era rest flags for Bazookarp (a node valid in the era in force and every later era of the match)
   restMask(state) { const nav = this.W.nav; if (!nav?.eraValid) return null; const e = state || this.era, out = new Uint8Array(nav.nodes.length); for (let i = 0; i < out.length; i++) { let ok = 1; for (let k = e; k <= 3; k++) if (!nav.eraValid[k - 1][i]) ok = 0; out[i] = ok; } return out; }
   goalWeight(id) { return this.fresh && this.fresh[id] ? 2 : 1; }
+  // (acceptance, item 4) for 30 s after a done, a share of a bot's paint-goal candidates comes from the ground that is new in
+  // this era (bots.js _pickPaintGoal asks first): a fresh node valid now within 38 m of the bot, else -1 (the usual draw)
+  goalPick(a) {
+    const F = this.fresh, nav = G.nav;
+    if (!F || !nav) return -1;
+    let ids = this._freshIds;
+    if (!ids || ids.src !== F) { ids = []; for (let i = 0; i < F.length; i++) if (F[i]) ids.push(i); ids.src = F; this._freshIds = ids; }
+    for (let k = 0; k < 4 && ids.length; k++) {
+      const id = ids[(Math.random() * ids.length) | 0], n = nav.nodes[id];
+      if (n && nav.valid[id] && Math.hypot(n.x - a.pos.x, n.z - a.pos.z) <= 38) return id;
+    }
+    return -1;
+  }
   drawMap(c, mm, tc, s, hex, t) { drawEraMap(this, c, mm, t); }
 
   state() {

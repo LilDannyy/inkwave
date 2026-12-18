@@ -29,5 +29,11 @@ done
 [ -z "$slot" ] && { echo "botlab: no free slot after 30 min"; exit 3; }
 trap 'rm -rf "$LOCKS/slot$slot"' EXIT
 export UD="$OUTDIR/ud-slot$slot"
+# [b5-bluestone] FRESH=1: a new empty profile for this run (the game's DEFAULT_SETTINGS, nothing cached; perf6 needs it),
+# still inside the slot lock; removed at the end
+if [ "${FRESH:-0}" = "1" ]; then
+  UD="$(mktemp -d "$OUTDIR/ud-fresh.XXXXXX")"; export UD
+  trap 'rm -rf "$LOCKS/slot$slot" "$UD"' EXIT
+fi
 cd "$ROOT"
 "$ROOT/node_modules/.bin/electron" --mute-audio "$@" 2>&1 | grep -v "Security Warning\|DevTools\|^$\|GPU stall\|ffmpeg\|Fontconfig\|task_policy\|SharedImageManager\|gpu_memory_buffer"

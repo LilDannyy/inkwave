@@ -10,7 +10,9 @@
 //           crates' wall and a Drip Curtain it threw onto their roof (final review, issue 1) are gone on both screens after
 //           their flip (the guest kept alive through it: a precondition that both ghosts stood on the host's screen);
 //           the guest's splats on the Iron Bridge from 0.4 s before its flip to 0.6 s after (the guard window: field 15
-//           carries the painter's stage time) leave the bridge's cells equal on both screens; both results screens show
+//           carries the painter's stage time) leave the bridge's cells equal on both screens, and each splat changed the
+//           same cells on both (its footprint: the shots sit a few mm off the wire's 0.01 m grid, as real ones do — the
+//           painter paints the record's rounded centre, radius and seed, acceptance review 2); both results screens show
 //           the host's counts. The contract's lagged run (ENGINE §4.7, §6 step 11): URLQ='wipstages&netlag=150&netjitter=50'
 //           NET_ARGS='only=turf' — the same checks and thresholds
 // host      a second match: the host leaves after jump 1; the guest, now the host, runs jump 2 on time (its match clock at
@@ -38,6 +40,68 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
     return 1; })()`;
   const arm = async (c) => { await c.js(`import('./src/core/ctx.js').then((m) => { window.__eraCtx = m; return 1; })`); await c.js(RECORD); };
   const log = (c) => J(c, `window.__eraLog || []`);
+  // (acceptance review 2) the bridge's splat recorder (see its use below) and the report of the cells that differ
+  const DIAG_ARM = (br) => `(() => { const P = __G.paint, L = __G.level, b = L.blocks[${br.id}];
+    const faces = ${JSON.stringify(br.faces)}.map((id) => L.faces[id]).filter((f) => f && f.atlas), ks = [];
+    for (const f of faces) for (let k = f.grid; k < f.grid + f.nu * f.nv; k++) ks.push(k);
+    const S = (window.__brSplats = []), orig = P.splat; window.__brKs = ks;
+    P.splat = function (c, r, team, o = {}) {
+      const SM = __G.match && __G.match.stage, t = SM ? SM.t : null, rep = !!(o.replay || (__G.netm && __G.netm.applying));
+      const cx = c.x, cy = c.y, cz = c.z, st = o.stretch ? [o.stretch.x, o.stretch.y, o.stretch.z, o.stretchAmt ?? 1] : null;
+      let et = o.et ?? null;
+      if (!rep && et === null && SM && SM.splatTime) { const e = SM.splatTime(c, r); et = e === undefined ? null : Math.round(e * 100) / 100; }
+      const gate = P.blockGate ? P.blockGate(b, et ?? t ?? 0) : null;
+      const before = new Uint8Array(ks.length); for (let i = 0; i < ks.length; i++) before[i] = P.grid[ks[i]];
+      const res = orig.call(this, c, r, team, o);
+      const ch = []; for (let i = 0; i < ks.length; i++) { const v = P.grid[ks[i]]; if (v !== before[i]) ch.push([ks[i], before[i], v]); }
+      if (ch.length || (Math.abs(cx - ${br.x}) < 6 && Math.abs(cz - ${br.z}) < 6))
+        S.push({ wall: Date.now(), t: t == null ? null : +t.toFixed(3), et, gate, rep, team, c: [cx, cy, cz], r, seed: o.seed ?? null, st, kind: o.kind ?? null, ch });
+      return res; };
+    return ks.length; })()`;
+  const bridgeDiag = async (A, B, br, cA, cB) => {
+    const [sA, sB, ks] = [await J(A, `window.__brSplats || []`), await J(B, `window.__brSplats || []`), await J(B, `window.__brKs || []`)];
+    const [la, lb] = [await log(A), await log(B)];
+    const flipOf = (L0) => (L0.find((r) => r.n === 'era:flip' && r.group === br.g && r.t < 45) || null);
+    const r3 = (x) => Math.round(x * 1000) / 1000, key = (s) => (s.seed == null ? null : r3(s.seed));
+    const cells = [];
+    for (let i = 0; i < Math.min(cA.length, cB.length, ks.length); i++) if (cA[i] !== cB[i]) cells.push({ k: ks[i], host: cA[i], guest: cB[i] });
+    // each splat that changed a differing cell on either screen, with its twin on the other screen (the same seed)
+    const brief = (s) => s && { wall: s.wall, t: s.t, et: s.et, gate: s.gate, rep: s.rep, team: s.team, c: s.c.map((v) => +v.toFixed(4)), r: s.r, seed: s.seed, st: s.st, kind: s.kind, n: s.ch.length };
+    const q = [];
+    for (const cell of cells) {
+      cell.splats = [];
+      const seen = new Set();
+      for (const [who, S0, O] of [['host', sA, sB], ['guest', sB, sA]]) for (const s of S0) {
+        const hit = s.ch.find((x) => x[0] === cell.k);
+        if (!hit || seen.has(key(s))) continue;
+        seen.add(key(s));
+        const tw = O.find((o) => key(o) === key(s) && Math.abs(o.c[0] - s.c[0]) < 0.02 && Math.abs(o.c[2] - s.c[2]) < 0.02) || null;
+        const twHit = tw ? tw.ch.find((x) => x[0] === cell.k) || null : null;
+        cell.splats.push({ on: who, changed: hit, here: brief(s), twin: brief(tw), twinChanged: twHit });
+        q.push([cell.k, s.c, s.r, s.seed, s.st]); if (tw) q.push([cell.k, tw.c, tw.r, tw.seed, tw.st]);
+      }
+    }
+    // the cell's world position, and for each splat the edge test's value at the cell (d / (r × wobble): ≤ 0.97 inks it)
+    const geo = cells.length ? JSON.parse(await B.js(`import('./src/world/paint.js').then(({ blobWobble }) => { const L = __G.level, fs = ${JSON.stringify(br.faces)}.map((id) => L.faces[id]).filter((f) => f && f.atlas);
+      const at = (k) => { const f = fs.find((f) => k >= f.grid && k < f.grid + f.nu * f.nv); const i = (k - f.grid) % f.nu, j = Math.floor((k - f.grid) / f.nu); return { f, i, j }; };
+      const pos = ${JSON.stringify(cells.map((c) => c.k))}.map((k) => { const { f, i, j } = at(k), s = (i + 0.5) * f.cu, t = (j + 0.5) * f.cv; return [k, f.wall ? 'wall' : 'top', +(f.origin.x + f.u.x * s + f.v.x * t).toFixed(3), +(f.origin.y + f.u.y * s + f.v.y * t).toFixed(3), +(f.origin.z + f.u.z * s + f.v.z * t).toFixed(3)]; });
+      const edge = ${JSON.stringify(q)}.map(([k, c, r, seed, st]) => { if (st || seed == null) return null; const { f, i, j } = at(k);
+        const rx = c[0] - f.origin.x, ry = c[1] - f.origin.y, rz = c[2] - f.origin.z, dn = rx * f.n.x + ry * f.n.y + rz * f.n.z, lu = rx * f.u.x + ry * f.u.y + rz * f.u.z, lv = rx * f.v.x + ry * f.v.y + rz * f.v.z;
+        const rr = Math.sqrt(Math.max(0, r * r - dn * dn)), px = (i + 0.5) * f.cu - lu, py = (j + 0.5) * f.cv - lv; return +(Math.hypot(px, py) / (rr * blobWobble(Math.atan2(py, px), seed))).toFixed(4); });
+      return JSON.stringify({ pos, edge }); })`)) : { pos: [], edge: [] };
+    let e = 0;
+    for (const cell of cells) { cell.pos = (geo.pos.find((p) => p[0] === cell.k) || []).slice(1); for (const s of cell.splats) { s.edgeHere = geo.edge[e++]; if (s.twin) s.edgeTwin = geo.edge[e++]; } }
+    const fA = flipOf(la), fB = flipOf(lb);
+    // every splat whose twin changed other cells on the other screen (same seed, same order: the same footprint should
+    // change the same cells) — a cell a later splat covers again no longer differs, but the footprint did
+    const mismatch = [];
+    for (const s of sA) { const tw = sB.find((o) => key(o) === key(s) && Math.abs(o.c[0] - s.c[0]) < 0.02 && Math.abs(o.c[2] - s.c[2]) < 0.02); if (!tw) continue;
+      const a = new Set(s.ch.map((x) => x[0])), b = new Set(tw.ch.map((x) => x[0])), oa = [...a].filter((k) => !b.has(k)), ob = [...b].filter((k) => !a.has(k));
+      if (oa.length || ob.length) mismatch.push({ seed: key(s), hostOnly: oa, guestOnly: ob, host: { c: s.c, r: s.r, seed: s.seed, rep: s.rep }, guest: { c: tw.c, r: tw.r, seed: tw.seed, rep: tw.rep } }); }
+    const summary = { splats: [sA.length, sB.length], own: [sA.filter((s) => !s.rep).length, sB.filter((s) => !s.rep).length], changedCells: [sA.reduce((n, s) => n + s.ch.length, 0), sB.reduce((n, s) => n + s.ch.length, 0)],
+      flip: { host: fA && { wall: fA.wall, t: fA.t }, guest: fB && { wall: fB.wall, t: fB.t } }, footprintMismatch: mismatch.length, mismatch: mismatch.slice(0, 6) };
+    return { summary, cells };
+  };
   // (bluestone is a stage under construction: the room lists it only with ?wipstages — run with URLQ=wipstages)
   const lobbyTo = async (mode, extra = '', H = A) => {
     await H.js(`__G.net.setSettings({ mode: ${JSON.stringify(mode)}, map: 'bluestone', time: 'day', duration: 90${extra} }); 1`);
@@ -89,11 +153,16 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
     const curB = await J(B, `(() => { const it = window.__eraCur; return it ? { state: it.state, pos: [it.pos.x, it.pos.y, it.pos.z].map((v) => +v.toFixed(2)), hp: +(it.hp || 0).toFixed(1), t: +__G.match.eras.S.clock.t.toFixed(2) } : null; })()`);
     const curGhostBefore = await ghostNear(curB && curB.pos, 'curtain');
     // the guest's splats on the Iron Bridge's middle span through its flip's guard window (it appears at jump 1)
-    const br = await J(B, `(() => { const L = __G.level, W = __G.eraWorld, b = L.blocks.find((x) => x.tag === 'iron-bridge' && x.eraGroup === 'bridge-2' && x.center.z < 0); const g = W.groups[b.eraG]; return { id: b.id, x: b.center.x, y: b.aabbMax.y, z: b.center.z, F: 30 + g.rg / W.speed, faces: b.faces.filter((f) => f >= 0) }; })()`);
+    const br = await J(B, `(() => { const L = __G.level, W = __G.eraWorld, b = L.blocks.find((x) => x.tag === 'iron-bridge' && x.eraGroup === 'bridge-2' && x.center.z < 0); const g = W.groups[b.eraG]; return { id: b.id, g: g.key, x: b.center.x, y: b.aabbMax.y, z: b.center.z, F: 30 + g.rg / W.speed, faces: b.faces.filter((f) => f >= 0) }; })()`);
     await B.until(`__G.match.eras.S.clock.t > ${br.F - 3}`, 60000, 250);
+    // (acceptance review 2, the major) a recorder on both screens: every splat that changes a bridge cell or lands near it —
+    // its painter (replay or own), the stage time it was painted at here, its et (the wire's or, for an own splat, the
+    // one it sent), the gate's verdict for the bridge at that et, its centre / radius / seed as this screen painted them,
+    // and the cells it changed — so a cell that differs at the end names the splats behind it on each screen
+    for (const c of [A, B]) await c.js(DIAG_ARM(br));
     const shots = await B.js(`(async () => { const E = __G.match.eras, V = __G.local.pos.constructor, out = []; let k = 0;
       while (E.S.clock.t < ${br.F - 0.42}) await new Promise((r) => setTimeout(r, 15));
-      while (E.S.clock.t < ${br.F + 0.6}) { const t = E.S.clock.t; __G.paint.splat(new V(${br.x} + ((k % 5) - 2) * 1.0, ${br.y} + 0.2, ${br.z} + ((k % 3) - 1) * 0.8), 1.1, __G.local.team, {}); out.push(+(t - ${br.F}).toFixed(2)); k++; await new Promise((r) => setTimeout(r, 60)); }
+      while (E.S.clock.t < ${br.F + 0.6}) { const t = E.S.clock.t; __G.paint.splat(new V(${br.x} + ((k % 5) - 2) * 1.0 + 0.0037 * (((k * 7) % 3) - 1), ${br.y} + 0.2, ${br.z} + ((k % 3) - 1) * 0.8 + 0.0041 * (((k * 5) % 3) - 1)), 1.1, __G.local.team, {}); out.push(+(t - ${br.F}).toFixed(2)); k++; await new Promise((r) => setTimeout(r, 60)); }
       return out; })()`);
     // (the bridge's cells compared once the replays have landed, before done: the bots' nav still has no bridge then)
     await B.until(`__G.match.eras.S.clock.t > ${br.F + 1.7}`, 30000, 50);
@@ -107,6 +176,9 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
       diffN = cA.reduce((s, v, i) => s + (v !== cB[i] ? 1 : 0), 0); tries.push(diffN);
     }
     const inkedN = cB.filter((v) => v).length;
+    const brDiag = await bridgeDiag(A, B, br, cA, cB);
+    if (brDiag.cells.length) say('DIAG bridge cells that differ:', JSON.stringify(brDiag));
+    else say('DIAG bridge: 0 cells differ;', JSON.stringify(brDiag.summary));
     // after each done (+ 1.5 s on each screen's own clock): the era blocks' solid flags and the nav's era on both screens
     const snap = async (c) => J(c, `(() => { const W = __G.eraWorld; let h = 2166136261; for (const id of W.eraIds) { h ^= __G.level.blocks[id].solid ? 1 : 2; h = Math.imul(h, 16777619) >>> 0; } return { t: +__G.match.eras.S.clock.t.toFixed(2), era: __G.match.eras.era, solid: (h >>> 0).toString(16), edgeMask: __G.nav.edgeMask, navEra: W.navEra }; })()`);
     const after = [];
@@ -169,7 +241,7 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
     R('turf: that sprinkler and that curtain are gone on both screens after the crates\' flip (the owner pops them, the end record [2, gid, 2] ends the ghosts)',
       devAfter[0] === 'dead' && devAfter[1] === 0 && curAfter[0] === 'dead' && curAfter[1] === 0, { sprinkler: devAfter, curtain: curAfter });
     R('turf: the guest\'s splats on the Iron Bridge from 0.4 s before its flip to 0.6 s after (the guard window; field 15 carries the painter\'s stage time) leave its cells equal on both screens',
-      shots.length >= 8 && Math.min(...shots) <= -0.3 && Math.max(...shots) >= 0.5 && cA.length > 20 && diffN === 0 && inkedN > 0, { shots: shots.length, span: [Math.min(...shots), Math.max(...shots)], cells: cA.length, inked: inkedN, differ: diffN, differPerTry: tries });
+      shots.length >= 8 && Math.min(...shots) <= -0.3 && Math.max(...shots) >= 0.5 && cA.length > 20 && diffN === 0 && inkedN > 0 && brDiag.summary.footprintMismatch === 0, { shots: shots.length, span: [Math.min(...shots), Math.max(...shots)], cells: cA.length, inked: inkedN, differ: diffN, differPerTry: tries, footprintMismatch: brDiag.summary.footprintMismatch });
     for (const c of [A, B]) await c.until(`__G.match && __G.match.state === 'results' && !!__G.match.result`, 150000, 500);
     const res = [await J(A, `{ cov: __G.match.result.coverage.map((x) => +x.toFixed(4)), w: __G.match.result.winner }`), await J(B, `{ cov: __G.match.result.coverage.map((x) => +x.toFixed(4)), w: __G.match.result.winner }`)];
     R('turf: both results screens show the host\'s counts (the 3000s\' turf, the same winner)', JSON.stringify(res[0]) === JSON.stringify(res[1]), { res });
