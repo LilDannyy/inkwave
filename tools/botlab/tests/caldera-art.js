@@ -149,6 +149,31 @@
 
   R('dressing vertices on walkable tops within 8.5 cm of solid faces', ghosts === 0, { ghosts, farthest: +farthest.toFixed(3), atFarthest, culprits: Object.fromEntries(ghostCulprits), samples: Object.fromEntries(samplesByCulprit) });
   R('no dressing vertices in lava below HIGH + 0.3 off solid blocks', lavaGhosts === 0, { lavaGhosts, culprits: Object.fromEntries(lavaCulprits) });
+  // 3b. [b5-caldera] (fix round A3, review 3: the Organ step plates, grab handles and lookout lamp stood 17–21 cm proud with no
+  // collider) the riders' look meshes (the Organs' columns, their foot-holds, handles and lamp) within 8.5 cm of a solid face,
+  // at LOW and at HIGH (the meshes ride with their colliders)
+  {
+    const LvR = window.__inkwave.match?.lava, root = __G.lavaWorld?.look?.root, res = {};
+    for (const lv of ['low', 'high']) {
+      if (!LvR || !root) break;
+      LvR.hold(lv); for (let i = 0; i < 3; i++) window.__inkwave.debug.step(1000 / 60);
+      const rb = L.blocks.filter((b) => b && b.solid);
+      let n = 0, bad = 0, far = 0, at = null; const by = {};
+      root.updateMatrixWorld(true);
+      root.traverse((o) => {
+        if (!o.isMesh || !/^lava:rider:/.test(o.parent?.name || '')) return;
+        const P = o.geometry.attributes.position;
+        for (let i = 0; i < P.count; i++) {
+          v3.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); n++;
+          let md = Infinity; for (const b of rb) { const d = distToBlock(b, v3.x, v3.y, v3.z); if (d < md) md = d; if (md <= 0.085) break; }
+          if (md > 0.085) { bad++; by[o.parent.name] = (by[o.parent.name] || 0) + 1; if (md > far) { far = md; at = [+v3.x.toFixed(2), +v3.y.toFixed(2), +v3.z.toFixed(2), o.parent.name]; } }
+        }
+      });
+      res[lv] = { vertices: n, over85: bad, farthest: +far.toFixed(3), at, by };
+    }
+    LvR?.hold?.(null);
+    R('the riders\' look meshes (Organ columns, foot-holds, handles, the lookout lamp) within 8.5 cm of a solid face, LOW and HIGH', !!res.low && !!res.high && res.low.vertices > 0 && !res.low.over85 && !res.high.over85, res);
+  }
 
   // 4. Decor lamps: exactly 4 plinth lamps, none in lava or on roofs
   const lamps = LAYOUT.decor?.lamps || [];
@@ -168,6 +193,21 @@
   const usedPatterns = new Set(L.blocks.map(b => b.pattern));
   R('stage surfaces (tuff 70, basalt 71, glaze 72) carry the stage', [SURF.tuff, SURF.basalt, SURF.glaze].every(s => usedPatterns.has(s)), { SURF, used: Array.from(usedPatterns) });
 
+  // 5b. [b5-caldera] (fix round A3, the lead's grants) paint:false on a drawn level piece only where granted: the nine blocks of
+  // the acceptance phase (stone-crate, chain-bin, pattern-crates, two flask-stack blocks, mould-stack, ingot-stack,
+  // ingot-pile, ingot-rack) and, by ruling 3, the two Tide Boards; the blockout's own cliffs (caldera-wall) as at 8082e99a;
+  // a single non-inkable face (noPaint) only on the gauge machine house's two ends (ruling 3)
+  {
+    const GRANTED = new Set(['stone-crate', 'chain-bin', 'pattern-crates', 'flask-stack', 'mould-stack', 'ingot-stack', 'ingot-pile', 'ingot-rack', 'tide-board']);
+    const BLOCKOUT = new Set(['caldera-wall']);
+    const np = L.blocks.filter((b) => b && b.solid && !b.paint && !b.hidden && !b.grate && !b.rail && !b.dynamic && b.lavaRider == null);
+    const byTag = {}; for (const b of np) byTag[b.tag || '#' + b.id] = (byTag[b.tag || '#' + b.id] || 0) + 1;
+    const odd = Object.keys(byTag).filter((t) => !GRANTED.has(t) && !BLOCKOUT.has(t));
+    const nf = L.blocks.filter((b) => b && b.noPaint && b.noPaint.length).map((b) => [b.tag || '#' + b.id, b.noPaint.length]);
+    const nfOdd = nf.filter(([t, k]) => t !== 'gauge-machine-house' || k !== 2);
+    const granted = np.filter((b) => GRANTED.has(b.tag)).length, wantG = MODE === 'boss' ? null : 11;
+    R('paint:false only on the granted pieces (nine + the two Tide Boards) and the blockout\'s cliffs; noPaint only on the gauge machine house\'s two ends', !odd.length && !nfOdd.length, { byTag, odd, noPaintFaces: nf, granted, mode: MODE });
+  }
   // 6. Coplanar lids and covered paintable faces (Review 2 probe)
   const coverParts = [];
   for (const it of dressingFor('caldera')) {

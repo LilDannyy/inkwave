@@ -373,37 +373,33 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
       // Organ Pipes dynamic set dressing: galvanised checkerplate steps, yellow safety nosings
       if (r.look?.type === 'caldera_organ') {
         const isLookout = r.look?.role === 'lookout';
-        // 2. Climbable step links: bright galvanised checkerplate with high-visibility yellow nosing
+        // 2. [b5-caldera] (fix round A3, review 3: the plates stood 17–21 cm proud of the faces with no collider) the climb as
+        // foot-holds cut into the column: a dark notch in the rock, a galvanised tread in it and a yellow nosing flush with the
+        // face, grab handles in their own recess — nothing more than 8 cm out from the collider's flat (the 8.5 cm rule)
         const stepFaces = isLookout ? [1] : [-1, 1];
         for (const sf of stepFaces) {
           const zSign = sf; // +1 facing south (island / lower column), -1 facing north
-          const cz = zSign * (ap - 0.02);   // [b5-caldera] (on the flat: r.r is the corner radius, which left the steps 0.2–0.3 m off the face)
+          const zo = (o) => zSign * (ap + o);   // (o: out from the collider's flat; the rock's front lies 1.2–8.5 cm in)
           const numSteps = isLookout ? 4 : 2;
           for (let s = 0; s < numSteps; s++) {
             const sy = -0.35 - s * 0.42;
-            // Bright galvanised steel checkerplate step (stands proud of the face)
-            parts.push(colourGeo(new THREE.BoxGeometry(0.82, 0.06, 0.24).translate(0, sy, cz + zSign * 0.11), '#d2d8e0'));
-            // Safety yellow nosing stripe along the front step edge
-            parts.push(colourGeo(new THREE.BoxGeometry(0.82, 0.03, 0.04).translate(0, sy + 0.02, cz + zSign * 0.22), '#ffcc00'));
-            // Heavy steel mounting gussets under step
-            for (const gx of [-0.32, 0.32]) {
-              parts.push(colourGeo(new THREE.BoxGeometry(0.04, 0.14, 0.18).translate(gx, sy - 0.08, cz + zSign * 0.09), '#2b2e34'));
-            }
-            // Safety yellow grab handles clearly reading as climbable routes
-            parts.push(colourGeo(new THREE.BoxGeometry(0.58, 0.05, 0.05).translate(0, sy + 0.30, cz + zSign * 0.15), '#ffd700'));
-            parts.push(colourGeo(new THREE.BoxGeometry(0.05, 0.12, 0.05).translate(-0.26, sy + 0.24, cz + zSign * 0.15), '#ffd700'));
-            parts.push(colourGeo(new THREE.BoxGeometry(0.05, 0.12, 0.05).translate(0.26, sy + 0.24, cz + zSign * 0.15), '#ffd700'));
+            parts.push(colourGeo(new THREE.BoxGeometry(0.9, 0.2, 0.006).translate(0, sy + 0.04, zo(-0.004)), '#141618'));        // the notch
+            parts.push(colourGeo(new THREE.BoxGeometry(0.84, 0.04, 0.13).translate(0, sy, zo(0.005)), '#c9cfd6'));          // the tread
+            parts.push(colourGeo(new THREE.BoxGeometry(0.84, 0.035, 0.025).translate(0, sy + 0.005, zo(0.065)), '#ffcc00')); // the nosing
+            parts.push(colourGeo(new THREE.BoxGeometry(0.62, 0.11, 0.006).translate(0, sy + 0.3, zo(-0.004)), '#141618'));       // the handle's recess
+            parts.push(colourGeo(new THREE.BoxGeometry(0.56, 0.04, 0.04).translate(0, sy + 0.3, zo(0.055)), '#ffd700'));     // the bar
+            for (const hx of [-0.26, 0.26]) parts.push(colourGeo(new THREE.BoxGeometry(0.04, 0.04, 0.1).translate(hx, sy + 0.3, zo(0.02)), '#ffd700'));   // its stand-offs
           }
         }
         // 3. Lookout platform dressing (organL)
         if (isLookout) {
           // [b5-caldera] (acceptance review 2) no deck curb (its cap lay 0.12 m over the deck and its ink) and no thin pipes
           // off the lake flat (they stood 0.19 m out from the face, on nothing)
-          // Caged inspection bulkhead lamp facing south (toward mid / Pour Floor)
-          const lz = ap + 0.06;   // [b5-caldera] (on the flat)
-          parts.push(colourGeo(new THREE.BoxGeometry(0.22, 0.32, 0.12).translate(0, -0.4, lz), '#243e32'));
-          parts.push(colourGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 10).rotateX(Math.PI / 2).translate(0, -0.4, lz + 0.07), '#fff2a8'));
-          parts.push(colourGeo(new THREE.BoxGeometry(0.24, 0.34, 0.03).translate(0, -0.4, lz + 0.10), '#d4a034'));
+          // Caged inspection bulkhead lamp facing south (toward mid / Pour Floor), in the 8.5 cm envelope (fix round A3)
+          const lz = (o) => ap + o;
+          parts.push(colourGeo(new THREE.BoxGeometry(0.22, 0.32, 0.08).translate(0, -0.4, lz(0.0)), '#243e32'));
+          parts.push(colourGeo(new THREE.CylinderGeometry(0.06, 0.06, 0.03, 10).rotateX(Math.PI / 2).translate(0, -0.4, lz(0.05)), '#fff2a8'));
+          parts.push(colourGeo(new THREE.BoxGeometry(0.24, 0.34, 0.015).translate(0, -0.4, lz(0.072)), '#d4a034'));
         }
       }
       // (only the lookouts cast shadows: the short columns' shadows cost a draw call per cascade for little)
