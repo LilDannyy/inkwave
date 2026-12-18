@@ -1,0 +1,220 @@
+JOB-39c (Mac mini M4) = JOB-39 part 2: Highmark Foundry's full acceptance record, 2026-12-18/19. Report only: nothing was fixed.
+Tree: b5-caldera-art ce090442 (code head af8033b1), pinned with git archive into temp dirs (then deleted). Halyard's
+baselines come from the same tree, in the same sitting. Hosting stayed on 4ad827e6.
+Ran as two runner jobs:
+- JOB-41: A1, A3, A4. 22:49-01:11, 141 min. Full lines in JOB-41.raw.txt.
+- JOB-42: B, C, D, A2, A5. 01:12-02:04, 51 min. Full lines in JOB-42.raw.txt.
+By-hand parts are in JOB-39c.extra.txt: the death classification, the Ladle Road frames, the perf6 parse, A2 by the
+corrected ruling, and the jetpack / zipcaster rerun.
+Temp copies only:
+- lava-bots.js, via lava-bots-rule.cjs; then lava-bots-rule2.cjs on A2's copy, applied at 01:39 before A2 began.
+- match / tower-match / karp-match, via lava-deaths-hook.cjs.
+- gpu-sustained.js, wrapped so the lava is held LOW or HIGH.
+Deaths are classified by ruling 1 as you corrected it (Fix round A4 item 4): an escape death is a lava death between a
+rise's warning and its end, of a bot that was on a floor this rise covers at or after the warning and has not since stood
+0.5 s on a floor the rise does not cover. Every other lava death is a fight death.
+
+MACHINE (1-min load before)
+- JOB-41: A1 2.26 (runs 2.26-5.21), A3 3.90 (3.62-4.74), A4 3.48 (2.86-4.53), end 3.77.
+- JOB-42:
+  - B1 3.27, B2 10.10.
+  - C1 12.20, falling to 2.70 over its 18 runs (round 1 ran at 8.85-3.67).
+  - C2 3.54, C3a 3.79, C3b 4.63, D 2.81, A2 8.75, A5 4.06, end 6.40.
+- During D I ran three short lava-bots tests by hand to check lava-bots-rule2.cjs. D's checks don't depend on timing.
+  The jetpack / zipcaster rerun ran after JOB-42, alone.
+- Busiest processes: macOS's own. fseventsd (128-245 %), ApplicationsStorageExtension (up to 94 %), Storage, and a
+  Virtualization VM (45 % at JOB-41's end). Codex / ChatGPT stayed at 0-2.9 %.
+
+VERDICT IN ONE LINE
+- Escape deaths: none in A1. A2 has 26, all from three specials: jetpack 9, zipcaster 16, surf 1. Kraken has 0.
+- Five-in-a-row: broken by the swim cap alone (fails in 4 of 5 runs at 30 Hz).
+- Clean: the matches, cost, stage checks, A3 and A4. bosscamp is 9 of 10.
+
+A1. lava-bots only=ledges,stones,edges,shelf,swim, 20 trials, one at a time
+    run      RESULT  failing lines            lava deaths (escape / fight)   swim cap: fastest m/s (trials > 8 of 20)
+    lb30-1   9/10    swim cap                 1 (0 / 1, Juno)                10.18 (1)
+    lb30-2   9/10    swim cap                 0                              10.89 (2)
+    lb30-3   9/10    swim cap                 0                              10.90 (1)
+    lb30-4   10/10   -                        0                              7.00 (0)
+    lb30-5   9/10    swim cap                 0                              11.51 (3)
+    lb60-1   9/10    swim cap                 0                              9.20 (1)
+    lb60-2   8/10    swim cap, gate (2/600)   2 (0 / 2, Coral twice)         11.75 (1)
+    lb15-1   10/10   -                        1 (0 / 1, Bubbles)             7.00 (0)
+- 30 Hz x5:
+  - 0 escape deaths, 1 fight death in 3000 (your rate: at most 8). Each run is within ceil(600/360) = 2.
+  - The only failing line is the swim cap, in 4 of the 5 runs, so there is no five in a row.
+- Swim cap: every worst row was in fight mode, not escaping (E ''), |move| 0.59-1.
+- lb60-2's gate line fails in the test (2 of 600, where the test allows 1). Under your rate (2 per 600) it is inside.
+- The four deaths are all Mitts bots in fight mode in the edges scenario. All are fight deaths, and none is on the line.
+  "Dry stand" = how long the bot stood on dry floor. The per-frame trail holds only the last ~1.6 s, so its figure is a
+  minimum; the coarse trail (every 0.5 s) shows the bot at the same height earlier.
+  1. lb30-1 edges trial 8, Juno, t 41.83 (rise, lava y 0.47).
+     - Was on the Horn Step (covered) at 29.1.
+     - Dry stand on the Spillway Bridge (y 2.3): at least 0.74 s; about 4.4 s by the coarse trail.
+     - Then a Mitts leap at 10.68 m/s at 41.0, into the lava at [-17.04, 0.52, 32.91].
+  2. lb60-2 edges trial 6, Coral, t 71.42.
+     - In the fall, outside any rise window.
+     - A 10.91 m/s leap off the causeway (y 1.2).
+  3. lb60-2 edges trial 8, Coral, t 39.38 (rise, lava y -0.03).
+     - Was on the casting floor at 25.
+     - Dry stand on the Ladle Road (y 2.4): at least 1.07 s; about 2.3 s by the coarse trail.
+     - Then the 2 m shift below.
+  4. lb15-1 edges trial 2, Bubbles, t 36.15 (rise, lava y -0.55).
+     - Was on coping at 25.83.
+     - Dry stand on the island (y 1.2) and the Socket Collar (y 1.3): at least 0.6 s; about 2.5 s by the coarse trail.
+     - Then a 9.26 m/s leap at 35.23, into the lava at [13.81, -0.46, 13.49].
+- JOB-39b under the same reading:
+  - Squiddo's Kraken shelf hop (t 31.9) stays an escape death. It began its trial at 31.57 on covered coping, inside the
+    window, and never stood on dry floor.
+  - Pip, Nori and Fizz were outside any rise window, so they stay fight deaths.
+- The Ladle Road shift, from the trail only (frames in extra 2):
+  - Over the whole per-frame trail (37.78-38.83), another living actor was 0.03 m from Coral, within 1.2 m in height: the
+    two overlapped. The coarse trail shows Coral at that spot from about 37.05.
+  - Coral was pushing (move -0.85, -0.53; |vel| 1.9) but did not move.
+  - At 38.85 and 38.87 its position jumped 1.08 m, then 0.92 m, about 100 degrees off its push.
+  - Its own velocity stayed at 1.85, then 1.37 m/s.
+  - The gap to the other actor went 0.03, 1.09, 2.0 m and stayed near 2 m, so Coral was the one that moved.
+  - It was over the road's edge at once and dropped 3.6 m into the lava at [-27.07, -1.48, 29.67].
+  - No jump / swim / fire input, no special running, no sub device within 1.5 m.
+  - My reading: a collision throw-out of two overlapping actors, not a kit move. The trail does not say who the other was.
+- A caveat on my copy: in edges, "bot-trials with _lavaEsc set" reads 0. My patch reads it from a field that edges' two
+  half-trials don't carry. The per-death field is right; 3 of the 4 dead bots had had it set earlier in their trial.
+
+A3. The lava's own tests
+- lava.js: 60/60 in all 6 runs.
+- lava-audit: 46/46 (2992 s). Rule 47 at its six levels:
+  - 125,231 touched; 0 deaths, 0 flings, 0 perches.
+  - Rescues at most 5.99 m, none past 6 m; 244 relaunched.
+  - Part e (steered squid climbs): 0 deaths in every mode.
+- Rule 46: 0 problems at every shift. Rules 14, 21, 22, 25, 38, 42, 44 and 45 pass.
+- lava-karp: 10/10.
+- lava-match (turf, 180 s): 7/7.
+  - 0 lava deaths, 0 sea falls.
+  - Stuck 0.09 % (holds 5.28 %), no episode of 10 s or more.
+  - Organ lookout used at HIGH by a charger.
+
+A4. net-lava, x6 (WIPSTAGES=1, CLIENTS=2)
+- 13/13 in every run.
+- Every run: 0 of 74,098 lava cells and 0 of 346,797 other cells differ, diffWhere n 0.
+- Inked cells (the two screens equal): 4279, 4668, 3445, 3456, 4343, 4929.
+
+A2. The specials repro: the shelf scenario, every special set off at 0.1 s in, blade kit
+Setup:
+- 20 trials per special, 6 bots on the shelves, all 23 specials in SPECIAL_ORDER, Kraken first.
+- Trials start at 29.8 (even) or 31.5 (odd) and last 12 s. The window is 25 / 35 / 45.
+- Every special was set off in 120 of 120 bot-trials, with no errors.
+- 26 lava deaths in 2760 bot-trials, all from three specials:
+    special     lava deaths   escape by the corrected ruling (my reading)   the page's tracker said
+    jetpack     9             9                                              1 escape / 8 fight
+    zipcaster   16            16                                             8 escape / 8 fight
+    surf        1             1                                              1 escape
+  Every other special has 0 lava deaths, Kraken included.
+- Kraken: _lavaEsc was set in 57 of 120 bot-trials, every time while the kraken ran. Across all specials, _lavaEsc was set
+  in 32-76 bot-trials each, nearly always while the special ran: the bots do try to escape inside their special.
+- How jetpack and zipcaster kill: each special ends by returning the bot to the spot where it was set off. If the rise has
+  covered that spot by then, the bot dies on landing.
+  - Jetpack:
+    - Ends about 7 s after it is set off. The bot is carried up about 10 m and back down onto its launch spot (x and z
+      unchanged), landing about 1.3 s later.
+    - In odd trials (set off at 31.6) it lands at 39.9-40.0, when the lava (~0.1) covers the shelf (0.1-0.12): one bot
+      dies in 9 of the 10 odd trials.
+    - In even trials it lands at about 38.3, before the lava reaches the shelf, and every bot lives.
+  - Zipcaster:
+    - Ends about 8.5 s after it is set off. An arc (peak ~14 m, ~1.5 s) carries the bot back to its launch spot.
+    - Every one of the 16 died there, within ~0.1-0.2 s of landing (t 40.1 in even trials, 41.5-41.8 in odd ones).
+- Why the page's tracker reads 16 of these as fight. I classified them by hand from the trails (extra 5) instead:
+  - Jetpack: the lift starts before the bot's first grounded frame on the shelf, so the tracker never saw it on covered
+    floor. By your wording it was on the shelf, placed there after the warning.
+  - Zipcaster: the trail marks the bot grounded while it zips and through the whole return arc, at 3-16 m and up to
+    42 m/s. The tracker counted that as standing on dry floor (1.3-9.1 s across JOB-42 and the rerun).
+  - Read by hand: no jetpack or zipcaster bot stood on dry floor on its own feet between the launch and the death. Under
+    ruling 2 ("a bot in its special must still escape") all 25 are escape deaths. Your call whether time zipping on
+    high ground counts as "stood".
+- Rerun after JOB-42 (jetpack and zipcaster only, 20 trials each, every death's trail kept):
+  - jetpack: 6 lava deaths; zipcaster: 15.
+  - The same picture in every one: special ends, return to the launch spot, death on landing.
+- Surf, 1 death: Blotch, trial 1, t 31.82, an escape death.
+  - The lava was still LOW (y -0.6, warning on).
+  - At its first recorded frame (31.57) it was already sliding at 9.4 m/s against its own move input, though placement set its
+    velocity to 0 at the trial's start (31.5).
+  - The surf was set off at 31.6, mid-slide. It left the shelf edge at 31.63 and fell into the low lava at
+    [20.06, -0.46, -22.64].
+  - What pushed it in those first frames is not in the trail, which starts at 31.57.
+- Not lava: slam's trials lose bots to blade hits.
+  - 33 non-lava deaths in 120 bot-trials; the per-special list stops at 6. Fewest alive in a trial: 3.
+  - The same showed in my 2-trial check before the job. Not followed up.
+
+A5. probe-bosscamp x10 (MAP=caldera MODE=boss), 3 at a time   [JOB-39a at 6491f98f: 30/30, worst idle 9 s, south end 29 s]
+- 9 runs 6/6, 1 run 5/6.
+- bc-5 FAIL: "no camp at the causeway's south end". southEnd 39 s against the 30 s bar; longest spell 39 s at
+  [-1.8, -25.8]; camps 0, backOuts 2. Its longest idle was 6 s, at [-1.8, 1.2, -26.53] at t 44.
+- Worst of 10:
+  - Longest idle 9 s (bc-8, [-10.85, 1.2, -28.68], t 60).
+  - South end 39 s (bc-5); every other run is 0-24 s.
+  - Longest spell anywhere 40 s (bc-4, [-16.4, -24.5]).
+
+B. Matches, one each on caldera (temp copies that list every lava death by brain mode)
+    mode        result / score                                         lava   stuck % (holds)  over 5 s  CONSOLE
+    turf 180 s  turf 30.9 vs 36.0                                      0      0.1 (0.1)        0         0
+    zones       Alpha by time, 47 vs 65 (penalty +0 / +23), no OT      0      0.2 (2.6)        0         0
+    tower       Alpha (retake), 71 vs 75, best push 26.6 / 24.1 m      0      2.2              2         0
+    bazookarp   B by knockout at 226.3 s, 59 vs 0, pops 7/7, 14 carries 0     0.2              0         0
+    boss 180 s  HULLBREAKER 38 % HP left (phase 2), 6 squad downs      0      1.1 (1.3)        1         0
+- Lava deaths by cause and brain mode: none in any of the five. The splat causes have no 'lava' either.
+- Boss mode is covered by match.cjs MODE=boss. Its 6 splats are all by the boss.
+- Longest stuck:
+  - Tower: Marlo (charger, role perch) 9.75 s and 5.5 s at [9.5, 4.65, 11.1]; the tower 20.7 / 18.9 m away. Inky Vee
+    4.75 s at the twin perch [-9.6, 4.65, -11.1]. On the tower's side: 0 s.
+  - Boss: Bubbles (brush, mode boss) 6.25 s at [7.5, 2.59, 12.3]. It is also in the ISSUELOG: 5.25 s, path 1/4, next node
+    [8.5, 2.3, 12.8] by a jump edge, noProg 1.2.
+  - Turf, zones and bazookarp: 1 s at most.
+- One Turf War (180 s) each on the other stages (bots.js is shared):
+    stage            stuck % (holds)  over 5 s  CONSOLE  turf          last record
+    Halyard          0 (0)            0         0        30.1 / 47.8   JOB-39b: 0 / 0.1 / 0
+    Bluestone        0.1 (0.1)        0         0        18.4 / 44.2   JOB-38: 0
+    Gulper Aquarium  0 (0)            0         0        43.2 / 26.7   aquarium/LOCAL-2026-10-09-r1.txt: 0.1
+  No aquarium match on this Mac before; the last record is the lead's local run.
+
+C. Cost against Halyard (same tree, same sitting)
+C1. GPU method C (Cdone), 3 rounds. caldera's lava held LOW (y -0.6) or HIGH (y 0.8): the PRE line reports the level it held.
+    gate 1.2x          r1               r2               r3               median            worst round
+    day  Halyard       5.97             6.08             6.00             6.00
+    day  caldera LOW   6.29 (x1.05)     6.43 (x1.06)     6.24 (x1.04)     6.29 (x1.05)      x1.06
+    day  caldera HIGH  6.24 (x1.05)     6.26 (x1.03)     6.25 (x1.04)     6.25 (x1.04)      x1.05
+    dusk Halyard       6.12             6.24             6.03             6.12
+    dusk caldera LOW   6.50 (x1.06)     6.42 (x1.03)     6.61 (x1.10)     6.50 (x1.06)      x1.10
+    dusk caldera HIGH  6.45 (x1.05)     6.38 (x1.02)     6.59 (x1.09)     6.45 (x1.05)      x1.09
+- Every round is inside the gate. Round 1 ran just after the matches (load 8.85 -> 3.67), and its ratios are no worse.
+C2. perf6, FRESH=1, x3 day and dusk. Medians of the 8 views averaged per run. JOB-42's own parser stopped; this is parsed
+    by hand from the same logs (extra 3).
+    day:  calls 244 / 268 (x0.91), triangles 2.02 M / 3.32 M (x0.61), cpuRender 6.05 / 6.86 ms (x0.88)
+    dusk: calls 250 / 264 (x0.95), triangles 2.04 M / 3.35 M (x0.61), cpuRender 6.06 / 7.65 ms (x0.79)
+C3. Not dropped: the whole job took 51 min.
+- first-frames-cold, x3: RESULT 6/6 every time.
+    stage    loadMs (median)            worst intro    worst play    worst gap            gaps > 100 ms
+    caldera  2046 / 2024 / 2061 (2046)  27.1 @4200     12.2 @4601    59.9 @4336 (run 1)   0 / 0 / 0
+    Halyard  2196 / 2413 / 2294 (2294)  19.2 @4197     12.9 @4583    15.4 @2749           0 / 0 / 0
+- menu-start, x4 each (dusk match from the day menu, then day):
+  - LIFT 1/1 in all 8 runs. Every start's worst lift frame was 16.8 ms. After the lift, no frame over 100 ms in any of the
+    16 starts.
+  - gpuDrainMs: caldera dusk 32 / 41 / 34 / 24, day 33 / 77 / 101 / 44. Halyard dusk 22 / 25 / 44 / 23, day 96 / 84 / 88
+    / 83. [JOB-38, Halyard: dusk 38 / 28 / 14 / 42, day 91 / 85 / 84 / 89]
+  - The older RESULT bar (no seen frame over 100 ms) is 0/1 in all 8 runs, on both stages, as in JOB-38. It is the frame
+    at the dusk start's click, before the fade: caldera 150.0-166.7 ms (run 1: 166.6 ms at 0.47 s), Halyard 150.0-150.1 ms.
+
+D. The stage's own checks
+- check-maps:
+  - caldera 1805 / 1867 / 1674 (turf, zones and tower 1805; bazookarp 1867; boss 1674), all 'ok'.
+  - Across all stages, the only line not 'ok' is Halyard's known ramp line, half[41] 25.7 degrees (max 24).
+  - Bluestone's three era layouts print informational lines ("strips over 25 m: 0") in place of 'ok'.
+- stage-audit, all five modes: 3/3, 3/3, 4/4, 3/3, 1/1. "lightmap applied (baked for this build, not stale)" passes in
+  every mode: 1625 rows, 1617 for bazookarp, 1577 for boss.
+- caldera-art, all five modes: 10/10 each. The job now has 10 checks, not 8; all pass.
+- probe-props2: 3/3. Placements 69, 1,004,303 vertices. Totals all 0: ghost, onTop, rider, lava, body.
+- probe-cover2: floorFight 0 and wallFight 0, in the totals and in every tag [round 9b: 0.0 / 0.2].
+  - Covered by dressing: floor 7.8 m², walls 106.2 m² [round 9b wallCov 132.2].
+  - Its RESULT is 0/27 by design: each tag line is a listing written as FAIL, and the area line's bar (all four areas
+    under 1 m² together) counts the covered areas too.
+- beta-content: 9/9; the beta list is ["caldera"].
+- stage-mods on testbox: 36/36.
+- world-build: 5/5 on Halyard (as its header) and 5/5 on caldera.
