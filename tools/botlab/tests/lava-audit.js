@@ -1303,6 +1303,11 @@
     }
     kid.carry = null; kid.setWeapon(w0); setT(times.high);
     const allT = [];
+    // [b5-caldera] (fix round A3, the lead's ruling 3: a top a squid reaches up an inkable face, from which going on the
+    // climb's way or to either side puts it in the lava, is a trap — the Tide Boards are notice boards, non-inkable; the
+    // gauge machine house's faces whose climbs end in the lava are non-inkable) part e's steered tries (pushing on, steering
+    // left / right) are gated too: 0 deaths, 0 flings, 0 perches at every level
+    const e47ok = !out47.e || Object.values(out47.e).every((v) => typeof v !== 'object' || (!v.steered.died && !v.steered.flung && !v.steered.perched));
     if (out47.a) allT.push(out47.a.low, out47.a.high);
     if (out47.b) for (const v of Object.values(out47.b)) if (typeof v === 'object') allT.push(v);
     if (out47.c) allT.push(out47.c.mitts, out47.c.run, out47.c.swim, out47.c.walk, out47.c.rise);
@@ -1313,8 +1318,8 @@
     out47.total = { touched: sumT('touched'), died: sumT('died'), flung: sumT('flung'), perched: sumT('perched'), held: sumT('held'), rescued: sumT('rescued'), rescueFar: sumT('rescueFar'), rescueMaxM: Math.max(0, ...allT.map((x) => x.rescueMaxM || 0)), rescueMaxH: Math.max(0, ...allT.map((x) => x.rescueMaxH || 0)), rescueWorst: worstAt, relaunched: sumT('relaunched'),
       unreachRescue: { n: allT.reduce((s, x) => s + (x.unreachRescue?.n || 0), 0), over6: allT.reduce((s, x) => s + (x.unreachRescue?.over6 || 0), 0), maxH: Math.max(0, ...allT.map((x) => x.unreachRescue?.maxH || 0)) },
       engine: { rescues: (Lv.stats.rescues || 0) - resc0, rescueFar: (Lv.stats.rescueFar || 0) - far0 } };
-    R('rule 47: no roof top beside the lava slides a kid into it, holds it as a perch or flings it — (a) the hop-on probe, (b) every point of every top, still / drifting, idle / steering back (on every top a kid reaches: a hop, a squid climb, a Mitts leap), at LOW, HIGH, the rise\'s 30 / 60 / 90 % and the fall\'s 50 %, (c) Mitts leaps, running and swim jumps, walk-offs and hops during the rise onto every top that holds, (d) Mitts leaps onto the tall tops, (e) squid climbs up every inkable face: 0 deaths, 0 flings, 0 perches, every rescue off a top a kid reaches within 6 m, measured from the kid\'s own move (fix round 8: the lead\'s rescue; review 8\'s probe-roof8 / probe-hold8 / probe-perch8; fix round 9: review 9\'s reach bar, probe-wall9, probe-far9)',
-      allT.length > 0 && allT.every(ok) && (!out47.a || (out47.a.low.touched > 1000 && out47.a.high.touched > 1000)), out47);
+    R('rule 47: no roof top beside the lava slides a kid into it, holds it as a perch or flings it — (a) the hop-on probe, (b) every point of every top, still / drifting, idle / steering back (on every top a kid reaches: a hop, a squid climb, a Mitts leap), at LOW, HIGH, the rise\'s 30 / 60 / 90 % and the fall\'s 50 %, (c) Mitts leaps, running and swim jumps, walk-offs and hops during the rise onto every top that holds, (d) Mitts leaps onto the tall tops, (e) squid climbs up every inkable face, idle, steering back, pushing on and steering left / right (fix round A3: the steered tries gated): 0 deaths, 0 flings, 0 perches, every rescue off a top a kid reaches within 6 m, measured from the kid\'s own move (fix round 8: the lead\'s rescue; review 8\'s probe-roof8 / probe-hold8 / probe-perch8; fix round 9: review 9\'s reach bar, probe-wall9, probe-far9)',
+      allT.length > 0 && allT.every(ok) && (!out47.a || (out47.a.low.touched > 1000 && out47.a.high.touched > 1000)) && e47ok, out47);
   } catch (e) { R('rule 47: roof slides: the check itself threw', false, { error: String(e && e.stack || e).slice(0, 400) }); }
 
   // ---------------------------------------------------------------------------------------------- rule 46: grid shift

@@ -259,7 +259,10 @@ if (BLOCKOUT_LAVA) {
 const DECK = { x0: -12.0, x1: -5.4, z0: -0.6, z1: 6.6 };
 add(noBoss(B(DECK.x0, DECK.x1, 1.2, 2.4, DECK.z0, DECK.z1, { color: '#7b7e84', pattern: PATTERN.yard, tag: 'gauge-deck', mural: [{ n: [0, 0, -1], id: MURAL.warning }] })));
 add(noBoss(R([-8.7, 1.2, 9.3], [-8.7, 2.4, DECK.z1], 4, steps({ tag: 'deck-stair' }))));             // up from the island's NW toward Bravo's causeway
-add(noBoss(B(-12.0, -9.0, 2.4, 4.6, 2.6, 6.6, white({ tag: 'gauge-machine-house', color: '#dcd6c8' }))));
+// [b5-caldera] (fix round A3, the lead's ruling 3 on rule 47 part e) the faces whose squid climb ends in the lava (over the top
+// and to either side of it: the lake's corner west of the house) take no ink — the north and south ends; the east face, over
+// the gauge deck, keeps its ink
+add(noBoss(B(-12.0, -9.0, 2.4, 4.6, 2.6, 6.6, white({ tag: 'gauge-machine-house', color: '#dcd6c8', noPaint: [[0, 0, 1], [0, 0, -1]] }))));
 add(noBoss(B(-6.9, DECK.x1, 2.4, 3.4, DECK.z0, DECK.z0 + 1.2, cover(K.ironDk, { tag: 'valve-chest' }))));
 // (fix round 8, review 8: the stump by the second Race's landing stood 0.3 m off the island's lava edge, so the corner past it
 // — the coping between it and race 7 — was a dead end 18.7 m round on foot, and a running jump steered off it onto race 7
@@ -382,7 +385,7 @@ add(B(-14.15, -12.95, 2.4, 4.0, -37.95, -37.05, cover('#6b5f55', { tag: 'flask-s
   add(frameBox(e, u, [0.02, 3.25], [-0.05, 2.3], 2.4, 5.9, { color: K.brick, pattern: PATTERN.brick, roof: true, tag: 'firebrick-store' })); }
 
 // ---------------------------------------------------------------------------------------- the Lakefront (1.2), the Moorings (1.8)
-add(noBoss(ob([-7.8, -23.4], 2.4, 0.6, 1.2, 3.4, 0, cover('#e6dfcd', { tag: 'tide-board', mural: [{ n: [0, 0, 1], id: MURAL.tideboard }, { n: [0, 0, -1], id: MURAL.tideboard }] }))));   // the Tide Board by the causeway's foot, clear of the tower's run and the weir's room
+add(noBoss(ob([-7.8, -23.4], 2.4, 0.6, 1.2, 3.4, 0, cover('#e6dfcd', { tag: 'tide-board', paint: false, mural: [{ n: [0, 0, 1], id: MURAL.tideboard }, { n: [0, 0, -1], id: MURAL.tideboard }] }))));   // the Tide Board by the causeway's foot, clear of the tower's run and the weir's room
 add(noBoss(stack(-4.0, -23.2, 1.0, 1.0, 1.1, 1.2, 'mooring-bollard', K.ironDk)));
 // the Lakefront east of the causeway: a ladle cradle (1.6) at the terrace face's foot, between the weir's 3 m room and
 // the East Steps' west side
