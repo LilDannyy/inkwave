@@ -1543,6 +1543,7 @@ export class BotBrain {
   // (force: as if no climb had failed — the one that did, dearest)
   _climbRule(force = false) {
     if (this.t < this.noClimbUntil && !force) return true;
+    if (G.boss) return true;   // [b5-caldera] fix round A5: Boss Battle's brain (_bossTick) has no climb driver — a planned climb edge left it pressed to the wall (Highmark, (11.4, 0, −21.3) and its twin: 5.5 s)
     const add = this.mode === 'refill' || this.a.ink < PLAYER.inkMax * CLIMB.ink ? CLIMB.dry : 0, reach = CLIMB.reach[this.a.weapon.kind];
     const bad = this._clBad && this.t < this._clBad.until ? this._clBad.e : null;
     return reach || bad ? { add, minRise: reach?.min, maxRise: reach?.max, out: CLIMB.unreach, bad } : add || false;
