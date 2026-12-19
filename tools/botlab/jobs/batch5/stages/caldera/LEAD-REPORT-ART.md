@@ -152,7 +152,10 @@ actors only, as before (`ka`/`kb`: a remote body never moves, your own gives way
    -28.37), move (0.98, 0.21) into the pocket between caldera wall 1802 and gauge post 858, speed 0.27 m/s; at 34.77 at (23.23, 2.6,
    -28.78) (1.08 m west), airborne the next frame, a second 0.66 m step at 34.9, then off the coping. No actor within 1.5 m (so not
    the soft push), no sub device within 1.5 m, no special, no kit move (a shooter). In the rise (34.7-44.7), as the Mac mini's Coral
-   (38.85). Not reproduced (`zest.js`: a still body there from 33.5 to 36 does not move; `zest2.js`, `hunt.js` above). The class is the
+   (38.85). Not reproduced (`zest.js`: a still body there from 33.5 to 36 does not move; `zest2.js`, `hunt.js` above; `pocket.js`: a
+   body walked about both pockets with the stick turning every 4 frames, squid / fire / hops mixed, t 33-38 and 50, 600 tries, 15733
+   frames: 0; `hunt2.js`: the mitts scenario's pairs put at both pockets with ten kits rotating, t 30-50, 40 trials at 30 Hz and 40 at
+   hz=60, `collideBody` and every actor update wrapped: 0 such moves, 0 lava deaths). The class is the
    lead's "the collision solver throwing out a body that was stuck"; the pocket's geometry (a slot narrower than the body with floor
    under it, both halves) is the common factor. Not fixed.
 2. Crew bots in the mitts scenario lose the test's 1e6 invulnerability on a leap's landing (the kit sets `invuln` to `landInvuln`),
