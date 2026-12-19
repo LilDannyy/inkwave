@@ -1666,7 +1666,10 @@ export class StageLava {
     // [b5-caldera] fix round A4: per STEP, not per node — a route stepping between two nodes on one step's top reset the count
     // each time (lava-bots faces: a roller inked 10 s at a 1.2 m face, its next node flipping between (25.5, 1.4, 1.5) and
     // (26.5, 1.4, 2.5))
-    if (!b._inkFor || Math.hypot(b._inkFor.x - nx.x, b._inkFor.z - nx.z) > 1.6 || Math.abs(b._inkFor.y - nx.y) > 0.4) { b._inkFor = nx; b._inkT = 0; }
+    // [b5-caldera] fix round A5.3: and per visit — a budget spent at this step on an earlier visit (an earlier rise, another
+    // trial: more than 3 s without a frame at a step, or the clock wound back) left none for this one
+    const tS = this.clock.t, seen = b._inkSeen ?? -Infinity; b._inkSeen = tS;
+    if (!b._inkFor || Math.hypot(b._inkFor.x - nx.x, b._inkFor.z - nx.z) > 1.6 || Math.abs(b._inkFor.y - nx.y) > 0.4 || tS - seen > 3 || tS < seen) { b._inkFor = nx; b._inkT = 0; }
     // [b5-caldera] fix round A4 (acceptance review 4, lava-bots ledges at hz=60: a blaster in enemy ink pressed against the
     // 1.5 m coping at the Casting Floor's SE corner, its node 2.1 m in from the face, never inked its feet — that rule and
     // the braking below read the distance to the NODE — and hopped 0.69 m at the face until the rise had it): both read
@@ -1680,7 +1683,11 @@ export class StageLava {
       // behind it, then a roll that paints nothing while still — and never inked its feet): a kit that paints by moving (roller,
       // brush) rolls 0.6 s straight back from the step, then the ink under it is its own (the guards on: away from the step
       // may be toward the lava)
-      if (ROLL_INK.has(a.weapon?.kind) && ((cycle ? b._inkT % 2.5 : b._inkT) < 0.6)) { const ux = a.pos.x - nx.x, uz = a.pos.z - nx.z, ul = Math.hypot(ux, uz) || 1; move.set(ux / ul, 0, uz / ul); b.guardOff = false; it.fire = true; return { yaw: Math.atan2(ux, uz), pitch: -0.6, dist: 1.2 }; }
+      // [b5-caldera] fix round A5.3: …backing away FACING the step — the drum paints 0.1–1.4 m ahead of the body, so a roll
+      // faced away from the step left the take-off strip at its foot enemy ink (lava-bots faces with the enemy ink laid in
+      // every trial: rollers at (12.5, 0, −8.5) and the pocket at (±25.5, 0.2, ±2.5) rolled back, ran in, hopped 0.7 m from
+      // enemy ink at the face, again and again, until the rise had them); faced at it, the strip it backs over is its own
+      if (ROLL_INK.has(a.weapon?.kind) && ((cycle ? b._inkT % 2.5 : b._inkT) < 0.6)) { const ux = a.pos.x - nx.x, uz = a.pos.z - nx.z, ul = Math.hypot(ux, uz) || 1; move.set(ux / ul, 0, uz / ul); b.guardOff = false; it.fire = true; return { yaw: Math.atan2(-ux, -uz), pitch: -0.6, dist: 1.2 }; }
       return { yaw: Math.atan2(a.pos.x - nx.x, a.pos.z - nx.z), pitch: -1.1, dist: 0.8 };
     }
     // (fix round 4: pressed against the step's face at a slant, actor.js keeps the run speed along the face — a charger
@@ -1690,7 +1697,11 @@ export class StageLava {
     // pushed straight into the face, it hops, and flies there; the ask names that spot, bots.js judges the hop by the
     // flight steered at it, and a refused press costs no cool-down)
     { const c = a.contacts, wb = c.wall && c.wallBlock >= 0 ? G.level.blocks[c.wallBlock] : null, n = c.wallNormal;
-      if (wb && a.grounded && Math.abs(wb.aabbMax.y - ny) < 0.45 && n.x * move.x + n.z * move.z < -0.2) {
+      // [b5-caldera] fix round A5.3 (lava-bots faces / ledges, 3 escape deaths in 5 full runs: a roller in the pocket at
+      // (±25.42, 0.2, ±2.17), its node (±25.5, 1.4, ±1.5) on the 1.2 m coping to the south, touched the race-kerb's 1.3 m
+      // face to its west 74–78° off its line — the old −0.2 let that face through — and hopped across the kerb, 0.7 m in
+      // enemy ink, every 0.6 s for 8–15 s until the rise had it): only a face the route's line meets within 60° is the step
+      if (wb && a.grounded && Math.abs(wb.aabbMax.y - ny) < 0.45 && n.x * move.x + n.z * move.z < -0.5) {
         const px = a.pos.x - n.x * 1.0, pz = a.pos.z - n.z * 1.0, gy = G.level.groundHeight(px, pz, ny + 0.5);
         if (Math.abs(gy - ny) < 0.4 && !this.wet(px, pz, gy, 2)) b._escHop = { x: px, y: gy, z: pz, t: this.clock.t, nx, esc: b.escN };   // [b5-caldera] esc
       } }

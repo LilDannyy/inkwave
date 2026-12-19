@@ -84,8 +84,10 @@
   // (fix round A4, ruling 1: the move's window — a rise's warning and the rise, a fall's warning and the fall)
   const win = () => { const st = Lv.st; if (!st) return 0; if ((st.warn && st.next?.to === 'high') || st.phase === 'rise') return 1; if ((st.warn && st.next?.to === 'low') || st.phase === 'fall') return 2; return 0; };
   // (every lava death of a crew bot, with its trail: t, x, y, z, grounded, |v|, move x / z, J S F, mode, foot kind, E, next node)
-  const runTrial = (crewSpots, t0, secs) => {
+  // ([A5.3] pre: run once the clock is set, before the crew is placed — the faces scenario lays its enemy ink there)
+  const runTrial = (crewSpots, t0, secs, pre = null) => {
     Lv.debugT(t0); for (let i = 0; i < 2; i++) dbg.step(1000 / 60);
+    if (pre) pre();
     freezeBots();
     for (const b of bots) { const pad = lvl.spawnPads[b.team]; put(b, V(pad.x + (b.bot ? 0 : 0), pad.y + 0.1, pad.z)); b.invuln = 1e6; }
     { const pad = lvl.spawnPads[me.team]; put(me, V(pad.x, pad.y + 0.1, pad.z)); me.invuln = 1e6; }   // (on its pad: a bot super-jumping to a teammate hovering over the chute fell in)
@@ -218,7 +220,8 @@
   // ---------------------------------------------------------------- faces (fix round A4): review 4's hz=60 escape death, as a class
   // every drowning floor node at the foot of a 1.3–1.9 m face up to dry floor (a nav edge rising that much), Alpha's half,
   // spread by farthest-point sampling (the Casting Floor's SE corner under the 1.5 m coping first), Bravo's twins; enemy
-  // ink laid round each spot (2.5 m), so a hop from there reaches only 0.73 m; from the rise warning (24.7) for 20 s
+  // ink laid round each spot (2.5 m), so a hop from there reaches only 0.73 m; from the rise warning (24.7) for 20 s (A5.3: the
+  // ink is laid after the clock is set, in every trial: before, only trial 0 had it)
   if (ONLY.includes('faces')) {
     const t5 = performance.now(), res = [];
     const KITS = (opt.kits || 'blaster,roller,charger,blade,shooter,brush').split(',');
@@ -233,8 +236,9 @@
       for (let i = 0; i < 3; i++) { const n = pickF[(tr * 3 + i) % pickF.length], m = pickF[(tr * 3 + i + 1) % pickF.length]; spots.push([T0[(tr + i) % T0.length], V(n.x, n.y + 0.02, n.z)]); spots.push([T1[(tr + i) % T1.length], twin(V(m.x, m.y + 0.02, m.z))]); }
       const seen = new Set(), uniq = spots.filter(([b]) => (seen.has(b) ? false : (seen.add(b), true)));
       uniq.forEach(([b], i) => { const K = KITS[(tr + i) % KITS.length]; if (b.weapon?.kind !== K) b.setWeapon(K); });
-      for (const [b, p] of uniq) enemyInk(p, b.team);
-      res.push(runTrial(uniq.map(([b, p]) => [b, jit(p, 0.4)]), 24.7, 20));
+      // ([b5-caldera] fix round A5.3: laid once the clock is set — laid before it, the clock's jump back from the last trial's
+      // HIGH burned it off every floor under HIGH, so only trial 0 stood its bots in enemy ink)
+      res.push(runTrial(uniq.map(([b, p]) => [b, jit(p, 0.4)]), 24.7, 20, () => { for (const [b, p] of uniq) enemyInk(p, b.team); }));
     }
     __G.paint.clear();
     report('faces (the rise warning, in enemy ink at the foot of a 1.3–1.9 m face: ' + pickF.length + ' spots of ' + cands.length + ')', res, 6);
