@@ -1,3 +1,159 @@
+# Highmark Foundry, fix round A5.3 (builder 3): Specials by the lava, the second half — builder report (Opus, 2026-12-20)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 24611eb1 (code
+c318c607), worktree clean. **Code head: b2d2df33.** Only section A5.3 was done (A5.4 is the next builder's). Every run on this machine
+under the SLOTS=3 lock, from copies: `pre/` = 24611eb1 with only the new tests dropped in (the "before"), `eng5/` = 596c9d3d,
+`eng6/` = 6e6a6e1a and then b2d2df33 (see "Which head each gate ran at"), `cur*/` working-tree snapshots while iterating. Scratch:
+`/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-3/` (queue `jobs.txt`/`worker.sh`, `hgate-w*.out`; logs `t-*.log`
+page tests, `n-*.log` net tests, `m-*.log` matches). Load 4-680 (the user's programs); lava-bots, lava.js, lava-audit are stepped.
+
+**Verdict I would give myself:** the section is built and its own gates pass at the head: the return marker moves to where the
+return will land on every screen (owner and other screen within 0.0 m in four 2-client runs), the kid lands dry in every case, the
+23-special repro is 0 lava deaths in 2760 bot-trials with every Ink Jet / Zipline landing dry and ≤ 1.65 m from the launch, the
+`zips` part is 0 lava deaths in 3 × 20 at 30 Hz and 1 × 20 at hz=60 (before: 3 and 4), no bot sets off a body special from a floor
+the rise covers. **The round's engine gate is NOT met:** lava-bots `only=ledges,stones,edges,shelf,swim,faces,mitts` was 18/18 in
+only 2 of 5 runs at 30 Hz: three runs each had ONE escape death, all three the same wedge — a roller hopping 0.67-0.88 m for 8-15 s
+against the 1.2 m face at (±25.42, 0.2, ±2.17) — which is not of this section's class (it is the lava escape's steering, A4 §1 /
+faces); trail below under "found, not mine". Everything else in the gate passes.
+
+## What was ordered (LEAD-NOTES "A5.3", A4 §3)
+- The return marker of a Jetpack or Zipcaster moves to where the return will land, from the warning on, for a floor this rise
+  covers, on the player's own screen and on every other screen (a stage hook through stageMods, default "where it was set off";
+  a small tagged addition to the special's record in `netmatch.js` only if the place must travel; NET.md).
+- Bots: no Jetpack, Zipcaster or Surf (or any other special whose bot code moves or parks the body) set off from a floor the
+  coming rise covers once the warning is on; a bot's zip (and a Surf's slide) whose line ends in or crosses lava as it will be is
+  refused; a player's own zip untouched. Review 5 play, issue 3 (Sprinkle zipped off the dry Moorings into the lava at hz=60).
+- Gates: a `specials` scenario (the shelf, each special of `SPECIAL_ORDER` set off at the warning, 20 trials each at 30 Hz, 0 lava
+  deaths, every Jetpack / Zipcaster landing listed: dry, ≤ 12 m); "standing" = grounded on its own feet; a `zips` part (3 × 20 at
+  30 Hz, 1 × 20 at hz=60, 0 lava deaths, zips taken / refused printed); the kid's page check (Slump shelf at the warning, island at
+  LOW: lands dry, the marker moved — where, where to, when); a 2-client run (markers and landing agree within 0.3 m); the Mac
+  mini's 26 death places re-run.
+- Then the round's engine gate at the head (the last bullet of A5.3).
+
+## The trail (before)
+- **The marker.** At 24611eb1 the landing was already redirected (fe6b4418, A4), but only at the jump's launch: the beacon stayed on
+  the take-off spot until then. net-spret at the old head (`n-shots-before.log`): B's Ink Jet set off on Alpha's Slump shelf at
+  25.6 in the rise warning; its beacon stood on the shelf (B's screen) and A's ghost beacon at (12.41, 4.16, 53.97) — where A's
+  copy of B stood when the start record arrived, the test having just moved B; nothing ever corrected it. Picture:
+  `out/fix-a5/a5-3-return-marker.jpg` (left).
+- **Zips.** The new `zips` part at 24611eb1 (`t-pre-zips20.log`, `t-pre-zips20h60.log`): 3 lava deaths in 120 bot-trials at 30 Hz
+  and 4 at hz=60, every one a Zipline: (1) paint-mode bots (Squiddo, Tako, Bubbles) zipping at 32 m/s off dry floor into the lava
+  — review 5's Sprinkle class. Traced: in paint mode the brain's sub throw (`_paintSub` → `it.sub`, and `_bombAim` → `it.sub` in
+  `_tail`) presses the sub button, and with the Zipline running the sub button IS the tether (`IMPL.zipcaster.weapon`): a zip fired
+  with no `_zipDry` at all (`_zipDry` was only asked by the Zipline's own fight rule). (2) Fight-mode zips `_zipDry` passed: it
+  walked the AIM's line (from the head) and the floor under it, but the body flies feet → the zip's end, which for a wall is 1.0 m
+  under the hit — Marlo zipped along the dry north head at 1.2 m and its body came down to 0.8 m beside the coping into the lava at
+  HIGH; Squiddo's ended on a Pumice stone's lip; Pip's hang on a bollard's face timed out and dropped straight into the lava.
+- **Body specials.** `spown` at 24611eb1 (`t-pre-spown.log`, 14 trials): 1 bot (Wasabi, Cheer Orb) set off a body special from
+  the drowning shelf at 31.72 in the warning.
+- **The 23-special repro** at 24611eb1 (`t-pre-sp4.log`, 4 trials, jetpack / zipcaster / surf): already 0 deaths and every landing
+  dry (A4's fe6b4418) — the Mac mini's 26 deaths (ce090442) were before it. The marker never moved (`moved: 0`).
+
+## What was done (code)
+- **596c9d3d** (A4 §3 / A5.3):
+  - `stageMods.js`: two hooks, `returnSpot(a, at, origin, left)` (a Vector3 or nothing; default: where it was set off) and
+    `botSpecial(b, id)` (false = not now). `docs/STAGE-MODS.md` rows.
+  - `lava.js`: superJumpLanding's two rules made methods (`_landLost`, `_landNode`, unchanged behaviour); `returnSpot`: from a
+    move's warning on (never at a calm LOW / HIGH), when the take-off spot will be under the lava (or on a sunk stone) at touchdown
+    + 1.5 s, the node superJumpLanding would pick (the nearest dry at touchdown and 8 s on, ≤ 12 m; none: the pad); kept while it
+    stays dry (no flicker); back to the take-off spot if that turns dry again. `botSpecial`: no from a rise's warning to its end
+    on a floor the rise covers (foot kind 1), from a fall's warning to its end on a sinking stone (kind 2).
+  - `specials.js`: `_homeWatch` (the owner, 4 times a second, any special with `jumpBack`) asks `returnSpot` with the time left +
+    the flight home; a move → `_homeSet` (s.home; `ReturnMarker.moveTo`: the beacon, and through its `pos` the minimap, the TAB
+    map and the jump tags, jumpMarks.js) and the special's own record `[4, 'rh', x, y, z]` (ghosts: `_homeSet` too). `end` jumps to
+    `s.home || s.origin`, and a moved return is flown to unless the kid stands on it (grounded within 0.6 m). The tether: a BOT's
+    press (whatever pressed it) fires only if `_zipDry` passes; players untouched. `actor.js jumpAnchor`: `s.home || s.origin`.
+  - `bots.js`: the last word on `it.special` asks `botSpecials.js bodySpecialOk` (Ink Jet, Zipline, Surf N' Turf, Kraken, Mega
+    Stamp, Crab Rig, Cheer Orb → `stageMods.botSpecial`). `_zipDry` also walks the BODY's own line every 0.5 m as fire() makes it
+    (feet → the hit pushed out a body's radius, a wall's 1.0 m lower), judged as a body at that height (`wet`, 4 s ahead), and the
+    floor under its end.
+  - Online: no `netmatch.js` change — the place travels in the specials' existing record ('sp' kind record `[4, …]`); old clients
+    ignore an unknown moment. `docs/NET.md` paragraph.
+- **6e6a6e1a**: a landing (super jump or return) judged by the floor under it whatever the spot's height (the specials gate at
+  596c9d3d: Riptide's Ink Jet set off 0.23 m up mid-hop over Alpha's shelf; the spot read dry, the shelf under it not; no move; the
+  return came down on the shelf 0.6 s before it turned deadly — alive, but the landing check failed; the old rule judged the floor
+  only from 0.3 m up).
+- **b2d2df33**: a bot lets go of its Zipline hang only where the let-go's flight lands dry (`bots.js _letGoOk`: the throw — 4 m/s
+  along the wall's normal, 8 up — followed under gravity to where it comes down, that floor and a 1.5 m ring round it judged; a body
+  under the lava on the way). Trail (`t-h-zips1.log` at 6e6a6e1a, trial 1): Juno, a charger, Zipline running, on the Socket Collar
+  at HIGH (t 55.4), went up from 1.4 to 2.74 m at 3.6 m/s horizontal (the let-go's 4 / 8, not a hop's 8.4) and came down 1.6 m out
+  in the lava at (-12.88, 0.92, -12.76). Held, the hang runs out and drops straight down onto the floor `_zipDry` judged.
+- Tests: `tools/botlab/tests/lava-bots.js` `specials`, `zips`, `spown` (and the "a bot lifted by a special before its first
+  grounded frame still started on the floor it was put on" rule in the shared tracker); `lava-spret.js` (the kid);
+  `net-spret.cjs` (2 clients; NET_ARGS `shots=<dir>` for pictures).
+
+## Gates (at the head unless said; "Which head each gate ran at" below)
+| gate | result |
+|---|---|
+| `specials` (the 23-special repro), 4 groups × 20 trials at 30 Hz | **0 lava deaths in 2760 bot-trials**, every special set off 120 of 120 (`t-h-sp-*.log`, 6e6a6e1a; the Ink Jet / Zipline / Surf / Kraken / Slam / Tempest group again at b2d2df33, `t-f-sp-jetpack.log`: 0 deaths, 120 + 120 landings dry, max 2.23 / 1.64 m) |
+| … Ink Jet / Zipline landings | **120 + 120, all on dry floor (foot kind 0), max 1.65 / 1.6 m from the launch**; 80 + 80 returns moved at the set-off (the warning was on and the shelf was under the lava at touchdown) to the coping (±20.5, 1.2, ±20.5); the 40 + 40 not moved were set off on the Horn Step (2.3 m, dry) and landed where they took off; the marker where it landed every time |
+| `zips` 3 × 20 at 30 Hz, 1 × 20 at hz=60 (b2d2df33, `t-c7-zips*.log`) | **0, 0, 0 and 0 lava deaths**; zips taken 65 / 27 / 78 / 54, refused at the tether 29 / 10 / 18 / 21, `_zipDry` said no 660 / 620 / 580 / 581 of ~1700 asks, hangs held from a let-go 5 / 5 / 8 / 4. Before (24611eb1): 3 and 4 deaths, 79 / 97 zips taken |
+| `spown` (the bots' own body specials, full gauges, on the shelf in the warning), 20 trials | **0 set off from the floor the rise covers**, 72 set off on dry floor, 15 in the air, 4 refusal frames, 0 lava deaths (`t-h-spown.log`); before: 1 |
+| the kid (`lava-spret.js`) ×2 at 30 Hz, ×1 at hz=60 (b2d2df33) | **10/10 ×3.** Shelf at the warning (Ink Jet hovering; Zipline, the kid moved 1 s in to the Horn Step): set off 29.93 / 31.63, the marker moved at once from (-19.5, 0.1, 21.4) to (-20.5, 1.2, 20.5), landed there at 38.2 / 39.9 (Ink Jet) and 39.7 / 41.37 (Zipline), dry, alive. Island top at LOW (22.1): the marker stayed, landed where set off. The Casting Floor beside the island at LOW (22.1, the kid moved onto the island): the marker stayed (the floor is not under the lava at touchdown 30.4 / 31.9), landed where set off, not covered then nor 1.5 s on, alive |
+| 2-client run (`net-spret.cjs`, local relay) | **6/6 ×2 at the head** (`n-h-spret1`, `n-h-spret2`), 6/6 and 7/7 at 596c9d3d (`n-spret1`, `n-spret-shots`). B's Ink Jet (guest) and A's Zipline (host) set off on the two shelves at ~25.6: each marker moved to (∓24.5, 1.5, ∓2.5) on the owner's screen and on the other within 0.1 s (26.64-26.90), the two screens' markers 0.0 m apart; each kid landed there, the other screen showing it at the same spot (0.0 m) |
+| the Mac mini's 26 death places | the `specials` scenario IS its repro (the shelf spots, 29.8 / 31.5, set off 0.1 s in, 20 trials per special): 0 deaths, above |
+| lava-bots full set ×5 at 30 Hz | **18/18, 18/18 and 16/18, 16/18, 16/18** (`t-h-lb30-1..5`): **0 fight deaths in all five; 1 escape death in three of them, the same wedge each time** (found, not mine). Swim 7.00 m/s, mitts 0 lava deaths in all |
+| … ×2 at hz=60 | **18/18, 18/18**, 0 escape, 0 fight deaths |
+| lava.js ×3 | **60/60 ×3** |
+| net-lava ×10 (WIPSTAGES=1 CLIENTS=2) | **the cell check: 0 of 74098 lava cells and 0 of 346797 other cells differ in all ten runs.** The wall-clock lines did not hold under this load: runs 7 and 9 13/13; 1-6, 8 and 10 failed the late joiner at HIGH (its join landed after the stage's HIGH, its level and stones then agreed), and runs 2, 3, 5, 8 the ±0.1 m level sample (worst 0.123 m, a 0.6 s clock skew), run 5 the host-leave timing. Load at their starts 176-868 (1-6 ran three at once, 7-10 one at a time) |
+| lava-audit | rules 14-46 (14, 21, 22, 25, 38, 42, 45, 46) **9/9**; 44 LOW **23/23** (at 6e6a6e1a and again at the head); 44 HIGH **25/25**; 47 a, c, d, e **2/2**; 47 b at LOW + HIGH, r30 + r60, f50, r90 **2/2 each** |
+| lava-karp | **10/10** |
+| lava-match turf (180 s) / zones (300 s) | **7/7 / 7/7**: 0 lava splats, 0 warned drownings, 0 sea falls, stuck 0.05 % / 0.27 %, no episode ≥ 10 s, Organ lookout used at HIGH by a long kit |
+| stage-mods / world-build | **36/36 / 5/5** |
+| Turf War Halyard / Bluestone (match.cjs DIAG=1) | stuck 0.1 % / 0 %, **0 episodes over 5 s, console 0** in both; turf 29.9 / 32.5 and 20.8 / 40.2 %, splats 37 / 36 |
+| lava-bots full set ×1 more at the head (b2d2df33, `t-f-lb30-1`) | **18/18**, 0 escape, 0 fight deaths, swim 7.00, mitts 0 |
+
+## Which head each gate ran at
+- 596c9d3d: the first two net-spret runs.
+- 6e6a6e1a: lava-bots full ×5 (30 Hz) and ×2 (hz=60), the `specials` groups, `zips` ×4 at that head (one death: Juno, fixed by
+  b2d2df33), lava-audit 44 HIGH, 47 a c d e, 47 b low/high.
+- b2d2df33 (6e6a6e1a + the let-go rule; the queue's copy was updated in place at 05:45): `zips` ×4 (`t-c7-*`), the kid ×3,
+  `spown`, lava-audit 47 b r30/r60, f50, r90, rules 14-46, 44 LOW again, lava.js ×3, lava-karp, lava-match ×2, stage-mods,
+  world-build, the two Turf Wars, net-lava ×10, net-spret ×2, the specials' first group again, one more full lava-bots set (18/18).
+- The b2d2df33 change acts only on a bot hanging on a Zipline's wall; the full lava-bots set has Zipline bots only where a crew bot's
+  own loadout carries it.
+
+## Online
+The owner decides the return spot (`_homeWatch`), sends `[4, 'rh', x, y, z]` on the specials' existing 'sp' record; every other
+screen moves that ghost's marker and its `jumpAnchor`; the jump home is the owner's (its flight record's `to` is the same spot).
+No `netmatch.js` edit. A late joiner who arrives mid-special sees the beacon where the start record put it until the next move (the
+owner sends a move only when the spot changes). NET.md updated.
+
+## Bots
+No body special set off from a floor the rise covers (rise window) or a sinking stone (fall window); the bot escapes on foot and
+sets it off once it stands where it may. A bot's zip: refused when the aim's line, the body's own line, its end, the floor under
+the end or the let-go's landing lies in the lava as it will be within 4 s, whatever pressed the button; a let-go only where it
+lands dry. A bot in a special is steered by the same lava look-ahead as on foot (the stage's botAct runs for it: `escapes` count in
+the specials lines: cumulative escape plans 530 by the end of the Ink Jet's 20 trials, 1767 after the Zipline's, 3087 after the Surf's). Effect on zipping by the lava: 27-78 zips a 20-trial run at the head
+against 79 / 97 before (the scenario is all by-the-lava places; refused zips are the point).
+
+## Found, not mine
+**A roller wedged at the foot of the 1.2 m face at (±25.42, 0.2, ±2.17)** (the lava escape's steering, A4 §1 / faces class).
+Three escape deaths, each in a different scenario of a full lava-bots run at 6e6a6e1a: `t-h-lb30-1` faces trial 0 (Nori, roller,
+t 40.22), `t-h-lb30-3` faces trial 0 (Suki, roller, t 40.2, its special the Deep Sonar: no body special was refused), `t-h-lb30-5`
+ledges trial 2 (Coral, roller, t 39.95, at the twin (-25.42, 0.2, -2.17)). The trail is the same in all three: escape on ('E'),
+foot kind 1, next node (±25.5, 1.4, ±1.5) on the face's top, the stage's move (±0.95, ±0.33) — into the face — speed 0, hopping
+0.6-0.88 m every 0.6 s for 8-15 s until the rise had it (Coral: dry at (-24.61, 1.18, -3.37) at 30.77, walked down into the pocket
+in fight mode at 31.27 in the warning, wedged from 33.3). Not reproduced in isolation: 6 short sets (`rf5-*` at 596c9d3d, `rf6-*` at
+6e6a6e1a, 3 trials each scenario) and 24 trials started at the spot itself (`at1`, `at2`, roller, in enemy ink) were all clean;
+the full sets at 596c9d3d (×3 at 30 Hz, ×1 at hz=60) were clean. Not chased further (the lead's rule for another section's class).
+
+## Not done / uncertain
+- **The engine gate's five-in-a-row at 30 Hz is not met** (3 of 5 runs have the wedge above). Everything else in the gate passes.
+- The let-go rule (b2d2df33) came after the full lava-bots runs; they ran at 6e6a6e1a.
+- Juno's let-go is read from the trail (height and speed match the let-go's throw); the trail does not record the hang itself.
+- The Surf: no Surf death in any run (the Mac mini's one at 31.82 was a body sliding at its first recorded frame, before the
+  special; the test now resets the weapon runner between trials, A4). The "Surf's slide" has nothing to refuse: Surf N' Turf
+  holds the body to a walk; its bot is refused the set-off on doomed floor like the others.
+- net-lava's wall-clock lines failed in 8 of 10 runs at load 176-868 (the cell check held in all ten); the net tests want the Mac mini.
+
+## Commits
+596c9d3d (code), 41f06d78 and 47d0d614 (net-spret pictures), 6e6a6e1a (code), 571c22b5 (scratch: the picture), b2d2df33 (code),
+this report's commit. Shared files touched, all tagged `[b5-caldera]`: `src/game/specials.js` (`_homeWatch` / `_homeSet`, `end`,
+netGhost case 4 'rh', the tether's bot check, the hang's let-go, `ReturnMarker.moveTo`, `lgHeld`), `src/game/bots.js` (the
+`it.special` line, `_zipDry`'s body line, `_letGoOk`), `src/game/botSpecials.js` (`BODY_SPECIALS`, `bodySpecialOk`),
+`src/game/actor.js` (`jumpAnchor`), `src/game/stageMods.js` (two hooks), `src/game/lava.js`, `docs/NET.md`, `docs/STAGE-MODS.md`.
+
 # Highmark Foundry, fix round A5.2 (builder 2): Mitts leaps and lunges into the lava — builder report (Opus, 2026-12-20)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 08a24002 (code
