@@ -83,6 +83,11 @@ export const KARP_VETO = [
   // and B onto the socket collar and the coping across the notch: lava-karp K8's new crossings, pasted)
   [-10.5, 2.3, -12.5, -12.5, 1.4, -11.5], [-9.5, 2.3, -11.5, -12.5, 1.4, -11.5], [-9.5, 1.8, -9.5, -7.5, 1.2, -10.5],
   [-8.25, 2.3, -11.5, -8.25, 1.4, -8.5],
+  // [b5-caldera] (fix round A5: the nav's edges through Organ L's pipe fence and its nudged nodes inside a pipe's reach are cut
+  // — lava.js _cutThroughBody — so the field's gap scan reads those pairs as open air across the socket's lava: K8's new
+  // crossings, pasted)
+  [-9.5, 2.3, -12.5, -7.5, 1.2, -11.5], [-10.5, 2.3, -11.5, -7.5, 1.2, -11.5], [-9.5, 2.3, -11.5, -7.5, 1.2, -9.5],
+  [-9.5, 1.8, -9.5, -7.5, 1.2, -11.5], [-9.05, 2.3, -13.5, -7.5, 1.2, -11.5], [-10.95, 2.3, -13.5, -12.5, 1.4, -11.5],
 ];
 
 // (fix round 5) the hop / gap edges a carrying kid does not make (Bazookarp checker #16, PHYS=1: stepped through actor.update
