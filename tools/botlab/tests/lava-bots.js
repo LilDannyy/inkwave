@@ -26,6 +26,13 @@
 //            every 5 s; 0 lava deaths; leaps taken and refused printed (by the lava / away from it, per minute of fight),
 //            bodies overlapping and bodies thrown listed. On a stage with no lava (Halyard) only=mitts runs the same fight
 //            as the yardstick for how often a Mitts bot leaps
+//   specials — (fix round A5.3; only on request) the lead's A4 §3 gate: the shelf scenario with every special of SPECIAL_ORDER
+//            (or sp=a/b) set off at the warning, 20 trials each; 0 lava deaths; every Ink Jet / Zipline return landing listed
+//            (dry, ≤ 12 m from the launch) with its marker's moves
+//   spown  — (fix round A5.3; only on request) the shelf with the bots' own body specials at full gauge: none set off from a
+//            floor the rise covers once the warning is on; 0 lava deaths
+//   zips   — (fix round A5.3; only on request) Zipline bots fighting on dry floor by the lava through a rise and a fall (the
+//            Moorings among the starts); 0 lava deaths; zips taken and refused printed
 // What is counted (fix round A4, the lead's ruling 1 said exactly, LEAD-NOTES "Fix round A4" §4):
 //   an ESCAPE death is a lava death, between a move's warning and its end, of a bot that stood (grounded on its own
 //   feet, no special carrying it) on a floor this move takes — a floor the lava reaches in a rise's window, a sinking
@@ -45,6 +52,7 @@
   const opt = Object.fromEntries(String(window.__pageArgs || '').split(/[;&]/).filter(Boolean).map((kv) => kv.split('=')));
   const ONLY = (opt.only || 'ledges,stones,edges').split(','), TRIALS = +(opt.trials || 20), HZ = +(opt.hz || 30);
   const THREE = await import('three');
+  const { SPECIALS } = await import('./src/config.js');
   const { on } = await import('./src/core/ctx.js');
   const W = __G.lavaWorld, Lv = g.match?.lava, dbg = g.debug, nav = __G.nav, M = W?.navMeta, lvl = __G.level;
   // (fix round A5.2) `only=mitts` on a stage with no lava (Halyard): the same Mitts fight, the yardstick for how often a
@@ -102,6 +110,8 @@
         const it = b.intent, bb = b.bot, nx = bb.path && bb.pi < bb.path.length ? nav.nodes[bb.path[bb.pi]] : null, f = b._lavaFoot?.f;
         let near = 9; for (const o of g.match.actors) if (o !== b && o.alive) near = Math.min(near, Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) + (Math.abs(o.pos.y - b.pos.y) > 1.2 ? 9 : 0));
         if (bb._lavaEsc) escAt[k] = Lv.clock.t;
+        if (i === 0) { const w0 = win(), p0 = crewSpots[k][1];   // (fix round A5.3, A4 §3: a bot lifted by a special before its first grounded frame still started on the floor it was put on)
+          if (w0 === 1 && W.inRegion(p0.x, p0.z) && lvl.groundHeight(p0.x, p0.z, p0.y + 0.3) < W.high + 0.15 - 0.02) { doom[k].on = true; doom[k].lastDoom = [r2(Lv.clock.t), r2(p0.x), r2(p0.y), r2(p0.z), 'start']; } }
         { const D = doom[k], w = win(); if (!w) D.on = false;   // (ruling 1: standing = grounded on its own feet, no special or Super Jump carrying it)
           if (w && b.grounded && !b.specialActive && !b.superJumpState) { const fk = Lv._foot(b).kind, at = [r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)];
             if ((w === 1 && fk === 1) || (w === 2 && fk === 2)) { D.on = true; D.dry = 0; D.lastDoom = at; } else if (fk === 0) { D.dry += 1 / HZ; D.lastDry = at; if (D.dry >= 0.5) D.on = false; } } }
@@ -128,7 +138,7 @@
   // (fix round 3: the trail also keeps the move the stage's botAct left, the velocity, the floor's tag and the bot's sub
   // state, and any device within 1.5 m — what overrode an escape's move, what pushed a body over a lip)
   { const orig = Lv.botAct; Lv.botAct = function (b, dt, it, move, vis) { const r = orig.call(this, b, dt, it, move, vis); b._mvStage = [Math.round(move.x * 100) / 100, Math.round(move.z * 100) / 100]; return r; }; }
-  let SWIMV = false, MFRAME = null, MSTEP = null;
+  let SWIMV = false, MFRAME = null, MSTEP = null, crewNow = [];   // ([A5.3] crewNow: shared by mitts, specials, zips)
   const gate = { botTrials: 0, esc: 0, fight: 0, list: [] };
   const report = (name, res, n) => {
     const all = res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d })));
@@ -315,7 +325,7 @@
       return L.length ? L[Math.floor(Math.random() * L.length)] : null;
     };
     const leaps = [], fightT = { near: 0, far: 0 }, overlap = [];
-    let crewNow = [], pairs = [];
+    let pairs = [];
     // (an engagement every 5 s: invulnerable bots close to punching range and stay there, and a Mitts bot pounces from
     // 5.5–12.5 m — so each pair's second bot is set down again 6–11 m from the first, in sight, on dry floor, across the
     // lava and beside it in turn, when both stand on their feet and neither is mid-leap)
@@ -376,6 +386,154 @@
     R('mitts: bodies overlapping 0.5 s or more (information: the Ladle Road question)', true, { n: overlap.filter((o) => o.t1 - o.t0 >= 0.5).length, list: overlap.filter((o) => o.t1 - o.t0 >= 0.5).slice(0, 12) });
     R('mitts: a body thrown — moved further in a frame than its speed carries it, + 0.25 m (information: the Ladle Road question)', true, { n: jumps.length, list: jumps.slice(0, 12) });
     times.mitts = r2((performance.now() - t6) / 1000);
+  }
+  // ---------------------------------------------------------------- specials (fix round A5.3): the lead's A4 §3 / A5.3 gate
+  // the shelf scenario's spots and times (Bravo's Slump shelf, Alpha's twin, the Horn Step above; 29.8 / 31.5 in the rise
+  // warning), every crew bot's special set to the one under test, its gauge full and set off 0.1 s in (actor._startSpecial,
+  // the Mac mini's JOB-39c repro built properly), for each special of SPECIAL_ORDER (or sp=a/b/…), 14 s a trial (a
+  // Zipline's 8.5 s and its flight home land inside it). 0 lava deaths each; for Ink Jet and Zipline every return landing
+  // listed — the first frame grounded on its own feet after the special and its super jump: where, the foot's kind (0: dry),
+  // the distance from the launch (≤ 12 m) — and the return marker's moves (when, from where, to where)
+  // (not in the default run: PAGE_ARGS 'only=specials;trials=20[;kit=blade][;sp=jetpack/zipcaster]')
+  if (ONLY.includes('specials')) {
+    const t7 = performance.now();
+    const { SPECIAL_ORDER } = await import('./src/config.js');
+    const KIT = opt.kit || 'blade', base = [V(-19.5, 0.12, 21.6), V(-20.3, 0.12, 21.0), V(-21.45, 2.32, 15.8)];
+    const SPS = opt.sp ? opt.sp.split('/') : SPECIAL_ORDER.slice();
+    const sum = [];
+    for (const sp of SPS) {
+      const t8 = performance.now(), res = [], errs = [], lands = [], moves = [];
+      let started = 0, st = new Map();
+      MSTEP = (i) => {
+        if (i === 2) for (const b of crewNow) { try { __G.specials?.end?.(b, 'swap'); b.specialActive = null; b.setSpecial(sp); b.special = b.specialCost(); b._startSpecial(); const s = b.specialActive; if (s) { started++; st.set(b, { from: [r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)], t: r2(Lv.clock.t), s, done: false, sj: false }); } } catch (err) { errs.push(String(err?.message || err).slice(0, 140)); } }
+        for (const b of crewNow) {
+          const S = st.get(b); if (!S || S.done) continue;
+          if (!b.alive) { S.done = true; continue; }
+          if (b.superJumpState) S.sj = true;
+          if (b.specialActive === S.s || b.superJumpState || !b.grounded) continue;
+          S.done = true;
+          if (!S.s.jumpBack) continue;
+          const mk = S.s.marker;
+          lands.push({ who: b.name, t0: S.t, from: S.from, to: [r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)], t: r2(Lv.clock.t), d: r2(Math.hypot(b.pos.x - S.from[0], b.pos.z - S.from[2])), foot: Lv._foot(b).kind, jumped: S.sj, marker: mk ? [r2(mk.pos.x), r2(mk.pos.y), r2(mk.pos.z)] : null, mk: mk?.moves ? mk.moves.slice() : [] });
+          if (mk?.moves?.length) moves.push(...mk.moves.map((m) => ({ who: b.name, launchT: S.t, at: r2(S.t + m.t), from: m.from, to: m.to })));
+        }
+      };
+      for (let tr = 0; tr < TRIALS; tr++) {
+        const spots = [];
+        for (let i = 0; i < 3; i++) { spots.push([T0[(tr + i) % T0.length], base[i]]); spots.push([T1[(tr + i) % T1.length], twin(base[i])]); }
+        const seen = new Set(), uniq = spots.filter(([b]) => (seen.has(b) ? false : (seen.add(b), true)));
+        for (const [b] of uniq) if (b.weapon?.kind !== KIT) b.setWeapon(KIT);
+        crewNow = uniq.map(([b]) => b); st = new Map();
+        res.push(runTrial(uniq.map(([b, p]) => [b, jit(p, 0.5)]), tr % 2 ? 31.5 : 29.8, 14));
+      }
+      MSTEP = null; crewNow = [];
+      for (const b of bots) { try { __G.specials?.end?.(b, 'swap'); } catch (e) { /* */ } b.specialActive = null; }
+      const n = res.reduce((s, r) => s + r.deaths.length, 0);
+      report('specials-' + sp + ' (set off 0.1 s into the shelf trial, in the rise warning, ' + KIT + '; started ' + started + ' of ' + res.length * 6 + ')', res, 6);
+      R('specials-' + sp + ': 0 lava deaths (A4 §3 / A5.3)', n === 0 && !errs.length, { lavaDeaths: n, started, errs: [...new Set(errs)].slice(0, 3), deaths: res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d }))).slice(0, 3), wall: r2((performance.now() - t8) / 1000) });
+      if (SPECIALS[sp]?.kind === 'jetpack' || SPECIALS[sp]?.kind === 'zipcaster' || sp === 'jetpack' || sp === 'zipcaster') {
+        const bad = lands.filter((l) => l.foot !== 0 || l.d > 12);
+        R('specials-' + sp + ': every return lands on dry floor (foot kind 0) ≤ 12 m from the launch; the marker where it landed', bad.length === 0 && lands.length > 0 && lands.every((l) => !l.marker || Math.hypot(l.marker[0] - l.to[0], l.marker[2] - l.to[2]) < 3), {
+          n: lands.length, wet: bad, maxD: Math.max(0, ...lands.map((l) => l.d)), moved: lands.filter((l) => l.mk.length).length, markerOff: lands.filter((l) => l.marker && Math.hypot(l.marker[0] - l.to[0], l.marker[2] - l.to[2]) >= 3).slice(0, 4),
+          list: lands.map((l) => [l.who, l.t0, l.from, l.to, l.t, l.d, l.foot, l.mk.length ? l.mk.map((m) => [r2(l.t0 + m.t), m.to]) : '-']) });
+      }
+      sum.push([sp, n, started]);
+    }
+    R('specials: the summary (special, lava deaths, set off)', sum.every((x) => x[1] === 0), sum);
+    times.specials = r2((performance.now() - t7) / 1000);
+  }
+  // ---------------------------------------------------------------- zips (fix round A5.3): review 5 play issue 3 as a class
+  // Zipline bots on dry floor beside the lava through a rise and a fall (24 → 82): pairs of one bot of each team, the anchor
+  // on a dry spot by the lava (the Moorings (14.64, 1.8, 24.13) where review 5's Sprinkle zipped into it, its twin, the dry
+  // spots spread over dry floor within 4.5 m of the lava's reach), its enemy 7–15 m off in sight (set down again every 5 s, across the lava and beside it
+  // in turn); the Zipline set off again whenever it has ended and the bot stands where the stage lets it (botSpecial)
+  // (a bot that loses sight paints: its sub throws then press the tether too). 0 lava deaths;
+  // zips taken and refused printed. (not in the default run: PAGE_ARGS 'only=zips;trials=20')
+  if (ONLY.includes('zips')) {
+    const t9 = performance.now(), res = [];
+    const { ZC_STATS } = await import('./src/game/specials.js');
+    const KITS = (opt.kits || 'brolly,shooter,roller,charger,blaster,brush').split(',');
+    const dryN = nav.nodes.filter((n) => nav.valid[n.id] && M.kind[n.id] === 0 && n.y > 0.95);
+    const nearLavaN = (n) => [1.5, 3, 4.5].some((r) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => { const x = n.x + Math.cos(k * Math.PI / 4) * r, z = n.z + Math.sin(k * Math.PI / 4) * r; return W.inRegion(x, z) && lvl.groundHeight(x, z, n.y + 0.3) < Lv.sched.high + 0.15; }));
+    const snapD = (x, y, z) => { let best = null, bd = 3; for (const n of dryN) { if (Math.abs(n.y - y) > 0.6) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; best = n; } } return best; };
+    const anchors = [snapD(14.64, 1.8, 24.13), snapD(-14.64, 1.8, -24.13)].filter(Boolean);
+    const cands = dryN.filter((n) => n.y < 2.6 && nearLavaN(n));
+    while (anchors.length < 12 && cands.length) { let best = null, bd = -1; for (const n of cands) { const d = Math.min(...anchors.map((q) => Math.hypot(q.x - n.x, q.z - n.z)), 99); if (d > bd) { bd = d; best = n; } } anchors.push(best); }
+    R('zips: the anchors (dry, by the lava; the Moorings and its twin first)', anchors.length >= 4, anchors.map((n) => [n.x, n.y, n.z]));
+    const lavaFloorH = (x, z, y) => W.inRegion(x, z) && lvl.groundHeight(x, z, y + 0.5) < Lv.sched.high + 0.15;
+    const crosses = (p, q) => { for (let s = 0.1; s < 0.95; s += 0.1) if (lavaFloorH(p.x + (q.x - p.x) * s, p.z + (q.z - p.z) * s, Math.max(p.y, q.y))) return true; return false; };
+    const partnerOf = (p, B, across) => { const c = dryN.filter((q) => { const d = Math.hypot(q.x - p.x, q.z - p.z); return d > 7 && d < 15 && Math.abs(q.y - p.y) < 3 && !Lv.covers(q.x, q.z, q.y, 6) && g.match.actors.every((o) => o === B || !o.alive || Math.hypot(o.pos.x - q.x, o.pos.z - q.z) > 1.2) && __G.physics.los(V(p.x, p.y + 1.1, p.z), V(q.x, q.y + 1.0, q.z)); }); const pref = c.filter((q) => crosses(p, q) === across), L = pref.length ? pref : c; return L.length ? L[Math.floor(Math.random() * L.length)] : null; };
+    const z0 = { zips: ZC_STATS.zips, ref: ZC_STATS.botRefused || 0 };
+    let dryNo = 0, dryAsk = 0, restarts = 0, held = 0, pairs = [];
+    const wrapped = new Set();
+    for (const b of bots) { if (wrapped.has(b)) continue; wrapped.add(b); const f = b.bot._zipDry; b.bot._zipDry = function (s) { const r = f.call(this, s); if (crewNow.includes(b)) { dryAsk++; if (!r) dryNo++; } return r; }; }
+    MSTEP = (i) => {
+      for (const b of crewNow) {
+        if (!b.alive || b.specialActive || b.superJumpState || !b.grounded) continue;
+        if (Lv.botSpecial && Lv.botSpecial(b.bot, 'zipcaster') === false) { held++; continue; }   // (the bot's own rule; a head before it has none)
+        try { b.setSpecial('zipcaster'); b.special = b.specialCost(); b._startSpecial(); if (b.specialActive) restarts++; } catch (e) { /* */ }
+      }
+      if (i % Math.round(5 * HZ) !== Math.round(5 * HZ) - 1) return;
+      for (const P of pairs) { P.n++; const { A, B } = P; if (!A.alive || !B.alive || !A.grounded || !B.grounded || A.superJumpState || B.superJumpState || A.specialActive?.zip || B.specialActive?.zip) continue; const q = partnerOf(A.pos, B, P.n % 2 === 1); if (q) { B.pos.set(q.x, q.y + 0.02, q.z); B.vel.set(0, 0, 0); B.grounded = false; B.bot.path = null; B.bot.repath = 0; B.bot.goalTimer = 0; } }
+    };
+    for (let tr = 0; tr < TRIALS; tr++) {
+      __G.paint.clear();
+      const spots = []; pairs = [];
+      for (let i = 0; i < 3; i++) {
+        const n = anchors[(tr * 3 + i) % anchors.length], q = partnerOf(n, null, tr % 2 === 1) || n;
+        const tA = (tr + i) % 2, bA = bTeam[tA][(tr + i) % bTeam[tA].length], bB = bTeam[1 - tA][(tr + i) % bTeam[1 - tA].length];
+        spots.push([bA, V(n.x, n.y + 0.02, n.z)], [bB, V(q.x, q.y + 0.02, q.z)]);
+        pairs.push({ A: bA, B: bB, n: tr % 2 });
+      }
+      const seen = new Set(), uniq = spots.filter(([b]) => (seen.has(b) ? false : (seen.add(b), true)));
+      uniq.forEach(([b], i) => { const K = KITS[(tr + i) % KITS.length]; if (b.weapon?.kind !== K) b.setWeapon(K); });
+      crewNow = uniq.map(([b]) => b);
+      pairs = pairs.filter((P) => crewNow.includes(P.A) && crewNow.includes(P.B));
+      res.push(runTrial(uniq.map(([b, p]) => [b, jit(p, 0.3)]), 24, 58));
+    }
+    MSTEP = null; crewNow = [];
+    for (const b of bots) { try { __G.specials?.end?.(b, 'swap'); } catch (e) { /* */ } b.specialActive = null; }
+    report('zips (Zipline bots fighting on dry floor by the lava, 24 → 82: a rise and a fall; the Moorings among the starts)', res, 6);
+    { const n = res.reduce((s, r) => s + r.deaths.length, 0); R('zips: 0 lava deaths (A5.3)', n === 0, { lavaDeaths: n, deaths: res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d }))).slice(0, 4) }); }
+    const taken = ZC_STATS.zips - z0.zips, refFire = (ZC_STATS.botRefused || 0) - z0.ref;
+    R('zips: zips taken and refused (a gate passed by bots that never zip proves nothing)', taken > 0, { taken, refusedAtTheTether: refFire, zipDryAsked: dryAsk, zipDryNo: dryNo, ziplineStarts: restarts, startsHeldByTheLava: held });
+    times.zips = r2((performance.now() - t9) / 1000);
+  }
+  // ---------------------------------------------------------------- spown (fix round A5.3): the bots' own rule (A4 §3)
+  // the shelf scenario's spots and times, each crew bot holding a full gauge of a special that moves or parks its body (Ink
+  // Jet, Zipline, Surf N' Turf, Kraken, Mega Stamp, Crab Rig, Cheer Orb in turn), its brain deciding when to set it off.
+  // Counted from the special:start event: set off while standing on a floor the rise covers, in the warning or the rise
+  // (must be 0: botSpecials.js bodySpecialOk / stageMods botSpecial), set off elsewhere (they still use them), and the
+  // refusals; 0 lava deaths. (not in the default run: PAGE_ARGS 'only=spown;trials=20')
+  if (ONLY.includes('spown')) {
+    const t10 = performance.now(), res = [];
+    const { SPECIAL_STATS } = await import('./src/game/botSpecials.js');
+    const SPS = (opt.sp || 'jetpack/zipcaster/surf/kraken/stamp/crab/booyah').split('/'), KIT = opt.kit || 'shooter';
+    const base = [V(-19.5, 0.12, 21.6), V(-20.3, 0.12, 21.0), V(-17.5, 0.02, 21.5)];
+    const held0 = SPECIAL_STATS.lavaHeld || 0, starts = { doomed: [], dry: 0, air: 0 };
+    const offS = on('special:start', ({ actor: b, id }) => {
+      if (!crewNow.includes(b)) return;
+      const w = win(), L = lastF.get(b), fk = L && L.g ? L.fk : -1;   // (the frame before: a start lifts the body at once)
+      if (w === 1 && fk === 1) starts.doomed.push([b.name, id, r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)]);
+      else if (fk === -1) starts.air++; else starts.dry++;
+    });
+    const lastF = new Map();
+    MSTEP = (i) => { for (const b of crewNow) { if (i === 0) b.special = b.specialCost(); lastF.set(b, { g: b.grounded && !b.specialActive, fk: b.grounded ? Lv._foot(b).kind : -1 }); } };
+    for (let tr = 0; tr < TRIALS; tr++) {
+      const spots = [];
+      for (let i = 0; i < 3; i++) { spots.push([T0[(tr + i) % T0.length], base[i]]); spots.push([T1[(tr + i) % T1.length], twin(base[i])]); }
+      const seen = new Set(), uniq = spots.filter(([b]) => (seen.has(b) ? false : (seen.add(b), true)));
+      uniq.forEach(([b], i) => { if (b.weapon?.kind !== KIT) b.setWeapon(KIT); b.setSpecial(SPS[(tr + i) % SPS.length]); });
+      crewNow = uniq.map(([b]) => b);
+      res.push(runTrial(uniq.map(([b, p]) => [b, jit(p, 0.5)]), tr % 2 ? 31.5 : 29.8, 14));
+    }
+    MSTEP = null; crewNow = []; offS();
+    for (const b of bots) { try { __G.specials?.end?.(b, 'swap'); } catch (e) { /* */ } b.specialActive = null; b.special = 0; }
+    report('spown (the bots\' own body specials, full gauges, on the shelf in the rise warning; ' + KIT + ')', res, 6);
+    const n = res.reduce((s, r) => s + r.deaths.length, 0);
+    R('spown: no bot sets off a special that moves or parks its body from a floor the rise covers once the warning is on; 0 lava deaths', starts.doomed.length === 0 && n === 0,
+      { startedOnDoomedFloor: starts.doomed.slice(0, 8), startedOnDryFloor: starts.dry, startedInTheAir: starts.air, refusedFrames: (SPECIAL_STATS.lavaHeld || 0) - held0, lavaDeaths: n, deaths: res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d }))).slice(0, 3) });
+    times.spown = r2((performance.now() - t10) / 1000);
   }
   // (the lead's gate, fix round 3: 0 deaths during an escape and at most 1 fight death per 360 bot-trials in total)
   // (fix round A4: a run's line allows ceil(botTrials / 360) fight deaths — 2 in 600; ruling 3: the lead judges five runs together)

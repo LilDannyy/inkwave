@@ -185,7 +185,7 @@ export class StageWorld {
 const R_HOOKS = ['update', 'lateUpdate', 'seek', 'dispose',
   // actors (this screen's own: the owner decides)
   'actorReset', 'ownsBody', 'damageGuard', 'canSuperJump', 'jumpAnchor', 'kill', 'fallCause', 'superJumpLanding', 'noPush', 'noShove',
-  'rescue', 'pushOk',   // [b5-caldera]
+  'rescue', 'pushOk', 'returnSpot', 'botSpecial',   // [b5-caldera]
   // online
   'netEvent', 'netSnapshot', 'netRestore', 'netFlag', 'carryRemote', 'adopt', 'hostChanged', 'splatTime',
   // paint
@@ -286,6 +286,14 @@ export class StageRun {
   // [b5-caldera] fix round A5: may a body that is not a squidkid's (HULLBREAKER's, boss.js _pushActors) move actor a to
   // (x, z)? false = refuse (the boss slides it along the edge or leaves it); no module or no answer: true, the push as ever
   pushOk(a, x, z) { for (const R of this.h.pushOk) if (R.pushOk(a, x, z) === false) return false; return true; }
+  // [b5-caldera] fix round A5 (LEAD-NOTES A4 §3): where may an Ink Jet / Zipline user's return (a super jump home, `left` s
+  // from now) land? `at`: where it would land now, `origin`: where the special was set off. A module answers a Vector3 (the
+  // spot to land on: specials.js _homeWatch moves the return and its marker there) or nothing; no module, no answer:
+  // `at` stays (the default: where it was set off)
+  returnSpot(a, at, origin, left) { for (const R of this.h.returnSpot) { const p = R.returnSpot(a, at, origin, left); if (p) return p; } return null; }
+  // [b5-caldera] fix round A5: may bot b set off special `id` (one that moves or parks its body: botSpecials.js
+  // bodySpecialOk) where it stands now? false = not now; no module or no answer: yes
+  botSpecial(b, id) { for (const R of this.h.botSpecial) if (R.botSpecial(b, id) === false) return false; return true; }
 
   // ---- online (netmatch.js)
   // A module record: anyone may send one (the host for host-run state, an owner for its own actor's state); every other

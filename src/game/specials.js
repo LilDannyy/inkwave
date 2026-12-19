@@ -21,6 +21,7 @@ import { SPECIAL_ICONS } from '../ui/ui-icons.js';
 import { KIT_GHOSTS, SUB_KITS, netRec, netId, netHurt, netMuted, ghostMute } from './kits/registry.js';   // ([b5-sub-glide] SUB_KITS: the Stamp's smash)
 import { teamKnown } from './botSight.js';
 import { joinChain, shareShield, shieldNet, chainPrompt } from './sp-bubble.js';   // [b5-sprules] the Bubble Guard chain
+import { sjFlightDur } from './jumpMarks.js';   // [b5-caldera] fix round A5 (the return's flight time: _homeWatch)
 
 // world props for the big specials (kraken, speaker, missile, jetpack, crab) — optional until they exist
 let PROPS = null;
@@ -308,7 +309,7 @@ export class SpecialSystem {
       case 1: if (a.specialActive?.ghost) this.end(a, d[1] || 'net'); break;
       case 2: this._ghostObj(a, d); break;
       case 3: { const w = this.world.find((x) => x.ghost && x.gid === d[1] && !x.dead); if (w) w.netEvent?.(d); break; }
-      case 4: { const s = a.specialActive; if (s?.ghost) GHOST[s.kind]?.event?.call(this, a, s, d); break; }
+      case 4: { const s = a.specialActive; if (s?.ghost) { if (d[1] === 'rh') { if (s.jumpBack) this._homeSet(a, s, V(d, 2)); } else GHOST[s.kind]?.event?.call(this, a, s, d); } break; }   // [b5-caldera] fix round A5: 'rh' (_homeWatch)
       case 5: shieldNet(this, a, d); break;   // [b5-sprules] a Bubble Guard passed on to a (sp-bubble.js)
     }
   }
@@ -370,12 +371,38 @@ export class SpecialSystem {
     if (a.isLocal) play('special_ending', { volume: 0.75 });
     else if (hearable(a)) play('special_ending', { pos: a.pos, volume: 0.4 });
   }
+  // [b5-caldera] fix round A5 (LEAD-NOTES A4 §3, "a special's return never lands anybody in the lava"): where an Ink Jet /
+  // Zipline user will super jump back to. The stage may move it (stageMods returnSpot: Highmark's lava, from a rise's
+  // warning on, when the take-off spot will be under it at touchdown: the nearest dry node, the one its super-jump landing
+  // rule picks); no stage, or no answer: where it was set off, as ever. The owner's screen asks 4 times a second; a move
+  // carries the return marker there (every view reads its pos: the world beacon, the minimap, the TAB map, the jump tags)
+  // and goes to every other screen as the special's own moment [4, 'rh', x, y, z] (_homeSet on the ghost)
+  _homeWatch(a, s, dt) {
+    s.homeT = (s.homeT || 0) - dt;
+    if (s.homeT > 0 || !s.origin || !a.alive) return;
+    s.homeT = 0.25;
+    const SM = G.match?.stage;
+    if (!SM || !SM.returnSpot) return;
+    const at = s.home || s.origin, left = Math.max(0, (s.dur || 0) - s.t) + sjFlightDur(a.pos, at);
+    const p = SM.returnSpot(a, at, s.origin, left);
+    if (!p || p.distanceTo(at) < 0.05) return;
+    this._homeSet(a, s, p);
+    rec(a, [4, 'rh', ...v3(p)]);
+  }
+  _homeSet(a, s, p) {
+    const back = !!s.origin && p.distanceTo(s.origin) < 0.05;
+    s.home = back ? null : p.clone();
+    s.marker?.moveTo(p);
+    s.homeLog = s.homeLog || [];
+    if (s.homeLog.length < 8) s.homeLog.push({ t: +s.t.toFixed(2), to: v3(p) });
+  }
   // per-frame for non-body specials (after the actor's own movement + weapon)
   tick(a, s, dt) {
     s.t += dt;
     s.firing = Math.max(0, (s.firing || 0) - dt);
     this._endCue(a, s);
     IMPL[s.kind]?.tick?.call(this, a, s, dt);
+    if (s.jumpBack && !s.ghost) this._homeWatch(a, s, dt);   // [b5-caldera] fix round A5
     if (a.specialActive === s && s.dur && s.t >= s.dur) this.end(a, 'time');
   }
   // body-owning specials (strike aiming, wail placement, sonar cast, jetpack, zipline zips)
@@ -384,6 +411,7 @@ export class SpecialSystem {
     s.firing = Math.max(0, (s.firing || 0) - dt);
     this._endCue(a, s);
     IMPL[s.kind]?.body?.call(this, a, s, dt);
+    if (s.jumpBack && !s.ghost) this._homeWatch(a, s, dt);   // [b5-caldera] fix round A5
     if (a.specialActive === s && s.dur && s.t >= s.dur) this.end(a, 'time');
     // the sea still wins ([b5-sprules] the gauge keeps its share of what was left, as for any splat mid-special)
     if (a.alive && a.pos.y < PLAYER.fallDeathY && G.level.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.6) === -Infinity) {
@@ -414,7 +442,7 @@ export class SpecialSystem {
     if (reason === 'time' && hearable(a)) play('special_end', { pos: a.isLocal ? undefined : a.pos, volume: a.isLocal ? 0.7 : 0.45 });
     // jetpack / zipline: super jump back to where the special started (a ghost's owner jumps; its marker greys out)
     if (s.ghost) { if (s.jumpBack && reason === 'time' && a.alive) s.marker?.returning(); else s.marker?.finish(); }
-    else if (s.jumpBack && reason !== 'splat' && a.alive && s.origin && a.pos.distanceTo(s.origin) > 2.5 && a.superJump(s.origin.clone(), { instant: true, home: true })) s.marker?.returning();
+    else if (s.jumpBack && reason !== 'splat' && a.alive && s.origin && (a.pos.distanceTo(s.home || s.origin) > 2.5 || (s.home && !(a.grounded && a.pos.distanceTo(s.home) < 0.6))) && a.superJump((s.home || s.origin).clone(), { instant: true, home: true })) s.marker?.returning();   // [b5-caldera] fix round A5: s.home (a moved return is flown to from anywhere but standing on it: never a drop where the kid is, over the floor the lava takes)
     else s.marker?.finish();
   }
   onSplat(a) {
@@ -784,6 +812,12 @@ class ReturnMarker {
     w.texture.needsUpdate = true;
   }
   get mapCanvas() { return this.wipe ? this.wipe.canvas : this.badgeCol.canvas; }
+  // [b5-caldera] fix round A5: the return will land elsewhere (SpecialSystem._homeWatch / _homeSet): the beacon goes there
+  moveTo(p) {
+    this.moves = this.moves || [];
+    this.moves.push({ t: +this.t.toFixed(2), from: [+this.pos.x.toFixed(2), +this.pos.y.toFixed(2), +this.pos.z.toFixed(2)], to: [+p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)] });
+    this.pos.copy(p); this.group.position.copy(p);
+  }
   finish(now = false) { this.done = true; if (now) this.fade = 0.001; }
   update(dt) {
     this.t += dt;
@@ -1888,6 +1922,11 @@ const IMPL = {
       s.cd -= dt;
       const press = inp.sub && !s.subWas; s.subWas = inp.sub;
       inp.sub = false; inp.subReleased = false;
+      // [b5-caldera] fix round A5 (review 5 play, issue 3: a paint-mode bot's sub throw, pressed with the Zipline running,
+      // fired the tether unchecked and zipped off the dry Moorings into the lava): a BOT's zip, whatever pressed the
+      // button, is fired only where the stage calls it dry (bots.js _zipDry: the line, its end, the let-go, as the lava
+      // will be). A player's zip is the player's aim: untouched
+      if (press && s.cd <= 0 && !s.zip && a.bot?._zipDry && !a.isLocal && !a.remote && !a.bot._zipDry(s)) { s.cd = 0.2; ZC_STATS.botRefused = (ZC_STATS.botRefused || 0) + 1; return false; }
       if (press && s.cd <= 0 && !s.zip) IMPL.zipcaster.fire.call(this, a, s);
       return false;
     },

@@ -1,0 +1,71 @@
+// [b5-caldera] fix round A5.3 (LEAD-NOTES A4 §3 / A5.3): a special's return online — the return marker moved to dry floor
+// and the landing, the same on both screens. Two clients on the local relay (netpage.cjs; nothing else is reached):
+//   WIPSTAGES=1 CLIENTS=2 NET=tools/botlab/tests/net-spret.cjs tools/botlab/run.sh tools/botlab/netpage.cjs
+// A Turf War 1:30 on Highmark Foundry (the rise's warning from 20, the shelf deadly at 33.8). In the warning, at 25.5:
+//   B (the guest) sets off an Ink Jet on Alpha's Slump shelf (-25.2, 0.02, -8.19) and hovers there (nothing pressed);
+//   A (the host) sets off a Zipline on Bravo's (25.2, 0.02, 8.19) and is moved by the test 1 s in onto the dry floor
+//   beside it (standing in for a zip up there: a kid left on the shelf burns before the return).
+// Both returns would come down on the drowned shelf. Checked on both screens every 0.25 s: each owner's marker moves off its
+// take-off spot (the owner's screen decides, specials.js _homeWatch; the other screen hears it as the special's own
+// record [4, 'rh', x, y, z]); the two screens' markers for each kid agree within 0.3 m once moved; each kid flies home to
+// it and lands on dry floor, alive, and both screens see it land at the same spot within 0.3 m.
+module.exports = async ({ clients, R, wait, say }) => {
+  const [A, B] = clients;
+  const J = async (c, code) => JSON.parse(await c.js(`JSON.stringify(${code})`));
+  const code = await A.js(`__G.net.create('Hosty')`);
+  await A.js(`__G.net.setSettings({ mode: 'turf', map: 'caldera', time: 'day', duration: 90, botCount: 2 }); 1`);
+  await B.js(`__G.net.join(${JSON.stringify(code)}, 'Guesty').then(() => 1)`);
+  await A.until(`__G.net.lobby.players.length === 2`, 15000);
+  await B.js(`__G.net.setMe({ ready: true }); 1`);
+  await A.until(`__G.net.canStart()`, 8000);
+  await A.js(`__G.net.start()`);
+  for (const c of [A, B]) await c.until(`__G.net.state === 'match' && __G.match && __G.match.state === 'playing' && !!__G.match.lava`, 150000, 250);
+  const ids = await J(A, `(() => ({ a: __G.local.nid, b: __G.match.actors.find((x) => !x.isBot && x !== __G.local).nid }))()`);
+  for (const c of [A, B]) await c.js(`(__G.local.invuln = 1e6, 1)`);
+  // where each kid stands until 25.5: its own pad (out of the fights)
+  await B.until(`__G.match.lava.clock.t > 25.5`, 60000, 100);
+  const setOff = (c, sp, x, z) => J(c, `(() => { const me = __G.local; me.invuln = 1e6; me.pos.set(${x}, 0.05, ${z}); me.vel.set(0, 0, 0); me.grounded = false;
+    me.setSpecial('${sp}'); me.special = me.specialCost(); me._startSpecial(); const s = me.specialActive;
+    return { t: +__G.match.lava.clock.t.toFixed(2), sp: s && s.id, at: [+me.pos.x.toFixed(2), +me.pos.y.toFixed(2), +me.pos.z.toFixed(2)], warn: !!__G.match.lava.st.warn }; })()`);
+  const bOff = await setOff(B, 'jetpack', -25.2, -8.19);
+  const aOff = await setOff(A, 'zipcaster', 25.2, 8.19);
+  R('in the rise warning, B sets off an Ink Jet on Alpha\'s shelf and A a Zipline on Bravo\'s', bOff.sp === 'jetpack' && aOff.sp === 'zipcaster' && bOff.warn && aOff.warn, { bOff, aOff });
+  // A's dry floor beside the shelf (the nearest dry nav node 3-8 m off, standable at HIGH)
+  const dry = await J(A, `(() => { const N = __G.nav.nodes, M = __G.lavaWorld.navMeta; let best = null, bd = 9; for (const n of N) { if (!__G.nav.valid[n.id] || M.kind[n.id] !== 0 || n.y < 1.0) continue; const d = Math.hypot(n.x - 25.2, n.z - 8.19); if (d > 3 && d < bd) { bd = d; best = [n.x, n.y, n.z]; } } return best; })()`);
+  await wait(1000);
+  if (dry) await A.js(`(__G.local.pos.set(${dry[0]}, ${dry[1] + 0.05}, ${dry[2]}), __G.local.vel.set(0, 0, 0), 1)`);
+  // sample: each screen's return markers (by owner nid), each kid's state on each screen
+  const look = (c) => J(c, `(() => { const L = __G.match.lava, o = { t: +L.clock.t.toFixed(2), mk: {}, kid: {} };
+    for (const w of __G.specials.world) if (w.kind === 'return' && !w.done && w.owner) o.mk[w.owner.nid] = [+w.pos.x.toFixed(2), +w.pos.y.toFixed(2), +w.pos.z.toFixed(2)];
+    for (const a of __G.match.actors) if (a.nid === ${ids.a} || a.nid === ${ids.b}) o.kid[a.nid] = { p: [+a.pos.x.toFixed(2), +a.pos.y.toFixed(2), +a.pos.z.toFixed(2)], alive: a.alive, sp: a.specialActive ? a.specialActive.id : null, sj: a.superJumpState ? a.superJumpState.phase : null, g: !!a.grounded,
+      foot: a.alive && !a.remote ? L._foot(a).kind : null };
+    return o; })()`);
+  const S = [];
+  const first = { [ids.a]: {}, [ids.b]: {} }, landed = {};
+  for (let i = 0; i < 70; i++) {
+    const [la, lb] = [await look(A), await look(B)];
+    S.push([la, lb]);
+    for (const [nid, off, own, other, ownS, otherS] of [[ids.b, bOff, lb, la, 'B', 'A'], [ids.a, aOff, la, lb, 'A', 'B']]) {
+      for (const [scr, L] of [[ownS, own], [otherS, other]]) { const m = L.mk[nid]; if (m && !first[nid][scr] && Math.hypot(m[0] - off.at[0], m[2] - off.at[2]) > 0.5) first[nid][scr] = { t: L.t, to: m }; }
+      const k = own.kid[nid];
+      if (!landed[nid] && k && k.alive && !k.sp && !k.sj && k.g && own.t > off.t + 3) landed[nid] = { t: own.t, own: k.p, foot: k.foot, i };
+    }
+    if (landed[ids.a] && landed[ids.b] && i > (Math.max(landed[ids.a].i, landed[ids.b].i) + 6)) break;
+    await wait(250);
+  }
+  const last = S[S.length - 1];
+  for (const [nid, who, sp, off, ownI, othI] of [[ids.b, 'B', 'Ink Jet', bOff, 1, 0], [ids.a, 'A', 'Zipline', aOff, 0, 1]]) {
+    const f = first[nid], L = landed[nid];
+    // the markers on both screens, sampled at the same moment, once both had moved (the last sample both had a marker)
+    let agree = null;
+    for (const s of S) { const mo = s[ownI].mk[nid], mt = s[othI].mk[nid]; if (mo && mt && Math.hypot(mo[0] - off.at[0], mo[2] - off.at[2]) > 0.5 && Math.hypot(mt[0] - off.at[0], mt[2] - off.at[2]) > 0.5) agree = { t: s[ownI].t, own: mo, other: mt, d: +Math.hypot(mo[0] - mt[0], mo[1] - mt[1], mo[2] - mt[2]).toFixed(3) }; }
+    R(`${who}'s ${sp} set off on the shelf at ${off.t}: its return marker moves to dry floor on both screens (owner ${f[who] ? f[who].t : '-'}, other ${f[who === 'A' ? 'B' : 'A'] ? f[who === 'A' ? 'B' : 'A'].t : '-'}) and the two agree within 0.3 m`,
+      !!f.A && !!f.B && !!agree && agree.d <= 0.3, { setOffAt: off.at, firstMoved: f, agree });
+    const oth = L ? S[Math.min(S.length - 1, L.i + 4)][othI].kid[nid] : null, own2 = L ? S[Math.min(S.length - 1, L.i + 4)][ownI].kid[nid] : null;
+    const dL = oth && own2 ? +Math.hypot(oth.p[0] - own2.p[0], oth.p[1] - own2.p[1], oth.p[2] - own2.p[2]).toFixed(3) : null;
+    const mk = agree ? agree.own : null;
+    R(`${who} lands on dry floor where its marker stood, alive; both screens see it land at the same spot within 0.3 m`,
+      !!L && L.foot === 0 && !!own2 && own2.alive && dL !== null && dL <= 0.3 && !!mk && Math.hypot(mk[0] - L.own[0], mk[2] - L.own[2]) < 1.0, { landed: L, ownAfter1s: own2, otherAfter1s: oth, dLanding: dL, marker: mk });
+  }
+  R('the last sample', true, last);
+};

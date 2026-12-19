@@ -71,6 +71,19 @@ export const SPECIAL_AI = { enabled: true, teams: null };
 // bombs thrown during one, or within its last fuse)
 export const SPECIAL_STATS = { noticed: 0, missed: 0, escapes: 0, evaded: 0, caught: 0, avoidedPath: 0, goalMoved: 0, guard: 0, backedOff: 0,
   retargeted: 0, heldFire: 0, knockShots: 0, reengaged: 0, bubbleHold: 0, popShots: 0, hops: 0, hunted: 0, splattedBy: {} };
+// [b5-caldera] fix round A5 (LEAD-NOTES A4 §3 / A5.3): our OWN specials that move or park the body (Ink Jet and Zipline
+// fly it off and super jump it home, the Kraken / Mega Stamp / Crab Rig carry it, Surf N' Turf holds it to a walk, a
+// Cheer Orb pins it in the air). The stage is asked whether one may be set off where the bot stands (stageMods botSpecial:
+// Highmark's lava says no from a rise's warning on a floor the rise covers, from a fall's warning on a sinking stone);
+// the bot escapes on foot instead, and sets it off once it stands where it may. bots.js: the last word on it.special
+export const BODY_SPECIALS = { jetpack: true, zipcaster: true, surf: true, kraken: true, stamp: true, crab: true, booyah: true };
+export function bodySpecialOk(b) {
+  const a = b.a, id = SPECIALS[a.specialId]?.kind || a.specialId, SM = G.match?.stage;
+  if (!BODY_SPECIALS[id] || !SM || !SM.botSpecial) return true;
+  if (SM.botSpecial(b, id) !== false) return true;
+  SPECIAL_STATS.lavaHeld = (SPECIAL_STATS.lavaHeld || 0) + 1;
+  return false;
+}
 export function resetSpecialStats() { for (const k in SPECIAL_STATS) SPECIAL_STATS[k] = typeof SPECIAL_STATS[k] === 'object' ? {} : 0; }
 
 const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _d = new THREE.Vector3(), _h = new Hit();

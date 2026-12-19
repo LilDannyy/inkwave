@@ -470,6 +470,14 @@ screen's tower from the offset at launch. An Ink Jet / Zipline user's take-off p
 owner took off), and its countdown is the ghost's own clock: each screen's tags count down to the touchdown *it* will
 show. A jump onto such a user lands at that point on the jumper's screen (`jumpAnchor`; the jumper owns its jump).
 Nothing new on the wire beyond those event fields. Tested by `tools/botlab/tests/net-jump-ui.cjs` (`CLIENTS=2`; `NET_ARGS='scene=tower'`: the tower ride).
+[b5-caldera] fix round A5.3: a stage may move where the return lands (stageMods `returnSpot`; Highmark's lava, from a
+rise's warning on, when the take-off spot will be under it at touchdown: the nearest dry node). The owner's screen
+decides (`specials.js _homeWatch`, 4 times a second) and sends the special's own moment `['k', nid, 'sp', [4, 'rh', x, y,
+z]]` (the specials' existing record; nothing new in `netmatch.js`); every other screen moves that ghost's return marker
+there (`_homeSet`: the beacon, both maps, the tags) and its `jumpAnchor`. The jump home itself is the owner's, so its
+flight event's `to` is that spot on every screen. Old clients ignore an unknown `[4, …]` moment (their marker stays on
+the take-off spot; the landing they show is still the owner's). Tested by `tools/botlab/tests/net-spret.cjs`
+(`WIPSTAGES=1 CLIENTS=2`).
 
 **Zone Control.** The host runs the rules; every decision (capture, control, penalty, rotation, overtime, the end
 with its exact counts) and a count snapshot twice a second go on its event timeline as `['z', …]`, so they land in

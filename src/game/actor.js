@@ -1071,7 +1071,7 @@ export class Actor {
   jumpAnchor() {
     const sa = G.match?.stage?.jumpAnchor(this); if (sa) return sa;   // [b5-stagehooks] (a pipe rider: its exit's landing)
     const s = this.specialActive;
-    if (s && s.jumpBack && s.origin) return s.origin;
+    if (s && s.jumpBack && s.origin) return s.home || s.origin;   // [b5-caldera] fix round A5: where the return will land (specials.js _homeWatch)
     const j = this.superJumpState;
     if (j && j.phase === 'flight' && j.to) return j.to;   // [b5-jumpui] (a remote jump before its flight record: here)
     // [b5-int1] held up in the air by a Cheer Orb (b5-zipcheer: up to 2.2 m over the ground, a ghost's too): the floor

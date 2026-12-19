@@ -1094,6 +1094,15 @@ export class StageLava {
   // at its arrival instead (≤ 12 m), else on the jumper's own pad
   superJumpLanding(a, s) {
     const t1 = this.clock.t + (s.dur || 1.5), to = s.to;
+    if (!this._landLost(to, t1)) return;
+    const n = this._landNode(to, t1);
+    if (n) to.set(n.x, n.y, n.z);
+    else { const pad = G.level.spawnPads[a.team]; if (pad) to.copy(pad); }
+    this.stats.redirects = (this.stats.redirects || 0) + 1;
+  }
+  // ([b5-caldera] fix round A5: superJumpLanding's two rules as methods, shared with returnSpot) will a landing at p at
+  // stage time t1 be lost — the spot under the lava (or on a stone that won't be there) then, or the floor it comes down on?
+  _landLost(p, t1) {
     const lost = (x, z, y) => {
       if (this.W.inRegion(x, z) && y < this.maxOver(this.clock.t, t1 + 1.5) + LAVA.kill + 0.05) return true;
       for (const R of this.riders) if (R.r.sink && inRider(R.r, x, z, 0.3) && Math.abs(y - R.top) < 0.6 && !this._stoneUpAt(R, t1 + 1.5)) return true;
@@ -1103,8 +1112,11 @@ export class StageLava {
     // aimed at a spot 2 m up in the air over the Casting Floor, where the bot had set it off mid-hop; the spot itself stood
     // over the lava's reach, the floor under it did not, and the body came down from it into the rise) judged by the floor
     // the landing comes down on, as well as the spot
-    const gTo = G.level ? G.level.groundHeight(to.x, to.z, to.y + 0.3) : to.y;
-    if (!lost(to.x, to.z, to.y) && !(gTo < to.y - 0.3 && lost(to.x, to.z, gTo))) return;
+    const gTo = G.level ? G.level.groundHeight(p.x, p.z, p.y + 0.3) : p.y;
+    return lost(p.x, p.z, p.y) || (gTo < p.y - 0.3 && lost(p.x, p.z, gTo));
+  }
+  // the nearest nav node (≤ 12 m) dry at t1 and for 8 s on, or null
+  _landNode(to, t1) {
     const nav = G.nav, M = this.W.navMeta;
     let best = -1, bd = Infinity;
     if (nav) for (const n of nav.nodes) {
@@ -1113,12 +1125,38 @@ export class StageLava {
       if (d > 12 || d >= bd) continue;
       if (M && M.kind[n.id] === 2) continue;
       if (M && M.kind[n.id] === 1 && this.maxOver(this.clock.t, t1 + 8) >= M.shutY[n.id]) continue;
-      if (lost(n.x, n.z, n.y)) continue;
+      if (this._landLost(n, t1)) continue;
       bd = d; best = n.id;
     }
-    if (best >= 0) { const n = nav.nodes[best]; to.set(n.x, n.y, n.z); }
-    else { const pad = G.level.spawnPads[a.team]; if (pad) to.copy(pad); }
-    this.stats.redirects = (this.stats.redirects || 0) + 1;
+    return best >= 0 ? nav.nodes[best] : null;
+  }
+  // [b5-caldera] fix round A5 (LEAD-NOTES A4 §3, the lead's rule: "a special's return never lands anybody in the lava"):
+  // stageMods returnSpot — where an Ink Jet / Zipline return (a super jump home, `left` s from now) may land. From a move's
+  // warning on (not at a calm LOW or HIGH: nothing to tell yet), when the take-off spot will be under the lava or on a sunk
+  // stone at touchdown: the spot superJumpLanding would pick at the launch (the nearest node dry then and 8 s on, ≤ 12 m),
+  // else the pad. A moved spot is kept while it stays dry (no flicker); the take-off spot comes back once it is dry again
+  // (a fall). null: leave it. The owner's screen asks (specials.js _homeWatch); the marker shows it on every screen
+  returnSpot(a, at, origin, left) {
+    const st = this.st;
+    if (!st || !origin || (!st.warn && (st.phase === 'low' || st.phase === 'high'))) return null;
+    const t1 = this.clock.t + left;
+    if (!this._landLost(origin, t1)) return at.distanceTo(origin) < 0.05 ? null : origin.clone();
+    if (at.distanceTo(origin) > 0.05 && !this._landLost(at, t1)) return null;
+    const n = this._landNode(origin, t1);
+    this.stats.returnMoves = (this.stats.returnMoves || 0) + 1;
+    if (n) return new THREE.Vector3(n.x, n.y, n.z);
+    const pad = G.level?.spawnPads?.[a.team];
+    return pad ? new THREE.Vector3(pad.x, pad.y, pad.z) : null;
+  }
+  // [b5-caldera] fix round A5 (LEAD-NOTES A4 §3 / A5.3): stageMods botSpecial — no bot sets off a special that moves or
+  // parks its body (botSpecials.js bodySpecialOk) from a floor the coming move takes once its warning is on: a floor the
+  // rise covers (foot kind 1) from a rise's warning to its end, a sinking stone (kind 2) from a fall's warning to its end
+  botSpecial(b, id) {
+    const a = b.a, st = this.st;
+    if (!st || !a.alive || (!st.warn && (st.phase === 'low' || st.phase === 'high'))) return true;
+    const k = this._foot(a).kind, fall = (st.warn && st.next?.to === 'low') || st.phase === 'fall';
+    if ((k === 1 && this._rising()) || (k === 2 && fall)) { this.stats.spHeld = (this.stats.spHeld || 0) + 1; return false; }
+    return true;
   }
   _stoneUpAt(R, t) { const st = lavaAt(t, this.sched, this.otAt, this.held); return stoneRel(R.r, t, this.sched, st) >= LAVA.kill; }
   // (review 8, the lead's rule for cover standing in drowned ground) a kid held on an off-limits top whose every way off

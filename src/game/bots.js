@@ -15,7 +15,7 @@ import { PLAYER, DIFFICULTY, SUB, SPECIALS, TOWER, weaponRange } from '../config
 import { Hit, GroundHit, makeContacts } from './physics.js';   // [b5-caldera] GroundHit, makeContacts: _flight
 import { MAIN_KITS, SUB_KITS } from './kits/registry.js';
 import { Sight, SIGHT, SIGHT_STATS, teamKnown } from './botSight.js';
-import { SpecialSense, SPECIAL_AI, SPECIAL_STATS } from './botSpecials.js';   // enemy specials: dangers, the untouchable
+import { SpecialSense, SPECIAL_AI, SPECIAL_STATS, bodySpecialOk } from './botSpecials.js';   // enemy specials: dangers, the untouchable ([b5-caldera] bodySpecialOk)
 import { surfWant } from './sp-surf-bots.js';   // Surf N' Turf: when to pop it (the throw itself: botSpecials act → surfOwnAim)
 import { devShootAim } from './deployables-bots.js';   // [b5-deploy] nothing better to shoot: enemy beacons / sprinklers / buoys
 import { karpPlan, karpSync, karpEngage, karpGoal, karpFightNav, karpCarrierAct, karpAim, karpPathArgs, karpPathFallback, karpShellAvoid, KARP_W,
@@ -1215,6 +1215,7 @@ export class BotBrain {
     if (escK) { move.copy(_escMv); it.squid = escK.squid; if (!escK.fire) it.fire = false; }   // [b5-caldera] (above)
     if (this._bombAim) SUB_KITS.bobber?.holdThrow?.(this, it);   // [b5-int3] a sub throw that would set off an own idle Chain Bobber web: held
     if (kp) karpMove(this, kp, dt, move, it);   // [b5-karp-bots] round the Bazookarp: never into the shell, breakers strafe, the grabber's hold and run
+    if (it.special && !bodySpecialOk(this)) it.special = false;   // [b5-caldera] fix round A5: no body special set off from a floor the coming lava move takes (botSpecials.js)
     if (carry) { it.sub = false; it.special = false; this._bombAim = false; }   // [b5-karp] the last word: a carrier never throws or starts a special ([b5-int3] after the kits' botAct, and no press _tail would make from _bombAim)
     this._tail(dt, move, wantYaw, wantPitch, aimDist, wantMove, thrAim, enemyVisible);
   }
@@ -2056,6 +2057,16 @@ export class BotBrain {
     const len = g.dist;
     for (let d = 2; d < len; d += 2) if (wet(from.x + dir.x * d, from.z + dir.z * d, from.y + dir.y * d)) return false;
     if (wet(ex, ez, ey)) return false;
+    // [b5-caldera] fix round A5.3 (lava-bots zips at the head before it: 7 lava deaths in 240 bot-trials, every one a zip; a
+    // fight-mode zip along the dry north head at 1.2 m whose wall end sat 1.0 m under the hit — the body's line, 1.2 m below
+    // the aim's, came down to 0.8 m beside the coping into the lava at HIGH; a zip onto a Pumice stone's edge; a hang on a
+    // bollard's face that let go straight down): the BODY's own line as specials.js fire() makes it (feet → the hit point
+    // pushed out a body's radius, a wall's 1.0 m lower), every 0.5 m judged as a body at that height (stageMods wet: under
+    // the lava as it will be within 4 s), and the floor under its end (a hang that times out drops straight down)
+    { const R0 = PLAYER.radius + 0.08, tx = g.point.x + n.x * R0, tz = g.point.z + n.z * R0, ty = wall ? g.point.y + n.y * R0 - 1.0 : g.point.y;
+      const bx = a.pos.x, by = a.pos.y, bz = a.pos.z, bl = Math.hypot(tx - bx, ty - by, tz - bz);
+      for (let d = 0.5; d < bl + 0.25; d += 0.5) { const k = Math.min(1, d / Math.max(bl, 1e-3)); if (SM.wet(bx + (tx - bx) * k, bz + (tz - bz) * k, by + (ty - by) * k, 4)) return false; }
+      if (wet(tx, tz, ty)) return false; }
     if (wall) {
       const hl = Math.hypot(n.x, n.z) || 1, nx = n.x / hl, nz = n.z / hl;
       for (const t of [0, 0.8, -0.8]) { const c = Math.cos(t), sn = Math.sin(t), ux = nx * c - nz * sn, uz = nx * sn + nz * c; for (const k of [1.5, 3, 4.5, 6]) if (wet(g.point.x + ux * k, g.point.z + uz * k, ey)) return false; }
