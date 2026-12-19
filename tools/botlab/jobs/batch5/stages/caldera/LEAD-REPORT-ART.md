@@ -1,3 +1,169 @@
+# Highmark Foundry, fix round A5.2 (builder 2): Mitts leaps and lunges into the lava — builder report (Opus, 2026-12-20)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 08a24002 (code
+acde1b0c), worktree clean. **Code head: c318c607.** Only section A5.2 was done (A5.3, A5.4 are the next builders'). Every run on this
+machine under the SLOTS=3 lock, from `git archive` copies: `pre/` = 08a24002 with only the new lava-bots.js dropped in (the "before"),
+`eng4/` = c318c607 (every gate). Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-2/` (queues `q*.sh`, `g*.sh`,
+logs `t-*.log` page tests, `m-*.log` matches, probes in `probes/`). Load 4-85 (the user's programs); lava-bots is stepped.
+
+**Verdict I would give myself:** the leap deaths are traced and gone. Every Mitts lava death the new `mitts` scenario found at the old
+head (8 in 3 runs) was one class: a leap whose line met a face, after which the bot's stick was held along the slide and the kit's air
+speed drove it at 13-14 m/s in a new direction into the lava. At c318c607: **0 lava deaths in 5 × 20 mitts trials at 30 Hz and
+2 × 20 at hz=60**; the full set `only=ledges,stones,edges,shelf,swim,faces,mitts` **18/18 twice at 30 Hz and once at hz=60**, 0 escape
+deaths; Mitts bots still leap as often as before (away from the lava 2.20 a fight-minute against 2.35 before). Turf War on Halyard and
+Bluestone clean. **Open:** the Ladle Road's 2 m shift is not reproduced and its cause not established (a second one of its kind, at
+the twin of the same pocket, is under "found, not mine / open"); the pocket's stuck is a wedge, not a node.
+
+## What was ordered (LEAD-NOTES "A5.2", A4 §2 word for word)
+A bot's kit leap, and any kit move that throws the body (the lunge, the glove smash's step, a dash), refused when its landing, or any
+point of its flight below the lava's level at that moment, is in the lava as it WILL be at landing time. A leap's straight line is not
+its flight: follow the slide along a face or refuse; a landing at speed on a coping it cannot stop on is a landing in what lies beyond.
+Paint-mode leaps count. The Ladle Road shift: find it (a kit move, a shove, or the solver throwing out a stuck body), establish how two
+living actors came to overlap (test placement, respawn, Super Jump landing, or play); if play, bound the resolving of an overlap (several
+frames, no faster than a walk, never over an edge into a stage hazard), a small tagged edit, Turf War on Halyard and Bluestone; the
+1.8 s stuck at that node is a nav fault: find it and every node like it. Gate: a `mitts` scenario (only on request), Mitts bots on both
+teams in fight mode, enemies in reach across and beside the lava, the rise and the fall in each trial, the four places + the Ladle Road
++ A4's two hz=60 starts + race7 → gauge house; 0 lava deaths in 3 × 20 at 30 Hz and 1 × 20 at hz=60; leaps taken and refused printed;
+the share of leaps still taken away from the lava against Halyard. Then the full set twice at 30 Hz, once at hz=60, 0 escape deaths;
+Turf War on Halyard and Bluestone: no bot stuck over 5 s, console 0.
+
+## The scenario (tools/botlab/tests/lava-bots.js `mitts`, c318c607)
+Three pairs a trial, each one Mitts bot of each team: one on an anchor, its enemy 5-11 m off on dry floor in sight, across the lava on
+odd trials and beside it on even ones; t 24 → 82 (the rise warning, the rise, HIGH, the fall warning, the fall). Brains on, crew
+invulnerable to weapons (a leap's landing invulnerability resets that, so some are splatted and respawn: play). Anchors (snapped to dry
+nav nodes, printed by the page): the island's coping (7.5, 1.2, 7.5), the Spillway Bridge (-16.5, 2.3, 27.5), the causeway (4.5, 1.2,
+17.5), the Socket Collar (12.5, 1.4, 11.5), the Ladle Road node (-27.5, 2.4, 25.5), A4's hz=60 starts (13.5, 2.3, -26.5) and (-13.5,
+1.2, -5.5), the dry floor by race7 (-15.5, 1.4, 1.5) (race7 itself is sunk at 24: a first version put the bot on it and it fell in at
+once; fixed before any counted run). **An engagement every 5 s:** invulnerable bots close to punching range and stay there, and a Mitts
+bot pounces from 5.5-12.5 m, so each pair's second bot is set down again 6-11 m from the first (in sight, dry, across / beside in
+turn) when both stand and neither is mid-leap. Without it a 20-trial run had 33 leaps; with it 150-170. Printed: lava deaths (each with
+its trail, the Mitts kit state in the trail: CH charging, LEAP, LEAPs = slid), leaps taken (by mode, kind, take-off by the lava or AWAY:
+no floor the lava reaches at HIGH within 6 m), fight-minutes away / by the lava, the kit's decision counters (`MITTS.botStats`),
+bodies overlapping ≥ 0.5 s, and bodies moved further in a frame than their speed carries them + 0.25 m ("thrown"). `only=mitts` on a
+stage with no lava (Halyard) runs the same fight as the yardstick.
+
+## The trail (before: `pre/`, 08a24002)
+| run | lava deaths | leaps taken (away / by lava) | fight-min (away / by lava) | thrown |
+|---|---|---|---|---|
+| mitts 30 Hz #1 (t-pre-mitts2) | 2 | 166 (30 / 136) | 12.2 / 77.5 | - |
+| mitts 30 Hz #2 (t-pre-mitts3) | 2 | 151 (37 / 114) | 16.2 / 74.5 | 93 |
+| mitts hz=60 (t-pre-mitts60) | 4 | 136 (17 / 119) | 12.4 / 79.3 | 181 |
+
+All 8 deaths are fight deaths (0 escape) and **all 8 are slid leaps** (`deaths.py`): the leap's first frames hit a face (a low wall,
+a parapet, the post), `kit.slid` set, the horizontal velocity cut to the face's tangent (e.g. Pip, trial 15: (-9.58, 10.31) →
+(-9.58, 0)); then `bots.js` held the stick along the velocity (`kLeap`, fix round 7: "the air guard never steers a kit leap") and the
+actor's air control, whose target while leaping is the kit's `moveSpeed` = the launch speed, drove it back up to 13-14 m/s along the
+slide: 13 m west off the causeway (Pip, 36.18), south off the terrace (Juno, 29.52, from (0.57, 2.4, -30.87)), east off the causeway
+(Kelp 60.18, Pip 50.27, Suki 45.2, Nori 39.3), off the Spillway Bridge's side (Fizz 65.17), off the south causeway (Coral 55.85).
+The planned landing passed `landingOk` every time: the plan reads the chest's straight line, and the flight after a slide is another
+flight. Review 5's race7 → gauge house death is the same thing (4.5 → 13.2 m/s along the west face). Picture:
+**`out/fix-a5/a5-2-leap-deaths.jpg`** (top-down, x right, z up: grey dry nav, orange floor the lava takes, brown stones; green the
+take-off, blue the frame the face took the leap, red the flight after it, X the death; looked at).
+
+What the lava read: `landingOk` already read the landing 2 s ahead (`wet(…, 2)`) and the slide-on 0.8-2.4 m along the line; what it
+did not read is the flight as flown. A landing that was fine was never the problem in these 8.
+
+## What was done (c318c607)
+- **`bots.js` (kLeap)**: the stick is held along a kit leap only while the leap flies as planned (`!kit.slid`); after a face takes it
+  the air guard flies it (its `_arcWet` / `_flightWet` with `_landAhead`).
+- **`kits/mitts.js` `botFlightOk`** (asked by `botGo` at every plan: the pounce, the escape leap, the travel leap, the wall leap, the
+  leap off a wall, the let-go's leap; and at the release, from the bot's own update, `botRelease`, where the stage reads with that bot's
+  eyes): the leap flown as the body flies it — gravity with the fall / apex factors, the launch's horizontal speed held until a face
+  takes it, `collideBody` every 1/60 s, a clingable face on a wall leap = the cling (as `update()`), any other face: the velocity into
+  it taken off and the slide kept. Refused (counted) when **any point of the flight is under the lava as it will be then**
+  (`stage.wet(x, z, y, t)`), **it comes down where the lava takes the floor by the landing + 1.5 s** (as `_landAhead`), or on nothing
+  in 3 s, or **the run-out** — the landing speed shed at the ground's brake (`runDecel`, as `actor._horizontal`) down to the landing
+  walk, + 0.6 m — **crosses such a floor, or leaves the top it landed on for one** (the coping at speed: what lies beyond it, + 0.5 s).
+  No stage module: returns at once (every other stage as before). Paint-mode leaps go through the same `botGo`.
+- **The other body-throwing kit moves**: Mitts `botLetGo` (the hop off a wall), the dash's landing (`kits/dash.js landing`, every
+  0.5 m) and the blade lunge (`lungeSafe`) read the floor at the move's end + 1.5 s (`_landAhead(0.25)`; they read 0.5 s / 1 s). The
+  glove smash does not move the body (the landing's damage ring); the Tidal Slam is vertical: nothing to change.
+- **`match.js` soft push** (the Ladle Road throw-out, see below): no faster than a walk (`PLAYER.runSpeed × dt`, all of a body's pairs
+  together), and never onto a spot `stage.pushOk` refuses (A5.1's hook: no floor under the feet there, or lava on it); a refused share
+  is not moved. Online: each owner still moves only its own actors (unchanged); no record. `docs/STAGE-MODS.md` notes the new asker.
+- **`bots.js` displacement watchdog**: a duel whose footwork has pressed the body into a face for 1.2 s of the 1.5 s window without
+  moving 0.15 m is no footwork; the watchdog wiggles it as any other stuck bot (the Ladle Road pocket, below).
+- **`lava-bots.js`**: the `mitts` scenario and the Halyard yardstick (above); the trail column for the Mitts kit state.
+
+## Gates at c318c607 (`eng4/`)
+| gate | result |
+|---|---|
+| mitts 3 × 20 at 30 Hz | **9/9, 9/9, 9/9: 0 lava deaths** (t-g-mitts1..3) |
+| mitts 1 × 20 at hz=60 | **9/9: 0 lava deaths** (t-g-mitts60) |
+| full set `only=ledges,stones,edges,shelf,swim,faces,mitts` ×2 at 30 Hz | **18/18, 18/18**: 0 escape deaths; fight deaths 0 and 1 (≤ 3 each); mitts 0 lava deaths in both; swim 7.00 m/s (t-g-all1, t-g-all2; WATCHDOG 3000000: 24 min each under load 25-85, the 900 s watchdog killed the first try of each) |
+| full set ×1 at hz=60 | **18/18**: 0 escape, 0 fight deaths, mitts 0, swim 7.00 (t-g-all60) |
+| Turf War Halyard (bots.js, match.js shared) | stuck 0.1 %, over 5 s 0, console 0, turf 33.7 / 36.5 %, splats 42 (before, `pre/`: stuck 0 %, 26.7 / 45.8 %, 43) |
+| Turf War Bluestone ×2 | stuck 0 % / 0 %, over 5 s 0, console 0, turf 28.3 / 32.7 and 22.2 / 39.0 %, splats 42 / 45 (before: 0 %, 19.4 / 36.0 %, 42) |
+| extra: Boss Battle, Turf War on Highmark (match.cjs DIAG=1) | boss: splats {"boss":7}, 0 lava, 0 stuck over 5 s, console 0; turf: 29.7 / 39.5 %, 0 lava, 0 stuck, console 0 |
+
+The one fight death in t-g-all2 (faces, a shooter) is not a kit move: under "found, not mine / open".
+
+### Leaps taken and refused
+| | runs | leaps taken | away / fight-min away | by the lava / fight-min there | plans checked / refused by the new rule | releases refused |
+|---|---|---|---|---|---|---|
+| before, 30 Hz | 2 | 317 | 67 / 28.5 = **2.35 a minute** | 250 / 152.0 = 1.65 | (not counted) | |
+| after, 30 Hz | 5 (mitts ×3, the two full sets) | 791 | 179 / 81.3 = **2.20 a minute** | 612 / 366.0 = 1.67 | 1006 / 12 (1.2 %: under the lava 7, run-out 3, slide 2) | 37 |
+| before, hz=60 | 1 | 136 | 17 / 12.4 = 1.37 | 119 / 79.3 = 1.50 | | |
+| after, hz=60 | 2 | 318 | 73 / 35.8 = 2.04 | 245 / 143.4 = 1.71 | 419 / 2 | 22 |
+| Halyard, before (`pre/`) | 10 + 20 trials | 40 | 40 / 168.1 = **0.24 a minute** | - | - | |
+| Halyard, after | 20 + 20 trials | 41 | 41 / 208.7 = **0.20 a minute** | - | (no stage module: not asked) | |
+
+So: away from the lava a Mitts bot here takes **94 % of the leaps it took before the rule** (2.20 against 2.35 a fight-minute at 30 Hz;
+2.04 against 1.37 at hz=60), and by the lava 101 %. Set against Halyard the rate is **9 times Halyard's** (2.20 against 0.24-0.20): the
+same fight on Halyard's random dock pairs leaps far less (its pounce needs |dy| < 2.5, a clear chest line and a nav node at the landing,
+which Halyard's boats and stacked docks rarely give); that ratio says the rule did not stop the leaping, not that the two stages are
+alike. Halyard itself did not change (0.24 → 0.20, 40 → 41 leaps; the code there returns before any new check).
+
+## The Ladle Road (A4 §2's 2 m shift), what is established and what is not
+- **Overlaps happen in play, not only by the test's placement.** In every mitts run two crew bodies stood within 0.2 m of each other
+  for ≥ 0.5 s, mid-trial (not at the start): 46 such spells in a before run, 44 in an after run, by the lava, where `lava.noPush` turns the
+  match's soft push off (fix round 2: within ~1.25 m of open lava). Melee bots (Mitts) walk into each other there. (The edges
+  scenario's two half-trials re-place everyone with the ≥ 1.1 m rule since round A4: not the source.)
+- **The soft push then threw bodies**: once either leaves the no-push band the pair is parted in one frame by up to 0.646 − d, half each
+  (0.31 m in a frame = 18.6 m/s at 60 Hz). Counted as "thrown" (a frame's move > speed/HZ + 0.25 m): **93 (30 Hz) and 181 (hz=60) in a
+  run before; 0-10 after** (0, 1, 1, 5, 4, 10 in the six mitts runs at c318c607). I did not trace each of those: most have no other body
+  within 0.65 m (so not the soft push), a few moved 0.7-0.87 m in a frame — the unexplained kind of item 1 under "found, not mine / open".
+  The soft push's part is fixed as ordered (match.js, above).
+- **The Mac mini's 1.08 m + 0.92 m in two frames is NOT explained by the soft push** (its bound before was 0.31 m a frame per body) and I
+  did not reproduce it: my `ladle.js` (two bodies 0.03 m apart at (-26.16, 2.42, 27.95), one pushing (-0.85, -0.53), the lava at 30 and
+  37) stays put for 2.5 s with `noPush` on; `zest2.js` (a body walked into the pocket from 4 starts × 24 headings at LOW and HIGH) never
+  moved more than its speed; `hunt.js` (lava-bots faces + edges, 20 trials, with `collideBody` and every actor update wrapped to log any
+  one-frame move > speed + 0.4 m) caught only Super Jumps home. **But the same kind of move happened once in my gate runs, at the twin
+  of the same pocket** (under "found, not mine / open"): both are a body pressed into the pocket between the caldera wall's segment
+  (976 / its twin 1802) and the gauge post (1684 / 858), both in the rise. So the cause is open; the soft push's part is bounded.
+- **The 1.8 s stuck is a wedge, not a node.** The nodes there ((-25.5, 2.4, 28.25), (-24.5, 2.6, 28.5)) are already invalid; the bot
+  walks off-nav into the slot between the caldera wall 976's south face (normal (0.53, -0.85)) and the gauge post 1684's north face
+  (normal (-0.21, 0.98)), where the floor reads 2.40 but the body does not fit (`physics.bodyFits` false at (-26.18, 2.4, 27.93) and
+  (-26.16, 27.95); `ladle4.js`), on its straight leg to (-27.5, 2.4, 24.5) or (-26.5, 23.5) (`ladle3.js`: move (-0.36, -0.93) held at
+  5 m/s, position unchanged for 1.4 s). In paint mode the watchdog already wiggles it out after 1.5 s; in a duel (the Mac mini's: fight,
+  enemy visible) it was exempt, hence the watchdog change above. `ladle2.js` (a Mitts bot put there, 3 starts × 8 enemy places × 3
+  times): stuck ≥ 1.5 s in 3 of 72 before and 6 of 72 after (worst 2.67 / 2.5 s) — that probe starts the watchdog's window stale and
+  is mostly paint mode, so it does not show the duel case either way. **"Every node like it"**: my `slots.js` (floor the body cannot
+  stand on, open over the feet, walkable into from a side, within 1.25 m of a valid node) finds 826 clusters on the stage — every wall
+  foot — too broad to act on; I did not get to a narrower audit. The pocket and its twin are the ones that produced the two shifts.
+
+## Online
+No new record. The leap checks are the bot's own (the owner simulates its bots). The soft push is done by each screen for its own
+actors only, as before (`ka`/`kb`: a remote body never moves, your own gives way); the cap and `pushOk` apply to that share.
+
+## Found, not mine / open
+1. **A body moved 1.08 m in one frame on the coping at the twin of the Ladle Road pocket, then fell into the lava** (t-g-all2, faces
+   trial 3, Zest, shooter, fight, t 35.25, (22.99, -0.55, -28.62); a fight death, within the line): at 34.73 grounded at (24.23, 2.6,
+   -28.37), move (0.98, 0.21) into the pocket between caldera wall 1802 and gauge post 858, speed 0.27 m/s; at 34.77 at (23.23, 2.6,
+   -28.78) (1.08 m west), airborne the next frame, a second 0.66 m step at 34.9, then off the coping. No actor within 1.5 m (so not
+   the soft push), no sub device within 1.5 m, no special, no kit move (a shooter). In the rise (34.7-44.7), as the Mac mini's Coral
+   (38.85). Not reproduced (`zest.js`: a still body there from 33.5 to 36 does not move; `zest2.js`, `hunt.js` above). The class is the
+   lead's "the collision solver throwing out a body that was stuck"; the pocket's geometry (a slot narrower than the body with floor
+   under it, both halves) is the common factor. Not fixed.
+2. Crew bots in the mitts scenario lose the test's 1e6 invulnerability on a leap's landing (the kit sets `invuln` to `landInvuln`),
+   so some are splatted by the other Mitts bot and respawn: harmless for the gate, noted.
+
+## Not done / uncertain
+- The Ladle Road shift's cause (open, above) and a narrower "every spot like it" audit for the wedge.
+- The 900 s watchdog cannot hold the full seven-scenario set under this load (24 min at 30 Hz, 24 min at hz=60 with three Electrons);
+  I ran those three with WATCHDOG 3000000 / 5400000. The Mac mini will run it faster.
+- `botFlightOk` costs 0.22 ms a call here (`bench.js`, load ~50); a charging bot asks it once a frame for ≤ 0.6 s.
+
 # Highmark Foundry, fix round A5.1 (builder 1): HULLBREAKER's body pushes kids off the causeway — builder report (Opus, 2026-12-19)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 0687d72d (code =
