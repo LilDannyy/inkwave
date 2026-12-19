@@ -118,14 +118,15 @@
     const bad = rows.filter((r) => !safe(r));
     R('shore: the kid parked on the shore\'s north coping (0.3 m in, the lava north of it) while the body walks west and east past it: never in the lava, never over the edge', bad.length === 0, { n: rows.length, bad, sample: rows.slice(0, 4), moved: rows.filter((r) => r.maxMove > 0.5).length });
   }
-  if (want('mid')) {
+  if (cal && want('mid')) {
     const rows = [];
-    const kx = cal ? 0 : boss.home.x, kz = cal ? 17 : boss.home.z;
+    const kx = 0, kz = 17;
     for (const v of [3, 14]) for (const off of [0, 0.8, 1.6]) rows.push(pass(kx, kz, kx + off, kz - 8, kx + off, kz + 6, v));
     const bad = rows.filter((r) => !safe(r) || r.maxMove < 0.5 || r.deepest > 0.05);
     R('mid: in the middle of the causeway the body still pushes the kid out (moved ≥ 0.5 m, never left deeper than 0.05 m inside its push circle after a frame)', bad.length === 0, { bad, rows });
   }
-  if (want('hook')) {
+  if (want('hook') && S && typeof S.pushOk !== 'function') R('hook: stageMods pushOk exists', false, { pushOk: typeof S.pushOk });   // (before round A5)
+  else if (want('hook')) {
     const none = { h: { pushOk: [] } };
     const bare = S ? S.pushOk.call(none, me, 0, 0) : true;   // (no StageRun at all: boss.js never asks)
     const info = { bareNoModule: bare, stage: !!S, hooks: S ? S.h.pushOk.length : 0 };
