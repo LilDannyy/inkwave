@@ -137,7 +137,15 @@ export class BossBrain {
     let want = b.yaw, go = false;
     if (this.path && this.pi < this.path.length) {
       let wp = this.path[this.pi];
-      while (Math.hypot(wp[0] - b.pos.x, wp[1] - b.pos.z) < 1.1 && this.pi < this.path.length - 1) wp = this.path[++this.pi];
+      // [b5-caldera] fix round A5 (boss-check run 4 at 48751cec: 97 s at (−4.8, −24.2), 7 back-outs): a waypoint within 1.1 m
+      // is skipped on roamAfter stages only when the body fits a walk straight from here to the next one, or it is within
+      // 0.3 m — at the south causeway's neck the skipped corner (−4.25, −24.25) left a line whose first step put its belly
+      // 0.17 m over the lava's edge (F0 1.33 < 1.5); every retry, back-out and re-path cut the same corner
+      const RW = b.nav.level?.layout?.boss?.roamAfter > 0;
+      while (Math.hypot(wp[0] - b.pos.x, wp[1] - b.pos.z) < 1.1 && this.pi < this.path.length - 1) {
+        if (RW && Math.hypot(wp[0] - b.pos.x, wp[1] - b.pos.z) > 0.3 && !this._legFits(this.path[this.pi + 1])) break;
+        wp = this.path[++this.pi];
+      }
       const d = Math.hypot(wp[0] - b.pos.x, wp[1] - b.pos.z);
       if (this.pi >= this.path.length - 1 && d < 1.1) this.pi = this.path.length;
       else { want = Math.atan2(wp[0] - b.pos.x, wp[1] - b.pos.z); go = true; }
@@ -214,6 +222,14 @@ export class BossBrain {
       } else if (Math.hypot(b.pos.x - W.x, b.pos.z - W.z) > 1) { W.x = b.pos.x; W.z = b.pos.z; W.tryT = 0; }
       else if (go && (W.tryT += dt) > 6) { W.back = 1.5; W.tryT = 0; this._backs = (this._backs || 0) + 1; }
     }
+  }
+  // [b5-caldera] fix round A5: does the body fit a straight walk from where it stands toward w (its first 3 m, at the
+  // leg's heading; the first sample 5 cm on: the clearance field is 0.5 m cells, a step can cross into a thin one)
+  _legFits(w) {
+    const b = this.b, nav = b.nav, y = Math.atan2(w[0] - b.pos.x, w[1] - b.pos.z), s = Math.sin(y), c = Math.cos(y);
+    const d = Math.min(3, Math.hypot(w[0] - b.pos.x, w[1] - b.pos.z));
+    for (let t = 0.05; t <= d; t = t < 0.25 ? 0.25 : t + 0.25) if (!nav.poseOk(b.pos.x + s * t, b.pos.z + c * t, y)) return false;
+    return true;
   }
   // turn toward yaw at the phase's rate, only through headings its body fits. Hemmed in (a claw would meet a wall), it
   // sidles toward open floor while it turns — up the clearance field, never off it → false when it can't do either
