@@ -1971,7 +1971,7 @@ const IMPL = {
           a.vel.set(0, 0, 0);
           if (dist <= step) a.pos.copy(z.to);
           s.body = false; s.zip = null; s.faceYaw = null;
-          if (z.wall) { s.hang = s.def.hang; s.hangN = z.n; a.grounded = false; }
+          if (z.wall) { s.hang = s.def.hang; s.hangN = z.n; a.grounded = false; s.lgHeld = false; }   // ([b5-caldera] lgHeld: _letGoOk counts once a hang)
           IMPL.zipcaster.impact.call(this, a, s, null);
           return;
         }
@@ -2027,7 +2027,12 @@ const IMPL = {
         // jump (or push away from the wall) lets go
         const mv = a.intent.move;
         const away = s.hangN && (mv.x * s.hangN.x + mv.z * s.hangN.z) > 0.5;
-        if (a.intent.jump || away) {
+        // [b5-caldera] fix round A5.3 (lava-bots zips at 6e6a6e1a, trial 1: a charger hanging on the Socket Collar's face at
+        // HIGH pushed its stick off it, let go at 4 m/s and 8 up and came down 1.6 m out in the lava): a BOT lets go only where
+        // the let-go's flight lands dry (bots.js _letGoOk); else it holds on until the hang runs out and drops straight down
+        // (the floor under the zip's end was judged when the zip was fired). A player's let-go is the player's
+        if ((a.intent.jump || away) && a.bot?._letGoOk && !a.isLocal && !a.remote && !a.bot._letGoOk(s)) { if (!s.lgHeld) { s.lgHeld = true; ZC_STATS.letGoHeld = (ZC_STATS.letGoHeld || 0) + 1; } }
+        else if (a.intent.jump || away) {
           s.hang = 0;
           const n = s.hangN || UP;
           a.vel.set(n.x * 4, 8, n.z * 4); a.grounded = false;

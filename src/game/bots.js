@@ -2074,6 +2074,28 @@ export class BotBrain {
     return true;
   }
 
+  // [b5-caldera] fix round A5.3: may this bot let go of its Zipline hang (specials.js zipcaster tick: a jump or a push away
+  // from the wall throws the body off it at 4 m/s along the wall's normal and 8 m/s up)? Its flight followed (gravity, the
+  // push, no steering) to where it comes down, and that floor and a 1.5 m ring round it (air steering) judged by the stage
+  // (wet: under the lava as it will be within 3 s); a body under the lava on the way, too. No stage module: yes
+  _letGoOk(s) {
+    const a = this.a, SM = G.match?.stage, L = G.level, n = s.hangN;
+    if (!SM || !n) return true;
+    const hl = Math.hypot(n.x, n.z) || 1, vx = (n.x / hl) * 4, vz = (n.z / hl) * 4;
+    let x = a.pos.x, y = a.pos.y, z = a.pos.z, vy = 8;
+    for (let t = 0; t < 2.5; t += 0.05) {
+      x += vx * 0.05; z += vz * 0.05; vy -= PLAYER.gravity * 0.05; y += vy * 0.05;
+      const gy = L.groundHeight(x, z, y + 0.3);
+      if (SM.wet(x, z, y, 3)) return false;
+      if (vy < 0 && y <= gy + 0.05) {
+        if (gy === -Infinity) return false;
+        for (let k = 0; k < 9; k++) { const ox = k ? Math.cos(k * Math.PI / 4) * 1.5 : 0, oz = k ? Math.sin(k * Math.PI / 4) * 1.5 : 0; if (SM.wet(x + ox, z + oz, L.groundHeight(x + ox, z + oz, gy + 0.6), 3)) return false; }
+        return true;
+      }
+    }
+    return false;
+  }
+
   _fightSub(dist) {
     const a = this.a, sub = a.sub || SUB.bomb, k = sub.kind;
     if (a.ink < sub.inkCost + 8 || k === 'beacon') return false;

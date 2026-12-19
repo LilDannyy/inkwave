@@ -463,7 +463,7 @@
     const lavaFloorH = (x, z, y) => W.inRegion(x, z) && lvl.groundHeight(x, z, y + 0.5) < Lv.sched.high + 0.15;
     const crosses = (p, q) => { for (let s = 0.1; s < 0.95; s += 0.1) if (lavaFloorH(p.x + (q.x - p.x) * s, p.z + (q.z - p.z) * s, Math.max(p.y, q.y))) return true; return false; };
     const partnerOf = (p, B, across) => { const c = dryN.filter((q) => { const d = Math.hypot(q.x - p.x, q.z - p.z); return d > 7 && d < 15 && Math.abs(q.y - p.y) < 3 && !Lv.covers(q.x, q.z, q.y, 6) && g.match.actors.every((o) => o === B || !o.alive || Math.hypot(o.pos.x - q.x, o.pos.z - q.z) > 1.2) && __G.physics.los(V(p.x, p.y + 1.1, p.z), V(q.x, q.y + 1.0, q.z)); }); const pref = c.filter((q) => crosses(p, q) === across), L = pref.length ? pref : c; return L.length ? L[Math.floor(Math.random() * L.length)] : null; };
-    const z0 = { zips: ZC_STATS.zips, ref: ZC_STATS.botRefused || 0 };
+    const z0 = { zips: ZC_STATS.zips, ref: ZC_STATS.botRefused || 0, lg: ZC_STATS.letGoHeld || 0 };
     let dryNo = 0, dryAsk = 0, restarts = 0, held = 0, pairs = [];
     const wrapped = new Set();
     for (const b of bots) { if (wrapped.has(b)) continue; wrapped.add(b); const f = b.bot._zipDry; b.bot._zipDry = function (s) { const r = f.call(this, s); if (crewNow.includes(b)) { dryAsk++; if (!r) dryNo++; } return r; }; }
@@ -496,7 +496,7 @@
     report('zips (Zipline bots fighting on dry floor by the lava, 24 → 82: a rise and a fall; the Moorings among the starts)', res, 6);
     { const n = res.reduce((s, r) => s + r.deaths.length, 0); R('zips: 0 lava deaths (A5.3)', n === 0, { lavaDeaths: n, deaths: res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d }))).slice(0, 4) }); }
     const taken = ZC_STATS.zips - z0.zips, refFire = (ZC_STATS.botRefused || 0) - z0.ref;
-    R('zips: zips taken and refused (a gate passed by bots that never zip proves nothing)', taken > 0, { taken, refusedAtTheTether: refFire, zipDryAsked: dryAsk, zipDryNo: dryNo, ziplineStarts: restarts, startsHeldByTheLava: held });
+    R('zips: zips taken and refused (a gate passed by bots that never zip proves nothing)', taken > 0, { taken, refusedAtTheTether: refFire, hangsHeldFromALetGo: (ZC_STATS.letGoHeld || 0) - z0.lg, zipDryAsked: dryAsk, zipDryNo: dryNo, ziplineStarts: restarts, startsHeldByTheLava: held });
     times.zips = r2((performance.now() - t9) / 1000);
   }
   // ---------------------------------------------------------------- spown (fix round A5.3): the bots' own rule (A4 §3)
