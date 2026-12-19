@@ -1,7 +1,7 @@
-# Highmark Foundry, fix round A5.3 (builder 3): Specials by the lava, the second half — builder report (Opus, 2026-12-20)
+# Highmark Foundry, fix round A5.3 (builder 3): Specials by the lava, the second half — builder report (Opus, 2026-12-20; two sessions)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 24611eb1 (code
-c318c607), worktree clean. **Code head: b2d2df33.** Only section A5.3 was done (A5.4 is the next builder's). Every run on this machine
+c318c607), worktree clean. **Code head: 12e85dbb (the second session, below); b2d2df33 after the first.** Only section A5.3 was done (A5.4 is the next builder's). Every run on this machine
 under the SLOTS=3 lock, from copies: `pre/` = 24611eb1 with only the new tests dropped in (the "before"), `eng5/` = 596c9d3d,
 `eng6/` = 6e6a6e1a and then b2d2df33 (see "Which head each gate ran at"), `cur*/` working-tree snapshots while iterating. Scratch:
 `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-3/` (queue `jobs.txt`/`worker.sh`, `hgate-w*.out`; logs `t-*.log`
@@ -15,6 +15,114 @@ the rise covers. **The round's engine gate is NOT met:** lava-bots `only=ledges,
 only 2 of 5 runs at 30 Hz: three runs each had ONE escape death, all three the same wedge — a roller hopping 0.67-0.88 m for 8-15 s
 against the 1.2 m face at (±25.42, 0.2, ±2.17) — which is not of this section's class (it is the lava escape's steering, A4 §1 /
 faces); trail below under "found, not mine". Everything else in the gate passes.
+
+**Second session (below; it supersedes the first's open item): the wedge traced and fixed in 12e85dbb.** The roller took the
+race-kerb's 1.3 m face beside its step for the step and hopped across it from enemy ink; and rollers in general backed off a step
+facing away from it, so the strip they hopped from stayed enemy ink (the `faces` scenario only had enemy ink in its trial 0: fixed
+too). At 12e85dbb: lava-bots `only=ledges,stones,edges,shelf,swim,faces,mitts` **18/18 five times in a row at 30 Hz and twice at
+hz=60, 0 lava deaths of any kind in 5880 bot-trials**; every other gate of the section and of the round passes at that head, but
+**net-lava's first ten were not clean: the cell check held 0/0 in eight, failed in one (2 lava cells, 8 other cells) and one run
+broke on a harness error before the check** (three at once, load 556-997). Written up below for the lead, as A4 §5 orders.
+
+## Second session (builder 3 continued, 2026-12-20 morning): the roller wedge, then the round's engine gate at 12e85dbb
+Started from 9200e02c (code b2d2df33), worktree clean. The first session's one open item was the engine gate's five-in-a-row, broken
+three times by one roller wedge it had logged as "found, not mine". It is the gate this section owns as the last engine builder, so I
+traced it. Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-3b/` (`w0/` = 9200e02c with probe options in a
+scratch copy of lava-bots.js, `w1/`, `w2/` the fixes one by one, `eng/` = `git archive 12e85dbb` for every gate; queue `jobs.txt`,
+`worker.sh`, `gate-w*.out`; logs `t-*.log`, `n-*.log`, `m-*.log`). Load 7-997 (the user's programs and the net tests).
+
+### The trail (before)
+- **The place.** `geo-pocket.js` (scratch): the pocket at (±25.42, 0.2, ±2.17) is a 0.5 × 0.75 m floor at 0.2 m, open to the north
+  (the shelf), walled on three sides: the coping 1399 to the south and east (top 1.4: the 1.2 m step the escape route climbs, node
+  (±25.5, 1.4, ±1.5)) and the race-kerb 1694 to the west (top 1.5: a 1.3 m face).
+- **The three deaths' trails** (`caldera-a5-3/t-h-lb30-1, -3, -5.log`, at 6e6a6e1a): the stage's move every frame of the last 1.6 s
+  was (−0.95, −0.33) (twin: mirrored) — not toward the node (south, (0.05, −1.0)) but straight into the kerb: `_stepUp`'s hop spot
+  (`b._escHop`, the "pushed straight into the face" rule of fix round 4) takes the face the body touches, and the old test
+  (`n · line < −0.2`, i.e. any face up to 78° off the route's line, with a top within 0.45 m of the step's) let the kerb through at
+  74-78°. So the bot hopped across the kerb, 0.68-0.7 m from enemy ink (peak y 0.88-0.9), every 0.6 s for 8-15 s, never at its step.
+- **Why it was in enemy ink at the face.** Before the hops, each had run the ink-the-feet phase (Nori 25.77-27.27: rolled back to
+  z 2.93-3.05 and returned): the A4 rule rolls a roller 0.6 s straight back from the step FACING AWAY from it, and the drum paints
+  0.13-1.37 m ahead of the body, so the take-off strip at the face's foot stayed enemy ink. And the budget was spent: the A4 per-step
+  count never came back (the next hops had no ink phase at all).
+- **Why the first session could not reproduce it at the spot.** The `faces` scenario lays its enemy ink BEFORE `runTrial` sets the
+  clock; the clock's jump back from the last trial's HIGH burned it off every floor under HIGH, so only trial 0 stood its bots in
+  enemy ink. Measured: the roller's floor team at its first grounded frame, 20 trials: `[2, 0, 0, …, 0]` with the old order,
+  `[0, 2, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 0, 0, 2, 2, 2, 2, 2, 0]` with the ink laid after the clock (`t-s-old-p`, `t-u-old-1`). Two of
+  the three deaths were faces trial 0 (whose roller seat is the pocket: deterministic); the third (Coral, ledges) had enemy ink from play.
+- **Repro of the wedge itself** (old code, roller pinned at (25.42, 0.22, 2.17), its jump held 1.2 s, the budget stale:
+  `t-pinstale2-a.log`): Pip escaped onto the kerb, walked back down into the pocket in fight mode in the warning, then hopped kerb-ward
+  (move (−0.92, −0.39)) from enemy ink, peak 0.89 m, every 0.6 s from 29.3 to 39.9, and died at (25.33, 0.2, 2.45) — the full-run trail.
+- **The class beyond the pocket** (old code, `faces` with the ink laid in every trial: `t-u-old-1/2`): a second roller escape death at
+  (12.5, 0, −8.5) (Loop, t 38.8): the same roll-back-facing-away, run in, 0.7 m hop from enemy ink loop. Rollers' hops from enemy ink
+  before getting up: 24 in 29 escapes.
+
+### What was done (12e85dbb, `lava.js` `_stepUp` and `tools/botlab/tests/lava-bots.js`; tagged `[b5-caldera]`)
+- **The hop spot is the step the route climbs**: a touched face only counts as the step when the route's line meets it within 60°
+  (`n · line < −0.5`, was −0.2). The fix round 4 case it was written for (the island's face at ~40°) still passes.
+- **A roller / brush backs off its step facing it** (yaw toward the step, the move away from it, 0.6 s, as before): the drum paints the
+  strip it backs over, so the floor it hops from is its own ink.
+- **The ink budget is per visit**: reset when more than 3 s passed without a frame at a step, or the clock went back (a budget spent at
+  this step in an earlier rise or trial left none). The A4 per-step rule inside one visit is unchanged (no endless re-inking).
+- **The test** (`lava-bots.js`): `runTrial(…, pre)` runs `pre` once the clock is set; `faces` lays its enemy ink there, so every trial
+  has it (stricter than before, not looser: the scenario now does what its header always said).
+- After (scratch copies, the strict `faces` 20 trials × 6 kits): at 12e85dbb's lava.js 0 lava deaths in 2 × 20 trials (`t-v-new-1/2`;
+  a third run's log was cut by its own 1 MB trace and is not counted), rollers' hops from enemy ink 11 in 32 escapes (before 24 in 29),
+  kerb-ward hops in the pocket 1 (before 6); the old code in the same strict scenario 1 death in 2 × 20 (`t-u-old-1/2`).
+
+### The gates at 12e85dbb (all from `eng/` = `git archive 12e85dbb`)
+| gate | result |
+|---|---|
+| lava-bots `only=ledges,stones,edges,shelf,swim,faces,mitts`, 20 trials, 30 Hz ×5 in a row (`t-lb30-1..5`) | **18/18 ×5**: every scenario 0 lava deaths, 0 escape, 0 fight deaths (840 bot-trials a run, 4200 in all); faces now with enemy ink in every trial; swim 7.00 m/s; mitts leaps taken 135 / 120 / 169 / 142 / 136; console none |
+| … hz=60 ×2 (`t-lb60-1/2`) | **18/18 ×2**, 0 lava deaths of any kind (1680 bot-trials); swim 7.00; mitts leaps 158 / 140 |
+| `specials` (the 23-special repro), 4 groups × 20 trials at 30 Hz (`t-sp-*`) | **0 lava deaths in 2760 bot-trials**, every special set off 120 of 120; Ink Jet / Zipline 120 + 120 returns all on dry floor, max 1.62 / 1.65 m from the launch, 80 + 80 markers moved, none off its landing |
+| `zips` 3 × 20 at 30 Hz, 1 × 20 at hz=60 (`t-zips1/2/3/60`) | **0 lava deaths ×4**; zips taken 63 / 53 / 36 / 65, refused at the tether 19 / 25 / 25 / 28, let-gos held 3 / 3 / 2 / 8 |
+| `spown` (`t-spown`) | **0 set off from floor the rise covers**, 70 on dry floor, 19 in the air, 37 refusal frames, 0 lava deaths |
+| the kid (`lava-spret.js`) ×2 at 30 Hz, ×1 at hz=60 (`t-kid1/2/60`) | **10/10 ×3** (shelf at the warning: the marker moved at the set-off, landed there dry; island at LOW: the marker stayed) |
+| 2-client (`net-spret.cjs`, local relay, `n-spret1`, load 716) | **6/6**: both markers moved at 26.65 on both screens to (∓24.5, 1.5, ∓2.5); both kids landed there dry, the other screen agreeing |
+| lava.js ×3 (`t-lava1..3`) | **60/60 ×3** |
+| lava-audit (`t-la-*`) | rules 14-46 **9/9**; 44 LOW **23/23**; 44 HIGH **25/25**; 47 a,c,d,e **2/2**; 47 b at LOW+HIGH, r30+r60, f50, r90 **2/2 each** |
+| lava-karp / lava-match turf / zones | **10/10 / 7/7 / 7/7** |
+| stage-mods / world-build | **36/36 / 5/5** |
+| Turf War Halyard / Bluestone (`match.cjs DIAG=1`) | **0 stuck episodes over 5 s, console 0** in both; stuck 0 % / 0 %; turf 43.5 / 36.8 and 42.6 / 21.0; splats 43 / 46 |
+| net-lava ×10 (`n-netlava1..10`, three at once, load 556-997) | **NOT clean — for the lead** (next paragraph) |
+
+### net-lava (A4 §5: "if it fails once in the ten, stop and write up the cells' positions: the lead decides the bound")
+- Cell check: **0 of 74098 lava cells and 0 of 346797 other cells differ in runs 1-7 and 10. Run 8: 2 lava cells and 8 other cells
+  differ** (inked 4548 / 4546 lava and 53292 / 53290 other: the host has two more of each). The two lava cells: **(−11.25, −0.46, 3.59)
+  and (−11.25, −0.46, 3.84)**, side by side, on floor 0.14 m over LOW (a floor the rise covers), not at a waterline (`atWaterlines` 0).
+  The test does not print where the other 8 are (that run is gone). **Run 9 broke before the check**: a HARNESS ERROR at the
+  results-screen step, the host's console "Uncaught TypeError: Cannot read properties of null (reading 'pos')" — the test's own
+  `diffWhere` script reads `__G.local.pos` on the host, which was null there (its netlog shows the guest leaving at 226 s, the run far
+  over time under load 843); the lines before it passed. Run 10 was 13/13.
+- I did not loosen or touch the check. My change cannot paint (it steers a bot escaping on its owner's screen; the netcode and the
+  paint records are unchanged), and the first session's ten at b2d2df33 (load 176-868) and the Mac mini's twelve were all 0/0, so I
+  read run 8 as a rare race of the netcode under extreme load (a splat landing on a floor as the rise passes it, the burn and the
+  record's stage time), but that is a reading, not a proof. Four more runs one at a time once the load fell (4-30), from a scratch copy that also prints
+  where differing OTHER cells are (`engn/`, `n-info1..4`): **14/14 ×4, 0/0 cells every time, and every wall-clock line passed**.
+  A second ten in a row, one at a time from `eng/` (the head's own test), was started at 10:59 (load 5): its numbers follow in
+  the next commit of this report.
+- Wall-clock lines (the lead repeats them on the Mac mini): the late joiner at HIGH failed in 7 of the 9 runs that reached it
+  (its join landed after the stage's HIGH under load), the ±0.1 m level sample in 6 of 9 (worst 0.27 m), run 3 the guest's lava splat 0.86 s late (34.66 against
+  33.8 ± 0.6).
+
+### Found, not mine (this session)
+- **Bots walk back down onto floor the rise covers in the warning** (fight or paint mode): Pip in the repro escaped onto the kerb at
+  26.6 and walked back down to the shelf at 27.6, in the warning; a roller in `t-v-new-2` trial 7 did the same at (5.84, 0.73, −13.87)
+  at 29.0. The escape picks them up again at once (the warning starts an escape on such floor whatever the brain mode) and none died in
+  the gate runs, but it costs them seconds by the lava. The walking guards read the lava 0.5 s ahead; the routes give that floor only a
+  soft cost in the rise window (A3). Not chased.
+- net-lava's harness reads `__G.local.pos` at the results screen without a guard (run 9 above).
+
+### Not done / uncertain (this session)
+- **net-lava's ten in a row with every cell check 0/0 is not met at 12e85dbb** (run 8: 2 + 8 cells; run 9: no check). Per A4 §5 that is
+  the lead's call; the positions are above. Everything else in A5.3's gate list ran at 12e85dbb and passed.
+- The wall-clock lines of net-lava need the Mac mini.
+- The strict `faces` changes what the scenario measures (enemy ink in every trial instead of trial 0 only): earlier rounds' `faces`
+  numbers were taken with the weaker version.
+
+### Commits (this session)
+12e85dbb (code: `src/game/lava.js` `_stepUp`, three tagged edits; `tools/botlab/tests/lava-bots.js` `runTrial`'s `pre`, `faces`),
+this report's commit.
 
 ## What was ordered (LEAD-NOTES "A5.3", A4 §3)
 - The return marker of a Jetpack or Zipcaster moves to where the return will land, from the warning on, for a floor this rise
@@ -128,7 +236,8 @@ the specials lines: cumulative escape plans 530 by the end of the Ink Jet's 20 t
 against 79 / 97 before (the scenario is all by-the-lava places; refused zips are the point).
 
 ## Found, not mine
-**A roller wedged at the foot of the 1.2 m face at (±25.42, 0.2, ±2.17)** (the lava escape's steering, A4 §1 / faces class).
+**A roller wedged at the foot of the 1.2 m face at (±25.42, 0.2, ±2.17)** (the lava escape's steering, A4 §1 / faces class). **Traced
+and fixed in the second session (12e85dbb, above).**
 Three escape deaths, each in a different scenario of a full lava-bots run at 6e6a6e1a: `t-h-lb30-1` faces trial 0 (Nori, roller,
 t 40.22), `t-h-lb30-3` faces trial 0 (Suki, roller, t 40.2, its special the Deep Sonar: no body special was refused), `t-h-lb30-5`
 ledges trial 2 (Coral, roller, t 39.95, at the twin (-25.42, 0.2, -2.17)). The trail is the same in all three: escape on ('E'),
@@ -139,7 +248,8 @@ in fight mode at 31.27 in the warning, wedged from 33.3). Not reproduced in isol
 the full sets at 596c9d3d (×3 at 30 Hz, ×1 at hz=60) were clean. Not chased further (the lead's rule for another section's class).
 
 ## Not done / uncertain
-- **The engine gate's five-in-a-row at 30 Hz is not met** (3 of 5 runs have the wedge above). Everything else in the gate passes.
+- (First session) the engine gate's five-in-a-row at 30 Hz was not met (3 of 5 runs had the wedge above): met at 12e85dbb in the
+  second session (above); net-lava's ten are what is open now (above).
 - The let-go rule (b2d2df33) came after the full lava-bots runs; they ran at 6e6a6e1a.
 - Juno's let-go is read from the trail (height and speed match the let-go's throw); the trail does not record the hang itself.
 - The Surf: no Surf death in any run (the Mac mini's one at 31.82 was a body sliding at its first recorded frame, before the
