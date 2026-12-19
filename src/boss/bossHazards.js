@@ -167,7 +167,10 @@ export class BossHazards {
                   this.hits.add(k);
                   // bowled aside, away from the lane, and popped up
                   const side = (a.pos.x - bx) * Math.cos(p.yaw) - (a.pos.z - bz) * Math.sin(p.yaw) >= 0 ? 1 : -1;
-                  a.vel.x += Math.cos(p.yaw) * side * 9 + Math.sin(p.yaw) * 5; a.vel.z += -Math.sin(p.yaw) * side * 9 + Math.cos(p.yaw) * 5; a.vel.y = 7;
+                  let kx = Math.cos(p.yaw) * side * 9 + Math.sin(p.yaw) * 5, kz = -Math.sin(p.yaw) * side * 9 + Math.cos(p.yaw) * 5;
+                  const S = G.match?.stage;   // [b5-caldera] fix round A5: never bowled off the floor into a stage hazard
+                  if (S) { const f = knockScale(a, kx, kz, S); kx *= f; kz *= f; }
+                  a.vel.x += kx; a.vel.z += kz; a.vel.y = 7;
                   a.grounded = false;
                   this._damage(a, HZ.chargeDmg * mul);
                 }
@@ -352,6 +355,26 @@ export class BossHazards {
 }
 
 const hDist = (p, x, z) => Math.hypot(p.x - x, p.z - z);
+// [b5-caldera] fix round A5 (bosslava at f15ba59c, run 4: the charge's ram bowled a charger 10.6 m/s aside at the causeway's
+// west edge, popped 7 m/s up; steering back at once it still flew 2.7 m and came down in the lava): the ram's sideways knock,
+// scaled down (1, 0.6, 0.3, else none: a pop in place) until its whole landing band is floor the stage takes (stageMods
+// pushOk: on Highmark floor within 0.5 m under the feet, not lava) — from the steer-back arc's landing (braking at airAccel
+// 20) to an idle kid's (no braking: 1.1 × v × the flat 2·7/g flight, + 0.5 m). Every other stage: pushOk answers true, the
+// knock as ever
+function knockScale(a, kx, kz, S) {
+  const T = (2 * 7) / PLAYER.gravity;
+  for (const f of [1, 0.6, 0.3]) {
+    const vx = a.vel.x + kx * f, vz = a.vel.z + kz * f, v = Math.hypot(vx, vz);
+    if (v < 0.3) return f;
+    const dx = vx / v, dz = vz / v;
+    const d0 = v / PLAYER.airAccel < T ? (v * v) / (2 * PLAYER.airAccel) : v * T - 0.5 * PLAYER.airAccel * T * T;
+    const d1 = v * T * 1.1 + 0.5;   // (an idle kid keeps its speed in the air: the ram's 10.3 m/s carried one 5.7 m, past 2·7/25 s × v)
+    let ok = true;
+    for (let d = Math.max(0.2, d0); d <= d1 + 1e-6 && ok; d += 0.2) if (!S.pushOk(a, a.pos.x + dx * d, a.pos.z + dz * d)) ok = false;
+    if (ok) return f;
+  }
+  return 0;
+}
 const hDist3 = (x0, z0, x1, z1) => Math.hypot(x0 - x1, z0 - z1);
 
 // ================================================================================================= visuals

@@ -1,6 +1,6 @@
 // [b5-caldera] fix round A5.1: HULLBREAKER's body never moves anybody off their floor into a stage hazard or over an edge.
 //   MAP=caldera MODE=boss PAGE=tools/botlab/tests/boss-push.js tools/botlab/run.sh tools/botlab/page.cjs
-//   (PAGE_ARGS='only=east,south,shore,mid,collar,hook'; on any other boss stage only 'hook' runs)
+//   (PAGE_ARGS='only=east,south,shore,mid,ram,collar,hook'; on any other boss stage only 'hook' runs)
 // The boss's brain is replaced by a scripted walk (no moves, no hazards) so the push itself is what is measured: the local
 // player is parked and the body walks past it and into it, at a walk (3 m/s) and a charge (14 m/s), at several offsets.
 // east   Highmark's north causeway, its east edge (review 5's bosslava: 9 squad bots shoved over it into the lava in one
@@ -13,6 +13,10 @@
 // collar the Socket Collar's jump edge (review 5, a squad bot hopping 5.25-8.25 s at (-7.9, 1.3, -11.2) toward the node
 //        (-8.25, 2.3, -11.5) on Organ L's base, inside a pipe's reach): no valid nav node within 0.35 m of it or its twin,
 //        and a bot there (and at the twin) with a goal past the Organ is 2.5 m on within 5 s (3 weapons each).
+// ram    the charge's ram (bosslava at f15ba59c: a charger bowled 10.6 m/s off the south causeway's west edge into the lava):
+//        the kid 0.3 m inside the north causeway's east edge / the south causeway's west edge, a charge lane 1.0 / 2.0 m
+//        beside it (bowled toward the edge): never in the lava, never over the edge; in the middle of the causeway the ram
+//        still bowls the kid aside (moved ≥ 2 m).
 // hook   stageMods pushOk: no module answering = true (the push as ever on every other stage); on Highmark the lava's
 //        answers for a spot on the causeway (true) and one over the lava (false).
 (async () => {
@@ -124,6 +128,36 @@
     for (const v of [3, 14]) for (const off of [0, 0.8, 1.6]) rows.push(pass(kx, kz, kx + off, kz - 8, kx + off, kz + 6, v));
     const bad = rows.filter((r) => !safe(r) || r.maxMove < 0.5 || r.deepest > 0.05);
     R('mid: in the middle of the causeway the body still pushes the kid out (moved ≥ 0.5 m, never left deeper than 0.05 m inside its push circle after a frame)', bad.length === 0, { bad, rows });
+  }
+  if (cal && want('ram')) {
+    const { chargeTime } = await import('./src/boss/bossHazards.js');
+    // one charge along z at x = lx, from z0 to z0 + 20, its ram reaching the kid; returns the kid's worst moment
+    const ram = (kx, kz, lx) => {
+      putMe(kx, kz);
+      const floor0 = me.pos.y;
+      boss.pos.set(lx, 1.2, kz - 30);   // (the body itself out of the way: the ram is the move's hazard)
+      const p = { x: lx, y: 1.2, z: kz - 10, yaw: 0, L: 20, wall: 0, v: 14, stun: 1 };
+      const m0 = { id: 'charge', t0: +(boss.bt + 0.02).toFixed(3), d: [0.2, chargeTime(p), 1.0], p };
+      boss.hz.add(m0);
+      let lava = false, died = false, lowest = Infinity, maxMove = 0, hit = false;
+      for (let f = 0; f < 3 * 60; f++) {
+        step();
+        if (!me.alive) { died = true; break; }
+        if (me.vel.y > 5) hit = true;
+        if (Lv && Lv.under(me.pos)) lava = true;
+        lowest = Math.min(lowest, L.groundHeight(me.pos.x, me.pos.z, me.pos.y + 0.4) - floor0);
+        maxMove = Math.max(maxMove, Math.hypot(me.pos.x - kx, me.pos.z - kz));
+      }
+      const i = boss.hz.moves.indexOf(m0); if (i >= 0) boss.hz.moves.splice(i, 1);
+      const endFloor = L.groundHeight(me.pos.x, me.pos.z, me.pos.y + 0.4);
+      return { kid: [r2(kx), r2(kz)], lane: r2(lx), hit, lava, died, lowest: r2(lowest), endAt: [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z)], endFloor: r2(endFloor - floor0), maxMove: r2(maxMove) };
+    };
+    const rows = [];
+    for (const kz of [14.5, 17.5, 20.5]) { const kx = edgeAt(0, kz, 1, 1.2) - 0.3; for (const off of [1.0, 2.0]) rows.push(ram(kx, kz, kx - off)); }
+    for (const kz of [-19.5, -16.5, -13.5]) { const kx = edgeAt(0, kz, -1, 1.2) + 0.3; for (const off of [1.0, 2.0]) rows.push(ram(kx, kz, kx + off)); }
+    const mid = [ram(0, 17, 1.0), ram(0, 17, -1.0)];
+    const bad = rows.filter((r) => !safe(r) || !r.hit), badMid = mid.filter((r) => !safe(r) || !r.hit || r.maxMove < 2);
+    R('ram: the charge\'s ram bowls a kid at the causeways\' edges (0.3 m in, lane 1.0 / 2.0 m beside it) toward the lava: never in it, never over the edge; mid-causeway it still bowls the kid ≥ 2 m aside', bad.length === 0 && badMid.length === 0, { n: rows.length, bad, badMid, rows, mid });
   }
   if (want('hook') && S && typeof S.pushOk !== 'function') R('hook: stageMods pushOk exists', false, { pushOk: typeof S.pushOk });   // (before round A5)
   else if (want('hook')) {
