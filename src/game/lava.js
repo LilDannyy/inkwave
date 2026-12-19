@@ -1112,8 +1112,11 @@ export class StageLava {
     // aimed at a spot 2 m up in the air over the Casting Floor, where the bot had set it off mid-hop; the spot itself stood
     // over the lava's reach, the floor under it did not, and the body came down from it into the rise) judged by the floor
     // the landing comes down on, as well as the spot
+    // ([b5-caldera] fix round A5.3: whatever the spot's height over it — lava-bots specials, a Jetpack set off 0.23 m up
+    // mid-hop over Alpha's Slump shelf: the spot read dry, the shelf under it not, and the return came down on the shelf
+    // 0.6 s before it turned deadly; the old rule judged the floor only from 0.3 m up)
     const gTo = G.level ? G.level.groundHeight(p.x, p.z, p.y + 0.3) : p.y;
-    return lost(p.x, p.z, p.y) || (gTo < p.y - 0.3 && lost(p.x, p.z, gTo));
+    return lost(p.x, p.z, p.y) || (gTo > -Infinity && gTo < p.y && lost(p.x, p.z, gTo));
   }
   // the nearest nav node (≤ 12 m) dry at t1 and for 8 s on, or null
   _landNode(to, t1) {
