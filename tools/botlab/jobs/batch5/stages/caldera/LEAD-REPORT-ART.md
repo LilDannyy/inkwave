@@ -179,7 +179,7 @@ The relocation the lead asks for in A4 §7 is not built (the brain already reloc
   the largest: casting-hall.0 38.5 %, caldera-wall.0 21.3 %, ladle-road.0 16.4 %, slag-pot.0 13.0 % — each sheet looked at
   (`sweep-<set>/sheets/`), no other change.
 - lava.js **60/60, 60/60, 60/60** (loads 5.9 / 5.9 / 5.2). lava-audit at the head: 14,21,22,25,38,42,45,46 **9/9** (rule 42 with the new
-  apron and beds); 47 e (gated, steered tries) **2/2, 2/2**. 44 LOW **23/23**; 44 HIGH running at the time of writing (see the open list). 47 a,c,d and b: not re-run (they judge the kid; this round's
+  apron and beds); 47 e (gated, steered tries) **2/2, 2/2**. 44 LOW **23/23**, 44 HIGH **25/25**. 47 a,c,d and b: not re-run (they judge the kid; this round's
   engine edits are the bots' code and the super jump's landing).
 - stage-mods (testbox) 36/36, world-build (halyard) 5/5, lava-karp 10/10.
 - No audio files; every committed picture JPEG < 300 KB. Cards not re-rendered (the Organs did not change; the roundel and the gorge's
@@ -204,7 +204,7 @@ The relocation the lead asks for in A4 §7 is not built (the brain already reloc
 4. **A4 §8, stuck bots** in Tower Command (the charger at the perch (9.5, 4.65, 11.1)) and Boss Battle: not looked at. No matches run
    (DIAG=1, Halyard / Bluestone Turf Wars for bots.js being shared): not run this round.
 5. **The hornito** still has the cube's outline (above). **Decal 05** larger on the castings: not done.
-6. **net-lava** three in a row, not ten. lava-audit 44 HIGH unconfirmed at the head when this was written; lava-audit 47 a,c,d and b not re-run at the head.
+6. **net-lava** three in a row, not ten. lava-audit 47 a,c,d and b not re-run at the head.
 7. hz=60's three runs are at 3a3f9057's lava-bots.js (before 3e0dafc7's between-trial reset); hz=15 not run.
 8. Cards and the ink metric not re-measured after the roundel / backdrop changes.
 
