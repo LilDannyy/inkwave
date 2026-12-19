@@ -1,3 +1,215 @@
+# Highmark Foundry, fix round A4 (acceptance review 4 answered): builder report (Opus, 2026-12-19)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 7a69c36a; review 4's
+files committed first (50c29902). **Code head: 3e0dafc7 (engine 3a3f9057 + lava-bots.js); art at b07bced3 (unchanged since).** Everything ran on this machine under
+the SLOTS=3 lock, one Electron of mine at a time; the lava-bots gates ran in a scratch copy of the head's engine (`eng/`, `git archive`
++ the engine files of the head, byte-identical: bots.js, lava.js, lava-bots.js) so the art could be edited meanwhile. Scratch:
+`/private/tmp/claude-501/s/495123352376/scratchpad/caldera-builder-4/` (queues `q*.sh` / `q*.out`, logs `t-*.log`, sweeps `sweep-<set>/`,
+the bridge cameras `gorge-<time>-<level>/`, lava-bots summaries by `lbsum.py`). Pictures: `out/fix-a4/` (JPEG < 300 KB).
+Scope: review 4's list in its order (both majors first), then the lead's "Fix round A4" where it overlaps; the rest of A4 is open (end).
+**Verdict I would give myself: review 4's two majors fixed and proven by the gate the review named (lava-bots, every check, five in a row
+at 30 Hz and three in a row at hz=60, 0 escape deaths, counted by ruling 1 as the lead said it exactly in A4 §4); ruling 3 stands as
+review 4 confirmed it (nothing of it changed). The looks minors done but the hornito, which is better and still box-shaped. The lead's
+A4 items 2 (Mitts leaps), 3 (a special's return everywhere, the marker, bots not setting moving specials off), 7 (the boss relocation)
+and 8 (Tower / Boss stuck bots) are open.**
+
+## Commits
+- 50c29902 (scratch) review 4's files and sheets.
+- 4491955b major 2 + major 1: the swim cap and the swim check read the same open lava; an escape's step-up reads the distance to the
+  step's face and a solid on its line is the step; lava-bots counts ruling 1 exactly, the fight line ceil(n/360), no special or body
+  overlap carried between trials, the `faces` scenario.
+- b07bced3 the looks minors (capstan, hornito, the Casting Hall's roundel, the Spillway apron's sliver, three deep strata beds) and
+  caldera-art's looked-objects check.
+- 66344cf8 a flight's landing read at the landing + 1.5 s; net-lava absolute; probe-cover2 listings as information; probe-bosscamp's
+  busy / neither seconds.
+- fe6b4418 a super jump's landing (a special's return home included) judged by the floor it comes down on.
+- 5aae5028 a route's hop is flown at its node only within a hop's reach.
+- 3a3f9057 an escape's ink-the-feet counts per step, and a roller / brush rolls back from the step to ink under itself.
+- 3e0dafc7 lava-bots resets each crew bot's weapon runner between trials (test only).
+- 1acb82ce (scratch) `out/fix-a4/` and the A3 report's three corrected lines; this report.
+
+## Per item (review 4's list, in its order)
+
+### Minor 1 (looks) + the play reviewer's twin minor: the capstan lost its iron plate — FIXED
+`layout.js`: `capstan: [IRON_PLATE, '#4f6a5a']` back on its own line (b07bced3). caldera-art gains a check that every one of the
+acceptance phase's 39 looked tags, wherever the mode builds it, wears its own surface and never the stage rock (basalt / tuff): the
+list is the test's own, so an entry a comment swallows fails it (11/11 in all five modes, `bad: {}`, the capstan pattern 11 = iron
+plate). The capstan's faces now show plate again in capstan.0.0 and capstan.0.2, all four sets (`out/fix-a4/a4f-capstan.jpg`: same
+committed cameras, before 9ebae3eb / after). No crack lines; the drum head still shows only as the two bars from 1.7 m (I left its
+form: the lead's A4 §6.1 asks for the restore and the check). probe-cover2: capstan 14 % covered.
+
+### Minor 2 (looks): the Slump hornito still reads as a box — IMPROVED, NOT SOLVED
+`coverdress.js` (b07bced3): on its faces, within 8.5 cm — three courses of pale welded spatter clots that step in as they rise
+(7.5 / 5.5 / 3.5 cm proud, between probe-cover2's sample rows) with dark drips under them, clots over the four arrises in the upper
+third standing up to 6 cm over the off-limits top, and a glowing crack that branches round the north-east arris. Sheet
+`a4f-hornito.jpg` (slump-hornito.0.0 and 1.1, four sets, before / after): the faces are knobbly and layered and the crack turns the
+corner, but the outline is still the 1.4 m cube's — within an 8.5 cm envelope on a 1.4 m box the silhouette cannot become a cone.
+probe-cover2: hornito 20 % covered (≤ a third). A real cone needs the collider (play geometry, frozen): the lead's call.
+
+### Minor 3 (looks): decal 04 not on the Casting Hall — FIXED (the ring was the rose window's iron frame)
+The looks reviewer was right: the ring is on the drawn hall face. `arch.js`'s hall facade drew a rose window whose glow box and spokes
+lay behind the brick and whose iron torus (tube 0.12 at z0 − 0.12) poked 2.5 cm through the brick face (16 tube segments: the
+"octagonal" ring). The ring is now the frame of a cast-iron roundel proud of the brick (a 4.7 m disc 5 cm proud, the frame 8 cm, a bead,
+16 bolts) carrying decal 04's words in raised letters: HIGHMARK / FOUNDRY 0.55 m tall, BELLOWS CALDERA over, EST. 1931 under
+(b07bced3). casting-hall.0.1 in all four sets (`a4f-casting-hall.jpg`): FOUNDRY and EST. 1931 read through the spawn barrier; from
+the Moorings the whole roundel reads in the background of capstan.0.2 (`a4f-capstan.jpg`, top right of the after cells). Decal 05's
+larger plate on the castings: not done (no mural slot; the lead's A4 list does not carry it).
+
+### Minor 4 (looks): the dark spike at each Spillway gorge — FIXED (it was the outer apron, not the rim)
+A raycast from the reviewer's bridge camera g3-arm-flat at the spike (`ray-spike.js`, `t-ray.log`) met StageBackdropPlain, a sliver
+triangle from (9.3, −1.1, −34.8) to (17.1, 8.3, −130.2): the outer apron's first ring stood at r 36 in the notch's sectors and at the
+rim's back (~130 m) in the next sector, and the quad between them stood up from the gorge's mouth to crest height in front of the rim.
+`backdrop.js` (b07bced3): a notch sector within 8° of the notch's edge starts at its rim neighbour's radius, so the step lies behind
+the rim wall. And three deep beds (tuff −25, basalt −19, scoria −13) under round A3's two, so the wall's foot through the notch is no
+longer one navy band. `a4f-gorge.jpg`: the reviewer's four bridge / gorge cameras (g3-arm-flat, g3-bravo-arm, g2-gorgeA, g2-wallN) at
+LOW and HIGH, day and dusk, before (review 4's own shots) / after: no spike in any of the 16; the band under the strata through the
+gorge has beds. The sweep's caldera-wall.0.2 (21 % changed) and slag-pot.0.2 (13 %) show the same from the committed cameras.
+
+### Minor 5 (looks): the report's three unsupported claims — CORRECTED
+The A3 section's decal 04, capstan and hornito lines carry a dated correction (1acb82ce); the claims above cite the sweep view ids.
+
+### MAJOR 1 (play): an escape death at hz=60 (a blaster at the Casting Floor's SE corner under the 1.5 m coping) — FIXED
+Traced from review 4's trail (`t-lb-hz60.log`): pressed against the coping's face at (10.55, 0, −19.49) its next node (10.5, 1.5, −21.5)
+stood 2.0–2.1 m away, so `_stepUp` never inked its feet (that rule and the braking read the distance to the NODE, `dh < 1.6 / 1.8`),
+and `_lineFloor` read the line to the node as a gap (no floor under the coping's body), so at `dh ≥ 2.0` the run at the step was
+dropped for the route's steering and the guards slid the bot along the face; it hopped 0.69 m (enemy ink) until the rise had it.
+`lava.js` (4491955b, `[b5-caldera]`): `_lineFloor` counts a solid at knee height on the line as the step (the body bumps a face, it
+does not fall); `_stepUp` reads `de = min(dh, face distance + 0.6)` (`_faceAt`: the first point along the line with a top more than
+0.4 m over the feet or a solid at knee height) for the ink-the-feet rule and the brake. The class: lava-bots `faces` (new, on request
+and in every gate run here) puts 3 bots per team in ENEMY ink at the foot of every drowning-floor node with a nav edge rising 1.3–1.9 m
+to dry floor (9 spots in Alpha's half + their twins, the SE corner first; kits blaster, roller, charger, blade, shooter, brush), from the
+rise warning: 0 lava deaths in every run below (120 bot-trials a run).
+While the gate ran, two more deaths of the same family showed and were fixed at their cause (the gate below is at the code with both):
+- 66344cf8 `bots.js`: a twins bot hopped in place on the dry Horn Step in the rise warning and was steered 3 m east in the air onto
+  the Casting Floor 0.13 s before it turned deadly: the air guard read a flight's landing 0.5 s ahead from take-off (and the lava's
+  "bot's eyes" look only reaches 3 m). Now `_landAhead(t)`: a landing is wet when the lava takes that floor by the landing + 1.5 s
+  (an escaping bot keeps 0.5 s); in `_flightWet`, `_arcWet`, `_airDry`.
+- 5aae5028 `bots.js`: three fight deaths off the Horn Step's east edge (review 4's charger at Alpha's, a charger and a bow at Bravo's in
+  my runs; trails in `old/` and `t-e-lb2.log`, `t-e-lb60-3.log`) were route hops taken at a run whose node stood 33 m away — the
+  flight was steered at it, (0.95, −0.31), east over the edge, with the air guard off. A route's hop is flown at its node only within
+  a hop's reach (3.2 m); else it is a plain hop under the air guard. This is also the play reviewer's minor "one fight death … a
+  charger's fight hop off the dry Horn Step" — a map-place recurrence, as the lead suspected, but the bots' fault, not the map's.
+- fe6b4418 `lava.js` `superJumpLanding`: a Zipcaster set off mid-hop over the Casting Floor sent its bot home (the special's return is
+  a super jump) to a spot 2 m up over the lava's reach; the floor under it had drowned and the body dropped into the rise (`t-e-lb60-2`,
+  edges trial 18, hz=60). The landing is now judged by the floor it comes down on as well as the spot (the redirect to the nearest dry
+  node, ≤ 12 m, already existed). The rest of the lead's A4 §3 (the marker moving at the warning, bots not setting off moving specials
+  on doomed floor, the 23-special repro, the 2-client check) is open.
+- 3a3f9057 `lava.js` `_stepUp`: my own `faces` scenario then caught a roller in enemy ink at the foot of a 1.2 m face (Bravo's twin of
+  (−25.5, 0.2, −2.5)) standing 10 s and hopping 0.67 m until the rise had it (`old2/t-g-lb2.log`): firing while still, a roller
+  flicks once behind it and its roll paints nothing, and the 1.5 s ink count restarted each time its next node flipped between two
+  nodes on the step's top. The count is per step now (a new step: more than 1.6 m or 0.4 m from the last), and a roller or brush rolls
+  0.6 s straight back from the step (the guards on) so the floor under it is its own, then runs at the step and hops. Check: `faces`
+  with rollers and brushes in four of six seats, 20 trials, hz=60: 0 lava deaths (`t-faces-roll.log`).
+  (This one is not new with round A4's code: rollers always inked their feet this way. `faces` is the first test to stand a roller in
+  enemy ink at a face.)
+
+### MAJOR 2 (play): the swim check failed at a 0.2–0.35 m void seam — FIXED (the cap and the check read the same open lava)
+Review 4's seam probe (`caldera-accept4-play/t-seam.log`): the only "lava" within 1 m of (±10.5, 1.0, ±9.7) is a void of about 0.35 ×
+0.2 m at x 10.42–10.8, z −8.6 … −8.8 (and its twin), a seam between the stepped casting-floor boxes and the deck-stair. No body can enter
+it: `physics.groundProbe` holds a body up until its whole footprint (centre + a ring of `PLAYER.footRadius` 0.24 m) is off a floor.
+So both now read OPEN lava — wet (the stage's `wet`, now: the floor under the level + kill, or no floor in the region) at the point AND
+all round the foot's ring (bots.js `_lavaOpen`; lava-bots `openLava`, written in the test's header). The cap's rings (0.5 m apart, 24
+directions) hold every point of the check's (0.5 m apart to 1 m, 12 directions); its look-ahead along a fast slide reads open lava too.
+I did not loosen the check: its bound (8 m/s within 1 m) and rings are as they were; what it counts as lava changed, and the header says
+so. Picture of the seam: `out/fix-a4/a4f-seam.jpg` (the place, cameras aimed at it; the gap hides under the box edges at that scale — review 4's `seam.js` numbers are the evidence).
+Swim results in every gate run below: fastest swim with open lava within 1 m 7.00 m/s (bound 8) in all eight runs, 0 swim deaths.
+
+### The gate for both majors (lava-bots, `only=ledges,stones,edges,shelf,swim,faces`, 20 trials, 720 bot-trials a run)
+At the code of 3a3f9057 (= the head's engine):
+- **30 Hz, five in a row (lava-bots.js of the head, 3e0dafc7): 12/12, 12/12, 12/12, 12/12, 12/12** — every scenario 0 lava deaths in
+  every run (ledges, stones, edges, faces, shelf, swim: 3600 bot-trials, 0 escape and 0 fight deaths); the swim check's fastest swim with
+  open lava within 1 m 7.00 m/s in all five (bound 8). `t-g-lb1..5.log`.
+- **hz=60, three in a row (at 3a3f9057's code, the harness before 3e0dafc7's reset): 12/12, 12/12, 12/12** — 0 escape deaths; 2 fight
+  deaths in 2160 bot-trials, both in run 1 and both Mitts bots in fight mode (ledges trial 14, from dry floor at (14.1, 2.3, −26.6) to
+  (20.43, −0.38, −33.22) at t 37.42; edges trial 1, from (−13.65, 1.2, −5.85) to (−14.11, −0.56, −13.19) at t 35.12): A4 §2's Mitts
+  leaps, inside the line's ceil(720 / 360) = 2 and ruling 3's rate; swim 7.00 m/s in all three. `t-g-lb60-1..3.log`. (3e0dafc7 only adds a reset between trials; I did not re-run
+  hz=60 after it.)
+- `faces` with rollers and brushes (3a3f9057, hz=60, 20 trials): 0 lava deaths.
+Escape deaths are counted by ruling 1 as said in A4 §4 (a lava death in a move's window of a bot that stood — grounded on its own feet,
+no special or Super Jump carrying it — on floor this move takes, at or after the warning, with no 0.5 s on dry floor since; the flag
+does not matter); each death prints trial, who, kit, mode, special, t, place, kind and why (last doomed / last dry floor with times).
+The runs before (each failure traced and fixed above, then the whole gate run again from the start): at 4491955b 30 Hz 12, 12, 12, 10/12
+(the Horn Step hop, counted an escape death); at 66344cf8 30 Hz 12, 12, 12, 12, 12 (one fight death: a charger off the Horn Step) and
+hz=60 12, 10/12 (the Zipcaster's return), 12 (one fight death: a bow off the Horn Step); at 5aae5028 hz=60 12, 12, 12 (2 fight deaths,
+both Mitts: A4 §2) and 30 Hz 12, 10/12 (the roller at the face); at 3a3f9057 with the old harness 30 Hz 12, 12, 12, 10/12 (the shelf's carried-over
+lunge, a test fault: fixed in 3e0dafc7, then the five at 30 Hz run again). Logs: `old/`, `old2/`, `old3/`, `t-e-*.log`.
+
+### Minor (play): the swim cap is wider than asked — NARROWED
+The cap reads 2.5 m unless the bot is fast (> 6 m/s: 3.5 m); it no longer widens to 3.5 m whenever the stick moves (4491955b), and
+open lava only (no seams). turfcmp (the reviewer's seeded 180 s Turf War at 60 Hz) at the head: seed 1: cap on in 2307 of 8806 swim frames (26 %), travel 6048 m;
+seed 2: 2486 of 9848 (25 %), travel 6038 m; paint 43.3 + 28.7 and 40.0 + 24.9 % (`t-tc1.log`, `t-tc2.log`)
+(review 4 at 9ebae3eb: cap on in 2702 / 9121 and 5023 / 12488 swim frames; 0b79d2b6, no cap: travel 7021 / 6397 m). I did not add a
+"toward the lava" condition: the check counts any swim faster than 8 m/s within 1 m of open lava, along an edge as well as at it.
+
+### Minor (play): net-lava's results-screen check is relative — MADE ABSOLUTE
+`net-lava.cjs` (66344cf8): at the results screen 0 lava cells and 0 other cells differ (and the differing cells' x, y, z listed).
+At the head, each at a 1-minute load under 6: **13/13, 13/13, 13/13**, lava cells 0 / 74098 and other cells 0 / 346797 differing in all
+three (inked 4026 / 3704 / 1978 lava cells), `diffWhere` n 0. The lead asked for ten in a row: three here (the other seven did not fit
+in this round). Nothing reproduced the three cells of JOB-38; I did not try 4ad827e6's lava.js.
+
+### Minor (play): ruling 2's shelf death was two bodies placed inside each other — FIXED IN THE TEST
+lava-bots places every crew spot at least 1.1 m from the others (the jitter retried, wider each time) and `revive()` ends any special
+(`specials.end(a, 'splat')`, no return jump) and resets the weapon runner between trials (3e0dafc7: at 3a3f9057 the shelf's trial 11
+had a blade frozen mid-charge at trial 10's end release its charged cut at its first frame and lunge 1.05 m at 10.77 m/s off the shelf
+before its brain ran — `old3/t-g-lb4.log`; 10.77 = lungeDist / (lungeTime × 0.75), the Cutlass's own lunge). Shelf: 0 lava deaths in every
+gate run.
+
+### Minor (play): the boss at the causeway's south end — THE PROBE SAYS IT NOW
+probe-bosscamp counts every second of a spell busy (a move running, a stun, hp lost that second) or neither; gated at most 10 s of
+neither in any spell, and the south end under 30 s or a fight all through it (≤ 10 s neither). At the head ×3: 7/7 each — longest idle 2 / 4 / 4 s; south end 22 / 25 / 17 s with 0 / 1 / 0 s of neither; longest spell at one
+spot 30 s (31 busy, 0 neither) / 26 s (27 / 0) / 29 s (27 / 3): the boss fights the squad there, it does not stand. ×3, not the ×20 A4 asks.
+The relocation the lead asks for in A4 §7 is not built (the brain already relocates after two camps, `bossBrain.js _camps`).
+
+### Minor (play): one fight death in 3000 at 30 Hz (a charger off the Horn Step) — FIXED (5aae5028, above)
+
+## Hard limits and tests at the head
+- check-maps: caldera 1805, caldera.zones 1805, caldera.tower 1805, caldera.bazookarp 1867, caldera.boss 1674, all ok. No level face,
+  paint flag or collider changed this round (the edits are visual dressing, the backdrop, TAG_LOOK's pattern and colour, bots and the
+  lava module's bot code), so climb-audit, cover-map, spawn-mid and tower-check stand as review 4 measured them (not re-run).
+- stage-audit at the head: "lightmap applied (baked for this build, not stale)" in turf 1625, zones 1625, tower 1625, bazookarp 1617,
+  boss 1577 rows (3/3, 3/3, 4/4, 3/3, 1/1). No re-bake needed.
+- probe-props2 3/3 in turf / zones / tower / bazookarp / boss, totals `{"ghost":0,"onTop":0,"rider":0,"lava":0,"body":0}` (fe6b4418's art =
+  the head's art).
+- probe-cover2 29/29 (listings now information): **floorFight 0.0, wallFight 0.0**, floorCov 7.8, wallCov 107.8 m² (106.2 at review 4:
+  the hornito's courses, +1.6); every tag at most a third covered (largest: slag pot 31 %, surge office 27 %, firebrick store 25 %,
+  hornito 20 %, capstan 14 %).
+- caldera-art 11/11 in turf / zones / tower / bazookarp / boss (the new looked-objects check included).
+- Sweeps: all four sets × 509 views from the committed `review-tools/views-<set>.json`, CONSOLE 0 in each; BEFORE = review 4's sweeps at
+  9ebae3eb; 86 clusters over 1 % changed in each set (the roundel is seen from much of the Alpha half, the gorge's backdrop from the east);
+  the largest: casting-hall.0 38.5 %, caldera-wall.0 21.3 %, ladle-road.0 16.4 %, slag-pot.0 13.0 % — each sheet looked at
+  (`sweep-<set>/sheets/`), no other change.
+- lava.js **60/60, 60/60, 60/60** (loads 5.9 / 5.9 / 5.2). lava-audit at the head: 14,21,22,25,38,42,45,46 **9/9** (rule 42 with the new
+  apron and beds); 47 e (gated, steered tries) **2/2, 2/2**. 44 LOW **23/23**; 44 HIGH running at the time of writing (see the open list). 47 a,c,d and b: not re-run (they judge the kid; this round's
+  engine edits are the bots' code and the super jump's landing).
+- stage-mods (testbox) 36/36, world-build (halyard) 5/5, lava-karp 10/10.
+- No audio files; every committed picture JPEG < 300 KB. Cards not re-rendered (the Organs did not change; the roundel and the gorge's
+  backdrop may show at card distance: open). The ink metric not re-run (no saturated colour added above the lava line; the deep scoria
+  bed shows only through the notch).
+
+## Shared files touched (all `[b5-caldera]`, small)
+- `src/game/bots.js`: `_lavaNear` / `_lavaOpen` (open lava), the cap's radius, `_landAhead` in `_flightWet` / `_arcWet` / `_airDry`, a
+  route hop's `_hopTo` only within 3.2 m.
+- `src/game/lava.js`: `_lineFloor` (a solid on the line is the step), `_faceAt`, `_stepUp`'s `de`, `superJumpLanding` reads the floor.
+- Tests: `lava-bots.js` (open lava, ruling 1, ceil(n/360), placement, `faces`), `net-lava.cjs` (absolute), `caldera-art.js` (looks);
+  `review-tools/probe-cover2.js`, `probe-bosscamp.js`.
+- Stage-owned: `layout.js` (capstan), `coverdress.js` (hornito), `arch.js` (roundel), `backdrop.js` (apron, beds).
+
+## Unfinished, uncertain
+1. **The lead's A4 §2, Mitts leaps and lunges into the lava**: not built. They are now the only lava deaths in my gate runs (2 in 2160
+   at hz=60; 1 in 720 at 4491955b's stones). The A4 `mitts` scenario is not in lava-bots.
+2. **A4 §3, a special's return**: only the landing's floor (fe6b4418). Open: the return marker moving at the warning, bots not setting off
+   moving specials on doomed floor, the 23-special repro at 30 Hz, the kid's page check, the 2-client check.
+3. **A4 §7, the boss**: the probe measures busy / neither (the bar the lead set); ×3 here, not ×20; no relocation built (none needed by
+   these three runs: 0–1 s of neither at the south end).
+4. **A4 §8, stuck bots** in Tower Command (the charger at the perch (9.5, 4.65, 11.1)) and Boss Battle: not looked at. No matches run
+   (DIAG=1, Halyard / Bluestone Turf Wars for bots.js being shared): not run this round.
+5. **The hornito** still has the cube's outline (above). **Decal 05** larger on the castings: not done.
+6. **net-lava** three in a row, not ten. lava-audit 44 HIGH unconfirmed at the head when this was written; lava-audit 47 a,c,d and b not re-run at the head.
+7. hz=60's three runs are at 3a3f9057's lava-bots.js (before 3e0dafc7's between-trial reset); hz=15 not run.
+8. Cards and the ink metric not re-measured after the roundel / backdrop changes.
+
+---
+
 # Highmark Foundry, fix round A3 answered: builder report (Opus, 2026-12-18)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 8227c224 (the lead's
