@@ -728,3 +728,125 @@ stage-audit in five modes, one Turf War each on Halyard and Bluestone with no bo
 re-bake if any level face or paint flag changed. `paint.js`, `main.js`, `netmatch.js`, `eras.js` are not yours. Then two
 reviewers again (the looks half only on item 6 and regressions), and the badge comes off when neither has a blocker or a
 major.
+
+## Fix round A5 (the lead, 2026-12-19 evening): the boss's push, Mitts leaps, the specials' second half, the cards
+Acceptance review 5 at ecd19468 (code 3e0dafc7, art b07bced3): both halves REDO. Their JSON is binding and is committed:
+`out/accept5-looks/review-looks.json`, `out/accept5-play/review-play.json` (with the sheets beside them). Round A4 closed
+review 4's two majors (the escape death at hz=60, the swim check at the void seam) and its gate holds for both reviewers:
+lava-bots 12/12 five times at 30 Hz and twice at hz=60, 0 escape deaths, swim 7.00 m/s. What is left is one new major and
+the two halves of my own A4 list that were not built. This round has FOUR builders, one after another in this worktree,
+each with one section below and nothing else. A builder who meets a death or a fault of another section's class writes it
+into the report with its trail under "found, not mine" and goes on: it is not chased past a one-line fix.
+
+This Mac is busy with the user's own programs (load average 40-60). Do not wait for a quiet load. lava-bots, lava.js,
+lava-audit, bosslava and the probes are stepped and do not feel it. Whatever is timed by the wall clock (net tests, perf,
+cold load) is repeated on the Mac mini by the lead after this round: run those once or twice here and say what the load was.
+
+The reviewers' and the Mac mini's scripts are in `review-tools/` now: `bosslava.js` (Boss Battle stepped 180 s at 60 Hz,
+every squad death with its trail), `lava-bots-review5.js` (the reviewer's copy of lava-bots with `tallshelf` and `spret`),
+`karpbreak2.js`, `turfcmp.js`, and the Mac mini's two patches for its 23-special repro (`lava-bots-rule.cjs`,
+`lava-bots-rule2.cjs`: they patch a temp copy of lava-bots; read them for what they count, build the scenario properly).
+
+### A5.1 (builder 1) HULLBREAKER's body pushes kids off the causeway into the lava: MAJOR, new
+Review 5 play, issue 1: 11 squad lava deaths in 8 stepped Boss Battles (9 in one), 1 more in 3 `match.cjs` runs; it was
+there before round A4 too. `src/boss/boss.js` `_pushActors` sets `a.pos` out of the body for every owned actor, the local
+player included, with no look at the floor or the hazard. On this stage the boss's ground is a causeway between lava.
+**The lead's rule: the boss's body never moves anybody off their floor into a stage hazard or over an edge.**
+- A stage hook, not a change on every stage: `stageMods` gets a query the boss asks before it moves an actor (name it as
+  the registry's other queries are named; the lava module answers it: the pushed spot is fine when there is floor within
+  0.5 m under the feet there and that floor is not lava as it is now). No module registered, or no answer: the push is
+  exactly what it is today, so calamari, treehills and kelpline do not move by a byte of behaviour.
+- When the pushed spot is refused: slide the actor along the edge instead (try the push's two tangents, take the one that
+  is fine and keeps it outside the body); if neither is fine, leave the actor where it stands (the body overlaps it for
+  those frames; the boss's attacks still hurt as they do). Never a throw, never more than the push would have moved it.
+- The boss itself should not walk the lava's edge with kids beside it: give caldera.boss's boss nav a margin from the
+  causeway's and the island's lava edges if that is cheap and strands nothing (boss-check and probe-bosscamp tell you).
+  If it strands the boss or brings the camp back, leave the margin out and say so: the push rule is what is ordered.
+- The Socket Collar's jump edge (review 5 play, a minor; my A4 §8's Boss item): a squad bot stuck 5.25 s (8.25 s by DIAG)
+  at (−7.9, 1.3, −11.2) hopping at next (−8.25, 2.3, −11.5), goal (−11.5, 1.5, −9.5). Trace that edge in caldera.boss,
+  drop or veto it (and its twin) or move the node.
+- Gate: `review-tools/bosslava.js` ten times, 0 squad lava deaths in all ten. A page check for the kid: the local player
+  parked at the causeway's east edge and at the south end while the boss walks past and into it, never in the lava, never
+  over the edge, and still pushed normally in the middle of the causeway (so the rule did not switch the push off).
+  `match.cjs MODE=boss DIAG=1` three times: 0 lava deaths, no bot stuck over 5 s, console 0. boss-check caldera 6/6 five
+  times; probe-bosscamp twenty times 7/7; boss-check on calamari, treehills and kelpline with the same lines as before
+  (6/6, 4/6, 5/6). Online: the push is done by each actor's owner today and stays so; say so in the report, no net test.
+- A4 §7's relocation is **ruled unnecessary**: the probe passes twenty times here with at most 3 s of neither in any
+  spell. Do not build it. (The Mac mini repeats the probe forty times for the record.)
+
+### A5.2 (builder 2) Mitts leaps and lunges into the lava: MAJOR, my A4 §2, not built
+A4 §2 above is the order, word for word: the landing test reads the lava as it WILL be at landing; every kit move that
+throws the body; the overlap throw-out on the Ladle Road established (the test's placement, or play) and bounded if play
+can do it; the `mitts` scenario in lava-bots with leaps taken and refused counted. On top of it, from review 5 play
+(issue 2, `out/accept5-play/a5p-fight-deaths.jpg`):
+- A leap's straight line is not its flight. lava-bots stones, trial 13 (30 Hz): Loop (mitts, paint mode) left race7 at
+  t 59.07 at 13.9 m/s from (−18.29, 1.25, 1.61) heading (0.95, 0.30), hit the gauge machine house's west face, slid +z
+  along it in the air at x −12.38, landed on the coping at (−12.38, 1.4, 7.48) still at 13.2 m/s, ran off it and died at
+  (−12.38, 0.93, 9.43) at t 60.18. So: either the test follows the slide along a face, or a leap whose line meets a face
+  before its landing is refused when any floor the slide could end over is lava as it will be. A landing at speed on a
+  coping it cannot stop on is a landing in what lies beyond it.
+- The two Mitts leap deaths in round A4's hz=60 runs (the A4 report names them) are among the starts of the scenario.
+- Paint mode leaps count too (that one was in paint mode): the rule is on the kit move, not on the brain mode.
+- Gate: as A4 §2 (three runs of 20 trials at 30 Hz and one at hz=60, 0 lava deaths, leaps taken and refused printed, and
+  the taken count not small: say what share of the leaps a Mitts bot takes on Halyard it still takes here away from the
+  lava). Then lava-bots `only=ledges,stones,edges,shelf,swim,faces,mitts` twice at 30 Hz and once at hz=60, 0 escape
+  deaths, and one Turf War each on Halyard and Bluestone (bots.js and the kit are shared): no bot stuck over 5 s,
+  console 0. If the rule makes Mitts bots stop leaping in fights away from the lava, show the numbers and stop.
+
+### A5.3 (builder 3) Specials by the lava, the second half: MAJOR, my A4 §3, half built
+What round A4 did holds (fe6b4418: a super jump's landing, a Jetpack's or Zipcaster's return included, is judged by the
+floor it comes down on; the reviewer's `spret`: 240 returns, all on dry floor within 2.2 m, 0 deaths). Still owed, as
+A4 §3 orders them:
+- The return marker moves to where the return will land, from the warning on, for a floor this rise covers, on the
+  player's own screen and on every other screen. If the place has to travel in a net message, a small tagged addition to
+  the special's existing record is allowed in `netmatch.js` (this once; `paint.js`, `main.js`, `eras.js` stay not
+  yours): say exactly what was added and update `docs/NET.md`.
+- Bots: no bot sets off Jetpack, Zipcaster or Surf (or any other special whose bot code steers or parks the body) from a
+  floor the coming rise covers once the warning is on; a bot in such a special is steered by the same lava look-ahead as
+  on foot. Review 5 play, issue 3: lava-bots hz=60, edges trial 3, Sprinkle (brolly, Zipcaster running, paint mode) on
+  the DRY Moorings at (14.64, 1.8, 24.13) went 4.5 → 22 → 32 m/s in two frames at t 72.48 and flew into the lava at
+  (8.78, 0.68, 19.65) at t 72.68. A bot's zip (and a Surf's slide) whose line ends in or crosses lava as it will be when
+  the body gets there is refused. A player's own zip is the player's aim and is not touched.
+- Gate: a `specials` scenario in lava-bots (only on request): the shelf scenario with each special of `SPECIAL_ORDER`
+  set off at the warning, 20 trials each at 30 Hz, 0 lava deaths; for Jetpack and Zipcaster every landing listed (dry
+  floor, at most 12 m from the launch). A body is "standing" only when grounded on its own feet, not while a special
+  carries it. A `zips` part: bots with the Zipcaster running on dry floor beside the lava through a rise and a fall
+  (the Moorings spot among the starts), 3 × 20 trials at 30 Hz and one run at hz=60, 0 lava deaths, zips taken and
+  refused printed. The kid's page check: each of Jetpack and Zipcaster set off on the Slump shelf at the warning and on
+  the island at LOW; lands dry; the marker moved (where it was, where it went, when). A 2-client run: the owner's and
+  the other screen's marker and landing agree within 0.3 m. The Mac mini's 26 death places re-run: none dies.
+- Then, as the last engine builder, the round's engine gate at your head: lava-bots
+  `only=ledges,stones,edges,shelf,swim,faces,mitts` five times in a row at 30 Hz and twice at hz=60 (0 escape deaths;
+  fight deaths per run within ceil(botTrials/360) and listed with their trails); lava.js 60/60 three times in a row;
+  net-lava ten times in a row (each run's lava / other cells differing: all 0); lava-audit (rules 14–46, 44 LOW and
+  HIGH, 47 a–e); lava-karp; lava-match turf and zones; stage-mods; world-build; one Turf War each on Halyard and
+  Bluestone.
+
+### A5.4 (builder 4) The looks: the stage cards, then four small things
+Review 5 looks: one major, minutes to fix; nothing else in that half is open.
+- MAJOR: the four stage cards (`assets/stages/caldera-{day,dusk}{,-sm}.webp`, from 61684f98) still show the dark apron
+  wedge that b07bced3 removed, and lack the roundel (`out/accept5-looks/a5-cards.jpg`; I looked: the reviewer is right).
+  Re-render them LAST, after the small things below, the way 61684f98 did (`STAGES=caldera OUT=<dir> tools/botlab/run.sh
+  tools/botlab/stageart.cjs`, 1920×1080 and the 480 px -sm), measure (day within 15 % of Halyard with a sky-bright top
+  third, dusk within 15 %), look at the right third (no wedge), and put a before / after crop in `out/fix-a5/`.
+- Into the Spillway A gorge from `caldera-wall.0.2` and the left edge of `ladle-road.0.1`: a flat sky-coloured apron
+  plane 7 m away at about (4.6, 0, −37.8) reads as a hole into the sky, and the notch-edge sector deep in the gorge has a
+  sawtooth top (`out/accept5-looks/a5-caldera-wall-0.2.jpg`). Give the plane the scree or basalt of the other apron rings
+  and hide or smooth the sawtooth; check both views at LOW and HIGH, day and dusk, and the twin gorge.
+- Decal 05 (HIGH MARK) on the ferry castings: its own plate at least twice the plinth plate's size, within 8.5 cm.
+- The capstan still reads as a ribbed green box with two bars: a fluted drum barrel stepped in from the lid's edge and
+  standing proud of the top within the 8.5 cm envelope, so a drum shows from eye level.
+- The Slump hornito: the colliders are frozen and stay frozen (my call: no cone). Within the envelope, step each course
+  in at the corners so the arrises read as rounded. If it still has a cube's outline after that, say so; it is then
+  carried to batch 6 and is not a gate.
+- Re-aim review 3's stale decal cameras (d04, d05, d06, d10, d11) if they are yours to find in `review-tools/`: optional.
+- Gate: the four cards; the sweep in the four sets from the committed cameras with CONSOLE 0 and the changed views
+  looked at; probe-props2 totals 0 in five modes; probe-cover2 floorFight 0 and wallFight 0 with every tag at most a
+  third covered; caldera-art in five modes; check-maps 1805 / 1867 / 1674 (no collider, level face or paint flag
+  changes: so no re-bake; stage-audit says "lightmap applied, not stale" in five modes); the ink metric's worst frame.
+
+### What stands, and the end of the round
+The hard limits of round A3/A4. Every builder's report is a new top section of `LEAD-REPORT-ART.md` (what was ordered,
+what was done with its proof, what is not done and why), pictures in `out/fix-a5/`. Then the Mac mini's record at the
+final head and two reviewers again (the looks half: the cards, the four small things, regressions). The badge comes off
+when neither has a blocker or a major.
