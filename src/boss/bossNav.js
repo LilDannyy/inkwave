@@ -26,9 +26,6 @@ export class BossNav {
     this.kind = new Uint8Array(N);   // 0 floor · 1 wall (solid / raised) · 2 drop (sea, gap) · 3 spawn pad
     this.pads = level.spawnPads.map((p) => ({ x: p.x, z: p.z, r: level.spawnBarrier }));
     this.planR = PLAN_WALL;
-    // [b5-caldera] a stage may keep the boss's paths further from its drops (layout.boss.planFloor, m; Highmark: kids beside
-    // its body at a lava edge, fix round A5)
-    this.planFloor = Number.isFinite(level.layout?.boss?.planFloor) ? level.layout.boss.planFloor : PLAN_FLOOR;
     // stage pieces that come and go (a sprout pod's hedge, src/game/pods.js): fn(x, z, r) → true when one stands within
     // r of (x, z). A charge stops at one like a wall (cast); the static fields never see them
     this.dynWall = null;
@@ -81,7 +78,7 @@ export class BossNav {
     // the squad's spawn (team 0), so it never wanders up to the squad's pad
     const nx = this.nx, nz = this.nz;
     const ok = new Uint8Array(N);
-    for (let i = 0; i < N; i++) ok[i] = this.Dw[i] >= PLAN_WALL && this.Dv[i] >= this.planFloor ? 1 : 0;   // [b5-caldera] (planFloor)
+    for (let i = 0; i < N; i++) ok[i] = this.Dw[i] >= PLAN_WALL && this.Dv[i] >= PLAN_FLOOR ? 1 : 0;
 
     const comp = new Int32Array(N).fill(-1);
     let bestC = -1, bestScore = 0, c = 0;
@@ -202,7 +199,7 @@ export class BossNav {
     return { dist: d, wall };
   }
 
-  _cellOk(i, slack = 0) { return i >= 0 && this.Dw[i] >= PLAN_WALL - slack && this.Dv[i] >= this.planFloor - slack; }   // [b5-caldera] (planFloor)
+  _cellOk(i, slack = 0) { return i >= 0 && this.Dw[i] >= PLAN_WALL - slack && this.Dv[i] >= PLAN_FLOOR - slack; }
   // straight walk between two points stays on plannable ground
   lineOk(x0, z0, x1, z1, slack = 0.3) {
     const d = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(d / (this.step * 0.8)));
