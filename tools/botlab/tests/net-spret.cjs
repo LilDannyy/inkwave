@@ -52,7 +52,10 @@ module.exports = async ({ clients, R, wait, say, args }) => {
       const k = own.kid[nid];
       if (!landed[nid] && k && k.alive && !k.sp && !k.sj && k.g && own.t > off.t + 3) landed[nid] = { t: own.t, own: k.p, foot: k.foot, i };
     }
-    if (SHOTS && !shots.length && first[ids.a].A && first[ids.a].B && first[ids.b].A && first[ids.b].B) { shots.push(await A.shot(SHOTS + '/a5-3-net-moved-A.jpg'), await B.shot(SHOTS + '/a5-3-net-moved-B.jpg')); shots.push({ t: la.t }); }
+    if (SHOTS && !shots.length && la.t > aOff.t + 2) {   // (2 s after the set-off, each screen turned toward its own kid's marker: where it was set off, or where it moved)
+      for (const c of [A, B]) await c.js(`(() => { const me = __G.local, w = __G.specials.world.find((x) => x.kind === 'return' && x.owner === me && !x.done); if (w) { me.aimYaw = Math.atan2(w.pos.x - me.pos.x, w.pos.z - me.pos.z) + 0.25; me.aimPitch = -0.3; } return 1; })()`);
+      await wait(400);
+      shots.push(await A.shot(SHOTS + '/a5-3-net-moved-A.jpg'), await B.shot(SHOTS + '/a5-3-net-moved-B.jpg')); shots.push({ t: la.t }); }
     if (SHOTS && shots.length === 3 && landed[ids.a] && landed[ids.b]) { shots.push(await A.shot(SHOTS + '/a5-3-net-landed-A.jpg'), await B.shot(SHOTS + '/a5-3-net-landed-B.jpg')); }
     if (landed[ids.a] && landed[ids.b] && i > (Math.max(landed[ids.a].i, landed[ids.b].i) + 6)) break;
     await wait(250);
