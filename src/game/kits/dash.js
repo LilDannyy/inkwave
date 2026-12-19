@@ -482,9 +482,13 @@ function blockActor(a) {
 function landing(b, a, yaw, L) {
   const sx = Math.sin(yaw), sz = Math.cos(yaw), x0 = a.pos.x, y0 = a.pos.y, z0 = a.pos.z, x1 = x0 + sx * L, z1 = z0 + sz * L;
   if (!b._dryLine(x0, y0, z0, x1, z1) || !b._fatLos(x0, y0, z0, x1, y0, z1)) return false;
+  // [b5-caldera] fix round A5.2 (the lead's A4 §2: a kit move that throws the body reads the lava as it WILL be at landing
+  // — _dryLine reads it 0.5 s ahead): the floor all along it is judged at the dash's end + 1.5 s (bots.js _landAhead)
+  const SM = G.match?.stage, ahead = b._landAhead ? b._landAhead(0.25) : 1.75;
   for (let s = 0.5; s <= L + 0.75; s += 0.5) {
     const gy = G.level.groundHeight(x0 + sx * s, z0 + sz * s, y0 + 0.6);
     if (gy === -Infinity || gy < y0 - 2) return false;
+    if (SM && SM.wet(x0 + sx * s, z0 + sz * s, gy, ahead)) return false;
   }
   return true;
 }

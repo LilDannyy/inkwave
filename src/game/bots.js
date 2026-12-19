@@ -1376,7 +1376,10 @@ export class BotBrain {
     // [b5-caldera] fix round 7: a kit leap (the Mitts) flies as it was planned — its landing passed the 2 s look-ahead at the
     // release (mitts landingOk / botReleaseOk) — so the stick holds along it and the air guard never steers it (the guard's
     // pick bent a leap off the causeway 0.33 m short into the lava: lava-bots edges, review 7)
-    const kLeap = !a.grounded && !!a.weaponRunner.kit?.leaping;
+    // [b5-caldera] fix round A5.2: … until a face takes it (kit.slid): then it is no longer the leap that was planned — the
+    // stick held along a slide fed the kit's air speed back into it (review 5: 4.5 → 13.2 m/s along the gauge machine
+    // house's west face, off the coping's end into the lava), and the air guard flies it from there
+    const kLeap = !a.grounded && !!a.weaponRunner.kit?.leaping && !a.weaponRunner.kit?.slid;
     if (kLeap) { const v = Math.hypot(a.vel.x, a.vel.z); if (v > 0.05) it.move.set(a.vel.x / v, 0, a.vel.z / v); }
     if (!a.grounded && !kLeap && !gNear && !a.climbing && !gOff && !this._hopPath && !a.superJumpState && (this._arcWet(a, a.vel.x, a.vel.z) || this._flightWet(a, it.move))) {   // (fix round 3: a climb's own hop too, while not on the wall — a squid climb up the Ladle Road's face let go and flew off the Horn Step into the arm)   // [b5-caldera] fix round 3: _flightWet (air control keeps pulling it the brain's way: a twins hop drifted 1.3 m off the edge at 3 m/s while the ballistic arc still read the floor it left)
       const bx = (this._lastFoot?.x ?? a.pos.x) - a.pos.x, bz = (this._lastFoot?.z ?? a.pos.z) - a.pos.z, bl = Math.hypot(bx, bz);
@@ -1399,9 +1402,15 @@ export class BotBrain {
     // see is holding us (re-plans reset its progress timer, so it can't catch this). Duels are exempt: strafing
     // back and forth is meant to stay put.
     this.dispT += dt; this.moveAcc += this.mvMag * dt;
+    // [b5-caldera] fix round A5.2 (the lead's A4 §2, the Ladle Road: a Mitts bot in a duel stood 1.8 s pushing at 1.9 m/s
+    // into the slot between the caldera wall's south face and the gauge post's north face at (−26.2, 2.4, 27.9) — floor
+    // under it, too narrow for the body — on its straight leg to the next node): a duel's footwork that has pressed the
+    // body against a face for the whole window without moving is no footwork; the watchdog takes it
+    if (a.contacts?.wall && this.mvMag > 0.5) this.wallT = (this.wallT || 0) + dt;
     if (this.dispT >= 1.5) {
-      const moved = Math.hypot(a.pos.x - this.snap.x, a.pos.z - this.snap.z);
-      if (this.moveAcc / this.dispT > 0.45 && moved < 0.4 && !(this.mode === 'fight' && enemyVisible) && a.grounded && !this._climbAim && !a.climbing) {
+      const moved = Math.hypot(a.pos.x - this.snap.x, a.pos.z - this.snap.z), pressed = (this.wallT || 0) > 1.2 && moved < 0.15;
+      this.wallT = 0;
+      if (this.moveAcc / this.dispT > 0.45 && moved < 0.4 && (!(this.mode === 'fight' && enemyVisible) || pressed) && a.grounded && !this._climbAim && !a.climbing) {
         if (++this.strikes >= 2) { this.strikes = 0; this.goalTimer = 0; }
         this.strikeT = 8;
         this._wiggle(0.7);

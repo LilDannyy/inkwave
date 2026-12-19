@@ -297,6 +297,7 @@ export class Match {
     for (const a of this.actors) { if (a.remote && nm) nm.applyRemote(a, dt); else a.update(dt); }
     this.bossMode?.update(dt);
     // soft push between actors
+    for (const a of this.actors) a._softPush = 0;   // [b5-caldera] fix round A5.2 (this frame's push so far: below)
     for (let i = 0; i < this.actors.length; i++) for (let j = i + 1; j < this.actors.length; j++) {
       const a = this.actors[i], b = this.actors[j];
       if (!a.alive || !b.alive) continue;
@@ -308,8 +309,16 @@ export class Match {
         // online: other players' squidkids are where their owners say — only your own side gives way
         const ka = a.remote ? 0 : b.remote ? 1 : 0.5, kb = b.remote ? 0 : a.remote ? 1 : 0.5;
         const d = Math.sqrt(d2), push = (r - d);
-        a.pos.x -= (dx / d) * push * ka; a.pos.z -= (dz / d) * push * ka;
-        b.pos.x += (dx / d) * push * kb; b.pos.z += (dz / d) * push * kb;
+        // [b5-caldera] fix round A5.2 (the lead's A4 §2: the Ladle Road throw-out): two bodies that came to overlap (by the
+        // lava the push is off: stage.noPush) were parted in one frame, up to 0.31 m each (18 m/s at 60 Hz) — now no faster
+        // than a walk (PLAYER.runSpeed; all its pairs together), over as many frames as it takes, and never onto a spot the stage refuses (the lava:
+        // no floor under the feet there, or lava on it: stageMods pushOk); a body that may not move stays where it is
+        const cap = PLAYER.runSpeed * dt, S = this.stage;
+        let sa = Math.max(0, Math.min(push * ka, cap - a._softPush)), sb = Math.max(0, Math.min(push * kb, cap - b._softPush));
+        if (S && sa > 0 && !S.pushOk(a, a.pos.x - (dx / d) * sa, a.pos.z - (dz / d) * sa)) sa = 0;
+        if (S && sb > 0 && !S.pushOk(b, b.pos.x + (dx / d) * sb, b.pos.z + (dz / d) * sb)) sb = 0;
+        a.pos.x -= (dx / d) * sa; a.pos.z -= (dz / d) * sa; a._softPush += sa;
+        b.pos.x += (dx / d) * sb; b.pos.z += (dz / d) * sb; b._softPush += sb;
       }
     }
     this.karp?.lateUpdate(dt);   // [b5-karp] the carrier's gauge guard: after the actors, specials and subs

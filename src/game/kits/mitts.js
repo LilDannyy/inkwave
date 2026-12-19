@@ -19,9 +19,9 @@
 // anything left behind: loops, the preview). The fists are this module's own projectiles (instanced glove blobs).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { G, emit, clamp, lerp } from '../../core/ctx.js';
+import { G, emit, clamp, lerp, smoothstep } from '../../core/ctx.js';   // [b5-caldera] smoothstep: botFlightOk's run-out
 import { WEAPONS, PLAYER } from '../../config.js';
-import { Physics, Hit } from '../physics.js';
+import { Physics, Hit, GroundHit, makeContacts } from '../physics.js';   // [b5-caldera] GroundHit, makeContacts: botFlightOk
 import { superEllipsoid } from '../character-geo.js';
 import { MAIN_KITS, SUB_KITS, netRec } from './registry.js';
 import { MELEE } from '../bots.js';
@@ -385,6 +385,7 @@ function releaseLeap(r, k) {
   const v = leapVelocity(a, k, c, _v);
   const fromWall = k.cling;
   if (fromWall) { k.cling = false; k.hang = false; k.drain?.stop(0.1); k.drain = null; }
+  if (k.botWant >= 0) MITTS_BOT.taken++;   // [b5-caldera] (a bot's leap: lava-bots mitts counts them)
   k.botWant = -1;
   a.vel.copy(v); a.grounded = false; a.coyote = 0; a.jumpBuffer = 0;
   k.leaping = true; k.leapT = 0; k.slid = false; k.leapV.set(v.x, 0, v.z); k.leapH = Math.hypot(v.x, v.z);
@@ -584,7 +585,7 @@ function update(r, dt, inp, w) {
     if (k.charging && !k.cling && onRoof(a)) cancelCharge(r, k);   // [b5-caldera] (slid onto a roof mid-charge: no leap off it)
     if (k.charging) {
       const go = k.botWant >= 0 ? k.charge >= Math.min(k.botWant, maxC) - 1e-3 || k.chargeT > w.leapChargeTime + 0.6 : !a.intent.jump;
-      if (go && k.botWant >= 0 && !botReleaseOk(a, k)) cancelCharge(r, k);   // a bot never leaps somewhere it didn't plan
+      if (go && k.botWant >= 0 && !(k.relT === G.time ? k.relOk : botReleaseOk(a, k))) { cancelCharge(r, k); MITTS_BOT.relRef++; }   // [b5-caldera] fix round A5.2: k.relOk (botRelease)   // a bot never leaps somewhere it didn't plan
       else if (go) releaseLeap(r, k);
       else if (a.isLocal && !a.isBot) showPreview(a, k);
     }
@@ -714,6 +715,85 @@ function landingOk(a, P) {
   const n = G.nav.nodes[id];
   return Math.hypot(n.x - P.pos.x, n.z - P.pos.z) < 1.3 && Math.abs(n.y - P.pos.y) < 0.6;
 }
+// [b5-caldera] fix round A5.2 (the lead's A4 §2: a kit move that throws the body is refused when its landing, or any point
+// of its flight below the lava's level at that moment, is in the lava as it WILL be at landing time). The plan above reads
+// the chest's straight line and the floor 2 s from now; the deaths it let through (lava-bots, the Mac mini, review 5):
+// leaps off the island's coping, the Spillway Bridge, the causeway and the Socket Collar into the rise or the fall, and a
+// leap whose line met the gauge machine house's west face, slid 5 m along it in the air at 13 m/s and came down on the
+// coping at speed, ran off its end and into the lava. So a bot's leap is also flown as the body flies it: actor.js's
+// gravity, the kit holding the launch's horizontal speed until a face takes it (a clingable face on a wall leap: it
+// sticks; any other: the body slides along it, as physics does, the slide kept), every 1/60 s pushed out of the level
+// by collideBody; refused when
+//   · any point of the flight is under the lava as it will be then (stage.wet at that point, `t` s ahead);
+//   · it comes down where the lava takes that floor by the landing + 1.5 s (the bots' _landAhead), or on nothing;
+//   · the run-out after it — the landing's horizontal speed shed at the ground's brake down to the landing walk, + 0.6 m —
+//     crosses such a floor, or leaves the top it landed on (a coping it cannot stop on) for one (what lies beyond it).
+// No stage module (every stage without one): nothing to read, the plan as before.
+const _fp = new THREE.Vector3(), _fc = makeContacts(), _fg = new GroundHit();
+export const MITTS_BOT = { checked: 0, ok: 0, refUnder: 0, refLand: 0, refRun: 0, refSlide: 0, refNone: 0, relRef: 0, taken: 0 };   // (counts: lava-bots mitts)
+function botFlightOk(a, k, c, count = true) {
+  const SM = G.match?.stage;
+  if (!SM) return true;
+  if (count) MITTS_BOT.checked++;
+  const P = PLAYER, ph = G.physics, L = G.level, w = W(), cc = _fc, gh = _fg, p = _fp.copy(a.pos), want = k.botWant;
+  k.botWant = Math.max(0, c);   // (leapVelocity reads the bot's yaw / pitch while botWant ≥ 0)
+  const v0 = leapVelocity(a, k, c, _bv);
+  k.botWant = want;
+  const hx = v0.x, hz = v0.z, wallPlan = k.botKind === 'wall';
+  let vx = hx, vy = v0.y, vz = hz, slid = false;
+  const fail = (why) => { if (count) MITTS_BOT[why]++; return false; };
+  for (let t = PRED_DT; t <= 3 + 1e-6; t += PRED_DT) {
+    let g = P.gravity; if (vy < 0) g *= P.fallGravityMul; if (Math.abs(vy) < P.apexBand) g *= P.apexGravityMul;
+    vy = Math.max(-P.maxFall, vy - g * PRED_DT);
+    const y0 = p.y;
+    p.x += vx * PRED_DT; p.y += vy * PRED_DT; p.z += vz * PRED_DT;
+    ph.collideBody(p, P.radius, P.stepUp, P.height, cc, false, false);
+    if (cc.ceiling && vy > 0) vy = 0;
+    if (cc.wall) {
+      const n = cc.wallNormal, vn = vx * n.x + vz * n.z;
+      // (update(): a leap into a face it can stick to clings — a wall leap's plan, judged by wallOverHazard there)
+      if (!slid && t > 0.03 && -(hx * n.x + hz * n.z) > 1.5 && clingableAt(p, n, cc.wallBlock)) return wallPlan ? true : !wallOverHazard(p) || fail('refSlide');
+      if (vn < 0) { vx -= n.x * vn; vz -= n.z * vn; }
+      slid = true;
+    }
+    if (!slid) { vx = hx; vz = hz; }
+    if (SM.wet(p.x, p.z, p.y, t)) return fail('refUnder');
+    if (vy <= 0.5) {
+      ph.groundProbe(p.x, p.y, p.z, Math.max(y0, p.y) - p.y + P.ledgeAssist, 0.02, P.footRadius, gh, false);
+      if (gh.hit && gh.y >= p.y - 0.02 && vy <= 0) {
+        const tl = t + 1.5, why = slid ? 'refSlide' : 'refLand';
+        if (SM.wet(p.x, p.z, gh.y, tl)) return fail(why);
+        // the run-out: over speed sheds at the ground's brake (actor.js _horizontal) to the landing walk (moveSpeed)
+        let s = Math.hypot(vx, vz), d = 0.6;
+        const vt = w.moveSpeedCharging * 2, ux = s > 0.05 ? vx / s : 0, uz = s > 0.05 ? vz / s : 0;
+        for (let i = 0; i < 120 && s > vt; i++) { s = Math.max(vt, s - P.runDecel * (P.runDecelMin + (1 - P.runDecelMin) * smoothstep(0, P.runDecelKnee, s - vt)) / 60); d += s / 60; }
+        if (!ux && !uz) return true;
+        for (let e = 0.25; e <= d + 1e-6; e += 0.25) {
+          const x = p.x + ux * e, z = p.z + uz * e;
+          if (L.pointInside(_v.set(x, gh.y + P.stepUp + 0.1, z), 0)) break;   // (a face: the body stops against it)
+          const gy = L.groundHeight(x, z, gh.y + P.stepUp + 0.05);
+          if (gy >= gh.y - 0.6) { if (SM.wet(x, z, gy, tl)) return fail(slid ? 'refSlide' : 'refRun'); continue; }
+          // off the top it came down on, at speed: it lands in what lies beyond
+          const gb = L.groundHeight(x + ux * 0.6, z + uz * 0.6, gh.y);
+          if (!(gb > -Infinity) || SM.wet(x + ux * 0.6, z + uz * 0.6, gb, tl + 0.5)) return fail(slid ? 'refSlide' : 'refRun');
+          break;
+        }
+        return true;
+      }
+    }
+    if (p.y < P.waterY) return fail('refNone');
+  }
+  return fail('refNone');
+}
+// a planned leap (botPlan's prediction in _bp) a bot may take: landingOk, and its flight as the body flies it
+function botGo(r, k, c, yaw, pitch, kind = 'ground') {
+  const a = r.a;
+  k.botYaw = yaw; k.botPitch = pitch; k.botKind = kind;
+  if (!botFlightOk(a, k, c)) return false;
+  if (!botLeap(r, k, c, yaw, pitch, kind)) return false;
+  MITTS_BOT.ok++;
+  return true;
+}
 function botLeap(r, k, c, yaw, pitch, kind = 'ground') {
   k.botYaw = yaw; k.botPitch = pitch;
   if (!startCharge(r, k)) { k.botWant = -1; return false; }
@@ -723,8 +803,12 @@ function botLeap(r, k, c, yaw, pitch, kind = 'ground') {
 // at release: does the leap still come down where the bot planned (it may have been nudged while crouching)?
 function botReleaseOk(a, k) {
   predictLeap(a.pos, leapVelocity(a, k, k.charge, _bv), _bp, null);
-  return k.botKind === 'wall' ? _bp.kind === 'wall' && !SUB_KITS.bobber?.webHit?.(a.team, _bp.pos.x, _bp.pos.y, _bp.pos.z, W().landRadius) && !wallOverHazard(_bp.pos) : landingOk(a, _bp);   // ([b5-int3] a wall landing smashes too)
+  return (k.botKind === 'wall' ? _bp.kind === 'wall' && !SUB_KITS.bobber?.webHit?.(a.team, _bp.pos.x, _bp.pos.y, _bp.pos.z, W().landRadius) && !wallOverHazard(_bp.pos) : landingOk(a, _bp))   // ([b5-int3] a wall landing smashes too)
+    && botFlightOk(a, k, k.charge, false);   // [b5-caldera] fix round A5.2: and its flight as the body flies it, the lava as it will be
 }
+// [b5-caldera] fix round A5.2: the release check is made in the bot's own update (bot.fight / bot.paint, while charging),
+// where the stage reads the ground with that bot's eyes (lava.js wet); update() uses it that frame, else asks again
+function botRelease(a, k) { k.relOk = botReleaseOk(a, k); k.relT = G.time; }
 // [b5-caldera] fix round 3: a wall to cling to only where the floor under it isn't one a stage hazard takes (the lava): its
 // let-go drops the kid there (lava-bots: a bot clinging over the Slump bay dropped into the lake)
 function wallOverHazard(p) {
@@ -736,9 +820,9 @@ function wallOverHazard(p) {
 // over the lava it leaps for dry floor away from the wall instead, or hangs on a moment longer
 function botLetGo(brain, a, r, k) {
   const n = k.clingN, SM = G.match?.stage, f = SM && brain?._flight ? brain._flight(a, n.x * 3.4, 4.6, n.z * 3.4, null, 1.6) : null;
-  if (!f || (f.gy > -Infinity && !SM.wet(f.x, f.z, f.gy, 0.5))) { dropCling(r, k, 'jump'); return; }
+  if (!f || (f.gy > -Infinity && !SM.wet(f.x, f.z, f.gy, brain._landAhead ? brain._landAhead(f.t) : 0.5))) { dropCling(r, k, 'jump'); return; }   // [b5-caldera] fix round A5.2: _landAhead (the lava as it will be at the drop's landing + 1.5 s)
   const out = Math.atan2(n.x, n.z);
-  for (const dy of [0, 0.6, -0.6, 1.2, -1.2]) { const yaw = out + dy, c = botPlan(a, k, yaw, 0.05, 9); if (landingOk(a, _bp) && botLeap(r, k, c, yaw, 0.05)) return; }
+  for (const dy of [0, 0.6, -0.6, 1.2, -1.2]) { const yaw = out + dy, c = botPlan(a, k, yaw, 0.05, 9); if (landingOk(a, _bp) && botGo(r, k, c, yaw, 0.05)) return; }
   k.botHold = 0.4;
 }
 // a wall near the fight worth sticking to: probe round the bot at chest and head height
@@ -800,6 +884,7 @@ const bot = {
     const { a, w, dist, dt, move, target: t } = ctx;
     const r = a.weaponRunner, k = K(r), B = botState(brain);
     B.leapCd -= dt; B.wallCd -= dt; B.escapeCd -= dt;
+    if (k.charging && k.botWant >= 0) botRelease(a, k);   // [b5-caldera] fix round A5.2
     if (k.charging || k.leaping) return false;
     const inReach = dist < w.range * 1.05;
     if (k.cling) {
@@ -808,7 +893,7 @@ const bot = {
         if (a.ink > w.leapInkMax + 8 && dist > 4 && dist < 12) {
           const yaw = Math.atan2(t.pos.x - a.pos.x, t.pos.z - a.pos.z);
           const c = botPlan(a, k, yaw, -0.1, dist);
-          if (landingOk(a, _bp) && botLeap(r, k, c, yaw, -0.1)) { B.leapCd = 3 + Math.random() * 3; return false; }
+          if (landingOk(a, _bp) && botGo(r, k, c, yaw, -0.1)) { B.leapCd = 3 + Math.random() * 3; return false; }
         }
         botLetGo(brain, a, r, k);   // [b5-caldera] (was dropCling 'jump': never into the lava)
       }
@@ -821,7 +906,7 @@ const bot = {
       B.escapeCd = 3;
       const away = Math.atan2(a.pos.x - t.pos.x, a.pos.z - t.pos.z) + (Math.random() - 0.5) * 1.2;
       const c = botPlan(a, k, away, 0.05, 11);
-      if (landingOk(a, _bp) && botLeap(r, k, c, away, 0.05)) { B.leapCd = 4; return false; }
+      if (landingOk(a, _bp) && botGo(r, k, c, away, 0.05)) { B.leapCd = 4; return false; }
     }
     // pounce from mid range
     if (a.grounded && B.leapCd <= 0 && dist > 5.5 && dist < 12.5 && a.ink >= w.leapInkMax + 8 && clear && Math.abs(t.pos.y - a.pos.y) < 2.5 && Math.random() < dt * 3) {
@@ -830,7 +915,7 @@ const bot = {
       const tx = t.pos.x + t.vel.x * lead, tz = t.pos.z + t.vel.z * lead;
       const yaw = Math.atan2(tx - a.pos.x, tz - a.pos.z), d = Math.hypot(tx - a.pos.x, tz - a.pos.z);
       const c = botPlan(a, k, yaw, 0, d);
-      if (landingOk(a, _bp) && Math.hypot(_bp.pos.x - tx, _bp.pos.z - tz) < 2.6 && botLeap(r, k, c, yaw, 0)) return false;
+      if (landingOk(a, _bp) && Math.hypot(_bp.pos.x - tx, _bp.pos.z - tz) < 2.6 && botGo(r, k, c, yaw, 0)) return false;
     }
     // now and then: onto a wall by the fight
     if (a.grounded && B.wallCd <= 0 && dist > 3 && dist < 11 && a.ink >= 70 && Math.random() < dt * 0.7) {
@@ -842,7 +927,7 @@ const bot = {
           predictLeap(a.pos, leapVelocity(a, k, c, _bv), _bp, null);
           k.botWant = -1;
           if (_bp.kind === 'wall' && _bp.pos.y > a.pos.y + 0.8) {
-            if (botLeap(r, k, c, wl.yaw, 0.3, 'wall')) return false;
+            if (!wallOverHazard(_bp.pos) && botGo(r, k, c, wl.yaw, 0.3, 'wall')) return false;   // [b5-caldera] fix round A5.2: botGo (its flight), wallOverHazard (as at the release)
             break;
           }
         }
@@ -855,6 +940,7 @@ const bot = {
     const { a, dt, move, needPaint, inkFrac, wantMove } = ctx;
     const r = a.weaponRunner, k = K(r), B = botState(brain);
     B.travelCd -= dt;
+    if (k.charging && k.botWant >= 0) botRelease(a, k);   // [b5-caldera] fix round A5.2
     if (k.charging || k.leaping) return false;
     if (k.cling) { if (k.botHold <= 0 || inkFrac < 0.15) botLetGo(brain, a, r, k); return inkFrac > 0.1; }   // [b5-caldera] botLetGo   // hang a moment, ink the wall + the ground below
     // cover ground: a long pounce along the path (paints the landing), with plenty of ink and a long way to go
@@ -862,7 +948,7 @@ const bot = {
       B.travelCd = 6 + Math.random() * 6;
       const yaw = Math.atan2(move.x, move.z);
       const c = botPlan(a, k, yaw, 0, 11);
-      if (landingOk(a, _bp) && botLeap(r, k, c, yaw, 0)) return false;
+      if (landingOk(a, _bp) && botGo(r, k, c, yaw, 0)) return false;
     }
     return inkFrac > 0.08 && (needPaint || Math.random() < 0.02) && wantMove;
   },
@@ -979,4 +1065,4 @@ MAIN_KITS.mitts = {
 };
 
 // test / debug handle (page tests read the tuning + the prediction)
-export const MITTS = { predictLeap, leapVelocity, K, fists };
+export const MITTS = { predictLeap, leapVelocity, K, fists, botStats: MITTS_BOT, botFlightOk };   // [b5-caldera] botStats, botFlightOk (lava-bots mitts)

@@ -20,6 +20,12 @@
 //   faces  — (fix round A4; only on request) acceptance review 4's hz=60 escape death as a class: 3 bots per team on
 //            drowning floor at the foot of a 1.3–1.9 m face (every such floor node, spread), standing in ENEMY ink (a hop
 //            reaches 0.73 m there), at the rise warning; kits rotate (blaster first: review 4's Casting Floor SE corner)
+//   mitts  — (fix round A5.2; only on request) the lead's A4 §2 gate: Mitts bots on both teams in pairs round the places
+//            Mitts leaps went into the lava (the island's coping, the Spillway Bridge, the causeway, the Socket Collar, the
+//            Ladle Road, round A4's two hz=60 starts, race7 → the gauge house), 24 → 82 (a rise and a fall), an engagement
+//            every 5 s; 0 lava deaths; leaps taken and refused printed (by the lava / away from it, per minute of fight),
+//            bodies overlapping and bodies thrown listed. On a stage with no lava (Halyard) only=mitts runs the same fight
+//            as the yardstick for how often a Mitts bot leaps
 // What is counted (fix round A4, the lead's ruling 1 said exactly, LEAD-NOTES "Fix round A4" §4):
 //   an ESCAPE death is a lava death, between a move's warning and its end, of a bot that stood (grounded on its own
 //   feet, no special carrying it) on a floor this move takes — a floor the lava reaches in a rise's window, a sinking
@@ -41,6 +47,9 @@
   const THREE = await import('three');
   const { on } = await import('./src/core/ctx.js');
   const W = __G.lavaWorld, Lv = g.match?.lava, dbg = g.debug, nav = __G.nav, M = W?.navMeta, lvl = __G.level;
+  // (fix round A5.2) `only=mitts` on a stage with no lava (Halyard): the same Mitts fight, the yardstick for how often a
+  // Mitts bot leaps in a fight where nothing refuses a leap for the lava
+  if ((!W || !Lv) && ONLY.length === 1 && ONLY[0] === 'mitts') return mittsDry(g, R, out, opt, TRIALS, HZ, THREE, on);
   R('the lava module runs', !!W && !!Lv);
   if (!W || !Lv) return out;
   dbg.freeze();
@@ -99,14 +108,16 @@
         const wr = b.weaponRunner, gb = b.ground?.block >= 0 ? lvl.blocks[b.ground.block] : null;
         let dev = ''; for (const d of __G.subs?.items || []) if (d.pos && d.state !== 'dead' && Math.hypot(d.pos.x - b.pos.x, d.pos.z - b.pos.z) < 1.5) dev += d.kind + ':' + d.state + ' ';
         const T = trail[k]; T.push([r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), b.grounded ? 'g' : 'a', r2(Math.hypot(b.vel.x, b.vel.z)), r2(it.move.x), r2(it.move.z), (it.jump ? 'J' : '') + (it.squid ? 'S' : '') + (it.fire ? 'F' : ''), bb.mode, f ? f.kind : '-', bb._lavaEsc ? 'E' : '', nx ? [r2(nx.x), r2(nx.y), r2(nx.z)] : null, r2(near),
-          [r2(b.vel.x), r2(b.vel.z)], bb._mvStage || null, gb ? (gb.tag || '#' + gb.id) + (gb.roof ? '/roof' : '') + (gb.rail ? '/rail' : '') + (gb.dynamic ? '/dyn' : '') : null, (b.sub?.kind || '') + (wr?.mainLocked ? '/L' : '') + (wr?.glide ? '/G' : '') + (wr?.aimingSub ? '/A' : '') + (b.specialActive ? '/sp:' + b.specialActive.kind : '') + (bb.guardOff ? '/gOff' : ''), dev || null]);
+          [r2(b.vel.x), r2(b.vel.z)], bb._mvStage || null, gb ? (gb.tag || '#' + gb.id) + (gb.roof ? '/roof' : '') + (gb.rail ? '/rail' : '') + (gb.dynamic ? '/dyn' : '') : null, (b.sub?.kind || '') + (wr?.mainLocked ? '/L' : '') + (wr?.glide ? '/G' : '') + (wr?.aimingSub ? '/A' : '') + (b.specialActive ? '/sp:' + b.specialActive.kind : '') + (bb.guardOff ? '/gOff' : '') + (wr?.kit?.mitts ? (wr.kit.charging ? '/CH' : '') + (wr.kit.leaping ? '/LEAP' + (wr.kit.slid ? 's' : '') : '') + (wr.kit.cling ? '/CL' : '') : ''), dev || null]);
         bb._mvStage = null;
+        if (MFRAME) MFRAME(b, bb, k);
         if (SWIMV && b.form === 'squid' && b.intent.squid && b.submerged && b.grounded && !b.superJumpState && !b.specialActive && lavaNow(b.pos, 1.0)) {   // (swimming: not a Super Jump's landing nor a special's ride)
           const v = Math.hypot(b.vel.x, b.vel.z); if (v > swimV) { swimV = v; swimAt = [r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), bb.mode, bb._lavaEsc ? 'E' : '', r2(Math.hypot(it.move.x, it.move.z))]; }
         }
         if (T.length > 2 * HZ) T.shift();
         if (i % Math.round(HZ / 2) === 0) coarse[k].push([r2(Lv.clock.t), r2(b.pos.x), r2(b.pos.y), r2(b.pos.z), bb.mode, f ? f.kind : '-', bb._lavaEsc ? 'E' : '', bb.goal >= 0 && nav.nodes[bb.goal] ? [r2(nav.nodes[bb.goal].x), r2(nav.nodes[bb.goal].y), r2(nav.nodes[bb.goal].z)] : null]);
       });
+      if (MSTEP) MSTEP(i);
     }
     off();
     freezeBots();
@@ -117,7 +128,7 @@
   // (fix round 3: the trail also keeps the move the stage's botAct left, the velocity, the floor's tag and the bot's sub
   // state, and any device within 1.5 m — what overrode an escape's move, what pushed a body over a lip)
   { const orig = Lv.botAct; Lv.botAct = function (b, dt, it, move, vis) { const r = orig.call(this, b, dt, it, move, vis); b._mvStage = [Math.round(move.x * 100) / 100, Math.round(move.z * 100) / 100]; return r; }; }
-  let SWIMV = false;
+  let SWIMV = false, MFRAME = null, MSTEP = null;
   const gate = { botTrials: 0, esc: 0, fight: 0, list: [] };
   const report = (name, res, n) => {
     const all = res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d })));
@@ -264,9 +275,156 @@
     R('swim: no swim faster than 8 m/s with the lava within 1 m (the bots cap a swim at 7 m/s within 2.5 m of it)', vmax <= 8, { maxSwimNearLava: r2(vmax), worst: res.reduce((w, r) => (r.swimV > (w?.[0] ?? -1) ? [r2(r.swimV), r.swimAt] : w), null), perTrial: res.map((r) => r2(r.swimV)), spots: pickS.map((n) => [n.x, n.y, n.z]) });
     times.swim = r2((performance.now() - t4) / 1000);
   }
+  // ---------------------------------------------------------------- mitts (fix round A5.2): the lead's A4 §2 / A5.2 gate
+  // Mitts bots on BOTH teams, in pairs (one of each team) round the places Mitts leaps went into the lava: the island's
+  // coping at (7.14, 1.34, 7.59) (the fall), the Spillway Bridge (the rise), the causeway (the fall), the Socket Collar (the
+  // rise), the Ladle Road's node (−27.5, 2.4, 25.5) (A4 §2's 2 m shift), round A4's two hz=60 leaps (from (14.1, 2.3,
+  // −26.6) and (−13.65, 1.2, −5.85)) and review 5's race7 → gauge house (its stone sunk at the start: the coping by it).
+  // Each anchor's enemy starts 5–11 m off on dry floor, in sight, across the lava on odd trials and beside it on even ones;
+  // the trial runs 24 → 82 (the rise warning, the rise, HIGH, the fall warning, the fall). Brains on, invulnerable to
+  // weapons, so they keep fighting (fight mode) and keep leaping. Leaps taken and refused are counted, and split by the
+  // take-off: AWAY from the lava (no floor the lava reaches at HIGH within 6 m) or by it; with the fight time spent away /
+  // by it, for the rate (leaps per bot-minute of fight) set against Halyard's (the same page with only=mitts there).
+  // (not in the default run: PAGE_ARGS 'only=mitts;trials=20')
+  if (ONLY.includes('mitts')) {
+    const t6 = performance.now(), res = [];
+    const { MITTS } = await import('./src/game/kits/mitts.js');
+    const BS = MITTS.botStats || null, bs0 = BS ? JSON.parse(JSON.stringify(BS)) : null;
+    const HI = Lv.sched.high, KILL = 0.15;
+    const lavaFloor = (x, z, y) => W.inRegion(x, z) && lvl.groundHeight(x, z, y + 0.5) < HI + KILL;
+    const nearLava = (p) => { if (lavaFloor(p.x, p.z, p.y)) return true; for (const r of [1.5, 3, 4.5, 6]) for (let k = 0; k < 12; k++) if (lavaFloor(p.x + Math.cos(k * Math.PI / 6) * r, p.z + Math.sin(k * Math.PI / 6) * r, p.y)) return true; return false; };
+    const snap = (x, y, z, dy = 0.45) => { let best = null, bd = 2.5; for (const n of nav.nodes) { if (!nav.valid[n.id] || M.kind[n.id] !== 0 || Math.abs(n.y - y) > dy) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; best = n; } } return best; };
+    const nearestY = (x, z, y0, y1, r = 8) => { let best = null, bd = r; for (const n of nav.nodes) { if (!nav.valid[n.id] || M.kind[n.id] !== 0 || n.y < y0 || n.y > y1) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; best = n; } } return best; };
+    const ANCH = [
+      ['coping (7.14, 1.34, 7.59)', snap(7.14, 1.34, 7.59)],
+      ['Spillway Bridge', nearestY(-17.04, 32.91, 2.1, 2.5)],
+      ['causeway', snap(4.6, 1.2, 17.5)],
+      ['Socket Collar', nearestY(11.5, 12.5, 1.25, 1.42)],
+      ['Ladle Road (-27.5, 2.4, 25.5)', snap(-27.5, 2.4, 25.5) || nearestY(-26.16, 27.95, 2.2, 2.6)],
+      ['A4 hz=60 (14.1, 2.3, -26.6)', snap(14.1, 2.3, -26.6)],
+      ['A4 hz=60 (-13.65, 1.2, -5.85)', snap(-13.65, 1.2, -5.85)],
+      ['race7 / gauge house (-18.29, 1.25, 1.61): the dry floor by race7', nearestY(-18.29, 1.61, 1.0, 1.6)],
+    ];
+    R('mitts: the anchors (snapped to a nav node)', ANCH.every(([, n]) => !!n), ANCH.map(([s, n]) => [s, n ? [n.x, n.y, n.z, M.kind[n.id]] : null]));
+    const dryN = nav.nodes.filter((n) => nav.valid[n.id] && M.kind[n.id] === 0);
+    const crosses = (p, q) => { for (let s = 0.1; s < 0.95; s += 0.1) { const x = p.x + (q.x - p.x) * s, z = p.z + (q.z - p.z) * s; if (lavaFloor(x, z, Math.max(p.y, q.y))) return true; } return false; };
+    const partner = (n, across) => {
+      const c = dryN.filter((q) => { const d = Math.hypot(q.x - n.x, q.z - n.z); return d > 5 && d < 11 && Math.abs(q.y - n.y) < 2.4 && __G.physics.los(V(n.x, n.y + 1.1, n.z), V(q.x, q.y + 1.0, q.z)); });
+      const pref = c.filter((q) => crosses(n, q) === across);
+      const L = pref.length ? pref : c;
+      return L.length ? L[Math.floor(Math.random() * L.length)] : null;
+    };
+    const leaps = [], fightT = { near: 0, far: 0 }, overlap = [];
+    let crewNow = [], pairs = [];
+    // (an engagement every 5 s: invulnerable bots close to punching range and stay there, and a Mitts bot pounces from
+    // 5.5–12.5 m — so each pair's second bot is set down again 6–11 m from the first, in sight, on dry floor, across the
+    // lava and beside it in turn, when both stand on their feet and neither is mid-leap)
+    const busyK = (b) => { const k = b.weaponRunner?.kit; return !!k && (k.charging || k.leaping || k.cling); };
+    const reSpace = (A, B, across) => {
+      if (!A.alive || !B.alive || !A.grounded || !B.grounded || busyK(A) || busyK(B) || A.superJumpState || B.superJumpState || A.specialActive || B.specialActive) return false;
+      const p = A.pos, c = dryN.filter((q) => { const d = Math.hypot(q.x - p.x, q.z - p.z); return d > 6 && d < 11 && Math.abs(q.y - p.y) < 2.4 && !Lv.covers(q.x, q.z, q.y, 6) && g.match.actors.every((o) => o === B || !o.alive || Math.hypot(o.pos.x - q.x, o.pos.z - q.z) > 1.2) && __G.physics.los(V(p.x, p.y + 1.1, p.z), V(q.x, q.y + 1.0, q.z)); });
+      const pref = c.filter((q) => crosses(p, q) === across), L = pref.length ? pref : c;
+      if (!L.length) return false;
+      const q = L[Math.floor(Math.random() * L.length)];
+      B.pos.set(q.x, q.y + 0.02, q.z); B.vel.set(0, 0, 0); B.grounded = false; B.bot.path = null; B.bot.repath = 0; B.bot.goalTimer = 0;
+      return true;
+    };
+    let reN = 0;
+    let iNow = 0; const i0 = () => iNow;
+    MSTEP = (i) => { iNow = i + 1; for (const P of pairs) if (P.moved) { P.moved = false; last.delete(P.B); } if (i % Math.round(5 * HZ) !== Math.round(5 * HZ) - 1) return; for (const P of pairs) { P.n++; if (reSpace(P.A, P.B, P.n % 2 === 1)) { reN++; last.delete(P.B); } } };
+    const offLeap = on('mitts:leap', (e) => { if (!crewNow.includes(e.actor)) return; const b = e.actor; leaps.push({ t: r2(Lv.clock.t), who: b.name, mode: b.bot?.mode, from: e.from.toArray().map(r2), to: e.to.toArray().map(r2), kind: e.kind, c: r2(e.charge), far: !nearLava(e.from) }); });
+    const last = new Map(), jumps = [];
+    MFRAME = (b, bb, k) => {
+      if (bb.mode === 'fight' && b.grounded) fightT[nearLava(b.pos) ? 'near' : 'far'] += 1 / HZ;
+      // (a body moved further in a frame than its velocity carries it, + 0.25 m: who was beside it, the stage's push rule)
+      { const L = last.get(b), sp = Math.hypot(b.vel.x, b.vel.z), mv = L ? Math.hypot(b.pos.x - L.x, b.pos.z - L.z) : 0;
+        if (L && L.t === i0() - 1 && mv > Math.max(sp, L.sp) / HZ + 0.25 && !b.superJumpState && lvl.spawnPads.every((pd) => Math.hypot(pd.x - b.pos.x, pd.z - b.pos.z) > 8)) jumps.push({ t: r2(Lv.clock.t), who: b.name, from: [r2(L.x), r2(L.y), r2(L.z)], to: [r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)], m: r2(mv), v: r2(sp), g: b.grounded, near: g.match.actors.filter((o) => o !== b && o.alive && Math.hypot(o.pos.x - L.x, o.pos.z - L.z) < 1.2 && Math.abs(o.pos.y - L.y) < 1.2).map((o) => [o.name, r2(Math.hypot(o.pos.x - L.x, o.pos.z - L.z)), crewNow.includes(o) ? 'crew' : 'parked']), noPush: !!__G.match?.stage?.noPush?.(b), kit: b.weaponRunner?.kit?.leaping ? 'leap' : '', sp: b.specialActive?.kind || null });
+        last.set(b, { x: b.pos.x, y: b.pos.y, z: b.pos.z, sp, t: i0() }); }
+      // (the Ladle Road question: two living bodies within 0.2 m of each other, within 1.2 m in height, for 0.5 s or more)
+      for (const o of g.match.actors) { if (o === b || !o.alive || Math.abs(o.pos.y - b.pos.y) > 1.2 || Math.hypot(o.pos.x - b.pos.x, o.pos.z - b.pos.z) > 0.2) continue;
+        const key = b.name + '|' + o.name, L = overlap.find((x) => x.key === key && Lv.clock.t - x.t1 < 0.1);
+        if (L) { L.t1 = r2(Lv.clock.t); L.at = [r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)]; } else overlap.push({ key, t0: r2(Lv.clock.t), t1: r2(Lv.clock.t), at: [r2(b.pos.x), r2(b.pos.y), r2(b.pos.z)], other: o.bot ? (crewNow.includes(o) ? 'crew' : 'parked') : 'local', oSj: !!o.superJumpState }); }
+    };
+    for (let tr = 0; tr < TRIALS; tr++) {
+      __G.paint.clear();
+      const spots = []; pairs = [];
+      for (let i = 0; i < 3; i++) {
+        const [, n] = ANCH[(tr * 3 + i) % ANCH.length]; if (!n) continue;
+        const q = partner(n, tr % 2 === 1) || n;
+        const tA = (tr + i) % 2, bA = bTeam[tA][(tr + i) % bTeam[tA].length], bB = bTeam[1 - tA][(tr + i) % bTeam[1 - tA].length];
+        spots.push([bA, V(n.x, n.y + 0.02, n.z)], [bB, V(q.x, q.y + 0.02, q.z)]);
+        pairs.push({ A: bA, B: bB, n: tr % 2 });
+      }
+      const seen = new Set(), uniq = spots.filter(([b]) => (seen.has(b) ? false : (seen.add(b), true)));
+      for (const [b] of uniq) if (b.weapon?.kind !== 'mitts') b.setWeapon('mitts');
+      crewNow = uniq.map(([b]) => b);
+      pairs = pairs.filter((P) => crewNow.includes(P.A) && crewNow.includes(P.B));
+      last.clear(); iNow = 0;
+      res.push(runTrial(uniq.map(([b, p]) => [b, jit(p, 0.4)]), 24, 58));
+    }
+    MFRAME = null; offLeap(); crewNow = [];
+    report('mitts (Mitts bots on both teams fighting round the leap deaths\' places, 24 → 82: a rise and a fall)', res, 6);
+    { const n = res.reduce((s, r) => s + r.deaths.length, 0); R('mitts: 0 lava deaths (A4 §2 / A5.2: every lava death of a Mitts bot here fails the line)', n === 0, { lavaDeaths: n, deaths: res.flatMap((r, i) => r.deaths.map((d) => ({ trial: i, ...d }))).slice(0, 6) }); }
+    const far = leaps.filter((l) => l.far), byMode = {}; for (const l of leaps) byMode[l.mode] = (byMode[l.mode] || 0) + 1;
+    const bsD = BS ? Object.fromEntries(Object.keys(BS).map((k) => [k, BS[k] - (bs0[k] || 0)])) : null;
+    R('mitts: leaps taken and refused (information; a gate passed by bots that never leap proves nothing)', leaps.length > 0, {
+      taken: leaps.length, takenAway: far.length, takenByLava: leaps.length - far.length, byMode, kinds: leaps.reduce((o, l) => ((o[l.kind] = (o[l.kind] || 0) + 1), o), {}),
+      fightMinAway: r2(fightT.far / 60), fightMinByLava: r2(fightT.near / 60),
+      perFightMinAway: r2(far.length / Math.max(1e-6, fightT.far / 60)), perFightMinByLava: r2((leaps.length - far.length) / Math.max(1e-6, fightT.near / 60)),
+      decisions: bsD, respaced: reN, sample: leaps.slice(0, 6) });
+    MSTEP = null;
+    R('mitts: bodies overlapping 0.5 s or more (information: the Ladle Road question)', true, { n: overlap.filter((o) => o.t1 - o.t0 >= 0.5).length, list: overlap.filter((o) => o.t1 - o.t0 >= 0.5).slice(0, 12) });
+    R('mitts: a body thrown — moved further in a frame than its speed carries it, + 0.25 m (information: the Ladle Road question)', true, { n: jumps.length, list: jumps.slice(0, 12) });
+    times.mitts = r2((performance.now() - t6) / 1000);
+  }
   // (the lead's gate, fix round 3: 0 deaths during an escape and at most 1 fight death per 360 bot-trials in total)
   // (fix round A4: a run's line allows ceil(botTrials / 360) fight deaths — 2 in 600; ruling 3: the lead judges five runs together)
   if (gate.botTrials) R(`the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (${gate.botTrials} here: ${Math.ceil(gate.botTrials / 360)})`, gate.esc === 0 && gate.fight <= Math.ceil(gate.botTrials / 360), gate);
   R('timing (wall s per scenario)', true, { times, trials: TRIALS, hz: HZ, total: r2((performance.now() - t0) / 1000) });
   return out;
+
+  // (fix round A5.2) the yardstick on a stage with no lava (Halyard): three Mitts bots a team in pairs, each pair's two 5–11 m
+  // apart in sight on random floor nodes, brains on, invulnerable to weapons, 58 s a trial: leaps taken per bot-minute of
+  // fight (grounded, fight mode), the same count the mitts scenario makes away from the lava
+  async function mittsDry(g, R, out, opt, TRIALS, HZ, THREE, on) {
+    const dbg = g.debug, nav = __G.nav, lvl = __G.level, r2 = (v) => Math.round(v * 100) / 100, V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const { MITTS } = await import('./src/game/kits/mitts.js');
+    const BS = MITTS.botStats || null, bs0 = BS ? JSON.parse(JSON.stringify(BS)) : null;
+    dbg.freeze();
+    const me = g.match.local, bots = g.match.actors.filter((a) => a.bot && a !== me), idle = new Map();
+    const freeze = () => { for (const a of bots) { if (!idle.has(a)) idle.set(a, a.bot.update); a.bot.update = () => {}; a.intent.move.set(0, 0, 0); a.intent.fire = a.intent.squid = a.intent.jump = false; } };
+    const revive = (a) => { if (a.specialActive) { __G.specials?.end?.(a, 'splat'); a.specialActive = null; } a.weaponRunner?.reset?.(); if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); a.intent.move.set(0, 0, 0); a.lastDamage = 99; a.lastAttacker = null; };
+    const put = (a, p) => { revive(a); a.pos.copy(p); a.vel.set(0, 0, 0); a.grounded = false; };
+    const T = [bots.filter((b) => b.team === 0), bots.filter((b) => b.team === 1)];
+    const N = nav.nodes.filter((n) => nav.valid[n.id] && !n.wet && Math.hypot(n.x - lvl.spawnPads[0].x, n.z - lvl.spawnPads[0].z) > 12 && Math.hypot(n.x - lvl.spawnPads[1].x, n.z - lvl.spawnPads[1].z) > 12);
+    const leaps = []; let crew = [], fight = 0, deaths = 0, pairs = [];
+    const busyK = (b) => { const k = b.weaponRunner?.kit; return !!k && (k.charging || k.leaping || k.cling); };
+    const partnerOf = (p, B) => { const c = N.filter((m) => { const d = Math.hypot(m.x - p.x, m.z - p.z); return d > 6 && d < 11 && Math.abs(m.y - p.y) < 2.4 && g.match.actors.every((o) => o === B || !o.alive || Math.hypot(o.pos.x - m.x, o.pos.z - m.z) > 1.2) && __G.physics.los(V(p.x, p.y + 1.1, p.z), V(m.x, m.y + 1.0, m.z)); }); return c.length ? c[Math.floor(Math.random() * c.length)] : null; };
+    const off = on('mitts:leap', (e) => { if (crew.includes(e.actor)) leaps.push({ mode: e.actor.bot?.mode, kind: e.kind }); });
+    const offS = on('splatted', (e) => { if (crew.includes(e.victim)) deaths++; });
+    for (let tr = 0; tr < TRIALS; tr++) {
+      freeze(); __G.paint.clear();
+      for (const b of bots) { const pad = lvl.spawnPads[b.team]; put(b, V(pad.x, pad.y + 0.1, pad.z)); b.invuln = 1e6; }
+      { const pad = lvl.spawnPads[me.team]; put(me, V(pad.x, pad.y + 0.1, pad.z)); me.invuln = 1e6; }
+      crew = [];
+      for (let i = 0; i < 3; i++) {
+        let n = null, q = null;
+        for (let k = 0; k < 60 && !q; k++) { n = N[Math.floor(Math.random() * N.length)]; const c = N.filter((m) => { const d = Math.hypot(m.x - n.x, m.z - n.z); return d > 5 && d < 11 && Math.abs(m.y - n.y) < 2.4 && __G.physics.los(V(n.x, n.y + 1.1, n.z), V(m.x, m.y + 1.0, m.z)); }); q = c.length ? c[Math.floor(Math.random() * c.length)] : null; }
+        if (!q) continue;
+        const a = T[(tr + i) % 2][i % T[(tr + i) % 2].length], b = T[1 - (tr + i) % 2][i % T[1 - (tr + i) % 2].length];
+        for (const [x, p] of [[a, n], [b, q]]) { if (x.weapon?.kind !== 'mitts') x.setWeapon('mitts'); put(x, V(p.x, p.y + 0.02, p.z)); x.bot.update = idle.get(x); x.bot.path = null; x.bot.repath = 0; x.bot.goalTimer = 0; crew.push(x); }
+        pairs.push([a, b]);
+      }
+      for (let i = 0, n = Math.round(58 * HZ); i < n; i++) {
+        dbg.step(1000 / HZ); for (const b of crew) if (b.alive && b.grounded && b.bot.mode === 'fight') fight += 1 / HZ;
+        // (the same engagement every 5 s as the mitts scenario: the second bot set down again 6–11 m off, in sight)
+        if (i % Math.round(5 * HZ) === Math.round(5 * HZ) - 1) for (const [A, B] of pairs) { if (!A.alive || !B.alive || !A.grounded || !B.grounded || busyK(A) || busyK(B) || A.superJumpState || B.superJumpState || A.specialActive || B.specialActive) continue; const q = partnerOf(A.pos, B); if (q) { B.pos.set(q.x, q.y + 0.02, q.z); B.vel.set(0, 0, 0); B.grounded = false; B.bot.path = null; B.bot.repath = 0; B.bot.goalTimer = 0; } }
+      }
+      pairs = [];
+    }
+    off(); offS(); freeze();
+    const bsD = BS ? Object.fromEntries(Object.keys(BS).map((k) => [k, BS[k] - (bs0[k] || 0)])) : null;
+    R('mitts (no lava: ' + (__G.level?.name || g.match?.map || '?') + '): leaps per bot-minute of fight, the yardstick', leaps.length > 0, { taken: leaps.length, fightMin: r2(fight / 60), perFightMin: r2(leaps.length / Math.max(1e-6, fight / 60)), byMode: leaps.reduce((o, l) => ((o[l.mode] = (o[l.mode] || 0) + 1), o), {}), kinds: leaps.reduce((o, l) => ((o[l.kind] = (o[l.kind] || 0) + 1), o), {}), decisions: bsD, splats: deaths, trials: TRIALS, hz: HZ });
+    return out;
+  }
 })();
