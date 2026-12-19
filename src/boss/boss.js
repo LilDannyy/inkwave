@@ -185,7 +185,7 @@ export class Boss {
 
   // squidkids can't walk through the boss: owned ones are pushed out of its body (remote ones by their owners)
   _pushActors() {
-    const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
+    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), S = this.match.stage;   // [b5-caldera] (S.pushOk)
     for (const a of G.actors) {
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
       for (const b of FLOOR_BODY) {
@@ -193,11 +193,32 @@ export class Boss {
         const dx = a.pos.x - cx, dz = a.pos.z - cz, d = Math.hypot(dx, dz);
         if (d >= R) continue;
         const nx = d > 1e-3 ? dx / d : s, nz = d > 1e-3 ? dz / d : c;
+        // [b5-caldera] fix round A5: the body never moves anybody off their floor into a stage hazard or over an edge
+        // (Highmark's causeway between lava: review 5 saw it shove 9 squad bots into the lava in one round). The stage
+        // refuses the spot (stageMods pushOk); then slide along the body's edge, else stay put this frame
+        if (S && !S.pushOk(a, cx + nx * R, cz + nz * R)) { this._pushSlide(a, S, cx, cz, b.r, R - d, nx, nz); continue; }
         a.pos.x = cx + nx * R; a.pos.z = cz + nz * R;
         const vn = a.vel.x * nx + a.vel.z * nz;
         if (vn < 0) { a.vel.x -= vn * nx; a.vel.z -= vn * nz; }
       }
     }
+  }
+  // [b5-caldera] fix round A5: the refused push's slide — along either tangent of the body circle (centre cx, cz; body r)
+  // by no more than the push's own length; the spot the stage takes and that is outside the body itself, preferring the
+  // way the kid moves and the boss doesn't (it passes the kid rather than dragging it along the edge). Neither: stay put
+  _pushSlide(a, S, cx, cz, r, len, nx, nz) {
+    let bx = 0, bz = 0, best = -Infinity;
+    for (const k of [1, -1]) {
+      const tx = -nz * k, tz = nx * k, x = a.pos.x + tx * len, z = a.pos.z + tz * len;
+      if (Math.hypot(x - cx, z - cz) < r + 0.3 || !S.pushOk(a, x, z)) continue;
+      const score = tx * (a.vel.x - this.vel.x) + tz * (a.vel.z - this.vel.z);
+      if (score > best) { best = score; bx = x; bz = z; }
+    }
+    if (best === -Infinity) return false;
+    a.pos.x = bx; a.pos.z = bz;
+    const vn = a.vel.x * nx + a.vel.z * nz;
+    if (vn < 0) { a.vel.x -= vn * nx; a.vel.z -= vn * nz; }
+    return true;
   }
 
   // ---------------------------------------------------------------------------------------------- damage intake

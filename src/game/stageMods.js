@@ -185,7 +185,7 @@ export class StageWorld {
 const R_HOOKS = ['update', 'lateUpdate', 'seek', 'dispose',
   // actors (this screen's own: the owner decides)
   'actorReset', 'ownsBody', 'damageGuard', 'canSuperJump', 'jumpAnchor', 'kill', 'fallCause', 'superJumpLanding', 'noPush', 'noShove',
-  'rescue',   // [b5-caldera]
+  'rescue', 'pushOk',   // [b5-caldera]
   // online
   'netEvent', 'netSnapshot', 'netRestore', 'netFlag', 'carryRemote', 'adopt', 'hostChanged', 'splatTime',
   // paint
@@ -283,6 +283,9 @@ export class StageRun {
   // [b5-caldera] a kid held on an off-limits top whose every way off lands in a hazard (actor._roofHeldStep, 0.6 s): the
   // module places it somewhere safe and returns true (the lava: the nearest dry node within 6 m); false: still held
   rescue(a) { for (const R of this.h.rescue) if (R.rescue(a)) return true; return false; }
+  // [b5-caldera] fix round A5: may a body that is not a squidkid's (HULLBREAKER's, boss.js _pushActors) move actor a to
+  // (x, z)? false = refuse (the boss slides it along the edge or leaves it); no module or no answer: true, the push as ever
+  pushOk(a, x, z) { for (const R of this.h.pushOk) if (R.pushOk(a, x, z) === false) return false; return true; }
 
   // ---- online (netmatch.js)
   // A module record: anyone may send one (the host for host-run state, an owner for its own actor's state); every other

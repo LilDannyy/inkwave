@@ -288,6 +288,7 @@ clone with the era vertex collapse). Untagged placements are merged exactly as t
 | `superJumpLanding(a, s)` | charge → flight, not on the tower | — (move `s.to`) |
 | `noPush(a)` | the soft push between actors | true = skip this actor |
 | `noShove(a)` | `stageKit.shovable`, `subs.blockActor` | true = never shove it |
+| `pushOk(a, x, z)` ([b5-caldera]) | `boss.js _pushActors`, before HULLBREAKER's body moves an owned actor out of it to (x, z) | false = refuse: the boss slides the actor along the body's edge instead (either tangent, no further than the push, first the one that is fine), else leaves it where it stands. No answer = the push as ever (Highmark: fine when there is floor within 0.5 m under the feet there and the lava is not on it now) |
 | `rescue(a)` ([b5-caldera]) | `actor._roofHeldStep`: a kid held 0.6 s on an off-limits top whose every way off lands in your hazard (`wet`), then every 0.25 s until one answers | place it somewhere safe (a teleport: `a.netTp++`) and return true; false = still held (Highmark: the nearest dry node within 6 m — none: false, held on up to 2 s in all for one, then the nearest within 12 m —, 1 s invulnerable, the HUD line NO FOOTING → rescued) |
 
 ### Online (`src/net/netmatch.js`)
@@ -385,6 +386,7 @@ generic extension that does nothing until a module sets it.
 | `src/net/netmatch.js` | `F.stage` (bit 22); `packActor`; `recSplat` (field 15); `recStage`; `_sendTick` (clock); `applyRemote` (`carryRemote`); `_play` `'s'` (`opts.et`) and `'sm'`; `_hostClock` (late restore); `onLeave` (`hostChanged`); `_adopt` | online |
 | `src/net/session.js` | `_practiceJoin` | the late joiner's snapshot (`stage`) |
 | `src/game/actor.js` | `reset`; `update` (body, kill ×2, fall cause); `damage`; `jumpAnchor`; `canSuperJump`; `_updateSuperJump`; `wet` in `_roofLandWet`, `rescue` in `_roofHeldStep` (the roof slide, [b5-caldera]) | actors |
+| `src/boss/boss.js` | `_pushActors` (`pushOk`, [b5-caldera]) | HULLBREAKER's body push |
 | `src/world/level.js` | `Level.blockField` / `blockKind`; extras forward fields / kinds; `presence` in `pointInside`, face hiding, grounded bottom, bevels; `geomAttrs`; `liquidY` / `noPlace` defaults | the level |
 | `src/game/nav.js` | `ext` / `edgeMask` / `hScale`; `_extraEdges`; `path()` (mask, rule, metres, heuristic; the climb rule adds to the rule's cost); `nearest()` (node rule); `_climbBarred` (`absent`) | nav |
 | `src/game/physics.js` | `skip` in `raycast` | the ride camera's probe |

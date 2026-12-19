@@ -411,9 +411,22 @@ export class LavaWorld {
     const nav = new NavGraph(level, physics);
     const meta = { rider: [], pose: [], top: [] };
     for (const n of nav.nodes) { const i = this._riderAt(n.x, n.z, n.y, lowTop); meta.rider[n.id] = i; meta.pose[n.id] = i >= 0 ? 0 : -1; meta.top[n.id] = i >= 0 ? lowTop[i] : 0; }
-    this.navProblems = [];
+    this.navProblems = []; this.bodyCuts = 0;
+    // [b5-caldera] fix round A5 (review 5, the Socket Collar's jump edge: a squad bot hopped 5.25-8.25 s from the collar at
+    // (-7.9, 1.3, -11.2) at the node (-8.25, 2.3, -11.5)): a node the grid nudged onto a float's top (Organ L / R's base by its
+    // pipes) where a pipe stands inside the body — nav.js tests the body as a ring of 8 points 0.46 m out, which a 0.26 m pipe
+    // 0.2 m off the node passes between — is no floor: a kid there is pushed off the base's edge. Found here (LOW pose, the
+    // floats in place); its edges cut before the prune
+    const inBody = [];
+    for (const n of nav.nodes) {
+      if (!n.nudged || !(meta.rider[n.id] >= 0)) continue;
+      let hit = false;
+      for (const h of [0.4, 0.85, 1.4]) for (const rr of [0.1, 0.2, 0.3]) for (let k = 0; k < 16 && !hit; k++) { const a = (k / 16) * Math.PI * 2; if (level.pointInside(_v.set(n.x + Math.cos(a) * rr, n.y + h, n.z + Math.sin(a) * rr), 0)) hit = true; }
+      if (hit) inBody.push(n.id);
+    }
     this._cutGaps(nav, level, meta, (n) => this.inRegion(n.x, n.z));
     this._link(nav, meta, 0, lowTop);
+    this._cutThroughBody(nav, level, meta, 0);   // [b5-caldera] fix round A5
     level.clearDynamic();
     // HIGH pose: every rider at its HIGH top (a sink stone surfaced: L + rel[1])
     this._addParts(level, (r) => highTop[R.indexOf(r)]);
@@ -449,7 +462,13 @@ export class LavaWorld {
     });
     this._cutGaps(nav, level, meta, (n) => meta.pose[n.id] === 1);
     this._link(nav, meta, 1, highTop);
+    this._cutThroughBody(nav, level, meta, 1);   // [b5-caldera] fix round A5
     level.clearDynamic();
+    if (inBody.length) {   // [b5-caldera] fix round A5 (above)
+      const gone = new Set(inBody);
+      for (const n of nav.nodes) n.nb = gone.has(n.id) ? [] : n.nb.filter((e) => !gone.has(e.to));
+      this.navInBody = inBody.map((id) => { const n = nav.nodes[id]; return [n.x, n.y, n.z]; });
+    }
     nav._prune();
     // kinds, windows, the way out of every node the lava reaches
     const N = nav.nodes.length;
@@ -505,6 +524,37 @@ export class LavaWorld {
       });
     }
     this.gapCuts = (this.gapCuts || 0) + cut;
+  }
+  // [b5-caldera] fix round A5 (review 5, the Socket Collar's jump edge): an edge onto or off a float's top at this pose (0 LOW,
+  // 1 HIGH) that a kid's body cannot pass — a solid within 0.3 m of its line at 0.4-1.4 m over the higher end. Organ L's / R's
+  // pipes stand round their base 0.26 m thick with 0.51 m gaps, a fence a 0.76 m kid does not pass; the grid's edge test (a
+  // line) went through the gaps, and its jumps from the Socket Collar onto the base were hopped at for 5-8 s (a squad bot in
+  // Boss Battle). The ends' first and last 0.3 m are the nodes' own (their body test)
+  _cutThroughBody(nav, level, meta, pose) {
+    let cut = 0;
+    const onPose = (id) => { const p = meta.pose[id] ?? -1; return p === -1 || p === pose; };
+    for (const n of nav.nodes) {
+      if (!onPose(n.id)) continue;
+      n.nb = n.nb.filter((e) => {
+        if (e.type === 'climb' || e.type === 'special' || e.type === 'pipe') return true;
+        const m = nav.nodes[e.to];
+        if (!m || !onPose(m.id) || !((meta.rider[n.id] ?? -1) >= 0 || (meta.rider[m.id] ?? -1) >= 0)) return true;
+        const d = Math.hypot(m.x - n.x, m.z - n.z);
+        if (d < 0.7) return true;
+        const yTop = Math.max(n.y, m.y), k = Math.ceil(d / 0.1);
+        for (let i = 0; i <= k; i++) {
+          const t = i / k;
+          if (t * d < 0.3 || (1 - t) * d < 0.3) continue;
+          const x = n.x + (m.x - n.x) * t, z = n.z + (m.z - n.z) * t;
+          for (const h of [0.4, 0.85, 1.4]) for (const rr of [0, 0.15, 0.3]) for (let q = 0; q < (rr ? 8 : 1); q++) {
+            const a = (q / 8) * Math.PI * 2;
+            if (level.pointInside(_v.set(x + Math.cos(a) * rr, yTop + h, z + Math.sin(a) * rr), 0)) { cut++; return false; }
+          }
+        }
+        return true;
+      });
+    }
+    this.bodyCuts = (this.bodyCuts || 0) + cut;
   }
   // the explicit step links at a pose (0 LOW, 1 HIGH): the closest pair of nodes across each listed seam, both ways
   _link(nav, meta, pose, tops) {
@@ -1026,6 +1076,19 @@ export class StageLava {
     const v = !!a.alive && this.W.proxAt(a.pos.x, a.pos.z, this.y) > 0.02 && a.pos.y < this.y + 3;
     a._lavaNP = { f: this._frame, v };
     return v;
+  }
+  // [b5-caldera] fix round A5 (stageMods pushOk, asked by HULLBREAKER's body push, boss.js _pushActors): the pushed spot is
+  // fine when there is floor within 0.5 m under the feet there and the lava is not on that floor now. Review 5's bosslava:
+  // the push moved squad bots 2.25-2.45 m from the boss off the causeway's east edge into the lava (9 in one round). Feet in
+  // the air are measured from the floor under them (a hop beside the body is still pushed along its own floor)
+  pushOk(a, x, z) {
+    const L = G.level;
+    if (!L) return undefined;
+    const squid = a.form === 'squid';
+    const feet = a.grounded ? a.pos.y : Math.min(a.pos.y, L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid));
+    if (!Number.isFinite(feet)) return false;
+    const gh = L.groundHeight(x, z, feet + PLAYER.stepUp + 0.05, squid);
+    return gh >= feet - 0.5 && !this.covers(x, z, gh, 0);
   }
   // a super jump whose landing will be under the lava (or on a stone that won't be there) lands on the nearest node dry
   // at its arrival instead (≤ 12 m), else on the jumper's own pad
