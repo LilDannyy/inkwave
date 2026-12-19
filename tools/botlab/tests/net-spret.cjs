@@ -9,8 +9,10 @@
 // take-off spot (the owner's screen decides, specials.js _homeWatch; the other screen hears it as the special's own
 // record [4, 'rh', x, y, z]); the two screens' markers for each kid agree within 0.3 m once moved; each kid flies home to
 // it and lands on dry floor, alive, and both screens see it land at the same spot within 0.3 m.
-module.exports = async ({ clients, R, wait, say }) => {
+module.exports = async ({ clients, R, wait, say, args }) => {
   const [A, B] = clients;
+  // NET_ARGS 'shots=<dir>': pictures of each screen once both markers have moved, and after both landed
+  const SHOTS = (/(?:^|;)shots=([^;]+)/.exec(args || '') || [])[1] || null, shots = [];
   const J = async (c, code) => JSON.parse(await c.js(`JSON.stringify(${code})`));
   const code = await A.js(`__G.net.create('Hosty')`);
   await A.js(`__G.net.setSettings({ mode: 'turf', map: 'caldera', time: 'day', duration: 90, botCount: 2 }); 1`);
@@ -50,6 +52,8 @@ module.exports = async ({ clients, R, wait, say }) => {
       const k = own.kid[nid];
       if (!landed[nid] && k && k.alive && !k.sp && !k.sj && k.g && own.t > off.t + 3) landed[nid] = { t: own.t, own: k.p, foot: k.foot, i };
     }
+    if (SHOTS && !shots.length && first[ids.a].A && first[ids.a].B && first[ids.b].A && first[ids.b].B) { shots.push(await A.shot(SHOTS + '/a5-3-net-moved-A.jpg'), await B.shot(SHOTS + '/a5-3-net-moved-B.jpg')); shots.push({ t: la.t }); }
+    if (SHOTS && shots.length === 3 && landed[ids.a] && landed[ids.b]) { shots.push(await A.shot(SHOTS + '/a5-3-net-landed-A.jpg'), await B.shot(SHOTS + '/a5-3-net-landed-B.jpg')); }
     if (landed[ids.a] && landed[ids.b] && i > (Math.max(landed[ids.a].i, landed[ids.b].i) + 6)) break;
     await wait(250);
   }
@@ -68,4 +72,5 @@ module.exports = async ({ clients, R, wait, say }) => {
       !!L && L.foot === 0 && !!own2 && own2.alive && dL !== null && dL <= 0.3 && !!mk && Math.hypot(mk[0] - L.own[0], mk[2] - L.own[2]) < 1.0, { landed: L, ownAfter1s: own2, otherAfter1s: oth, dLanding: dL, marker: mk });
   }
   R('the last sample', true, last);
+  if (SHOTS) R('pictures', shots.length >= 3, shots);
 };
