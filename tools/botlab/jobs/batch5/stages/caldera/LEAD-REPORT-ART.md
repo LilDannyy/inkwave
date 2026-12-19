@@ -1,3 +1,121 @@
+# Highmark Foundry, fix round A5.1 (builder 1): HULLBREAKER's body pushes kids off the causeway — builder report (Opus, 2026-12-19)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 0687d72d (code =
+ecd19468's). **Code head: 48751cec.** Only section A5.1 was done; A5.2-A5.4 are the next builders'. Every run on this machine under the
+SLOTS=3 lock, each gate set run from a `git archive` copy of the head it names (`eng*/`), the "before" runs from one of 0687d72d (`prev/`).
+Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-1/` (queues `q*.sh` / `q*.out`, logs `t-*.log`, `m-*.log`).
+The load was 4-20 at the start and 100-760 from about 18:30 (the user's own programs); the stepped tests do not feel it (rule 44 needed
+a longer watchdog: below).
+
+**Verdict I would give myself:** the lead's rule holds in every run I made at the head: bosslava 10 of 10 with 0 squad lava deaths, the
+kid's page check (the player parked at the causeway's east edge, the south end, the shore's coping; the body walking past and into it,
+at a walk and at a charge; the charge's ram) 0 deaths, the push still working mid-causeway; the Socket Collar's jump edge traced and
+gone; probe-bosscamp 20/20, the matches clean, the other stages unchanged. One gate is not clean: **boss-check caldera was 6/6 in 9 of
+10 runs at the head** (runs 6-10 five in a row, but run 4 of the first five failed: 97 s at the causeway's south end, A4 §7's class;
+under "not done").
+
+## What was ordered (LEAD-NOTES, "A5.1")
+The lead's rule: the boss's body never moves anybody off their floor into a stage hazard or over an edge. A stageMods query the boss asks
+before it moves an actor (the lava answers: floor within 0.5 m under the feet there, not lava now); no module / no answer = the push as
+today. Refused: slide along the edge (the push's two tangents, the one that is fine and outside the body), else leave the actor; never a
+throw, never further than the push. The boss nav's edge margin if cheap and stranding nothing. The Socket Collar's jump edge. Gates:
+bosslava ×10 with 0 squad lava deaths; the kid's page check; `match.cjs MODE=boss DIAG=1` ×3 (0 lava deaths, no bot stuck over 5 s,
+console 0); boss-check caldera 6/6 ×5; probe-bosscamp ×20 7/7; boss-check calamari / treehills / kelpline with the same lines (6/6,
+4/6, 5/6). Online: say who pushes. A4 §7's relocation: not to be built.
+
+## The trail (before)
+Review 5's run 4 (nine deaths, `out/accept5-play/`): each bot's last grounded frames have the boss 2.25-2.45 m away (FLOOR_BODY r +
+0.75, the push-out radius), the body moving +x at 0.3-1.3 m/s while its own intent points -x, then off the east edge at x 5.2-6.1.
+`boss.js _pushActors` set `a.pos` on the circle of radius r + 0.75 for every owned actor with no look at the floor. My own runs at
+0687d72d: bosslava ×3, lava deaths 1, 0, 0. My page check at 0687d72d (`tests/boss-push.js`, the same file as at the head, run in
+`prev/`): **east 30 of 42 passes bad, 21 kids dead in the lava; south 30 of 42, 21 dead; shore 24 of 36, 12 dead**; the hook missing;
+the collar 3 of 6 bots over 5 s (6.43 s, never in 8 s, 6.73 s; the other three 3.23 s), every one hopping to y 2.65 first.
+
+## What was done (commits)
+- **37278369** the rule.
+  - `src/game/stageMods.js`: the R hook `pushOk` (`[b5-caldera]`, beside `rescue`): `pushOk(a, x, z)` → false if any module answers
+    false; no module, or undefined: true (the canSuperJump pattern).
+  - `src/boss/boss.js` `_pushActors`: computes the pushed spot as before; if `this.match.stage` refuses it, `_pushSlide`: both tangents of
+    the body circle, each moved the push's own length (R − d) from where the kid stands, taken when the stage takes it and it is ≥ r + 0.3
+    from the circle's centre; of two, the one along the kid's velocity relative to the boss's (the body passes the kid, it does not drag
+    it along the edge); else nothing moves this frame. A stage that answers true (or none) runs exactly the old two lines.
+  - `src/game/lava.js` `pushOk`: feet = the kid's y when grounded, else the floor under it; fine when `groundHeight` at (x, z) (up to a
+    step's height) is within 0.5 m below the feet and `covers(x, z, gh, 0)` is false.
+  - The Socket Collar (`lava.js buildNav`). Traced with my probes (`collar.js`, `nudged.js`): the stuck bot's node (−8.25, 2.3, −11.5)
+    is a grid node **nudged** onto Organ L's base 0.21 m from a pipe (organL:16, 0.26 m thick, top 4.3): nav.js tests the body as a ring
+    of 8 points 0.46 m out, which passes either side of the pipe; the kid's body cannot stand there and slides off the base's rim onto the
+    collar. Dropping that node alone (first try, bp3) showed the real fault: **the pipes fence the base** (14 pipes in a hexagon, 0.51 m
+    gaps, open only to the north, toward Organ B), and the grid's edges are lines: the bot's next route was a jump from the collar
+    (−7.05, 1.3, −12.5) to (−8.5, 2.3, −12.75) straight through a gap; it hopped onto the rim outside the fence (y 2.64, review 5's DIAG
+    entry at t 66.3) and could get no further. Fix, Highmark only: nudged nodes on a float's top with a solid within 0.3 m of the centre at
+    0.4-1.4 m are dropped (5: (∓11.75, 2.3, ∓11.5), (∓8.25, 2.3, ∓11.5), (8.5, 2.3, 13.95)), and every walk / jump / drop edge onto or off
+    a float's top at each pose with a solid within 0.3 m of its line at 0.4-1.4 m over its higher end is cut (`_cutThroughBody`; 18
+    edges). The same in all five modes: valid nodes turf 4481 → 4476, boss 4679 → 4674, 18 cuts each (`cuts.js`).
+  - Also a margin for the boss nav (`layout.boss.planFloor` 2.8 m, a bossNav option): taken out again in f15ba59c (below).
+  - `tools/botlab/tests/boss-push.js` (new; the kid's page check), `docs/STAGE-MODS.md` (the query, the boss.js hook-in).
+- **58ddb1e5** boss-push: a missing pushOk is a FAIL line (the old head ran to a harness error); 'mid' only on Highmark.
+- **daacf0ed** the Carp Field's six new gap crossings pasted into `karpVeto.js` (lava-karp K8 at 37278369 9/10:
+  with the collar's edges cut, the field's gap scan read those pairs as open air across the socket's lava; K8 prints the entries, the
+  precedent is fix round 7's paste). lava-karp then 10/10.
+- **f15ba59c** the margin out: at 37278369 it shrank the boss's home ground 816 → 599 m² (causeway plan ±2.75 → ±1.75 m; my sweep of
+  planFloor 1.8-3.3: one region at every value) and **stranded it**: probe-bosscamp run 16 of 20 FAILED, idle 10 s at (−7.58, 1.2,
+  −27.28), poseOk and turnOk false at the plan's new edge in the south-west wedge. The lead's order: then leave it out and say so.
+- **48751cec** the charge's ram. bosslava at f15ba59c (no margin), run 4 of 10: **one lava death** — a charger at (−3.30, 1.2, −17.91),
+  2.2 m inside the south causeway's west edge, rammed by the charge (`bossHazards.js`: +9 m/s aside, +5 along, 7 up); its intent
+  steered back at once (0.99, 0.16), it still flew 2.7 m and came down at (−5.97, 0.77, −18.32) into the lava, credited to HULLBREAKER.
+  That is the class of review 5's two south-end deaths. `bossHazards.js knockScale`: the ram's sideways knock (with the kid's own
+  velocity) scaled 1 / 0.6 / 0.3 / none until its whole landing band is floor the stage takes (`pushOk` every 0.2 m from the steer-back
+  landing to an idle kid's, 1.1 × v × 2·7/g + 0.5 m: an idle kid keeps its speed in the air, my first band from airDecel was 0.6 m short
+  and the page check caught it); the pop (7 up) and the damage as ever; no stage or no answer: the knock as ever. boss-push 'ram'
+  (12 kids 0.3 m inside the causeways' edges, the lane 1.0 / 2.0 m beside them): **before 8 of 12 dead in the lava; after 0**, a pop in
+  place at the edge; mid-causeway the ram still bowls the kid 2.9-3.0 m aside (5.5-6.0 m before).
+
+## Gates at the head (48751cec; `eng3/` = git archive of it)
+| gate (the lead's) | command | result at 48751cec |
+|---|---|---|
+| bosslava ×10, 0 squad lava deaths | `MAP=caldera MODE=boss PAGE=review-tools/bosslava.js` page.cjs, WATCHDOG=900000 | **10/10 runs 2/2, 0 lava deaths**; squad deaths by the boss per run 11, 10, 6, 3, 9, 2, 6, 6, 4, 9 (mean 6.6; before: 6.7 by the boss + 1.1 in the lava over review 5's 8 runs and my 3 at 0687d72d) |
+| the kid's page check | `MAP=caldera MODE=boss PAGE=tools/botlab/tests/boss-push.js` | **8/8** (×1 at the head; the same scenes 7/7 at 37278369 ×3 before the ram scene was added): east 42 passes 0 bad (the kid moved by the body in 30: slid along the edge), south 42 / 0 (30), shore 36 / 0 (23), mid 6 / 0 (moved 0.7-10.4 m, never left inside the push circle), ram 12 edges / 0 + mid bowled 2.9-3.0 m, hook (no module: true; causeway true, over the lava / past the edge false), collar (no valid node in the fence, 6 of 6 bots 2.5 m on by 0.48 s on foot, 18 edges cut). At 0687d72d: 2/7 (above) |
+| match.cjs MODE=boss DIAG=1 ×3 | `MAP=caldera MODE=boss SECS=180 DIAG=1` match.cjs | splats by cause {boss 4}, {boss 7}, {boss 5}: **0 lava, 0 water; stuck over 5 s 0, 0, 0** (DIAG episodes ≥ 2 s: 0, 1, 0); **console 0** ×3 |
+| boss-check caldera 6/6 ×5 | `MAP=caldera MODE=boss PAGE=tools/botlab/jobs/stretch/boss-check.js` | **9 of 10 runs 6/6** (runs 6-10: five in a row); **run 4: 5/6**, "it roams" 35 m, 97 s within 6 m of (−4.8, −24.4), camps 9, backOuts 7 (below). At 0687d72d ×5: 6/6 ×5 |
+| probe-bosscamp ×20 7/7 | `MAP=caldera MODE=boss PAGE=review-tools/probe-bosscamp.js` | **20/20 7/7**: worst idle 7 s; south end at most 36 s with at most 2 s of neither; at most 3 s of neither in any spell |
+| boss-check other stages | same, MAP=calamari / treehills / kelpline | calamari **6/6**, treehills **4/6** (home ground 115 m², roams 12 m), kelpline **5/6** (roams 17 m): review 5's lines. boss-push hook there 2/2 each (no stage run: the push and the knock as ever) |
+
+Regressions (the round's hard limits my edits could touch: the lava module's nav, the Carp Field's vetoes):
+- lava.js **60/60** (at 37278369; lava.js has not changed since). lava-bots `only=ledges,stones,edges,shelf,swim,faces` **12/12**, 720
+  bot-trials, 0 escape deaths, 0 fight deaths, swim 7.00 m/s (37278369; bots.js and lava.js as at the head).
+- lava-audit rules 14,21,22,25,38,42,45,46 **9/9**; rule 44 LOW **23/23**, HIGH **25/25** (at f15ba59c: the nav as at the head; under
+  load 100-700 they needed WATCHDOG=3600000, 13 and 15 min: the first tries at 900000 timed out).
+- lava-karp **10/10** after the paste (9/10 before it: K8, above). stage-mods (testbox) **36/36**.
+- check-maps: caldera 1805 ok (no level piece changed; `layout.boss` is unchanged at the head).
+- Earlier sets, for the record: at 37278369 (with the margin) bosslava 10/10 with 0, boss-check 5×6/6, probe-bosscamp 19/20 (the
+  strand); at f15ba59c bosslava 9/10 (the ram death), boss-check 5×6/6, probe-bosscamp 20/20, matches ×3 0 lava 0 stuck console 0.
+
+## Online
+The push and the ram's knock are each actor's owner's, as before: `_pushActors` skips `a.remote` (every screen pushes its own kids), and
+the hazards' damage and knock are judged victim-side (`_hurtLocal`, `a.remote` skipped). `pushOk` and `knockScale` read only the owner's
+level and the stage clock every screen shares. No record is added, nothing new crosses the wire; no net test (as ordered).
+
+## Found, not mine
+- None of another section's class in my runs (bosslava ×30, matches ×6, page checks): every squad death in them was by the boss except
+  the ram's, which I took as this section's (the boss's body).
+- boss-check calamari is random: 5/6 (roams) in 1 of 4 runs at the head's code and in 1 of 3 at 0687d72d — not a change of mine (the
+  code path there is unchanged: no stage run, `if (S)` false).
+
+## Not done / uncertain
+1. **boss-check caldera five in a row is not clean as ordered**: 9 of 10 runs at the head were 6/6 and runs 6-10 are five in a row,
+   but run 4 was 5/6 — the boss spent 97 s at the causeway's south end, (−4.8, −24.4), 6 m west of the noGo disc (1.0, −25.5, 3.5),
+   camping 9 times and backing out 7. That is A4 §7's class (the lead's camp at the south end, 1 in 30 in October); probe-bosscamp,
+   which tells a fight from a camp, passed 20/20 at the same head with at most 3 s of neither in any spell; at 0687d72d boss-check was
+   6/6 in 5 of 5 here. I cannot say from 15 runs whether this round's changes moved the rate: the boss's own walk is untouched (no
+   bossNav / bossBrain edit at the head); what changed for it is where the kids stand (a kid at an edge is no longer pushed or bowled
+   into the lava, so it stays by the boss). The relocation (A4 §7) was ruled unnecessary and is not built; the Mac mini's ×40 probe and
+   more boss-check runs would settle it.
+2. The boss nav margin: tried (planFloor 2.8) and taken out (it stranded the boss). Not built, as the lead's rule says.
+3. No picture: the proof is the page check's numbers and the logs listed. The wall-clock tests (net, perf) were not run: nothing of
+   this section crosses the wire.
+4. The slide is judged frame by frame; a kid held between the body and an edge with no fine tangent stays inside the body for those
+   frames (the lead's rule allows it): boss-push's south and shore passes show it (deepest 1.25 m, the kid unmoved, alive, on its floor).
+
 # Highmark Foundry, fix round A4 (acceptance review 4 answered): builder report (Opus, 2026-12-19)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 7a69c36a; review 4's
