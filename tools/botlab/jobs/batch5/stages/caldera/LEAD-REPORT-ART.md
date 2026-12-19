@@ -1,7 +1,7 @@
 # Highmark Foundry, fix round A5.1 (builder 1): HULLBREAKER's body pushes kids off the causeway — builder report (Opus, 2026-12-19)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 0687d72d (code =
-ecd19468's). **Code head: 48751cec.** Only section A5.1 was done; A5.2-A5.4 are the next builders'. Every run on this machine under the
+ecd19468's). **Code head: 48751cec (first session); acde1b0c after the second session (below).** Only section A5.1 was done; A5.2-A5.4 are the next builders'. Every run on this machine under the
 SLOTS=3 lock, each gate set run from a `git archive` copy of the head it names (`eng*/`), the "before" runs from one of 0687d72d (`prev/`).
 Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-1/` (queues `q*.sh` / `q*.out`, logs `t-*.log`, `m-*.log`).
 The load was 4-20 at the start and 100-760 from about 18:30 (the user's own programs); the stepped tests do not feel it (rule 44 needed
@@ -12,7 +12,72 @@ kid's page check (the player parked at the causeway's east edge, the south end, 
 at a walk and at a charge; the charge's ram) 0 deaths, the push still working mid-causeway; the Socket Collar's jump edge traced and
 gone; probe-bosscamp 20/20, the matches clean, the other stages unchanged. One gate is not clean: **boss-check caldera was 6/6 in 9 of
 10 runs at the head** (runs 6-10 five in a row, but run 4 of the first five failed: 97 s at the causeway's south end, A4 §7's class;
-under "not done").
+under "not done"). **Second session: that run traced to a wedge in the boss's walk and fixed (bee66270), and a stuck squad bot the
+matches turned up fixed (acde1b0c); every gate re-run at acde1b0c and clean** (below).
+
+## Second session (builder 1 continued, 2026-12-19 night): the open boss-check gate
+Picked up at 8216d7a3 (code 48751cec), worktree clean. Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-1b/`
+(queues `q*.sh` / `q*.out`, logs `t-*.log` page tests, `m-*.log` matches; `eng4/` = git archive of bee66270, `eng6/` of acde1b0c,
+`eng7/` = acde1b0c with a scratch-only `match.cjs` that also prints each lava death's place and trail (`LAVADEATH`; never committed),
+`eng/` = 48751cec). Load 4-60 the whole session (one burst to 260). Each first-session claim I re-read against its log (bosslava ×10
+2/2, boss-push 8/8, matches ×3 0 lava 0 stuck console 0, probe-bosscamp ×20 7/7): they hold.
+
+### 1. boss-check run 4 (97 s at (−4.8, −24.4), 7 back-outs): a wedge in the boss's walk, not a camp — bee66270
+- **Trail (before).** `tests/boss-wedge.js` (new) puts the boss down round the spot and its twin (3 × 3 spots 0.6-0.8 m apart, 8
+  headings, squad held at its pad, the walk's state cleared, 20 s each). At 48751cec **32 of the 112 states never got 6 m away in 15 s**
+  (worst: all 20 s), 68 back-outs. The step trace from (−4.8, −24.2) (`trace.js`, `t-trace.log`): its path is (−4.75, −24.25) →
+  (−4.25, −24.25) → (−1.75, −21.25) → north. The corner (−4.25, −24.25) is within 1.1 m, so `_walk` skipped it and headed straight for
+  (−1.75, −21.25) at 0.83 rad; that line's first step puts the belly over the lava's edge (FLOOR_BODY's middle circle: floor clearance
+  1.33 < 1.5) and is refused. The detour, the 6 s back-out and each re-path came back to the same corner and cut it again, for good.
+  The leg from the corner itself (0.69 rad) fits all the way. Picture: `out/fix-a5/a5-1-neck-wedge.jpg` (the plan round the neck, the
+  path, 14 s at 48751cec in red, the same start at bee66270 in green; looked at).
+- **Fix (bee66270), `bossBrain.js _walk`, roamAfter stages only (Highmark is the only one):** a waypoint within 1.1 m is skipped only
+  when the body fits a straight walk from where it stands to the next one (`_legFits`: poseOk every 0.25 m of the first 3 m, the first
+  sample 5 cm on) or it is within 0.3 m. Every other boss stage walks exactly as before (the `roamAfter` gate).
+- **After:** boss-wedge at bee66270 **112 states, 0 stay 15 s, worst 12 s**, 10 back-outs (at acde1b0c: 0, worst 13, 11). The 32 starts
+  where no heading's pose fits at all (belly over the edge every way: (−5.6, −23.6), (−4.8, −23.6) and twins) are listed apart and not
+  gated: no step, turn or charge end can leave the boss there. The step trace: out of the neck in 1.5 s from both headings.
+
+### 2. A squad bot stuck 5.25-5.5 s by a climb edge in Boss Battle (found by my matches, pre-existing) — acde1b0c
+- **Trail.** `match.cjs MODE=boss DIAG=1` at bee66270, run 3: P1 (shooter) stuck 5.5 s at (11.4, 0, −21.3), the low floor (y 0) east of
+  the 1.5 m block by the south causeway. `stuck.js` puts a bot there (shooter, roller, brolly; both twins; two goals): **8 of 12 never
+  2.5 m on in 8 s, at 48751cec and at bee66270 alike**. Its route's next edge is a `climb` up the block's face (wallP (10.95, 0.35,
+  −21.05)); in Boss Battle the brain is `_bossTick`, which never calls `_climb` (the climb driver runs only in the main brain), so it
+  stood pressed to the wall (move −0.98, 0.21), the stuck recovery skipped to the next waypoint and came back to the same edge
+  (`stuck2.js`, `t-h-stuck2.log`). The roller had a cheaper route along the floor and walked off.
+- **Fix (acde1b0c), `bots.js _climbRule`:** in Boss Battle (G.boss) it returns true — plan without climb edges, as after a failed
+  climb. All four boss stages have climb edges in their nav (Highmark 99, calamari 182, treehills 133, kelpline 460), so this changes
+  squad routes on all of them: a boss-mode bot could not climb on any of them. After: `stuck.js` **12 of 12 out by 0.5 s**.
+
+### 3. The gates at acde1b0c (`eng6/`, `eng7/` for the matches)
+| gate | result at acde1b0c | earlier |
+|---|---|---|
+| bosslava ×10, 0 squad lava deaths | **10/10 2/2, 0 lava deaths**; squad deaths by the boss 10, 6, 6, 2, 15, 5, 7, 11, 6, 3 | bee66270: 10/10, 0 lava |
+| the kid's page check (boss-push) | **8/8** (east, south, shore, mid, ram, hook, collar) | bee66270: 8/8 |
+| boss-wedge (new) | **2/2**: 112 states, 0 stay 15 s | 48751cec: 1/2, 32 stay |
+| match.cjs MODE=boss DIAG=1 | **×6: splats by cause boss 7 / 10 / 5 / 9 / 3 / 17, 0 lava, 0 stuck over 5 s (DIAG ≥ 2 s: one of 2.5 s), console 0** | bee66270 ×3: run 1 **one lava death** (untraced, below), run 3 the stuck bot of §2; + 8 runs with LAVADEATH logging: 0 lava, 0 stuck |
+| boss-check caldera 6/6 ×5 | **5/5 6/6** (walked 91-130 m, worst idle 6 s, back-outs 0-1) | bee66270: **10/10 6/6** (back-outs 1 in all ten; at 48751cec 10, 7 of them run 4) |
+| probe-bosscamp ×20 7/7 | **20/20 7/7**: worst idle 7 s, worst "neither" 4 s, south end ≤ 27 s with ≤ 2 s of neither | bee66270: 19/20 (run 10: idle 10 s, below) |
+| boss-check calamari / treehills / kelpline | **6/6, 4/6, 5/6** (review 5's lines) | bee66270: 6/6, 4/6, 5/6 |
+| match.cjs MODE=boss on calamari / treehills / kelpline (the climb rule) | acde1b0c: 0 stuck over 5 s, console 0, splats all by the boss, each | bee66270: the same |
+
+The probe-bosscamp twenty at acde1b0c ran from `probe-bosscamp-trail.js` (scratch): the reviewer's probe with a read-only ring of the
+walk's state each 0.25 s, dumped at the worst idle. The gates and the stepping are the same (60 frames of 1/60 s each probe second, in four
+calls instead of one). Two of my Electrons overlapped twice for about a minute (a killed queue's page run finishing beside the next one).
+
+### 4. Open after the second session
+1. **One lava death in a match, not traced.** `match.cjs` at bee66270, run 1: `{"boss":12,"lava":1}`. It has no death trail, and the
+   kits were roller, blade, two Mitts, shooter, roller, brush and brolly (Mitts deaths 4). The 20 bosslava runs (bee66270 and acde1b0c)
+   had 0 lava deaths, and so did 14 matches with lava-death logging (8 at bee66270, 6 at acde1b0c). Mitts leaps into the lava are A5.2's
+   class, but there is no trail to put this one there. If the Mac mini's record shows one, `LAVADEATH` logging in `match.cjs` (my
+   scratch copy: `eng7/tools/botlab/match.cjs`) would name it.
+2. **probe-bosscamp run 10 at bee66270: idle 10 s** at (−3, 1.2, −12.18), mid south causeway, poseOk false, turning through (the turn
+   time-out's free turn), goal (7.75, 0.25). Putting the boss there (8 headings, squad held or live, `trace2.js` / `trace3.js`) never
+   reproduced it (out in ≤ 1.5 s). The skip rule of §1 was not active in that state (its path at its last leg). The idle sums the turn
+   time-out's own budget (1 s + 5 s the long way + 1 s + 3 s through). The first session's 40 runs without the margin had worst 8 s,
+   and A4's ×30 on the Mac mini had 9 s twice. The twenty at acde1b0c had worst 7 s, and their ring never caught a long idle. The Mac
+   mini's ×40 should settle the rate.
+3. No boss nav margin (as the first session: it stranded the boss).
 
 ## What was ordered (LEAD-NOTES, "A5.1")
 The lead's rule: the boss's body never moves anybody off their floor into a stage hazard or over an edge. A stageMods query the boss asks
@@ -102,7 +167,7 @@ level and the stage clock every screen shares. No record is added, nothing new c
   code path there is unchanged: no stage run, `if (S)` false).
 
 ## Not done / uncertain
-1. **boss-check caldera five in a row is not clean as ordered**: 9 of 10 runs at the head were 6/6 and runs 6-10 are five in a row,
+1. (**Closed in the second session**, above: run 4 was a wedge in the walk, fixed in bee66270; 10/10 and 5/5 since.) **boss-check caldera five in a row is not clean as ordered**: 9 of 10 runs at the head were 6/6 and runs 6-10 are five in a row,
    but run 4 was 5/6 — the boss spent 97 s at the causeway's south end, (−4.8, −24.4), 6 m west of the noGo disc (1.0, −25.5, 3.5),
    camping 9 times and backing out 7. That is A4 §7's class (the lead's camp at the south end, 1 in 30 in October); probe-bosscamp,
    which tells a fight from a camp, passed 20/20 at the same head with at most 3 s of neither in any spell; at 0687d72d boss-check was
