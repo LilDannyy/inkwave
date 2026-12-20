@@ -1,7 +1,7 @@
 #!/bin/bash
 # kind: tests
 # after: JOB-43
-# timeout: 7
+# timeout: 8
 # [b5-bluestone] JOB-44 = the lead's BEHAVIOUR record at b5-caldera-art 7a271ff2 (pinned), part B: the bots by the lava
 # (stepped). Report only: nothing is fixed. lava-bots-sum2.cjs sums up each lava-bots log (every death with its 'why'
 # and the trail's last second; mitts leaps taken / refused, overlapping, "thrown" with each one; specials landings; zips).
@@ -11,7 +11,7 @@
 #   B4. tests/lava-spret.js x2 at 30 Hz, x1 at hz=60
 #   B5. lava.js x3; lava-audit in its parts (rules 14-46; 44 LOW; 44 HIGH; 47 a,c,d,e; 47 b at low+high, r30+r60, f50,
 #       r90); lava-karp (bazookarp); lava-match turf (180 s) and zones
-# 3 at a time (SLOTS=3); WATCHDOG generous.
+# 2 at a time (16 GB: three caldera sims beside a 5.4 GB VM that is not ours swap, JOB-43); WATCHDOG generous.
 set -u
 J="$JOB_OUT"; RP="$PWD"; mkdir -p "$J/t"
 R=tools/botlab/run.sh; TS=tools/botlab/tests
@@ -22,7 +22,7 @@ TOP() { ps -Ao pcpu,comm -r | sed -n '2,5p' | awk '{c=$1; $1=""; n=split($0,a,"/
 BLK() { echo; echo "======== $1   [1-min load before: $(L) | top CPU: $(TOP)] $(date +%H:%M)"; }
 res() { echo "$(grep -E '^RESULT|^WATCHDOG|HARNESS ERR' "$1" | tr '\n' ' ') $(grep -c '^FAIL' "$1") FAIL"; }
 X() { rm -rf "$2"; mkdir -p "$2"; git -C "$RP" archive "$1" | tar -x -C "$2"; ln -s "$RP/node_modules" "$2/node_modules"; }
-slot() { while [ "$(jobs -rp | wc -l)" -ge 3 ]; do sleep 2; done; }
+slot() { while [ "$(jobs -rp | wc -l)" -ge 2 ]; do sleep 2; done; }
 # lb <name> <PAGE_ARGS> <watchdog ms>: one lava-bots run in the background, its wall time to <name>.wall
 lb() { local n=$1 a=$2 w=$3; ( t0=$(date +%s); lb0=$(L); env MAP=caldera MODE=turf PAGE=$TS/lava-bots.js PAGE_ARGS="$a" WATCHDOG=$w $R tools/botlab/page.cjs > "$J/t/$n.log" 2>&1
   echo "load before $lb0, wall $(( $(date +%s) - t0 )) s, PAGE_ARGS $a" > "$J/t/$n.wall" ) & }
@@ -32,10 +32,10 @@ echo "### BEHAVIOUR record part B (JOB-44) load $(sysctl -n vm.loadavg) | b5-cal
 M="$J/m-7a"; X 7a271ff2 "$M"; cd "$M" || exit 1
 
 # ---------------------------------------------------------------- B1. the full set
-BLK "B1. lava-bots only=ledges,stones,edges,shelf,swim,faces,mitts x5 at 30 Hz, x2 at hz=60, 3 at a time"
+BLK "B1. lava-bots only=ledges,stones,edges,shelf,swim,faces,mitts x5 at 30 Hz, x2 at hz=60, 2 at a time"
 FULL='only=ledges,stones,edges,shelf,swim,faces,mitts'
-for k in 1 2 3 4 5; do slot; lb lb30-$k "$FULL" 5400000; done
-for k in 1 2; do slot; lb lb60-$k "$FULL;hz=60" 7200000; done; wait
+for k in 1 2 3 4 5; do slot; lb lb30-$k "$FULL" 10800000; done
+for k in 1 2; do slot; lb lb60-$k "$FULL;hz=60" 14400000; done; wait
 sum lb30-1 lb30-2 lb30-3 lb30-4 lb30-5 lb60-1 lb60-2
 echo "== B1 per run [RESULT | gate escape / fight (allowed) of bot-trials | swim max | mitts leaps taken, refused | thrown]:"
 for n in lb30-1 lb30-2 lb30-3 lb30-4 lb30-5 lb60-1 lb60-2; do node -e '
@@ -46,41 +46,41 @@ const D = Mt.decisions || {}, ref = ["refUnder", "refLand", "refRun", "refSlide"
 console.log(`   ${n}: ${r} | escape ${G.esc} / fight ${G.fight} (allowed ${Math.ceil((G.botTrials || 0) / 360)}) of ${G.botTrials} | swim ${S.maxSwimNearLava} m/s | leaps ${Mt.taken}, refused ${ref} of ${D.checked} | thrown ${Th.n}`);' "$J/t/$n.log" $n; done
 
 # ---------------------------------------------------------------- B2. specials
-BLK "B2. lava-bots only=specials, 20 trials, 30 Hz: SPECIAL_ORDER in three groups side by side"
+BLK "B2. lava-bots only=specials, 20 trials, 30 Hz: SPECIAL_ORDER in three groups, 2 at a time"
 G1='slam/storm/barrage/barrage_sticky/barrage_burst/barrage_seeker/barrage_mist/bubbler'
 G2='sonar/strike/zooka/wail/kraken/blower/jetpack/stamp'
 G3='booyah/zipcaster/crab/surf/drainbow/barrage_waddle/barrage_mystery'
-lb sp-1 "only=specials;trials=20;sp=$G1" 5400000; lb sp-2 "only=specials;trials=20;sp=$G2" 5400000; lb sp-3 "only=specials;trials=20;sp=$G3" 5400000; wait
+slot; lb sp-1 "only=specials;trials=20;sp=$G1" 10800000; slot; lb sp-2 "only=specials;trials=20;sp=$G2" 10800000; slot; lb sp-3 "only=specials;trials=20;sp=$G3" 10800000; wait
 sum sp-1 sp-2 sp-3
 
 # ---------------------------------------------------------------- B3. zips, spown
 BLK "B3. only=zips x3 at 30 Hz, x1 at hz=60; only=spown x1 (20 trials)"
-for k in 1 2 3; do slot; lb zips30-$k 'only=zips;trials=20' 3600000; done
-slot; lb zips60-1 'only=zips;trials=20;hz=60' 5400000
-slot; lb spown-1 'only=spown;trials=20' 3600000; wait
+for k in 1 2 3; do slot; lb zips30-$k 'only=zips;trials=20' 7200000; done
+slot; lb zips60-1 'only=zips;trials=20;hz=60' 10800000
+slot; lb spown-1 'only=spown;trials=20' 7200000; wait
 sum zips30-1 zips30-2 zips30-3 zips60-1 spown-1
 
 # ---------------------------------------------------------------- B4. the kid's page check
 BLK "B4. lava-spret.js x2 at 30 Hz, x1 at hz=60"
-pgw kid30-1 1800000 MAP=caldera MODE=turf PAGE=$TS/lava-spret.js
-pgw kid30-2 1800000 MAP=caldera MODE=turf PAGE=$TS/lava-spret.js
-pgw kid60-1 1800000 MAP=caldera MODE=turf PAGE=$TS/lava-spret.js PAGE_ARGS='hz=60'; wait
+slot; pgw kid30-1 3600000 MAP=caldera MODE=turf PAGE=$TS/lava-spret.js
+slot; pgw kid30-2 3600000 MAP=caldera MODE=turf PAGE=$TS/lava-spret.js
+slot; pgw kid60-1 3600000 MAP=caldera MODE=turf PAGE=$TS/lava-spret.js PAGE_ARGS='hz=60'; wait
 for n in kid30-1 kid30-2 kid60-1; do f="$J/t/$n.log"; echo "== $n ($(cat "$J/t/$n.wall")): $(res "$f")"; grep -E '^(PASS|FAIL) ' "$f" | cut -c1-900 | sed 's/^/   /'; done
 
 # ---------------------------------------------------------------- B5. the lava's own tests
-BLK "B5. lava.js x3; lava-audit in parts; lava-karp; lava-match turf and zones, 3 at a time"
-for k in 1 2 3; do slot; pgw lava-$k 1800000 MAP=caldera MODE=turf PAGE=$TS/lava.js; done
-slot; pgw la-r14-46 5400000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=14,21,22,25,38,42,45,46'
-slot; pgw la-44low 5400000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=44;lv=low'
-slot; pgw la-44high 5400000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=44;lv=high'
-slot; pgw la-47acde 5400000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=a,c,d,e'
-slot; pgw la-47b-lowhigh 5400000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=b;r47lv=low,high'
-slot; pgw la-47b-r30r60 5400000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=b;r47lv=r30,r60'
-slot; pgw la-47b-f50 5400000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=b;r47lv=f50'
-slot; pgw la-47b-r90 5400000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=b;r47lv=r90'
-slot; pgw lava-karp 1800000 MAP=caldera MODE=bazookarp PAGE=$TS/lava-karp.js
-slot; pgw lmatch-turf 1800000 MAP=caldera MODE=turf PAGE=$TS/lava-match.js PAGE_ARGS='mode=turf;secs=180'
-slot; pgw lmatch-zones 2400000 MAP=caldera MODE=zones PAGE=$TS/lava-match.js PAGE_ARGS='mode=zones'; wait
+BLK "B5. lava.js x3; lava-audit in parts; lava-karp; lava-match turf and zones, 2 at a time"
+for k in 1 2 3; do slot; pgw lava-$k 3600000 MAP=caldera MODE=turf PAGE=$TS/lava.js; done
+slot; pgw la-r14-46 10800000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=14,21,22,25,38,42,45,46'
+slot; pgw la-44low 10800000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=44;lv=low'
+slot; pgw la-44high 10800000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=44;lv=high'
+slot; pgw la-47acde 10800000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=a,c,d,e'
+slot; pgw la-47b-lowhigh 10800000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=b;r47lv=low,high'
+slot; pgw la-47b-r30r60 10800000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=b;r47lv=r30,r60'
+slot; pgw la-47b-f50 10800000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=b;r47lv=f50'
+slot; pgw la-47b-r90 10800000 MAP=caldera MODE=turf PAGE=$TS/lava-audit.js PAGE_ARGS='rules=47;r47=b;r47lv=r90'
+slot; pgw lava-karp 3600000 MAP=caldera MODE=bazookarp PAGE=$TS/lava-karp.js
+slot; pgw lmatch-turf 3600000 MAP=caldera MODE=turf PAGE=$TS/lava-match.js PAGE_ARGS='mode=turf;secs=180'
+slot; pgw lmatch-zones 3600000 MAP=caldera MODE=zones PAGE=$TS/lava-match.js PAGE_ARGS='mode=zones'; wait
 for n in lava-1 lava-2 lava-3; do f="$J/t/$n.log"; echo "== $n ($(cat "$J/t/$n.wall")): $(res "$f")"; grep -E '^FAIL ' "$f" | cut -c1-500 | sed 's/^/   /'; done
 for n in la-r14-46 la-44low la-44high la-47acde la-47b-lowhigh la-47b-r30r60 la-47b-f50 la-47b-r90; do f="$J/t/$n.log"; echo "== $n ($(cat "$J/t/$n.wall")): $(res "$f")"; grep -E '^(PASS|FAIL) ' "$f" | cut -c1-420 | sed 's/^/   /'; done
 for n in lava-karp lmatch-turf lmatch-zones; do f="$J/t/$n.log"; echo "== $n ($(cat "$J/t/$n.wall")): $(res "$f")"; grep -E '^(PASS|FAIL) ' "$f" | cut -c1-600 | sed 's/^/   /'; done
