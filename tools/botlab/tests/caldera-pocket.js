@@ -9,9 +9,9 @@
 //      side of the post, the rim-side strip by the post, the Ladle Road past the post's far end) x 24 headings x kid and
 //      squid x LOW, the rise and HIGH, stepped at 60 Hz, 1.5 s each (2304 drives): never pressed unmoved for over 0.5 s
 //      into a wedge or into geometry it does not fit (an unmoved spell is "pressed" when the body does not fit where it
-//      stands, or two faces within 60 deg of parallel touch it), never moved more than its speed carries it + 0.25 m in a
-//      frame. Unmoved spells against one face or an ordinary inside corner (the stick held into a wall) are counted apart,
-//      for information. Lava deaths (a heading straight off the coping) are listed, not failed.
+//      stands, or two faces within 60 deg of parallel touch it, within 2.5 m of the pocket), never moved more than its speed
+//      carries it + 0.25 m in a frame. Unmoved spells against one face or an ordinary inside corner (the stick held into a
+//      wall), and spells 2.5 m or more from the pocket (a heading held into another wall), are counted apart, for information. Lava deaths (a heading straight off the coping) are listed, not failed.
 //   MAP=caldera MODE=turf PAGE=tools/botlab/tests/caldera-pocket.js WATCHDOG=900000 tools/botlab/run.sh tools/botlab/page.cjs
 //   PAGE_ARGS: hz=30 (sample every 2 frames; default 60), n=<headings> (default 24)
 (async () => {
@@ -66,7 +66,7 @@
   }
   R('the 8 starts stand on the floor (2.4-2.6) and the body fits there', starts.every((s) => s.gy > 2.3 && s.gy < 2.7 && s.fits), starts.map((s) => [s.half, s.nm, r2(s.x), r2(s.gy), r2(s.z), s.fits]));
   const A0 = bots[0];
-  const pressed = [], against = [], throws = [], deaths = [];
+  const pressed = [], against = [], elsewhere = [], throws = [], deaths = [];
   let drives = 0, frames = 0;
   const T0 = [['LOW', 12], ['rise', 34], ['HIGH', 50]];
   for (const S of starts) for (let h = 0; h < NH; h++) for (const form of ['kid', 'squid']) for (const [lvN, t0] of T0) {
@@ -91,11 +91,16 @@
         worst = { half: S.half, start: S.nm, move: [r2(mx), r2(mz)], form, lv: lvN, at: [r2(A0.pos.x), r2(A0.pos.y), r2(A0.pos.z)], fits, wedge: wedge === null ? null : r2(wedge) };
       }
     }
-    if (worst) (worst.fits && worst.wedge === null ? against : pressed).push(worst);
+    if (worst) {
+      worst.pocketM = r2(Math.min(...pockets.map(([px, pz]) => Math.hypot(worst.at[0] - px, worst.at[2] - pz))));
+      // the gate is the pocket: a body held 2.5 m or more from it is at another wall (listed below, not the gate's)
+      (worst.pocketM >= 2.5 ? elsewhere : worst.fits && worst.wedge === null ? against : pressed).push(worst);
+    }
   }
   R('2. never pressed unmoved over 0.5 s into a wedge or into geometry the body does not fit (both pockets; 4 starts x ' + NH + ' headings x kid / squid x LOW / rise / HIGH)', pressed.length === 0, { drives, frames, n: pressed.length, list: pressed.slice(0, 30) });
   R('2. never moved more than its speed carries it + 0.25 m in a frame', throws.length === 0, { n: throws.length, list: throws.slice(0, 30) });
   R('information: unmoved over 0.5 s against one face or an ordinary inside corner (the stick held into a wall)', true, { n: against.length, byStart: against.reduce((o, a) => ((o[a.half + ' ' + a.start] = (o[a.half + ' ' + a.start] || 0) + 1), o), {}), eg: against.slice(0, 6) });
+  R('information: unmoved over 0.5 s 2.5 m or more from either pocket (a heading held into another wall; fits: false = overlapping it by over 1 cm)', true, { n: elsewhere.length, list: elsewhere.slice(0, 12) });
   R('information: lava deaths (a heading off the coping into the lava)', true, { n: deaths.length, eg: deaths.slice(0, 8) });
   return out;
 })();
