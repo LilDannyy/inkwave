@@ -1151,7 +1151,15 @@ class Bubble {
         const R = Math.sqrt(Math.max(0, this.r * this.r - dy * dy)) + PLAYER.radius;
         const dh = _v.length();
         if (dh < R && dh > 1e-3) {
-          e.pos.x = this.pos.x + (_v.x / dh) * R; e.pos.z = this.pos.z + (_v.z / dh) * R;
+          // [b5-caldera] fix round A6.1 (LEAD-NOTES A6.1, the one-frame throw): an enemy inside a bubble (one released over
+          // it at up to 2.1 m, or one pressed into a wall it drifts against) was set on its surface in ONE frame, up to
+          // 2.5 m, whatever lay there (A6.1's tracer: 0.5-0.86 m frames with no body near; off a coping, into the lava).
+          // Now no faster than a walk plus the bubble's drift, over as many frames as it takes, and never onto a spot the
+          // stage refuses (stageMods pushOk: the lava — no floor under the feet there, or lava on it): it then stays put
+          const S = G.match?.stage, s = Math.min(R - dh, (PLAYER.runSpeed + Math.hypot(this.vel.x, this.vel.z)) * dt);
+          const px = e.pos.x + (_v.x / dh) * s, pz = e.pos.z + (_v.z / dh) * s;
+          if (S && !S.pushOk(e, px, pz)) continue;
+          e.pos.x = px; e.pos.z = pz;
           const vn = (e.vel.x * _v.x + e.vel.z * _v.z) / dh;
           if (vn < 0) { e.vel.x -= (_v.x / dh) * vn; e.vel.z -= (_v.z / dh) * vn; }
         }
