@@ -85,23 +85,27 @@ module.exports = async ({ clients, R, wait, say, open, close }) => {
   // cells are judged against the same run's other cells: the netcode's own 1 cm splat rounding moves a blob's rim on
   // both, the lava may add no mismatch of its own; mid-match, 4 bots still painting left 144 lava cells differing)
   for (const c of [A, B]) await c.until(`__G.match && __G.match.state === 'results'`, 120000, 500);
+  // [b5-caldera] fix round A5.3: the host's room goes back to the lobby 12 s (wall clock) after its results screen; on a loaded
+  // machine that came before the read (a run with netlag=150 at load 874: the grids were read from a screen already back in
+  // its lobby). The test holds that return and sends the room back itself once the screens are read (below)
+  await A.js(`(clearTimeout(__G.game._netEndT), 1)`);
   await wait(1500);
   // [b5-caldera] fix round A5.3: "nothing in flight" made true before the read. Rounds still land after time-up (a spinner's
   // stored volley, a shot in the air, a Shaker's drops: through finish, judge and even the results screen on a loaded
   // machine — 87 + 69 splats after play in one run) and the other screen plays each splat record its playback delay later:
   // net-lava run 8 at 12e85dbb (load 556-997) read the host with 2 + 2 cells of a splat the guest had not played yet, and a
   // run with netlag=150 read 8 other cells apart with one splat record still queued on the guest. So: read once neither
-  // screen has a splat record unsent or queued and neither grid changed over 1 s (at most 8 s more: then read as it stands)
+  // screen has a splat record unsent or queued and neither grid changed over 1 s (at most 15 s more: then read as it stands)
   const inFlight = (cl) => J(cl, `(() => { const nm = __G.netm, P = __G.paint; if (!nm || !P) return null; let q = nm.out.filter((e) => e[1] === 's').length; for (const p of nm.peers.values()) q += p.events.filter((e) => e[1] === 's').length; let h = 0; for (let i = 0; i < P.grid.length; i++) h = (Math.imul(h, 31) + P.grid[i]) | 0; return [q, h]; })()`);
   const settle = { waited: 0, queued: [] };
-  for (let i = 0, prev = null, still = 0; i <= 16; i++) {
+  for (let i = 0, prev = null, still = 0; i <= 30; i++) {
     const fa = await inFlight(A), fb = await inFlight(B);
     if (!fa || !fb) { settle.gone = true; break; }
     settle.queued.push([fa[0], fb[0]]);
     still = prev && prev[0] === fa[1] && prev[1] === fb[1] ? still + 1 : 0;
     if (fa[0] === 0 && fb[0] === 0 && still >= 2) break;
     prev = [fa[1], fb[1]];
-    if (i < 16) { await wait(500); settle.waited += 0.5; }
+    if (i < 30) { await wait(500); settle.waited += 0.5; }
   }
   const split = (cl) => J(cl, `(() => { const W = __G.lavaWorld, P = __G.paint, lava = new Uint8Array(P.grid.length); for (const k of W.cells.ids) lava[k] = 1; let a = '', b = ''; for (let i = 0; i < P.grid.length; i++) { if (lava[i]) a += P.grid[i]; else if (P.grid[i] !== 255) b += P.grid[i]; } return [a, b]; })()`);
   const [cells, others] = await split(A), [cellsB, othersB] = await split(B);
@@ -117,6 +121,7 @@ module.exports = async ({ clients, R, wait, say, open, close }) => {
   const res = [await J(A, `__G.match.result && __G.match.result.winner`), await J(B, `__G.match.result && __G.match.result.winner`)];
   const fin = await J(A, `(() => { const L = __G.match.lava; return { y: L.y, phase: L.st.phase }; })()`);
   R('time-up at LOW (the final ebb); the same result on both screens', res[0] === res[1] && (res[0] === 0 || res[0] === 1) && fin.phase === 'low', { res, fin });
+  await A.js(`(() => { if (!__G.game._netEnding && __G.netm && __G.match && __G.match.state === 'results') { __G.netm.sendEnd(); __G.game.netMatchEnd(); } return 1; })()`);   // [b5-caldera] A5.3: (the held return, as the host's own timer does it)
   for (const c of [A, B]) await c.until(`__G.net.state === 'lobby' && __G.mode === 'menu'`, 40000, 500);
 
   // ---- 2) Practice: the host paints across the waterline; a late joiner at HIGH (its level, stones and lava cells)
