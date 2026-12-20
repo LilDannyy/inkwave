@@ -730,6 +730,9 @@ export function registerArch(D, H) {
         pbox(B, NS('paint'), K.white, 1.5, 0.46, 0.02, 0, 0.23, 0.025, { r: 0.008 });
         pbox(B, NS('paint'), CH, 1.5, 0.045, 0.022, 0, 0.0225, 0.027);                 // the line itself, the plate's foot
         pbox(B, NS('metal'), K.ironDk, 1.54, 0.02, 0.03, 0, 0.465, 0.026);             // a pressed rim over the top
+        // its edges turned back to 9 mm off the face, so the mural under it does not show past an edge from the side
+        pbox(B, NS('paint'), CH, 1.5, 0.008, 0.026, 0, 0.004, 0.022);
+        for (const sx of [-0.746, 0.746]) pbox(B, NS('paint'), K.white, 0.008, 0.46, 0.026, sx, 0.23, 0.022);
         LET(B, 'HIGH MARK', { h: 0.16, y: 0.205, z: 0.0355, c: CH, flat: true, wt: 0.22, track: 0.1, mat: 'paint' });
         LET(B, 'DO NOT STAND BELOW THIS LINE', { h: 0.055, y: 0.085, z: 0.0355, c: CH, flat: true, wt: 0.2, track: 0.08, mat: 'paint' });
         const tri = new THREE.CircleGeometry(0.075, 3);
