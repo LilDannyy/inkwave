@@ -1,0 +1,79 @@
+JOB-44 raw results — automatic, by the Mac mini's b5-runner, 2026-12-20 21:00:17
+branch botlab-b5-bluestone, ran at 1ee40e6d, exit code 0, wall time 157min
+(a written-up JOB-44.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### BEHAVIOUR record part B (JOB-44) load { 8.04 24.60 43.63 } | b5-caldera-art 7a271ff2 (pinned) | 2026-12-20 18:22
+== lb30-1 (load before 7.79, wall 1042 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim,faces,mitts)
+   RESULT 18/18  0 FAIL
+== lb30-2 (load before 7.79, wall 1029 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim,faces,mitts)
+   RESULT 18/18  0 FAIL
+== lb30-3 (load before 7.09, wall 999 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim,faces,mitts)
+   RESULT 18/18  0 FAIL
+== lb30-4 (load before 6.79, wall 997 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim,faces,mitts)
+   RESULT 18/18  0 FAIL
+== lb30-5 (load before 6.52, wall 1080 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim,faces,mitts)
+   RESULT 18/18  0 FAIL
+== lb60-1 (load before 6.25, wall 1506 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim,faces,mitts;hz=60)
+   RESULT 18/18  0 FAIL
+== lb60-2 (load before 9.93, wall 1023 s, PAGE_ARGS only=ledges,stones,edges,shelf,swim,faces,mitts;hz=60)
+   RESULT 18/18  0 FAIL
+== B1 per run [RESULT | gate escape / fight (allowed) of bot-trials | swim max | mitts leaps taken, refused | thrown]:
+   lb30-1: RESULT 18/18 | escape 0 / fight 0 (allowed 3) of 840 | swim 7 m/s | leaps 156, refused 11 of 207 | thrown 2
+   lb30-2: RESULT 18/18 | escape 0 / fight 1 (allowed 3) of 840 | swim 7 m/s | leaps 160, refused 11 of 208 | thrown 13
+   lb30-3: RESULT 18/18 | escape 0 / fight 0 (allowed 3) of 840 | swim 7 m/s | leaps 138, refused 12 of 181 | thrown 1
+   lb30-4: RESULT 18/18 | escape 0 / fight 0 (allowed 3) of 840 | swim 7 m/s | leaps 157, refused 29 of 219 | thrown 7
+   lb30-5: RESULT 18/18 | escape 0 / fight 0 (allowed 3) of 840 | swim 7 m/s | leaps 147, refused 15 of 203 | thrown 5
+   lb60-1: RESULT 18/18 | escape 0 / fight 0 (allowed 3) of 840 | swim 7 m/s | leaps 154, refused 12 of 204 | thrown 0
+   lb60-2: RESULT 18/18 | escape 0 / fight 0 (allowed 3) of 840 | swim 7 m/s | leaps 146, refused 13 of 196 | thrown 1
+== sp-1 (load before 5.30, wall 676 s, PAGE_ARGS only=specials;trials=20;sp=slam/storm/barrage/barrage_sticky/barrage_burst/barrage_seeker/barrage_mist/bubbler)
+   RESULT 20/20  0 FAIL
+== sp-2 (load before 5.30, wall 665 s, PAGE_ARGS only=specials;trials=20;sp=sonar/strike/zooka/wail/kraken/blower/jetpack/stamp)
+   RESULT 21/21  0 FAIL
+== sp-3 (load before 6.89, wall 375 s, PAGE_ARGS only=specials;trials=20;sp=booyah/zipcaster/crab/surf/drainbow/barrage_waddle/barrage_mystery)
+   RESULT 19/19  0 FAIL
+== zips30-1 (load before 3.55, wall 311 s, PAGE_ARGS only=zips;trials=20)
+   RESULT 7/7  0 FAIL
+== zips30-2 (load before 3.55, wall 312 s, PAGE_ARGS only=zips;trials=20)
+   RESULT 7/7  0 FAIL
+== zips30-3 (load before 6.81, wall 338 s, PAGE_ARGS only=zips;trials=20)
+   RESULT 7/7  0 FAIL
+== zips60-1 (load before 6.81, wall 489 s, PAGE_ARGS only=zips;trials=20;hz=60)
+   RESULT 7/7  0 FAIL
+== spown-1 (load before 21.63, wall 143 s, PAGE_ARGS only=spown;trials=20)
+   RESULT 5/5  0 FAIL
+== kid30-1 (load before 97.47, wall 45 s): RESULT 10/10  0 FAIL
+== kid30-2 (load before 97.47, wall 45 s): RESULT 10/10  0 FAIL
+== kid60-1 (load before 85.53, wall 35 s): RESULT 10/10  0 FAIL
+== lava-1 (load before 51.27, wall 234 s): RESULT 60/60  0 FAIL
+== lava-2 (load before 51.27, wall 241 s): RESULT 60/60  0 FAIL
+== lava-3 (load before 16.67, wall 196 s): RESULT 60/60  0 FAIL
+== la-r14-46 (load before 16.14, wall 25 s): RESULT 9/9  0 FAIL
+== la-44low (load before 14.00, wall 490 s): RESULT 23/23  0 FAIL
+== la-44high (load before 22.98, wall 497 s): RESULT 25/25  0 FAIL
+== la-47acde (load before 9.14, wall 1169 s): RESULT 2/2  0 FAIL
+== la-47b-lowhigh (load before 9.52, wall 160 s): RESULT 2/2  0 FAIL
+== la-47b-r30r60 (load before 12.44, wall 1281 s): RESULT 2/2  0 FAIL
+== la-47b-f50 (load before 11.72, wall 1038 s): RESULT 2/2  0 FAIL
+== la-47b-r90 (load before 9.99, wall 1021 s): RESULT 2/2  0 FAIL
+== lava-karp (load before 7.30, wall 35 s): RESULT 10/10  0 FAIL
+== lmatch-turf (load before 7.11, wall 118 s): RESULT 7/7  0 FAIL
+== lmatch-zones (load before 13.97, wall 266 s): RESULT 7/7  0 FAIL
+### done load { 34.62 23.63 19.84 } | top CPU: 105.9% fseventsd; 36.4% useractivityd; 26.0% WindowServer; 13.1% mds_stores; | 21:00
+
+## last 15 lines of job.log
+   PASS no falls into the sea  []
+   PASS stuck: % of bot time; no episode ≥ 10 s; none at the Pumice Races  {"stuckPct":0.28,"holdPct":2.6,"longest":[],"atStones":[],"atOrgans":[{"t":60.5,"name":"Suki","pos":[9.5,4.65,10.4],"mode":"paint","dur":0.25,"stone":false,"organ":true,"crest":false,"lava":"high"},{"t":60.7,"name":"Squiddo
+   PASS the Slumps crossed (the shelf or a Race) and the Organ lookouts used (informational: the balance pass)  {"crossings":4,"lookout":{"organB":6.9,"organL":34.4,"organA":0.7},"burned":8747,"devices":0,"redirects":0,"stoneSteps":1}
+   PASS an Organ lookout (organL / organL~) used at HIGH in this match, by a long-range kit (the claim)  {"lookTeam":[27.9,6.5],"lookLong":[27.9,6.5],"longKits":[[0,"spinner"],[0,"charger"],[1,"bow"],[1,"spinner"]],"applies":true,"claims":7,"held":29.6,"organL":34.4,"log":[{"t":25.5,"team":0,"who":"
+   PASS the match  {"mode":"turf","simT":180,"wallS":99.7,"state":"finish","cov":[32.2,36.9],"winner":null,"phaseAtEnd":"low","yAtEnd":-0.6}
+== lmatch-zones (load before 13.97, wall 266 s): RESULT 7/7  0 FAIL
+   PASS zones 300: lava splats per team (and where), sea splats  {"lavaByTeam":[0,0],"deaths":[],"water":0,"byCause":{"shot":22,"mitts":12,"blast":14,"blaster":4,"charger":2,"zooka":2,"bow":3,"boomerang":1,"mine":2,"brolly":2,"wail":2,"tracer":1},"perBotPer3min":0}
+   PASS no bot drowned by a rise it was warned of (any lava death in an announced surge with nobody credited)  {"n":0,"list":[]}
+   PASS no falls into the sea  []
+   PASS stuck: % of bot time; no episode ≥ 10 s; none at the Pumice Races  {"stuckPct":0.39,"holdPct":11.58,"longest":[],"atStones":[],"atOrgans":[{"t":69.5,"name":"Coral","pos":[9.9,5.94,13.1],"mode":"fight","dur":0.25,"stone":false,"organ":true,"crest":false,"lava":"high"},{"t":72.7,"name":"Cora
+   PASS the Slumps crossed (the shelf or a Race) and the Organ lookouts used (informational: the balance pass)  {"crossings":0,"lookout":{"organA":3.9,"organB":9.4,"organL":103.1},"burned":7721,"devices":0,"redirects":0,"stoneSteps":0}
+   PASS an Organ lookout (organL / organL~) used at HIGH in this match, by a long-range kit (the claim)  {"lookTeam":[74.8,28.2],"lookLong":[71.1,28.2],"longKits":[[0,"spinner"],[0,"charger"],[1,"bow"],[1,"spinner"]],"applies":true,"claims":16,"held":85.9,"organL":103.1,"log":[{"t":25,"team":0,"who"
+   PASS the match  {"mode":"zones","simT":300,"wallS":242.5,"state":"finish","cov":[28.6,19.5],"winner":null,"phaseAtEnd":"low","yAtEnd":-0.6}
+
+### done load { 34.62 23.63 19.84 } | top CPU: 105.9% fseventsd; 36.4% useractivityd; 26.0% WindowServer; 13.1% mds_stores; | 21:00
