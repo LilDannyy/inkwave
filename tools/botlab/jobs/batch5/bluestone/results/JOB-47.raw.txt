@@ -1,0 +1,16 @@
+JOB-47 raw results — automatic, by the Mac mini's b5-runner, 2026-12-20 22:35:07
+branch botlab-b5-bluestone, ran at 66796a62, exit code 0, wall time 5min
+(a written-up JOB-47.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### BEHAVIOUR record A2 again: boss-wedge x2 (JOB-47) load { 5.34 10.50 9.99 } | b5-caldera-art 7a271ff2 (pinned) | 2026-12-20 22:29
+== wedge-1 (load before 5.07, wall 322 s):  0 FAIL
+== wedge-2 (load before 5.07, wall 327 s):  0 FAIL
+### done load { 9.83 11.18 10.75 } | 22:35
+
+## last 15 lines of job.log
+### BEHAVIOUR record A2 again: boss-wedge x2 (JOB-47) load { 5.34 10.50 9.99 } | b5-caldera-art 7a271ff2 (pinned) | 2026-12-20 22:29
+== wedge-1 (load before 5.07, wall 322 s):  0 FAIL
+== wedge-2 (load before 5.07, wall 327 s):  0 FAIL
+
+### done load { 9.83 11.18 10.75 } | 22:35
