@@ -335,7 +335,10 @@ export function registerCoverDress(D, H) {
         B.add('paint', sphG(0.1, 8, 6), '#b89a3a', -len * 0.1 + rnd() * len * 0.2, h - 0.2, 0.005, { sx: len * 3.2, sy: 0.22, sz: 0.05 });
         for (let i = 0; i < 3; i++) B.add('paint', sphG(0.1, 8, 6), '#2a1c18', -len * 0.4 + rnd() * len * 0.8, 0.35 + rnd() * (h - 0.7), 0.005, { sx: 1.2 + rnd(), sy: 0.25 + rnd() * 0.3, sz: 0.05 });   // dribbles of glassy spatter
       });
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = 0.15; y < h - 0.1; y += 0.22 + rnd() * 0.12) B.add('rubber', tplIco(), rnd() < 0.5 ? '#6e6058' : '#7a5a4c', sx * w / 2, y, sz * d / 2, { s: 0.06 + rnd() * 0.025, rz: rnd() * 3 });   // the arrises broken
+      // the arrises broken — [b5-caldera] fix round A5 (acceptance review 5: "still the box's outline"): no longer knobs
+      // centred on the arris (they squared it off), a slim bead set 2.5 cm in on the diagonal, flattened along it, so the
+      // corner reads as a rounded weld between the faces
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = 0.15; y < h - 0.1; y += 0.22 + rnd() * 0.12) { const r = 0.05 + rnd() * 0.012, c = rnd() < 0.5 ? '#6e6058' : '#7a5a4c'; rnd(); B.add('rubber', tplIco(), c, sx * (w / 2 - 0.018), y, sz * (d / 2 - 0.018), { sx: r, sy: r * 1.3, sz: r * 0.62, ry: Math.atan2(sx, sz) }); }
       const crack = (fi, pts) => on(B, facesOf(w, d)[fi], 0, () => {
         for (let i = 0; i + 1 < pts.length; i++) {
           rod(B, 'glow', K.glow, [pts[i][0], pts[i][1] * h, 0.027], [pts[i + 1][0], pts[i + 1][1] * h, 0.027], 0.024, { seg: 4, glow: 1.2 });
@@ -364,17 +367,24 @@ export function registerCoverDress(D, H) {
         G3.forEach((y, i) => {
           const pr = [0.075, 0.055, 0.035][i] ?? 0.03;
           for (const f of facesOf(w, d)) on(B, f, 0, (len) => {
-            for (let x0 = -len / 2; x0 < len / 2 + 0.05; x0 += 0.13 + rnd() * 0.07) {
-              const r = 0.06 + rnd() * 0.035, x = Math.max(-len / 2 - 0.035 + r * 1.2, Math.min(len / 2 + 0.035 - r * 1.2, x0));   // (round the arris by 3.5 cm at most: within 8.5 cm)
-              B.add('rubber', tplIco(), rnd() < 0.5 ? '#a07a62' : '#8e6a56', x, y + (rnd() - 0.5) * 0.05, pr * 0.45, { sx: r * 1.25, sy: Math.min(0.065, r * 0.85), sz: pr * 0.55, rz: rnd() * 0.6 - 0.3 });   // (pale, weathered spatter: the courses read against the dark body)
-              if (rnd() < 0.45) B.add('rubber', tplIco(), '#24181a', x + (rnd() - 0.5) * 0.06, y - 0.08 - rnd() * 0.06, pr * 0.3, { sx: 0.04, sy: 0.08 + rnd() * 0.06, sz: pr * 0.35 });   // a drip under the ledge
+            // [b5-caldera] fix round A5 (acceptance review 5, the lead: "step each course in at the corners so the arrises
+            // read as rounded") a course stands its full depth only along the face's middle; near an arris it
+            // steps in twice (55 % within 0.36 m, then 25 % within 0.16 m) and stops 6 cm short of the arris, so seen from any side each
+            // ledge turns the corner on a curve instead of a square
+            for (let x0 = -len / 2 + 0.04; x0 < len / 2 - 0.04; x0 += 0.13 + rnd() * 0.07) {
+              const r = 0.06 + rnd() * 0.035, dc = len / 2 - Math.abs(x0), st = dc < 0.16 ? 0.25 : dc < 0.36 ? 0.55 : 1, p = pr * st;
+              const rx = Math.min(r * 1.25, Math.max(0.03, dc - 0.06) / 1.1), x = x0;   // (no clot reaches over the arris)
+              B.add('rubber', tplIco(), rnd() < 0.5 ? '#a07a62' : '#8e6a56', x, y + (rnd() - 0.5) * 0.05, p * 0.45, { sx: rx, sy: Math.min(0.065, r * 0.85) * (0.55 + 0.45 * st), sz: p * 0.55, rz: rnd() * 0.6 - 0.3 });   // (pale, weathered spatter: the courses read against the dark body)
+              if (rnd() < 0.45) B.add('rubber', tplIco(), '#24181a', x + (rnd() - 0.5) * 0.06, y - 0.08 - rnd() * 0.06, Math.max(0.012, p * 0.3), { sx: 0.04, sy: 0.08 + rnd() * 0.06, sz: Math.max(0.012, p * 0.35) });   // a drip under the ledge
             }
           });
         });
         // clots over the arrises in the upper third, the top ones standing up to 6 cm over the top's edge
+        // ([b5-caldera] fix round A5: set in on the diagonal and flattened along it like the bead below them, so the crown
+        // rounds the corner instead of knobbing it)
         for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (let y = h * 0.66; y < h + 0.02; y += 0.12 + rnd() * 0.06) {
           const r = 0.07 + rnd() * 0.012;
-          B.add('rubber', tplIco(), rnd() < 0.5 ? '#6e6058' : '#7a5a4c', sx * (w / 2 - 0.01), Math.min(y, h + 0.06 - r * 0.8), sz * (d / 2 - 0.01), { sx: r, sy: r * 0.8, sz: r, ry: rnd() * 3 });
+          B.add('rubber', tplIco(), rnd() < 0.5 ? '#6e6058' : '#7a5a4c', sx * (w / 2 - 0.03), Math.min(y, h + 0.06 - r * 0.8), sz * (d / 2 - 0.03), { sx: r, sy: r * 0.8, sz: r * 0.6, ry: Math.atan2(sx, sz) + (rnd() - 0.5) * 0.2 });
         }
         // the crack round the arris at (+w/2, +d/2): up face +z to its corner, on round face +x (its local x = −d/2 there)
         crack(0, [[w * 0.2, 0.18], [w * 0.32, 0.36], [w / 2 - 0.02, 0.48]]);

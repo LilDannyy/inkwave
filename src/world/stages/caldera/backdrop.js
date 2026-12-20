@@ -21,6 +21,20 @@ export function buildBackdrop(kit, data = {}) {
   const out = { static: [], plain: [], terrain: [], instances: [], objects: [] };
 
   const C = (hex) => new THREE.Color(hex);
+  // [b5-caldera] fix round A5 (acceptance review 5: the notch-edge sector's "sawtooth top" deep in the Spillway A gorge)
+  // a sheet seen from both sides was indexed with both windings over the same vertices, so computeVertexNormals summed
+  // each face with its own reverse and left every normal a near-zero remainder pointing anywhere (a ray from
+  // caldera-wall.0.2: (0.14, −0.98, 0.15) beside (−0.12, 0.97, −0.22) on one face of the gorge sheet; the apron's long
+  // slivers in the notch the same), and the shading broke up along their edges. Now one winding carries smooth normals and
+  // a reversed copy carries them negated
+  const twoSided = (geo) => {
+    geo.computeVertexNormals();
+    const back = geo.clone(), ix = Array.from(back.index.array);
+    for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+    back.setIndex(ix);
+    const n = back.attributes.normal.array; for (let i = 0; i < n.length; i++) n[i] = -n[i];
+    return [geo, back];
+  };
   // the rim steps out to 96 m behind each hall's flank (−145…−115°, 35…65°). (acceptance review 1: as a hard step over one
   // sector its strata ribs ran radially across the step and read as a slab with a pale hopper hung under it) eased in and
   // out over 8° either side
@@ -266,7 +280,12 @@ export function buildBackdrop(kit, data = {}) {
     for (const s of [1, -1]) {
       const p0 = [s * -14.0, s * -44.0], p1 = [s * 30.0, s * -22.0];
       const dx = p1[0] - p0[0], dz = p1[1] - p0[1], len = Math.hypot(dx, dz);
-      const nx = (dz / len) * -s, nz = (-dx / len) * -s;
+      // [b5-caldera] fix round A5 (acceptance review 5: "a flat sky-blue apron plane" into the Spillway A gorge from
+      // caldera-wall.0.2 and ladle-road.0.1 — at the sweep's own 70° horizontal field of view the light blue meets no mesh
+      // at all: it is the sky dome through a void beyond this sheet's edge) the normal was the same vector for both
+      // gorges, (−0.447, 0.894): outward for Spillway B's sheet but INWARD for A's, which ran from the gorge's mouth down
+      // under the arena and left the gorge itself open to the sky. Each sheet now runs outward, A the mirror of B
+      const nx = dz / len, nz = -dx / len;   // (was (dz / len) * −s, (−dx / len) * −s: the same vector for both)
       const gPos = [], gCols = [], gIdx = [];
       const steps = 10, dists = [-4, 0, 6, 14, 25, 45, 75, 120, 180];
       const drops = [0.2, -0.2, -2.5, -6.5, -14.0, -22.0, -32.0, -42.0, -52.0];
@@ -291,16 +310,14 @@ export function buildBackdrop(kit, data = {}) {
           const i01 = di * (steps + 1) + u + 1;
           const i10 = (di + 1) * (steps + 1) + u;
           const i11 = (di + 1) * (steps + 1) + u + 1;
-          gIdx.push(i00, i01, i10, i01, i11, i10);
-          gIdx.push(i00, i10, i01, i01, i10, i11);
+          gIdx.push(i00, i01, i10, i01, i11, i10);   // (the reverse: twoSided, above)
         }
       }
       const gorgeG = new THREE.BufferGeometry();
       gorgeG.setAttribute('position', new THREE.Float32BufferAttribute(gPos, 3));
       gorgeG.setAttribute('color', new THREE.Float32BufferAttribute(gCols, 3));
       gorgeG.setIndex(gIdx);
-      gorgeG.computeVertexNormals();
-      out.plain.push(gorgeG);
+      out.plain.push(...twoSided(gorgeG));
     }
 
     // [b5-caldera] (acceptance review 2: past each Spillway's cut the far view was an empty, flat horizon) a second ridge across
@@ -417,8 +434,7 @@ export function buildBackdrop(kit, data = {}) {
         const i01 = ri * sectors + nextS;
         const i10 = (ri + 1) * sectors + si;
         const i11 = (ri + 1) * sectors + nextS;
-        idx.push(i00, i01, i10, i01, i11, i10);
-        idx.push(i00, i10, i01, i01, i10, i11);
+        idx.push(i00, i01, i10, i01, i11, i10);   // (the reverse: twoSided, above)
       }
     }
 
@@ -426,8 +442,7 @@ export function buildBackdrop(kit, data = {}) {
     apronG.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     apronG.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
     apronG.setIndex(idx);
-    apronG.computeVertexNormals();
-    out.plain.push(apronG);
+    out.plain.push(...twoSided(apronG));
   }
 
   // =========================================================================================================

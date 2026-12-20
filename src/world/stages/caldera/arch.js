@@ -720,6 +720,23 @@ export function registerArch(D, H) {
         pbox(B, NS('paint'), K.ironDk, 0.03, 0.1, 1.6, -0.615, 1.7, 0);
         B.pop();
       }
+      // [b5-caldera] fix round A5 (acceptance review 5, decal 05: "the castings still carry the small plinth-size plate";
+      // no mural slot is free) the HIGH MARK plate on the east line's +x face is its own enamel plate over the mural's
+      // place (u 0.05–0.85, v 0.72–0.94), 1.5 × 0.46 m (the plinth plate 0.72 × 0.22): its foot 0.7 m up, 1.5–3.5 cm off the face (clear of
+      // the 8 mm coplanar band), HIGH MARK in letters 16 cm tall between two warning triangles, the warning under it
+      {
+        const CH = '#26282b';
+        B.push(-11.8, 4.3, -47.53, HP);   // (face frame: x along the face toward −z, y up from the line, +z out of it)
+        pbox(B, NS('paint'), K.white, 1.5, 0.46, 0.02, 0, 0.23, 0.025, { r: 0.008 });
+        pbox(B, NS('paint'), CH, 1.5, 0.045, 0.022, 0, 0.0225, 0.027);                 // the line itself, the plate's foot
+        pbox(B, NS('metal'), K.ironDk, 1.54, 0.02, 0.03, 0, 0.465, 0.026);             // a pressed rim over the top
+        LET(B, 'HIGH MARK', { h: 0.16, y: 0.205, z: 0.0355, c: CH, flat: true, wt: 0.22, track: 0.1, mat: 'paint' });
+        LET(B, 'DO NOT STAND BELOW THIS LINE', { h: 0.055, y: 0.085, z: 0.0355, c: CH, flat: true, wt: 0.2, track: 0.08, mat: 'paint' });
+        const tri = new THREE.CircleGeometry(0.075, 3);
+        for (const sx of [-0.65, 0.65]) B.add(NS('paint'), tri, '#d8a21e', sx, 0.28, 0.0357, { rz: HP });   // ▲ … ▲ (a vertex up)
+        for (const sx of [-0.71, 0.71]) for (const sy of [0.09, 0.4]) psph(B, NS('metal'), K.ironLt, 0.012, sx, sy, 0.036);   // its four screws
+        B.pop();
+      }
 
       // 2. Ferry Castings Line West (x = -27.7, z = -55.5 to -46.75, y = 3.6 to 6.0)
       {

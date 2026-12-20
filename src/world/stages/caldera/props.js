@@ -412,9 +412,15 @@ export function register(D, H) {
       B.box('metal', K.ironRust, 0.34, 0.06, 0.04, 0.2, 0.52, d / 2 + 0.045, { rz: -0.3, r: 0.015 });   // the pawl
       // [b5-caldera] (fix round A3, review 3: still "a green box with a lid") the drum head on its off-limits top (a roof: rule
       // 47 slides a kid off it): a cast dome, four bar sockets round it and two capstan bars shipped across them, all under 8 cm
-      B.lathe('metal', K.ironDk, [[0, 0.062], [0.28, 0.058], [0.44, 0.034], [0.5, 0.004], [0, 0.004]], 0, h, 0, { seg: 20 });
-      for (let k = 0; k < 4; k++) { const a = (k * PI) / 2 + PI / 4; B.box('metal', K.iron, 0.13, 0.05, 0.13, Math.cos(a) * 0.43, h + 0.025, Math.sin(a) * 0.43, { ry: a, r: 0.015 }); }
-      for (const a of [PI / 4, -PI / 4]) B.box('wood', K.wood, Math.min(w, d) * 1.15, 0.045, 0.065, 0, h + 0.056, 0, { ry: a, r: 0.012 });
+      // [b5-caldera] fix round A5 (acceptance review 5: "still reads as a ribbed green box with two bars") the dome and
+      // the bars across it gave way to the capstan's own drum: a cast barrel stepped 0.24 m in from the lid's edge, 6.2 cm
+      // tall, fluted by 18 whelps, under a drumhead with a rolled rim and four bar holes — 8.2 cm over the top at most (the
+      // roof's 8.5 cm), so the drum stands up from the lid from eye level
+      B.lathe('metal', K.iron, [[0, 0.063], [0.4, 0.063], [0.4, 0.004], [0, 0.004]], 0, h, 0, { seg: 24 });              // the barrel
+      for (let k = 0; k < 18; k++) { const a = (k / 18) * 2 * PI; B.box('metal', '#69727a', 0.05, 0.058, 0.035, Math.cos(a) * 0.41, h + 0.033, Math.sin(a) * 0.41, { ry: -a + PI / 2, r: 0.008 }); }   // the whelps
+      B.cyl('metal', K.ironDk, 0.46, 0.012, 0, h + 0.008, 0, { seg: 24 });                                                 // the pawl rim at its foot
+      B.lathe('metal', K.ironDk, [[0, 0.079], [0.4, 0.079], [0.45, 0.074], [0.46, 0.066], [0.44, 0.06], [0, 0.06]], 0, h, 0, { seg: 24 });   // the drumhead
+      for (let k = 0; k < 4; k++) { const a = (k * PI) / 2 + PI / 4; B.box(NS('metal'), '#0e0f10', 0.075, 0.004, 0.075, Math.cos(a) * 0.3, h + 0.0795, Math.sin(a) * 0.3, { ry: a }); }   // bar holes
       // 7. Side gear access inspection panels on flanks
       for (const sx of [-1, 1]) {
         B.box('metal', K.ironDk, 0.028, 0.44, 0.44, sx * (w / 2 + 0.016), h * 0.52, 0, { r: 0.02 });
