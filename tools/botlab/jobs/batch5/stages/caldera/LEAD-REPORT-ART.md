@@ -1,7 +1,7 @@
-# Highmark Foundry, fix round A5.3 (builder 3): Specials by the lava, the second half — builder report (Opus, 2026-12-20; two sessions)
+# Highmark Foundry, fix round A5.3 (builder 3): Specials by the lava, the second half — builder report (Opus, 2026-12-20; three sessions)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 24611eb1 (code
-c318c607), worktree clean. **Code head: 12e85dbb (the second session, below); b2d2df33 after the first.** Only section A5.3 was done (A5.4 is the next builder's). Every run on this machine
+c318c607), worktree clean. **Code head: 12e85dbb (the second session, below); b2d2df33 after the first. Test head: 6ae04a5c (the third session: `net-lava.cjs` only).** Only section A5.3 was done (A5.4 is the next builder's). Every run on this machine
 under the SLOTS=3 lock, from copies: `pre/` = 24611eb1 with only the new tests dropped in (the "before"), `eng5/` = 596c9d3d,
 `eng6/` = 6e6a6e1a and then b2d2df33 (see "Which head each gate ran at"), `cur*/` working-tree snapshots while iterating. Scratch:
 `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-3/` (queue `jobs.txt`/`worker.sh`, `hgate-w*.out`; logs `t-*.log`
@@ -24,6 +24,84 @@ hz=60, 0 lava deaths of any kind in 5880 bot-trials**; every other gate of the s
 **net-lava's first ten were not clean: the cell check held 0/0 in eight, failed in one (2 lava cells, 8 other cells) and one run
 broke on a harness error before the check** (three at once, load 556-997). Written up below for the lead, as A4 §5 orders. A
 second ten one at a time at load 5-26: 13/13 ×10, every cell check 0/0, every wall-clock line passed.
+
+**Third session (below; it supersedes the second's open item): net-lava's run 8 traced — a harness race, not the lava.** The test
+read the two grids 1.5 s into the results screen, but ink keeps landing after time-up (on a loaded host through judge and the
+results screen) and the guest plays each splat record its playback delay later: run 8 read the host 2 + 2 cells ahead. The read now
+waits until nothing is in flight (and holds the host's 12 s return to the lobby while it reads); the check itself is unchanged
+(0 and 0). At the head 6ae04a5c: **net-lava 13/13 ten times in a row, every cell check 0/0** (and ten more at 7b26ed4c). With
+injected latency (netlag=150, jitter 50) at load 750-960 the grids still ended apart in 4 of 14 runs, once in 7 lava cells: written
+up for the lead below ("found, not mine" / "not done").
+
+## Third session (builder 3 continued again, 2026-12-20 midday): net-lava's run 8 traced, the read fixed, the ten again
+Started from ca25106a (code 12e85dbb), worktree clean. The second session left one item: net-lava's first ten at 12e85dbb were not
+clean (run 8: 2 lava + 8 other cells differed; run 9: a harness error before the check), written up for the lead under A4 §5. I traced
+run 8 instead of leaving it as a reading. The engine code is unchanged since 12e85dbb (`git diff --stat 12e85dbb HEAD`: only
+`tools/botlab/tests/net-lava.cjs` and this report), so every other gate of the second session holds at this head as it stood there.
+Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-3c/` (`e0/` = `git archive ca25106a` with scratch copies
+of net-lava that print more, `eh/` = 7b26ed4c, `eh2/` = 6ae04a5c; logs `n-*.log`). Load 3-960 (the user's programs and mine).
+
+### The trail (before: what the read at "results + 1.5 s" was reading)
+The test compared the two screens' grids 1.5 s after both showed the results screen, on the lead's premise "at the results screen,
+nothing in flight". A scratch copy (`e0/tools/botlab/tests/net-lava-info.cjs`) logged, at the read, every splat record still unsent
+or queued on each screen; every splat recorded once play had ended, with its state and caller; every round fired after play; then
+read both grids again 5 s later.
+- **Ink keeps landing after time-up.** In every run splats were recorded in `finish` (5 to 119 a run): rounds in the air, a Shaker's
+  drops (`kits/shaker.js drip`), a bot spinner's stored volley still streaming (`WeaponRunner._spinner` → `fireStream`, Fizz,
+  `n-fps2`). On a loaded machine the host painted on through `judge` and the results screen: `n-lag2` (netlag=150, jitter 50, load
+  17-700) recorded **119 splats in finish, 87 in judge and 69 at the results screen**, all `Projectiles._impact`.
+- **The guest plays each record its playback delay later.** At the read in `n-lag2` the guest still had a splat record queued; the
+  grids differed by **8 other cells** (inked 68173 / 68171: the host ahead), and 5 s later still by 6 (the host still painting).
+  In `n-info0` (no lag, load 3) the guest had one splat queued at the read and both grids changed by 41 cells in the next 5 s.
+- **Run 8 at 12e85dbb is this class:** the host had 2 more inked lava cells and 2 more inked other cells than the guest (inked 4548 /
+  4546 and 53292 / 53290), the two lava cells side by side at (−11.25, −0.46, 3.59 / 3.84), not at a waterline — the rim of one
+  splat the guest had not played yet. Not the lava's: the lava cells and the other cells moved together.
+- **Run 9** broke because the guest lost the room under load ("Lost connection to the room" at 210 s) and the host went back to its
+  lobby; the test's own place-finder then read `__G.local.pos` (null). And a later run (`n-lagJ2-2`, load 874) showed the read can
+  come after the host's 12 s wall-clock return to the lobby, painting still going 8 s into the results screen.
+
+### What was done (test only; tagged `[b5-caldera]`)
+- **7b26ed4c** `net-lava.cjs`: the read waits until nothing is in flight — no splat record unsent or queued on either screen, and
+  neither grid changed over 1 s (polled every 0.5 s; then read as it stands, so a screen that never settles still fails). The cell
+  check is unchanged: 0 lava cells and 0 other cells differing. The differing cells' places are found without `__G.local`, and a
+  failure there prints instead of throwing (run 9).
+- **6ae04a5c** `net-lava.cjs`: the test holds the host's 12 s return to the lobby while it reads (`clearTimeout(__G.game._netEndT)`)
+  and sends the room back itself after the reads, as that timer does (`netm.sendEnd(); game.netMatchEnd()`); the settle may wait
+  up to 15 s. The line prints `settle: { waited, queued }`.
+- Nothing in the engine; `paint.js`, `netmatch.js`, `main.js` untouched.
+
+### The gates (net-lava, `WIPSTAGES=1 CLIENTS=2`, local relay)
+| run | result |
+|---|---|
+| ten in a row at 7b26ed4c (`n-nl-1..10`, two at a time, load 26-115) | **13/13 ×10, 0 of 74098 lava cells and 0 of 346797 other cells differ in every run, every wall-clock line passed, console none on all three clients.** Runs 2, 4, 10 had splat records queued after the old read moment (settle waited 3.5 / 1 / 4.5 s) |
+| **ten in a row at 6ae04a5c, the head** (`n-nl2-1..10`, two at a time, load 41-427) | **13/13 ×10, 0 of 74098 lava cells and 0 of 346797 other cells differ in every run, every wall-clock line passed, no harness error, console none on all three clients**; settle 1 s and nothing queued in every run |
+| the read under stress, the new read (`n-lagS1`, `n-v2lag1`, `n-nS1`, `n-v2plain`, `n-fpsH1`) | cells 0/0 in all five; settle nothing queued |
+
+### Found, not mine (this session)
+- **Ink lands after time-up**, through `finish` always, and on a loaded host through `judge` and the results screen (above: rounds in
+  flight, a spinner's stored volley, a Shaker's drops). The turf count is taken at `judge`, so turf can change after it on the host's
+  screen and later on the guest's. Weapons / match rules: not this section's.
+- **Under artificial latency the two grids can end apart with nothing in flight** (netlag=150, jitter 50, at load 750-960): of 14
+  such runs read the new way (a fifteenth, `n-lagJ2-2`, was read from a screen already in its lobby: that is what 6ae04a5c fixes), 4 failed the cell check with every screen settled — `n-lagH2` 4 other cells, `n-lagI3` 2 other cells
+  at (2.88 / 2.63, 1.2, −15.11) host team 1 / guest team 2, `n-v2lag2` 1 other cell, and **`n-lagI1` 7 lava cells** at (−8.73,
+  −0.48, −7.53), (−17.61, −0.48, −20.75), (14.03, −0.02, −0.4), (8.94, 0.31, −6.33 / −8.34 / −8.6), (8.37, 0.56, 10.44), none at a
+  waterline. In each the inked counts were equal on both screens (e.g. 3087 / 3087), so the cells carry different teams, not ink
+  on one screen and none on the other. For the other cells that is two painters' splats applied in a different order on the two
+  screens (each screen applies its own at once and the other's a playback delay later; the last applied wins: paint and netcode,
+  not this section's, and not the lava's). For the seven lava cells I could not establish whether it is the same order race or a
+  splat the lava clipped on one screen only: a scratch copy that logs every splat with its clip on both screens
+  (`eh/tools/botlab/tests/net-lava-info3.cjs`) ran six more lagged runs and none had differing lava cells. Plain localhost runs (the
+  gate's conditions): 0/0 in all 20 gate runs above and in all 9 scratch runs of this session (6 plain, 3 at FPS=12).
+
+### Commits (this session)
+7b26ed4c and 6ae04a5c (`tools/botlab/tests/net-lava.cjs`, tagged), this report's commit.
+
+### Not done / uncertain (this session)
+- The seven lava cells of `n-lagI1` (netlag=150 + load 960) are not traced to their cause (above). Under the gate's own conditions the
+  check holds; with injected latency the cells ended apart in 4 of 14 runs (lava cells in 1 of them). Whether the absolute bound
+  should hold under injected latency is the lead's call (A4 §5).
+- The wall-clock lines (the level sample, the late joiner at HIGH, the guest's lava splat time) still fail under load; the Mac mini
+  repeats them for the lead.
 
 ## Second session (builder 3 continued, 2026-12-20 morning): the roller wedge, then the round's engine gate at 12e85dbb
 Started from 9200e02c (code b2d2df33), worktree clean. The first session's one open item was the engine gate's five-in-a-row, broken
