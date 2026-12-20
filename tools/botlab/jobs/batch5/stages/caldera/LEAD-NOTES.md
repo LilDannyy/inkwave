@@ -921,3 +921,40 @@ the coping into the lava. 600 + 80 tries did not reproduce it. A kid can press i
 - Then LAST the four cards again, as A5.4 did, with their numbers, and a look at all four corners.
 - Gate: as A5.4's (sweeps with CONSOLE 0 and the changed views looked at, probes, caldera-art, check-maps and
   stage-audit unchanged by you, the ink metric's worst frame).
+
+### A6.3 (a third builder, in its OWN worktree beside A6.1) The boss's push still walks a body off an edge
+The Mac mini's bosslava at 7a271ff2 (JOB-43, stepped 60 Hz, lava LOW): runs 1–9 clean, run 10 one squad lava death. With
+the builders' forty clean runs that is about 1 in 50, and it is A5.1's class.
+- Inky Vee (blade bot, mode "boss", last attacker HULLBREAKER) fell from the dry 1.2 m floor into the lava at simT ≈ 116.4
+  at (4.62, −0.48, 3.52): not one of boss-push's scenes (north causeway z 14.5–20.5, the south end, the shore).
+- Trail (every 0.05 s): 114.92–115.72 walks 4.4–5.6 m/s on y 1.2 from (2.39, 9.03) to (4.94, 6.14), intent (0.66, −0.75),
+  the boss in "slam", distance 7.5 → 3.8 m, last hit ≈ 115.10. 115.77–115.97 squid, 3.8–8.9 m/s, to (5.15, 4.57); intent
+  turns to (−0.07, −1). 116.02 at (5.10, 4.49), own speed 1.79, boss 2.25 m. 116.07 the slam ends. 116.07–116.22 grounded
+  on y 1.2: (5.04, 4.45) → (4.89, 4.34) → (4.71, 4.18) → (4.53, 3.96), i.e. 3.7, 4.8, 5.7 m/s over the ground while its own
+  speed reads 1.05, 1.48, 2.28; intent (0.06…0.11, −1), yet it slides about −3.6 m/s in x; the boss stays at 2.25 m (the
+  push radius) all through. 116.27 airborne at (4.62, 0.27, 3.76), intent reversed to (0.18, 0.98); then the lava.
+- My reading, to be traced, not taken on my word: the push's slide carried the body along the boss's rim at several m/s;
+  every slid spot still had floor under it, so `pushOk` said yes; the bot's own edge guard reckons with its own speed
+  only, and the slide delivered it to the edge inside its stopping distance while it walked −z.
+- **The rule, sharpened: the boss's body (push, slide, ram) never leaves a body where it then goes off its floor.**
+  (1) A spot is fine only with floor under it AND under the ground the body covers next: the foot's radius plus 0.25 s
+  at the speed and heading it has after the push (its own velocity plus the push's move that frame). (2) When a pushed
+  or slid spot is refused or lies within that margin of an edge, the body's velocity component pointing off the floor
+  is taken away that frame, as the push already takes away the component into the body. (3) A squad bot's edge guard
+  counts the push while the boss's body is within its push radius + 0.5 m. Keep it a stage query answered by the lava
+  module; other boss stages do not move by a byte of behaviour.
+- Trace first: a copy of bosslava that logs, per frame, the boss's position and move, each owned actor's position
+  before and after the push, the slide chosen, `pushOk`'s answers, the actor's velocity and the bot's edge guard. Run it
+  until it shows the death (or build the scene from the trail above) and name the writer.
+- Gate: in `tests/boss-push.js`, a scene at the Mac mini's place, and a property scene: 400 seeded placements (the seed
+  printed) of the boss in each of its moves and one actor (a bot and the kid; kid and squid form; standing, walking
+  along the edge, walking at the edge as far as its own edge guard lets it) within 3 m of every lava edge of the boss's
+  ground, 3 s each: 0 lava deaths that the control (the same actor and intent, the boss's body switched off) does not
+  have. bosslava twenty times with 0 squad lava deaths (the Mac mini repeats forty). boss-push's old scenes 8/8 and the
+  push still working mid-causeway; probe-bosscamp ten times 7/7; boss-check caldera five times 6/6; calamari, treehills
+  and kelpline with the same lines; three Boss matches with DIAG=1 (0 lava, nothing stuck over 5 s, console 0).
+- Where: worktree `/Users/danielosling/Desktop/1/st-b5-caldera-boss2`, branch `b5-caldera-boss2` (cut from this
+  branch; the lead merges it back). Files: `src/boss/boss.js`, `src/boss/bossHazards.js`, the `pushOk` answer in
+  `src/game/lava.js`, `src/game/bots.js` for (3), `tests/boss-push.js`. Builder A6.1 is working in the stage's layout
+  and perhaps the collision code in the other worktree at the same time: keep out of those. The report goes in its own
+  file, `LEAD-REPORT-A6-3.md` beside this one (not into LEAD-REPORT-ART.md: that would not merge).
