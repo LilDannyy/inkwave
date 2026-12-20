@@ -850,3 +850,74 @@ The hard limits of round A3/A4. Every builder's report is a new top section of `
 what was done with its proof, what is not done and why), pictures in `out/fix-a5/`. Then the Mac mini's record at the
 final head and two reviewers again (the looks half: the cards, the four small things, regressions). The badge comes off
 when neither has a blocker or a major.
+
+## After fix round A5 (the lead, 2026-12-20): what I accept, what I rule, and a short round A6 before review 6
+Round A5 is built: head 7a271ff2 (engine 12e85dbb, net-lava test 6ae04a5c, art 5c0d0cd1, cards 388f161d). I read the four
+reports and looked at `out/fix-a5/`. The builders' gates, at their heads:
+- A5.1: bosslava 10/10 with 0 squad lava deaths; boss-push 8/8; boss-wedge 2/2; six Boss matches with 0 lava deaths and
+  nothing stuck over 5 s; probe-bosscamp 20/20; boss-check caldera 6/6 ×5, the other stages' lines unchanged.
+- A5.2: mitts 0 lava deaths in 3 × 20 at 30 Hz and 1 × 20 at hz=60, 791 leaps taken, 12 of 1006 refused.
+- A5.3: the full lava-bots set 18/18 five times at 30 Hz and twice at hz=60 with 0 lava deaths of any kind in 5880
+  bot-trials; specials 0 deaths in 2760; zips 0; the kid's check 10/10 ×3; net-spret 6/6 (markers 0.0 m apart);
+  net-lava 13/13 ten times with 0 / 0 cells (the test now reads the grids once nothing is in flight).
+- A5.4: the Spillway A gorge closed (it was the sky through a void), decal 05's plate, the capstan's drum, the cards.
+The Mac mini repeats these at 7a271ff2 now (the behaviour blocks; cost and limits wait for the final head).
+
+**Rulings.**
+1. The boss's push rule, the ram's scaled knock, the neck-wedge fix on roamAfter stages and "no wall climbs for squad
+   bots in Boss Battle" (all four boss stages) are accepted as built. No boss nav margin: accepted (it stranded the boss).
+2. net-lava's gate is the plain local relay: 0 lava and 0 other cells, ten in a row, read once nothing is in flight.
+   What builder 3 found beside it is engine-wide and is NOT this stage's to fix: ink still landing after time-up while
+   turf is judged, and two teams' splats applied in a different order on two screens under injected latency (4 of 14
+   runs at netlag=150 ended apart, equal inked counts). Both go on the batch 6 list. The one run with 7 lava cells apart
+   under injected latency is carried with them, with its log named.
+3. Bots in fight or paint mode stepping back onto floor the rise covers during the warning (the escape catches them, no
+   death in any gate run): information for the reviewer, not ordered.
+4. The hornito keeps its cube outline: carried to batch 6, not a gate (as ruled).
+
+### A6.1 (builder 1) The pocket by the gauge post, both halves: close it
+What is proven (A5.2's report, "Ladle Road"): between the caldera wall's segment (block 976, south face normal
+(0.53, −0.85)) and the gauge post (block 1684, north face normal (−0.21, 0.98)), and their twins 1802 / 858, there is a
+slot narrower than the body with floor under it (2.40), off the nav. A bot on its straight leg to (−27.5, 2.4, 24.5) or
+(−26.5, 23.5) walks into it and stands pressed there (1.4 s unmoved at 5 m/s; the Mac mini's 1.8 s). Twice in about
+20,000 bot-trials a body pressed there then moved about 1 m in ONE frame with no other body, device, special or kit move
+near (the Mac mini's Coral at t 38.85: 1.08 m + 0.92 m; Zest at the twin at t 34.77: 1.08 m, then 0.66 m) and went off
+the coping into the lava. 600 + 80 tries did not reproduce it. A kid can press into that slot too.
+- **The order: no body can be pressed into that slot, on either half.** The smallest change of geometry that does it:
+  move the post flush to the wall, or join them with one infill piece per half, mirrored. This is the one exception to
+  the frozen colliders, and it is these two places only. It must read as built (a buttress, a plinth course, the post's
+  own base carried to the wall: not a bare box, dressed within 8.5 cm like its neighbours), give no new reach (no top a
+  kid could not reach before; climb-audit's line unchanged or each change explained) and take no cover or sight line
+  from the Ladle Road that mattered (say what the piece hides).
+- Before closing it, at most 90 minutes on the throw itself, because the cause may live elsewhere too: log every writer
+  of an actor's position (the collision solver's pass, the soft push, riders, the lava's rescue, a mover's carry) for any
+  one-frame move beyond speed/HZ + 0.25 m, and drive bodies along those two legs through the rise at 30 and 60 Hz, squid
+  and kid, until it shows or the time is up. If it shows: fix the cause where it is (small, tagged), then still close the
+  slot. If it does not: say so; the slot's closing is the fix that is ordered.
+- "Every slot like it", bounded: floor a body cannot stand on, open over the feet, that a straight line between two
+  linked nav nodes crosses, within 3 m of a lava edge. List them. Close or veto the ones a route really takes (at most
+  six; if there are more, stop and list them for me).
+- Gate: at both pockets, a body driven at the slot from 4 starts × 24 headings, kid and squid, LOW and HIGH and in the
+  rise: never pressed unmoved for over 0.5 s, never moved more than its speed in a frame. The Mitts builder's "thrown"
+  count in three mitts runs (it was 0–10 a run): each one that is left traced to its writer and named. Then everything
+  the geometry touches, at your head: check-maps (the new counts, and why), climb-audit, cover-map, spawn-mid,
+  tower-check, lava-audit (all parts), lava-karp, the Carp Field's checks for caldera.bazookarp, probe-props2,
+  probe-cover2, caldera-art in five modes, the lightmap re-baked in every mode the piece is in and stage-audit "applied,
+  not stale" in five, lava.js 60/60 ×3, the full lava-bots set twice at 30 Hz and once at hz=60, net-lava three times
+  (the cell totals will change: say the new ones), one match in each of the five modes with DIAG=1.
+  Pictures of both pockets before and after from a kid's eye, day LOW and dusk HIGH.
+
+### A6.2 (builder 2) Two looks items, then the cards again
+- The gold patch in the day card's bottom-right corner (orange at dusk): the outer apron's trough in Spillway B's notch
+  (`backdrop.js`, `inTrough`), lit now that its normals are real. Flat gold is not what lava looks like anywhere else on
+  this stage: give the trough the lava's own colours and glow (as the gorge mouths read from the bridge), or dark basalt
+  if it is not meant to be lava. Check it from the bridge cameras and `ladle-road.0.1` (the gold wedge at the frame's
+  left edge is the same piece).
+- From `caldera-wall.0.2` the closed gorge now reads as one flat orange gradient (`out/fix-a5/a5-4-gorge-void.jpg`): give
+  that sheet the lava's crack pattern or the gorge wall's beds so it reads as lava running out between rock, in the four
+  sets, both gorges.
+- A6.1's piece at the two pockets: look at it in the sweep (the nearest committed cameras, four sets). If it is bare or
+  reads as a box, dress it.
+- Then LAST the four cards again, as A5.4 did, with their numbers, and a look at all four corners.
+- Gate: as A5.4's (sweeps with CONSOLE 0 and the changed views looked at, probes, caldera-art, check-maps and
+  stage-audit unchanged by you, the ink metric's worst frame).
