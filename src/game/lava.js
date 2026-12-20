@@ -41,6 +41,7 @@ import '../audio/sfx-lava.js';
 export { LAVA, lavaSchedule, lavaAt, lavaMax, riderTop };
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _c = new THREE.Vector3(), _h = new THREE.Vector3(), _pp = {};
 const UP = new THREE.Vector3(0, 1, 0);
+const _pk = new THREE.Vector3();   // [b5-caldera] fix round A6.3 (pushOk)
 const RES = 0.25;   // m per texel of the region mask
 
 registerCause('lava', { name: 'Burned in the lava', knocked: 'Knocked into the lava', icon: LAVA_ICON, flood: '#a3121a', clear: true, byColor: '#ff5a2a' });
@@ -1081,14 +1082,35 @@ export class StageLava {
   // fine when there is floor within 0.5 m under the feet there and the lava is not on that floor now. Review 5's bosslava:
   // the push moved squad bots 2.25-2.45 m from the boss off the causeway's east edge into the lava (9 in one round). Feet in
   // the air are measured from the floor under them (a hop beside the body is still pushed along its own floor)
-  pushOk(a, x, z) {
+  pushOk(a, x, z, vx, vz) {
     const L = G.level;
     if (!L) return undefined;
     const squid = a.form === 'squid';
     const feet = a.grounded ? a.pos.y : Math.min(a.pos.y, L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid));
     if (!Number.isFinite(feet)) return false;
-    const gh = L.groundHeight(x, z, feet + PLAYER.stepUp + 0.05, squid);
-    return gh >= feet - 0.5 && !this.covers(x, z, gh, 0);
+    const top = feet + PLAYER.stepUp + 0.05, floor = (px, pz) => { const g = L.groundHeight(px, pz, top, squid); return g >= feet - 0.5 && !this.covers(px, pz, g, 0); };
+    if (vx === undefined) return floor(x, z);
+    // [b5-caldera] fix round A6.3 (the boss's push asks with the velocity the body has after it: boss.js _pushRuled): the
+    // body there does not reach into a solid by more than a quarter of its radius (its middle and a ring at 3/4 of its
+    // radius, over a step: bosslava-trace, Tako by the Pour Floor's north face — the collision pushed the body 0.1-0.45 m
+    // out of the block each frame, the push put it back 0.1-0.5 m and a little deeper, every spot "floor within 0.5 m"
+    // (groundHeight under a top more than a step up reads the floor the block stands on), until its middle was inside;
+    // the Mac mini's run 10 the same at the block's east face, then down through the island into the lava), and there is
+    // floor under the ground the body covers next: the foot's radius plus 0.25 s at that velocity, every 0.15 m (a wall on
+    // the way ends the look: the body stops at it)
+    if (!floor(x, z)) return false;
+    for (let k = -1; k < 8; k++) {
+      const rr = k < 0 ? 0 : PLAYER.radius * 0.75, t = (k * Math.PI) / 4;
+      if (L.pointInside(_pk.set(x + Math.cos(t) * rr, top, z + Math.sin(t) * rr), 0)) return false;
+    }
+    const v = Math.hypot(vx, vz), reach = PLAYER.footRadius + 0.25 * v;
+    if (v < 1e-3) return true;
+    for (let i = 1, n = Math.ceil(reach / 0.15); i <= n; i++) {
+      const d = (reach * i) / n, px = x + (vx / v) * d, pz = z + (vz / v) * d;
+      if (L.pointInside(_pk.set(px, top, pz), 0)) break;
+      if (!floor(px, pz)) return false;
+    }
+    return true;
   }
   // a super jump whose landing will be under the lava (or on a stone that won't be there) lands on the nearest node dry
   // at its arrival instead (≤ 12 m), else on the jumper's own pad

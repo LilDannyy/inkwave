@@ -1800,7 +1800,11 @@ export class BotBrain {
     const px = a.pos.x, py = a.pos.y, pz = a.pos.z;
     // [b5-caldera] momentum first: where the body is carried in the next 0.3 s (+0.3 m) — a slide along a lava lip with
     // speed toward it went over (lava-bots.js trails) — brake against it
-    const vx = a.vel.x, vz = a.vel.z, sp = Math.hypot(vx, vz);
+    // [b5-caldera] fix round A6.3: and the boss's push, while its body is within the push radius + 0.5 m (Highmark only:
+    // boss.js pushV; the Mac mini's bosslava run 10: the body carried a bot along its rim at 3.7-5.7 m/s while the bot's
+    // own speed read 1-2 m/s, and the guard, reckoning with that alone, saw the edge too late)
+    const bp = G.match?.boss?.pushV?.(a, 0.5);
+    const vx = a.vel.x + (bp ? bp.x : 0), vz = a.vel.z + (bp ? bp.z : 0), sp = Math.hypot(vx, vz);
     // (fix round 3: also from 0.25 m/s when the move points away from the drift — a duel's strafe reversing on a lava lip
     // drifted over it at 0.7–1.0 m/s while the move pointed back inland; never against a slow walk the move itself asks
     // for: from stone to stone across a seam the brake held escapers still until the stone sank; a squid's carry 0.45 s)
@@ -1823,7 +1827,7 @@ export class BotBrain {
     }
     const m = Math.hypot(mv.x, mv.z); if (m < 1e-4) return;
     const dx = mv.x / m, dz = mv.z / m;
-    const look = 0.6 + Math.hypot(a.vel.x, a.vel.z) * 0.17;
+    const look = 0.6 + sp * 0.17;   // [b5-caldera] fix round A6.3 (sp: with the boss's push; without one, as before)
     const bad = (ux, uz) => this._wet(px + ux * 0.45, pz + uz * 0.45, py) || this._wet(px + ux * look, pz + uz * look, py);
     if (!bad(dx, dz)) return;
     // [b5-caldera] on a tip (half or more of a 0.55 m ring round it over the sea or the lava — a coping wedge's point):
