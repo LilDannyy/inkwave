@@ -1,0 +1,42 @@
+JOB-45 raw results — automatic, by the Mac mini's b5-runner, 2026-12-20 22:18:44
+branch botlab-b5-bluestone, ran at b5404536, exit code 0, wall time 77min
+(a written-up JOB-45.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### BEHAVIOUR record part C (JOB-45) load { 11.39 18.91 18.38 } | b5-caldera-art 7a271ff2 (pinned) | 2026-12-20 21:01
+== net-lava-1 (load before 10.72, wall 295 s): RESULT 13/13  0 FAIL
+== net-lava-2 (load before 8.20, wall 294 s): RESULT 13/13  0 FAIL
+== net-lava-3 (load before 4.40, wall 294 s): RESULT 13/13  0 FAIL
+== net-lava-4 (load before 6.17, wall 296 s): RESULT 13/13  0 FAIL
+== net-lava-5 (load before 5.69, wall 294 s): RESULT 13/13  0 FAIL
+== net-lava-6 (load before 5.13, wall 293 s): RESULT 13/13  0 FAIL
+== net-lava-7 (load before 6.13, wall 294 s): RESULT 13/13  0 FAIL
+== net-lava-8 (load before 5.56, wall 295 s): RESULT 13/13  0 FAIL
+== net-lava-9 (load before 7.92, wall 295 s): RESULT 13/13  0 FAIL
+== net-lava-10 (load before 6.19, wall 294 s): RESULT 13/13  0 FAIL
+== net-spret-1 (load before 5.83, wall 57 s): RESULT 6/6  0 FAIL
+== net-spret-2 (load before 4.99, wall 57 s): RESULT 6/6  0 FAIL
+== net-spret-3 (load before 6.13, wall 57 s): RESULT 6/6  0 FAIL
+== net-lava-lag-1 (load before 6.32, wall 298 s): RESULT 13/13  0 FAIL
+== net-lava-lag-2 (load before 7.64, wall 312 s): RESULT 13/13  0 FAIL
+== net-lava-lag-3 (load before 6.88, wall 297 s): RESULT 13/13  0 FAIL
+== net-lava-lag-4 (load before 8.28, wall 297 s): RESULT 13/13  0 FAIL
+== net-lava-lag-5 (load before 6.85, wall 298 s): RESULT 13/13  0 FAIL
+### done load { 6.27 7.10 7.59 } | top CPU: 106.0% com.apple.Virtualization.VirtualMachine; 97.0% fseventsd; 46.6% WindowServer; 41.8% useractivityd; | 22:18
+
+## last 15 lines of job.log
+   PASS the level agrees on both screens every 0.5 s through a rise and a fall (± 0.1 m)  {"n":139,"worst":{"d":0.007199999999999984,"at":[56.956,0.6602,56.901,0.6674]}}
+   PASS the guest left standing on the shelf splats by lava (its own screen judges it); the host's feed shows cause lava, at the rise's deadly moment (30 + 3.8 s ± 0.6)  {"lavaB":[3,"lava",34.06],"deaths":[[2,"shot",22.65],[1,"crab",26.36],[3,"lava",34.06],[2,"s
+   PASS …its devices the lava covered are gone on both screens (the owner's sweep and its end records)  {"devAfter":{"host":[],"guest":[]}}
+   PASS time-up at LOW (the final ebb); the same result on both screens  {"res":[1,1],"fin":{"y":-0.6,"phase":"low"}}
+   PASS Practice runs its own loop (practice: rise at 20) between the stage's own levels  {"t":0.217,"y":-0.6,"phase":"low","stones":"00000000000000","host":true,"key":"practice"}
+   PASS a late joiner at HIGH: its level and its stones agree with the host's (± 0.1 m) once its clock settles  {"host":{"t":44.523,"y":0.8,"phase":"high","stones":"11111111111111","host":true,"key":"practice"},"joiner":{"t":44.445,"y":0.8,"phase":"high","stones
+   PASS …and its paint (the imported grid) equals the host's, lava cells and all; the live guest's lava cells equal the host's too (the host painted the island's lake face across the waterline at LOW — burned by the rise — and at HIGH), and its other cells 
+   PASS a timed match: the host leaves mid-rise (35 s) — the new host's fall starts at 55 ± 0.4 s on its screen, and the stones turn deadly (the ledges dry) at 61.2 ± 0.4 s on both remaining screens  {"before":{"t":35.112,"y":0.1234,"phase":"rise","stones":"1
+   PASS …and both remaining screens show the same result at time-up  {"res3":[1,1]}
+   (electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+   c0 console: none
+   c1 console: none
+   c2 console: none
+
+### done load { 6.27 7.10 7.59 } | top CPU: 106.0% com.apple.Virtualization.VirtualMachine; 97.0% fseventsd; 46.6% WindowServer; 41.8% useractivityd; | 22:18
