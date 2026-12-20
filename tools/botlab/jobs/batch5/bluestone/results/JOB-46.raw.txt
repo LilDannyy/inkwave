@@ -1,0 +1,49 @@
+JOB-46 raw results — automatic, by the Mac mini's b5-runner, 2026-12-20 22:28:16
+branch botlab-b5-bluestone, ran at 896aa77d, exit code 0, wall time 8min
+(a written-up JOB-46.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### BEHAVIOUR record part D (JOB-46) load { 4.91 6.39 7.27 } | b5-caldera-art 7a271ff2 (pinned) | 2026-12-20 22:20
+== c-turf-1: == caldera [turf 180s]: turf 50.6% vs 22.7% 
+RESULT_JSON {"simT":180,"simMs":64388,"state":"finish","stuckPct":0.3,"stuckHoldPct":1.6,"splats":45,"water":0,"specials":12,"jumps":20,"cov":[50.6,22.7],"teamKD":[{"k":30,"d":15,"sp":0,"by":{}},{"k":15,"d":30,"sp":5,"by":{"zooka":4,"barrage":1}}],"spUses":[{"barrage":7,"zooka":3},{"slam":1,"crab":1
+== c-turf-2: == caldera [turf 180s]: turf 35% vs 25.7% 
+RESULT_JSON {"simT":180,"simMs":64253,"state":"finish","stuckPct":0.1,"stuckHoldPct":1.9,"splats":38,"water":0,"specials":8,"jumps":23,"cov":[35,25.7],"teamKD":[{"k":22,"d":16,"sp":1,"by":{"zipcaster":1}},{"k":16,"d":22,"sp":1,"by":{"crab":1}}],"spUses":[{"crab":1,"barrage":2,"strike":1},{"zipcaster
+== c-turf-3: == caldera [turf 180s]: turf 45.4% vs 25.5% 
+RESULT_JSON {"simT":180,"simMs":69813,"state":"finish","stuckPct":0.1,"stuckHoldPct":1.1,"splats":38,"water":0,"specials":7,"jumps":17,"cov":[45.4,25.5],"teamKD":[{"k":23,"d":15,"sp":3,"by":{"crab":3}},{"k":15,"d":23,"sp":0,"by":{}}],"spUses":[{"barrage":2,"strike":2,"crab":1},{"crab":1,"sonar":1}],
+== c-zones-1: == caldera [zones]: winner Alpha (time) | final 27 vs 71 (penalty +0/+16) | OT no 
+RESULT_JSON {"simT":300,"simMs":104095,"state":"finish","stuckPct":0.2,"stuckHoldPct":3.9,"splats":85,"water":0,"specials":16,"jumps":25,"cov":[26.2,15.8],"teamKD":[{"k":44,"d":41,"sp":1,"by":{"zooka":1}},{"k":41,"d":44,"sp":8,"by":{"zooka":4,"jetpack":4}}],"spUses":[{"zooka":3,"barrage":3,"jetpack"
+== c-zones-2: == caldera [zones]: winner Alpha (comeback) | final 59 vs 59 (penalty +0/+16.4) | OT 10.2s 
+RESULT_JSON {"simT":310,"simMs":92672,"state":"finish","stuckPct":0.4,"stuckHoldPct":3.1,"splats":79,"water":0,"specials":15,"jumps":31,"cov":[21,25.9],"teamKD":[{"k":39,"d":40,"sp":0,"by":{}},{"k":40,"d":39,"sp":0,"by":{}}],"spUses":[{"strike":3,"kraken":3,"zipcaster":1},{"strike":3,"bubbler":2,"ba
+== c-zones-3: == caldera [zones]: winner Bravo (time) | final 82 vs 55 (penalty +10/+9.5) | OT no 
+RESULT_JSON {"simT":300,"simMs":78542,"state":"finish","stuckPct":0.5,"stuckHoldPct":4.2,"splats":78,"water":0,"specials":11,"jumps":30,"cov":[17.4,28.3],"teamKD":[{"k":23,"d":55,"sp":2,"by":{"crab":2}},{"k":55,"d":23,"sp":0,"by":{}}],"spUses":[{"kraken":1,"slam":1,"strike":1},{"crab":2,"strike":3,"
+== c-tower-1: == caldera [tower len 100/100]: winner Alpha (knockout) | counts 0 vs 100 (score 0/100) | best push A 100m B 0m | OT no | sim 133.3s 
+RESULT_JSON {"map":"caldera","winner":0,"reason":"knockout","counts":[0,100],"best":[100,0],"held":[111.3,8.3],"controlChanges":4,"cpClear":[3,0],"stuckPct":2.8,"console":0,"frameErrors":0,"mounts":[22,6],"ridersAvg":[1.39,0.33],"x":{"climbs":[12,7],"sjRider":11,"kills":58,"killsNear":[18,39],"attem
+== c-tower-2: == caldera [tower len 100/100]: winner Bravo (time) | counts 100 vs 34 (score 100/34) | best push A 0.1m B 66.6m | OT no | sim 180s 
+RESULT_JSON {"map":"caldera","winner":1,"reason":"time","counts":[100,34],"best":[0.1,66.6],"held":[49.5,117.8],"controlChanges":7,"cpClear":[0,2],"stuckPct":0.2,"console":0,"frameErrors":0,"mounts":[16,30],"ridersAvg":[0.84,1.38],"x":{"climbs":[18,24],"sjRider":12,"kills":80,"killsNear":[50,27],"at
+== c-tower-3: == caldera [tower len 100/100]: winner Alpha (retake) | counts 49 vs 83 (score 49/83) | best push A 58.3m B 24.1m | OT 9.9s | sim 190s 
+RESULT_JSON {"map":"caldera","winner":0,"reason":"retake","counts":[49,83],"best":[58.3,24.1],"held":[97.8,81.3],"controlChanges":10,"cpClear":[1,0],"stuckPct":0.4,"console":0,"frameErrors":0,"mounts":[25,24],"ridersAvg":[1.34,1.09],"x":{"climbs":[20,14],"sjRider":11,"kills":75,"killsNear":[36,37],"
+== c-karp-1: == caldera [bazookarp L 58.1/58 m]: winner A (stopped) | counts 42 vs 60 | best A 33.9 m B 23.2 m | ko - | OT held 6.8 s → stopped | sim 186.8 s RESULT karp caldera win=A reason=stopped ko=- c=42/60 pops=8/12 carries=20 blasts=0 ot=stopped/held 
+RESULT karp caldera win=A reason=stopped ko=- c=42/60 pops=8/12 carries=20 blasts=0 ot=stopped/held
+RESULT_JSON {"map":"caldera","winner":0,"reason":"stopped","koT":null,"counts":[42,60],"pops":[8,12],"firstPop":12.6,"carries":20,"plants":2,"blasts":{"own":0,"enemy":0},"resets":{},"ot":{"why":"held","losing":1,"len":6.8,"end":"stopped","windows":{"opened":0,"paused":0,"closed":0}},"stuckPct":0.3,"
+== h-turf: == halyard [turf 180s]: turf 33.3% vs 43.5% 
+RESULT_JSON {"simT":180,"simMs":25012,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.1,"splats":44,"water":0,"specials":3,"jumps":23,"cov":[33.3,43.5],"teamKD":[{"k":21,"d":23,"sp":1,"by":{"zooka":1}},{"k":23,"d":21,"sp":0,"by":{}}],"spUses":[{"zipcaster":1},{"zooka":2}],"spEnds":[{"zipcaster":{"s
+== b-turf: == bluestone [turf 180s]: turf 21.6% vs 35.6% 
+RESULT_JSON {"simT":180,"simMs":22562,"state":"finish","stuckPct":0,"stuckHoldPct":0,"splats":47,"water":0,"specials":2,"jumps":26,"cov":[21.6,35.6],"teamKD":[{"k":19,"d":28,"sp":0,"by":{}},{"k":28,"d":19,"sp":0,"by":{}}],"spUses":[{},{"crab":1,"booyah":1}],"spEnds":[{},{"crab":{"time":1},"booyah":{
+### done load { 9.07 12.42 10.56 } | top CPU: 103.5% fseventsd; 52.1% WindowServer; 42.7% Browser Helper (Renderer); 32.5% Browser Helper; | 22:28
+
+## last 15 lines of job.log
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+RESULT_JSON {"simT":180,"simMs":25012,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.1,"splats":44,"water":0,"specials":3,"jumps":23,"cov":[33.3,43.5],"teamKD":[{"k":21,"d":23,"sp":1,"by":{"zooka":1}},{"k":23,"d":21,"sp":0,"by":{}}],"spUses":[{"zipcaster":1},{"zooka":2}],"spEnds":[{"zipcaster":{"s
+== b-turf: == bluestone [turf 180s]: turf 21.6% vs 35.6% 
+   stuck 0% (0% counting holds on purpose) | splats 47 (water 0) | specials 2 | super jumps 26 | turf 21.6/35.6 | sim 180s in 23s (wall 23s) | {"cpuSimMs":1.32}
+   splats by cause {"brolly":12,"shot":10,"drop":4,"slosh":3,"blast":6,"blaster":1,"bow":6,"roller":2,"mine":1,"boomerang":1,"brush":1}
+   wall climbs (at the wall): {"tries":12,"done":6,"stalled":0,"dry":0,"long":0}
+   STRANDED / PINNED super jumps out: 0
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+RESULT_JSON {"simT":180,"simMs":22562,"state":"finish","stuckPct":0,"stuckHoldPct":0,"splats":47,"water":0,"specials":2,"jumps":26,"cov":[21.6,35.6],"teamKD":[{"k":19,"d":28,"sp":0,"by":{}},{"k":28,"d":19,"sp":0,"by":{}}],"spUses":[{},{"crab":1,"booyah":1}],"spEnds":[{},{"crab":{"time":1},"booyah":{
+
+### done load { 9.07 12.42 10.56 } | top CPU: 103.5% fseventsd; 52.1% WindowServer; 42.7% Browser Helper (Renderer); 32.5% Browser Helper; | 22:28
