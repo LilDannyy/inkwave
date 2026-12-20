@@ -199,7 +199,9 @@
   // a single non-inkable face (noPaint) only on the gauge machine house's two ends (ruling 3)
   {
     const GRANTED = new Set(['stone-crate', 'chain-bin', 'pattern-crates', 'flask-stack', 'mould-stack', 'ingot-stack', 'ingot-pile', 'ingot-rack', 'tide-board']);
-    const BLOCKOUT = new Set(['caldera-wall']);
+    // [b5-caldera] (fix round A6.1) and the gauge post's buttress, the caldera wall carried to the post's corner: paint:false as
+    // the wall it joins (inked, a squid would climb to its 5.7 m roof and step down onto the wall's tops)
+    const BLOCKOUT = new Set(['caldera-wall', 'gauge-post-buttress']);
     const np = L.blocks.filter((b) => b && b.solid && !b.paint && !b.hidden && !b.grate && !b.rail && !b.dynamic && b.lavaRider == null);
     const byTag = {}; for (const b of np) byTag[b.tag || '#' + b.id] = (byTag[b.tag || '#' + b.id] || 0) + 1;
     const odd = Object.keys(byTag).filter((t) => !GRANTED.has(t) && !BLOCKOUT.has(t) && !/^karp-/.test(t));   // (karp-*: Bazookarp's own weir, gateposts and signs, its engine's pieces)
@@ -215,7 +217,7 @@
   {
     const LOOKS = ['ladle-stand', 'ladle-cradle', 'valve-chest', 'vent-hood', 'slag-pot', 'mooring-bollard', 'chain-bollard', 'race-bollard', 'capstan',
       'drain-grates', 'drum-stack', 'cable-drum', 'stilling-drum', 'lamp-post-rack', 'gallery-lamp', 'gauge-post', 'ferry-castings', 'slump-hornito',
-      'gauge-pier', 'socket-collar', 'tide-board', 'lamp-plinth', 'cairn', 'outcrop', 'terrace-parapet', 'ladle-parapet', 'gauge-post-parapet', 'urn',
+      'gauge-pier', 'socket-collar', 'tide-board', 'lamp-plinth', 'cairn', 'outcrop', 'terrace-parapet', 'ladle-parapet', 'gauge-post-parapet', 'gauge-post-buttress', 'urn',
       'sand-bin', 'casting-bed', 'moulding-floor', 'pattern-bay', 'surge-office', 'winch-house', 'gauge-machine-house', 'flask-stack', 'pattern-crates',
       'chain-bin', 'mould-stack'];
     const ROCK = new Set([SURF.basalt, SURF.tuff]), bad = {}, seen = {};

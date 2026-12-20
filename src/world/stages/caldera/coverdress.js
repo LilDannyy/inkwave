@@ -177,6 +177,33 @@ export function registerCoverDress(D, H) {
         }
       });
     },
+    // [b5-caldera] (fix round A6.1) the gauge post's buttress (layout.js: the caldera wall carried to the post's outer corner):
+    // coursed stone like the post's parapets, dressed on its two free faces only — the front face from the post's corner to
+    // the horn's point (block −z: the floor all along it) and the face over the post's roof (block −x: the roof between the
+    // parapets, then down to the floor where it crosses the rim-side strip, 2.78-4.75 m along it, then the wall): a plinth
+    // course on the floor parts, a string course just over the parapets' tops, a weathered cap, and the iron pattress plates
+    // of the ties that hold the post to the wall. Its other two faces stand in the wall. Nothing on a walkable top (the
+    // post's roof gets no band: the string course is 1.06 m over it)
+    'gauge-post-buttress'(B, w, d, h) {
+      const z0 = -d / 2 + 2.78, z1 = -d / 2 + 4.75, str = 2.26, stone = '#6c655c', capC = '#5d5750';
+      // a run along a face (its own frame: a along it, y up, t proud of it, 6 mm off it)
+      const run = (a0, a1, y0, y1, t, c, mat = 'paint') => pbox(B, mat, c, a1 - a0, y1 - y0, t, (a0 + a1) / 2, (y0 + y1) / 2, t / 2 + 0.006);
+      const tie = (a, y) => { pbox(B, 'metal', K.iron, 0.2, 0.2, 0.014, a, y, 0.013); B.add('metal', KIT.cylGeo(0.035, 0.035, 0.04, 8), K.ironDk, a, y, 0.03, { rx: HP }); for (const [u, v] of [[-0.07, -0.07], [0.07, -0.07], [-0.07, 0.07], [0.07, 0.07]]) B.add('metal', sphG(0.014, 6, 4), K.ironLt, a + u, y + v, 0.022, {}); };
+      // the front face (local −z; a = −x)
+      B.push(0, 0, -d / 2, PI);
+      run(-w / 2, w / 2, 0, 0.3, 0.03, capC);
+      run(-w / 2, w / 2 + 0.04, str, str + 0.09, 0.03, stone);
+      run(-w / 2, w / 2 + 0.045, h - 0.15, h - 0.02, 0.045, capC);
+      tie(-0.3, 1.0); tie(-0.3, 2.75); tie(0.35, 1.75);
+      B.pop();
+      // the face over the post's roof (local −x; a = z)
+      B.push(-w / 2, 0, 0, -HP);
+      run(z0, z1, 0, 0.3, 0.03, capC);
+      run(-d / 2, z1, str, str + 0.09, 0.03, stone);
+      run(-d / 2, z1, h - 0.15, h - 0.02, 0.045, capC);
+      tie(-0.9, 2.75); tie((z0 + z1) / 2, 1.0); tie((z0 + z1) / 2, 2.75);
+      B.pop();
+    },
     // [b5-caldera] (fix round A3) the stilling drum: a riveted steel well — hoops, rivet rows, a flanged inlet, its stencil
     'stilling-drum'(B, w, d, h, blk) {
       const R = blk.R, A = R * Math.cos(PI / 8);

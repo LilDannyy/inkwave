@@ -415,8 +415,23 @@ add(stack(12.0, -18.4, 1.4, 1.4, 1.8, 0, 'mould-stack', K.ironDk, { paint: false
 // the Gauge Post (Bravo's, on its horn's point beside the bridge's landing; Alpha's is its turn at the NW): a squat
 // basalt blockhouse whose flat roof (3.6) is a hop from the horn — a lookout over the other works' bay and quay — with a
 // parapet on its outer sides
-add(armBox(8.9, 8.2, 2.8, 2.6, 2.4, 3.6, rock({ tag: 'gauge-post', color: '#8d8a84', mural: [{ n: [0.2079, 0, -0.9781], id: MURAL.spillway }, { n: [-0.9781, 0, -0.2079], id: MURAL.spillway }, { n: [-1, 0, 0], id: MURAL.spillway }] })));
+// [b5-caldera] (fix round A6.1: the outer face's spillway mural came off — the buttress below covers that face)
+add(armBox(8.9, 8.2, 2.8, 2.6, 2.4, 3.6, rock({ tag: 'gauge-post', color: '#8d8a84', mural: [{ n: [-0.9781, 0, -0.2079], id: MURAL.spillway }, { n: [-1, 0, 0], id: MURAL.spillway }] })));
 add(armBox(10.15, 8.2, 0.3, 2.6, 3.6, 4.5, cover(K.basaltDk, { tag: 'gauge-post-parapet' })), armBox(8.9, 9.35, 2.8, 0.3, 3.6, 4.6, cover(K.basaltDk, { tag: 'gauge-post-parapet' })));
+// [b5-caldera] (fix round A6.1, LEAD-NOTES "A6.1") the post's buttress. The caldera wall wraps round the post's outer corner
+// 0.36-0.48 m off it, and on both sides of that corner the floor ran on into a slot narrower than the body (2r = 0.76) with
+// floor under it: behind the post, between its outer face and the wall by the point (the Ladle Road pocket, blocks 976 /
+// 1684 and their twins), and along its rim-side face. A body walked in there stood pressed for seconds; twice in ~20,000
+// bot-trials one pressed there moved ~1 m in a frame and went off the coping into the lava. The post's corner is carried
+// to the wall by one block: its front face runs from the post's corner by the point (s 10.3, t 6.9) to the horn's point,
+// where the wall ends (the post's lake-side face turns 21 deg onto it: no inside corner there), and it reaches back into
+// the wall on the outside and over the post's corner to the rim side, where it crosses the rim-side strip from the post's
+// face (s 9.31) to the wall (s 8.61): that strip, a dead end narrowing to 0.48 m, now ends 1.9 m wide at 69 / 142 deg. The
+// strip behind the post (a dead end, 0.36 -> 1.3 m wide) is filled; the post's roof gives up 0.43 m2 of its corner. Top
+// 5.85 (a pier's head 0.15 over the highest wall segment's 5.7: no coplanar tops), 2.25 m over the post's roof and 3.45
+// over the floor: no kid reaches it; paint:false as the wall it joins (no squid climb); a roof. Coursed stone with a
+// plinth, a string course, a cap and tie plates (coverdress.js). Both halves (the turn)
+{ const o = G.A(10.3, 6.9); add(frameBox(o, unit(o, G.POINT), [0, 1.47], [0, 4.8], 2.4, 5.85, cover(K.basaltDk, { tag: 'gauge-post-buttress', paint: false }))); }
 // the horn (Bravo's in the SE): a cairn behind the Horn Step
 add(armBox(-2.4, 9.4, 1.2, 1.2, 2.4, 3.6, cover(K.basaltDk, { tag: 'cairn' })));
 
@@ -535,7 +550,7 @@ const TAG_LOOK = {
   'gauge-post': [IRON_PLATE, '#7c7a74'], 'ferry-castings': [IRON_PLATE, '#5f6a63'], 'slump-hornito': [SURF.glaze, '#7e5e50'],
   'gauge-pier': [IRON_PLATE, '#5c6a64'], 'socket-collar': [IRON_PLATE, '#5f6368'], 'tide-board': [PATTERN.render, '#e6dfcd'],
   'lamp-plinth': [ASHLAR, '#8c867c'], cairn: [ASHLAR, '#857d72'], outcrop: [ASHLAR, '#7e776e'], 'terrace-parapet': [ASHLAR, '#8c867c'],
-  'ladle-parapet': [ASHLAR, '#837b72'], 'gauge-post-parapet': [ASHLAR, '#857d72'],
+  'ladle-parapet': [ASHLAR, '#837b72'], 'gauge-post-parapet': [ASHLAR, '#857d72'], 'gauge-post-buttress': [ASHLAR, '#7f776d'],   // [b5-caldera] A6.1
   urn: [PATTERN.planks, '#8a6e50'], 'sand-bin': [PATTERN.planks, '#9a7b58'], 'casting-bed': [PATTERN.planks, '#9a7b58'],
   'moulding-floor': [PATTERN.planks, '#9a7b58'], 'pattern-bay': [PATTERN.weatherboard, '#7a5f45'],
   'surge-office': [PATTERN.weatherboard, '#e4dccb'], 'winch-house': [PATTERN.weatherboard, '#e3ddcf'],
