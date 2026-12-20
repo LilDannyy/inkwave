@@ -1,3 +1,132 @@
+# Highmark Foundry, fix round A5.4 (builder 4): the looks — the four small things, then the stage cards — builder report (Opus, 2026-12-20)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 1ae0276b (builder 3's
+last commit), worktree clean. Only section A5.4 was done. **Code head 5c0d0cd1; cards 388f161d (assets only).** Every Electron run on this
+machine under the SLOTS=3 lock, at the committed head unless said (load 3-37, mostly 4-8). Scratch:
+`/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a5-4/` (`qA.sh`/`qA.out` the gate at 806dbaaa, `qB.sh`/`qB.out` the gate at
+5c0d0cd1 + the cards; sweeps `fsweep-<set>/` (and `sweep-<set>/` at 806dbaaa), the bridge cameras `fgorge-<time>-<level>/`, probes `t-f-*.log`,
+the ink metric `fink/`, the cards `cards/` (PNG) and `cardsw/` (webp), rays `t-ray*.log`). BEFORE in every sweep = review 5's own sweeps at
+ecd19468 (`caldera-accept5-looks/sweep-<set>`; the art did not change between ecd19468 and 1ae0276b: only `karpVeto.js` under src/world).
+
+**Verdict I would give myself:** every item built and every gate run and passed at the head; the hornito still has the cube's outline (the
+lead's ruling: said so, carried to batch 6, not a gate). The gorge item turned out not to be what review 5 said it was (below): there was no
+sky-coloured plane — the light blue was the sky dome through a void — and the cause was a sign slip that had Spillway A's gorge sheet running
+inward under the arena; fixed at its cause.
+
+## What was ordered (LEAD-NOTES "A5.4")
+The gorge apron plane and sawtooth (caldera-wall.0.2, ladle-road.0.1; LOW and HIGH, day and dusk, and the twin gorge); decal 05's own plate on
+the ferry castings, at least twice the plinth plate, within 8.5 cm; the capstan's fluted drum stepped in from the lid's edge, proud of the top
+within 8.5 cm; the hornito's courses stepped in at the corners (colliders frozen); then LAST the four cards re-rendered the way 61684f98 did,
+measured and looked at, a before / after crop in `out/fix-a5/`. No collider, level face or paint flag change.
+
+## 1. The Spillway A gorge: the "sky-blue apron plane" — a void; and the sawtooth — FIXED (806dbaaa, `backdrop.js`)
+**Trail (before).** Review 5's ray from caldera-wall.0.2 (`ray-cw.js`) met StageBackdropPlain at (4.62, 0.08, −37.8), but it built its camera
+with a 70° VERTICAL field of view; the sweep's 70° is horizontal (`cameraRig.js`: settings.fov is the horizontal fov at 16:9), so its pixels
+pointed elsewhere. With the right camera (`ray-tri.js`, vfov 42.86, `t-ray2.log`) the light-blue pixels (800, 560) and (1100, 640) meet no mesh
+at all. Shot from the same camera with StageBackdropPlain hidden, and with it drawn all red (`dbg-pre.js`, `out/fix-a5/a5-4-void-trail.jpg`):
+the blue stays (and grows when the plain is hidden) — it is the sky dome below the horizon, seen through a void between the gorge sheet's edge
+and the rim's foot. Cause: §2's gorge sheet used `nx = (dz / len)·−s, nz = (−dx / len)·−s`, which is the same vector (−0.447, 0.894) for both
+gorges: outward for Spillway B's (s = −1) but INWARD for A's, so A's sheet ran from the gorge's mouth down under the arena (to y −52 under the
+north half), lay over the lava at A's mouth at LOW (spillway-bridge.0.0 / 0.1, terrace.0.0, cairn.2.2: dark sheet where B's twin shows lava),
+and left A's gorge open to the sky.
+**Fix.** `nx = dz / len, nz = −dx / len`: each sheet runs outward; A's is now the exact point mirror of B's (the stage's mirror).
+**The sawtooth.** The same ray met the notch-edge sector's slivers with vertex normals (0.19, 0.98, −0.01) beside (−0.22, −0.97, 0) on one
+face (and the gorge sheet (0.14, −0.98, 0.15) beside (−0.12, 0.97, −0.22)): the gorge sheet and the outer apron were indexed with both windings
+over shared vertices, so `computeVertexNormals` summed every face with its reverse and left near-zero remainders pointing anywhere — the dark
+smear and the fine teeth along the slivers' top. `twoSided()`: one winding with smooth normals plus a reversed copy with them negated. The
+ridge itself (the notch-edge sector's broad peaks, 70 m down the gorge) stays: it now reads as a smooth dark rock ridge, no teeth
+(`a5-4-sawtooth.jpg`, caldera-wall.0.2 day-low crop, review 5 over after).
+**After (5c0d0cd1, committed cameras):** `a5-4-gorge-void.jpg` — caldera-wall.0.2 and ladle-road.0.1 in all four sets: no light blue / violet
+in any of the 8; where it was, A's lava sheet runs out through the gorge as B's does. `a5-4-gorge-mouth.jpg` — yard.0.0 (the same void),
+terrace.0.0, spillway-bridge.0.0 / 0.1: the lava at A's mouth now shows as at B's. `a5-4-gorge-bridge.jpg` — review 4's bridge / gorge
+cameras (g3-arm-down, g3-bravo-arm, g2-gorgeA, g2-gorgeB; all eight cameras shot at LOW / HIGH, day / dusk in `fgorge-*`): unchanged, no spike,
+the twin B unchanged. The orange there is the sheet's own colours (gold core, orange crust, basalt sides), not a new material: B has shown it
+all along.
+
+## 2. Decal 05 on the castings — DONE (806dbaaa, 5c0d0cd1, `arch.js`)
+No mural slot is free (ids 4…11 all used), so the castings' HIGH MARK is its own enamel plate over the mural's place on the east line's +x face
+(the mural: u 0.05–0.85, v 0.72–0.94): **1.5 × 0.46 m** (the plinth plate 0.72 × 0.22: 2.1 × each side), its foot 0.7 m up, 1.5–3.5 cm off the
+face (outside probe-cover2's 8 mm coplanar band), HIGH MARK in charcoal letters 16 cm tall (the plinth's 9 cm) between two yellow warning
+triangles, DO NOT STAND BELOW THIS LINE under it, a pressed iron rim on top, four screws, and its edges turned back to 9 mm off the face —
+5c0d0cd1: at 806dbaaa the mural under it still showed as a white sliver past the plate's near-end edge from ferry-castings.1.2 (looked at in a
+zoom of the sweep's own shot; gone at 5c0d0cd1). `a5-4-objects.jpg` row 3 (day-low, dusk-high). ferry-castings: 10 % covered (probe-cover2).
+
+## 3. The capstan's drum — DONE (806dbaaa, `props.js`)
+The A3 dome and the two bars laid across it gave way to the drum: a cast barrel r 0.40 m (0.24 m in from the lid's near edge), 6.2 cm tall,
+fluted by 18 lighter whelps, a pawl rim at its foot, a drumhead r 0.46 with a rolled edge and four dark bar holes; the top at 8.0 cm over the
+box's top (≤ 8.5). From capstan.0.0 and 0.2 the drum stands up from the lid as a fluted ring in all four sets (`a5-4-objects.jpg` rows 1-2).
+The stowed bars on the back face stay. probe-props2 0 everywhere (the top is a roof); capstan 14 % covered.
+
+## 4. The hornito — DONE AS ORDERED; STILL A CUBE'S OUTLINE (806dbaaa, `coverdress.js`)
+Each of the three spatter courses stands its full depth (7.5 / 5.5 / 3.5 cm) only along the face's middle, steps in to 55 % within 0.36 m of an
+arris and to 25 % within 0.16 m, and stops 6 cm short of it; the clots that sat centred on the four arrises (squaring them off) are now a slim
+bead set 2.5 cm in on the diagonal, flattened along it, and the crown's corner clots the same. slump-hornito.0.0 / 1.1 (`a5-4-objects.jpg`
+rows 4-5): the corners read a little softer and the courses no longer knob the arris, but **the outline is still the 1.4 m cube's** — within
+8.5 cm of a 1.4 m box it cannot be otherwise. Per the lead's ruling: said so; carried to batch 6, not a gate. Its cover share fell 20 % → 15 %.
+
+## 5. The stage cards — RE-RENDERED LAST, at 5c0d0cd1 (388f161d)
+`STAGES=caldera OUT=$SP/cards tools/botlab/run.sh tools/botlab/stageart.cjs` (3840 × 2160, CONSOLE 0), then as `new-stages/BRIEF.md` says:
+`cwebp -q 86 -resize 1920 1080` → `assets/stages/caldera-{day,dusk}.webp`, `-resize 480 270` → `-sm.webp`. Measured (PIL luma 'L' mean, top
+third = rows 0-359; same method for every number here):
+| | mean | top third | | Halyard (same method) |
+|---|---|---|---|---|
+| day, committed (61684f98) | 117.7 | 160.0 | | 118.4 / 174.4 |
+| **day, new** | **118.3** | **160.0** | (-sm 118.5 / 160.1) | within 0.1 % / 8 % |
+| dusk, committed | 93.2 | 120.1 | | 91.0 / 133.9 |
+| **dusk, new** | **93.6** | 120.2 | (-sm 93.7) | within 3 % |
+(review 5 measured the committed day card 116.9 / 159.1, dusk 88.5, with its own method; the differences are the method's.) Looked at
+(`a5-4-cards.jpg`: both cards committed | new, and the right third 1280-1920 × 300-660 of each): **no wedge** in either card — the rim wall
+shows its strata and bollard stones there; the HIGHMARK FOUNDRY roundel shows on the Casting Hall at the right third's left edge. One new
+thing at the very bottom-right corner of the day card (about 20 × 80 px; orange at dusk): a ray from the art camera (`t-ray3.log`) meets the
+outer apron's gold lava trough in Spillway B's notch at (−28.7, −16.4, 33.9), lit now that its normals are real (it was dark navy with the
+cancelled normals). It is the trough's own colour (`getColor` inTrough: K.gold). Webp sizes 310 / 288 KB and 37 / 35 KB (61684f98: 259 / 241
+and 29 / 27 KB: the wall's strata where the flat wedge was cost bytes).
+
+## Gates (at 5c0d0cd1 unless said; `qB.out`)
+- **check-maps** (`node build/check-maps.mjs caldera caldera.zones caldera.tower caldera.bazookarp caldera.boss`): **1805 / 1805 / 1805 / 1867 /
+  1674, all ok** (at 806dbaaa and 5c0d0cd1). No collider, level face or paint flag changed (backdrop.js, arch.js / props.js / coverdress.js
+  dressing only).
+- **stage-audit** in five modes: 3/3, 3/3, 4/4, 3/3, 1/1, each **"lightmap applied (baked for this build, not stale)"** (rows 1625 turf, 1625
+  zones, 1625 tower, 1617 bazookarp, 1577 boss). No re-bake.
+- **probe-props2** 3/3 in turf / zones / tower / bazookarp / boss, totals `{"ghost":0,"onTop":0,"rider":0,"lava":0,"body":0}` in all five.
+- **probe-cover2 29/29**: floorFight **0.0**, wallFight **0.0**, floorCov 7.8, wallCov 107.1 m² (review 5: 107.8); every tag at most a third
+  covered (largest slag pot 31 %, surge office 27 %, firebrick store 25 %, gallery lamp 19 %, hornito 15 %, capstan 14 %, ferry castings 10 %).
+- **caldera-art 11/11** in turf, zones, tower, bazookarp, boss.
+- **Sweeps**, all four sets × 509 views from the committed `review-tools/views-<set>.json`, BEFORE = review 5's sweeps: **CONSOLE 0 in each**;
+  CHANGED (clusters over 1 %) day-low 52, day-high 50, dusk-low 49, dusk-high 47. The changed views looked at: the largest real changes are
+  caldera-wall.0 19.6 %, spillway-bridge.0 19.1 %, terrace.0 13.9 %, ladle-road.0 13.2 %, yard.0 9.9 % (all the A gorge / mouth: §1), and
+  ferry-castings.1 2.8 %, capstan.0 1.0-2.8 %, slump-hornito 1.3-1.6 % at LOW. The rest (north-head.1 20 %, casting-floor.0 20 %, slump-shelf.0
+  18 %, race-kerb, island, coping, horn-step, lava:organL, mould-stack, tide-board, cairn.2, spatter-cone-facet.2, the bollards …) I opened
+  sheet by sheet: lava-phase (the cell pattern moved) or the capstan / castings / gorge mouth in their background; review 5 counted 86 / 91 /
+  65 / 72 the same way. The hornito's 29 % at HIGH is the lava pattern under it.
+- **Ink metric** (`review-tools/ink-shoot.sh` + `inkmetric.py`, 24 frames): worst **3.95 %** (K5b, aqua-cherry, HIGH, dusk; all of it red
+  lava, `of_which_redlava` 0.0395) against the 7.4 % gate; 2.1 % at 806dbaaa, review 5's 3.0 % (the same frame: lava phase).
+- No audio files. Pictures: `out/fix-a5/a5-4-*.jpg`, seven JPEGs, each under 300 KB, each looked at before writing this.
+
+## Online / bots
+Nothing that crosses the wire or that bots read changed: backdrop meshes and dressing only (no nav, no collider, no lava, no paint grid).
+
+## Found, not mine
+- Review 5's ray (`caldera-accept5-looks/ray-cw.js`) builds `PerspectiveCamera(70, …)` — a vertical 70° — while the sweep's 70° is
+  horizontal; its pixel → world attributions in that file are off (it named the gorge sheet for what was a void). `review-tools/` copies
+  of reviewer rays, if any are reused, need the vertical fov `2·atan(tan(35°) / (16/9)) = 42.86°`.
+
+## Not done / uncertain
+1. **The hornito keeps the cube's outline** (above): carried to batch 6 by the lead's ruling.
+2. The stale decal cameras d04, d05, d06, d10, d11 (optional): not re-aimed (they are the reviewer's, not in `review-tools/`).
+3. The gold trough now lit in the day card's bottom-right corner (above) is new to the card; I left it (it is the trough's design colour and the
+   whole apron is now shaded as built). If the lead wants it dark again, it is `getColor`'s inTrough colour in `backdrop.js`.
+4. Timed tests: none in this section (the sweeps and shots are screenshots; the probes are stepped).
+
+## Commits
+- 806dbaaa the gorge (A's sheet outward; `twoSided` normals), decal 05's plate, the capstan's drum, the hornito's courses.
+- 5c0d0cd1 the plate's edges turned back to the face.
+- 388f161d the four cards (assets only).
+- (scratch) this report and `out/fix-a5/a5-4-*.jpg`.
+Shared engine files: none touched. Stage-owned: `backdrop.js`, `arch.js`, `props.js`, `coverdress.js`, `assets/stages/caldera-*.webp`.
+
+---
+
 # Highmark Foundry, fix round A5.3 (builder 3): Specials by the lava, the second half — builder report (Opus, 2026-12-20; three sessions)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 24611eb1 (code
