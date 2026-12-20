@@ -22,7 +22,8 @@ facing away from it, so the strip they hopped from stayed enemy ink (the `faces`
 too). At 12e85dbb: lava-bots `only=ledges,stones,edges,shelf,swim,faces,mitts` **18/18 five times in a row at 30 Hz and twice at
 hz=60, 0 lava deaths of any kind in 5880 bot-trials**; every other gate of the section and of the round passes at that head, but
 **net-lava's first ten were not clean: the cell check held 0/0 in eight, failed in one (2 lava cells, 8 other cells) and one run
-broke on a harness error before the check** (three at once, load 556-997). Written up below for the lead, as A4 §5 orders.
+broke on a harness error before the check** (three at once, load 556-997). Written up below for the lead, as A4 §5 orders. A
+second ten one at a time at load 5-26: 13/13 ×10, every cell check 0/0, every wall-clock line passed.
 
 ## Second session (builder 3 continued, 2026-12-20 morning): the roller wedge, then the round's engine gate at 12e85dbb
 Started from 9200e02c (code b2d2df33), worktree clean. The first session's one open item was the engine gate's five-in-a-row, broken
@@ -58,7 +59,8 @@ scratch copy of lava-bots.js, `w1/`, `w2/` the fixes one by one, `eng/` = `git a
 
 ### What was done (12e85dbb, `lava.js` `_stepUp` and `tools/botlab/tests/lava-bots.js`; tagged `[b5-caldera]`)
 - **The hop spot is the step the route climbs**: a touched face only counts as the step when the route's line meets it within 60°
-  (`n · line < −0.5`, was −0.2). The fix round 4 case it was written for (the island's face at ~40°) still passes.
+  (`n · line < −0.5`, was −0.2). The fix round 4 case it was written for (the island's face at ~40°, lava-bots edges) is inside
+  that; edges had 0 lava deaths in all seven gate runs below.
 - **A roller / brush backs off its step facing it** (yaw toward the step, the move away from it, 0.6 s, as before): the drum paints the
   strip it backs over, so the floor it hops from is its own ink.
 - **The ink budget is per visit**: reset when more than 3 s passed without a frame at a step, or the clock went back (a budget spent at
@@ -85,6 +87,7 @@ scratch copy of lava-bots.js, `w1/`, `w2/` the fixes one by one, `eng/` = `git a
 | stage-mods / world-build | **36/36 / 5/5** |
 | Turf War Halyard / Bluestone (`match.cjs DIAG=1`) | **0 stuck episodes over 5 s, console 0** in both; stuck 0 % / 0 %; turf 43.5 / 36.8 and 42.6 / 21.0; splats 43 / 46 |
 | net-lava ×10 (`n-netlava1..10`, three at once, load 556-997) | **NOT clean — for the lead** (next paragraph) |
+| net-lava ×10 again, one at a time (`n-nl2-1..10`, load 5-26) | **13/13 ×10**, cells 0/0 every run, every wall-clock line passed |
 
 ### net-lava (A4 §5: "if it fails once in the ten, stop and write up the cells' positions: the lead decides the bound")
 - Cell check: **0 of 74098 lava cells and 0 of 346797 other cells differ in runs 1-7 and 10. Run 8: 2 lava cells and 8 other cells
@@ -99,8 +102,9 @@ scratch copy of lava-bots.js, `w1/`, `w2/` the fixes one by one, `eng/` = `git a
   read run 8 as a rare race of the netcode under extreme load (a splat landing on a floor as the rise passes it, the burn and the
   record's stage time), but that is a reading, not a proof. Four more runs one at a time once the load fell (4-30), from a scratch copy that also prints
   where differing OTHER cells are (`engn/`, `n-info1..4`): **14/14 ×4, 0/0 cells every time, and every wall-clock line passed**.
-  A second ten in a row, one at a time from `eng/` (the head's own test), was started at 10:59 (load 5): its numbers follow in
-  the next commit of this report.
+  **A second ten in a row, one at a time from `eng/` (the head's own test, 10:59-11:51, load 5-26): 13/13 ×10, 0 of 74098 lava
+  cells and 0 of 346797 other cells differ in every run, every wall-clock line passed, console none on all three clients**
+  (`n-nl2-1..10`). I did not replace the first ten with it: run 8 stands for the lead to rule on.
 - Wall-clock lines (the lead repeats them on the Mac mini): the late joiner at HIGH failed in 7 of the 9 runs that reached it
   (its join landed after the stage's HIGH under load), the ±0.1 m level sample in 6 of 9 (worst 0.27 m), run 3 the guest's lava splat 0.86 s late (34.66 against
   33.8 ± 0.6).
@@ -114,9 +118,10 @@ scratch copy of lava-bots.js, `w1/`, `w2/` the fixes one by one, `eng/` = `git a
 - net-lava's harness reads `__G.local.pos` at the results screen without a guard (run 9 above).
 
 ### Not done / uncertain (this session)
-- **net-lava's ten in a row with every cell check 0/0 is not met at 12e85dbb** (run 8: 2 + 8 cells; run 9: no check). Per A4 §5 that is
-  the lead's call; the positions are above. Everything else in A5.3's gate list ran at 12e85dbb and passed.
-- The wall-clock lines of net-lava need the Mac mini.
+- **net-lava: the first ten at 12e85dbb were not all 0/0** (run 8: 2 + 8 cells; run 9: no check, a harness error), the second ten were
+  (13/13 ×10). Per A4 §5 a failure in the ten is the lead's call; the positions are above. Everything else in A5.3's gate list ran at
+  12e85dbb and passed.
+- The wall-clock lines of net-lava failed under the load of the first ten and all passed in the second (load 5-26); the Mac mini repeats them.
 - The strict `faces` changes what the scenario measures (enemy ink in every trial instead of trial 0 only): earlier rounds' `faces`
   numbers were taken with the weaker version.
 
