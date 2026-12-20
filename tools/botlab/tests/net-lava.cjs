@@ -86,17 +86,34 @@ module.exports = async ({ clients, R, wait, say, open, close }) => {
   // both, the lava may add no mismatch of its own; mid-match, 4 bots still painting left 144 lava cells differing)
   for (const c of [A, B]) await c.until(`__G.match && __G.match.state === 'results'`, 120000, 500);
   await wait(1500);
+  // [b5-caldera] fix round A5.3: "nothing in flight" made true before the read. Rounds still land after time-up (a spinner's
+  // stored volley, a shot in the air, a Shaker's drops: through finish, judge and even the results screen on a loaded
+  // machine — 87 + 69 splats after play in one run) and the other screen plays each splat record its playback delay later:
+  // net-lava run 8 at 12e85dbb (load 556-997) read the host with 2 + 2 cells of a splat the guest had not played yet, and a
+  // run with netlag=150 read 8 other cells apart with one splat record still queued on the guest. So: read once neither
+  // screen has a splat record unsent or queued and neither grid changed over 1 s (at most 8 s more: then read as it stands)
+  const inFlight = (cl) => J(cl, `(() => { const nm = __G.netm, P = __G.paint; if (!nm || !P) return null; let q = nm.out.filter((e) => e[1] === 's').length; for (const p of nm.peers.values()) q += p.events.filter((e) => e[1] === 's').length; let h = 0; for (let i = 0; i < P.grid.length; i++) h = (Math.imul(h, 31) + P.grid[i]) | 0; return [q, h]; })()`);
+  const settle = { waited: 0, queued: [] };
+  for (let i = 0, prev = null, still = 0; i <= 16; i++) {
+    const fa = await inFlight(A), fb = await inFlight(B);
+    if (!fa || !fb) { settle.gone = true; break; }
+    settle.queued.push([fa[0], fb[0]]);
+    still = prev && prev[0] === fa[1] && prev[1] === fb[1] ? still + 1 : 0;
+    if (fa[0] === 0 && fb[0] === 0 && still >= 2) break;
+    prev = [fa[1], fb[1]];
+    if (i < 16) { await wait(500); settle.waited += 0.5; }
+  }
   const split = (cl) => J(cl, `(() => { const W = __G.lavaWorld, P = __G.paint, lava = new Uint8Array(P.grid.length); for (const k of W.cells.ids) lava[k] = 1; let a = '', b = ''; for (let i = 0; i < P.grid.length; i++) { if (lava[i]) a += P.grid[i]; else if (P.grid[i] !== 255) b += P.grid[i]; } return [a, b]; })()`);
   const [cells, others] = await split(A), [cellsB, othersB] = await split(B);
   const diffOf = (x, y) => { let same = 0, inA = 0, inB = 0; const idx = []; for (let i = 0; i < Math.min(x.length, y.length); i++) { if (x[i] === y[i]) same++; else if (idx.length < 400) idx.push(i); if (x[i] !== '0') inA++; if (y[i] !== '0') inB++; } return { n: x.length, nB: y.length, differ: x.length - same, ratio: same / Math.max(1, x.length), inked: [inA, inB], idx }; };
   const dl = diffOf(cells, cellsB), dO = diffOf(others, othersB);
   // (where the differing lava cells are: their heights — at the waterlines would be the lava's own doing)
-  const diffWhere = await J(A, `(() => { const W = __G.lavaWorld, P = __G.paint, v = new (__G.local.pos.constructor)(), ids = ${JSON.stringify(dl.idx)}; const ys = ids.map((i) => { P.cellWorld(W.cells.ids[i], v); return +v.y.toFixed(2); }); const band = ys.filter((y) => Math.abs(y - 0.8) < 0.08 || Math.abs(y + 0.6) < 0.08).length; const at = ids.slice(0, 16).map((i) => { P.cellWorld(W.cells.ids[i], v); return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)]; }); return { n: ys.length, minY: ys.length ? Math.min(...ys) : null, maxY: ys.length ? Math.max(...ys) : null, atWaterlines: band, eg: ys.slice(0, 16), at }; })()`);   // [b5-caldera] fix round A4: and where (x, y, z)
+  const diffWhere = await J(A, `(() => { const W = __G.lavaWorld, P = __G.paint, ids = ${JSON.stringify(dl.idx)}; const ys = ids.map((i) => +P.cellWorld(W.cells.ids[i]).y.toFixed(2)); const band = ys.filter((y) => Math.abs(y - 0.8) < 0.08 || Math.abs(y + 0.6) < 0.08).length; const at = ids.slice(0, 16).map((i) => { const v = P.cellWorld(W.cells.ids[i]); return [+v.x.toFixed(2), +v.y.toFixed(2), +v.z.toFixed(2)]; }); return { n: ys.length, minY: ys.length ? Math.min(...ys) : null, maxY: ys.length ? Math.max(...ys) : null, atWaterlines: band, eg: ys.slice(0, 16), at }; })()`).catch((e) => ({ error: String(e) }));   // [b5-caldera] fix round A4: and where (x, y, z); A5.3: without __G.local (null on a screen that left the match: net-lava run 9 at 12e85dbb)
   // [b5-caldera] fix round A4 (the lead's first addendum to round A3, item 2): absolute — since Bluestone's paint fix the other
   // cells of two screens agree exactly, so the lava cells must too: 0 differing of either at the results screen (the
   // differing lava cells' heights and places are listed above if one ever does)
   R('at the results screen the lava cells and the other cells are identical on the two screens (0 differ of either: splats across the waterline through a rise and a fall, the painter\'s stage time, field 15)', dl.n === dl.nB && dO.n === dO.nB && dl.differ === 0 && dO.differ === 0 && painted > 30,
-    { lava: { n: dl.n, differ: dl.differ, ratio: +dl.ratio.toFixed(5), inked: dl.inked }, other: { n: dO.n, differ: dO.differ, ratio: +dO.ratio.toFixed(5), inked: dO.inked }, painted, diffWhere });
+    { lava: { n: dl.n, differ: dl.differ, ratio: +dl.ratio.toFixed(5), inked: dl.inked }, other: { n: dO.n, differ: dO.differ, ratio: +dO.ratio.toFixed(5), inked: dO.inked }, painted, diffWhere, settle });
   const res = [await J(A, `__G.match.result && __G.match.result.winner`), await J(B, `__G.match.result && __G.match.result.winner`)];
   const fin = await J(A, `(() => { const L = __G.match.lava; return { y: L.y, phase: L.st.phase }; })()`);
   R('time-up at LOW (the final ebb); the same result on both screens', res[0] === res[1] && (res[0] === 0 || res[0] === 1) && fin.phase === 'low', { res, fin });
