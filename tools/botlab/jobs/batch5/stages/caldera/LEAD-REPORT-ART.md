@@ -53,7 +53,7 @@ zoom of the sweep's own shot; gone at 5c0d0cd1). `a5-4-objects.jpg` row 3 (day-l
 
 ## 3. The capstan's drum — DONE (806dbaaa, `props.js`)
 The A3 dome and the two bars laid across it gave way to the drum: a cast barrel r 0.40 m (0.24 m in from the lid's near edge), 6.2 cm tall,
-fluted by 18 lighter whelps, a pawl rim at its foot, a drumhead r 0.46 with a rolled edge and four dark bar holes; the top at 8.0 cm over the
+fluted by 18 lighter whelps, a pawl rim at its foot, a drumhead r 0.46 with a rolled edge and four dark bar holes; the top at 8.2 cm over the
 box's top (≤ 8.5). From capstan.0.0 and 0.2 the drum stands up from the lid as a fluted ring in all four sets (`a5-4-objects.jpg` rows 1-2).
 The stowed bars on the back face stay. probe-props2 0 everywhere (the top is a roof); capstan 14 % covered.
 
@@ -113,7 +113,7 @@ Nothing that crosses the wire or that bots read changed: backdrop meshes and dre
 
 ## Not done / uncertain
 1. **The hornito keeps the cube's outline** (above): carried to batch 6 by the lead's ruling.
-2. The stale decal cameras d04, d05, d06, d10, d11 (optional): not re-aimed (they are the reviewer's, not in `review-tools/`).
+2. The stale decal cameras d04, d05, d06, d10, d11 (optional): not re-aimed (no camera file for them is in `review-tools/`; they are named only in the review JSONs).
 3. The gold trough now lit in the day card's bottom-right corner (above) is new to the card; I left it (it is the trough's design colour and the
    whole apron is now shaded as built). If the lead wants it dark again, it is `getColor`'s inTrough colour in `backdrop.js`.
 4. Timed tests: none in this section (the sweeps and shots are screenshots; the probes are stepped).
