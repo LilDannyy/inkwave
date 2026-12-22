@@ -2,9 +2,9 @@
 # kind: tests
 # timeout: 2
 # [b5-bluestone] JOB-83 (A6.8 after the review, a first look, no gate) = net-bubble-size with its new last case (the owner leaves with
-# records still queued) at b5-caldera-eng3 a5283231 (pinned): plain, lagged, and the same file on a5283231's (reviewed) and 14a02f14's src.
+# records still queued) at b5-caldera-eng3 e6c11de1 (pinned): plain, lagged, and the same file on a5283231's (reviewed) and 14a02f14's src.
 # Local relay only, one online run at a time.
-H=a5283231; P=a5283231; O=14a02f14
+H=e6c11de1; P=a5283231; O=14a02f14
 set -u
 J="$JOB_OUT"; RP="$PWD"; mkdir -p "$J/t"
 R=tools/botlab/run.sh; TS=tools/botlab/tests
