@@ -41,6 +41,7 @@ const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.si
 const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w2 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24), _ct = new Float64Array(24);
 
 const offWay = (d, ux, uz) => { const n = d ? d.x * ux + d.z * uz : 0; if (n < 0) { d.x -= n * ux; d.z -= n * uz; } };   // the part of d against (ux, uz) taken out
+const offRoll = (wr, ux, uz) => { if (!wr) return; if (wr.dodgeT > 0) offWay(wr.dodgeDir, ux, uz); if (wr.dodge) offWay(wr._dodgeDir, ux, uz); if (wr.dashT > 0) offWay(wr.dashDir, ux, uz); };
 
 export class Boss {
   constructor(match, { maxHp, difficulty = 'normal', sim = true }) {
@@ -243,7 +244,7 @@ export class Boss {
     if (vn < 0) { v.x -= vn * ux; v.z -= vn * uz; }
     // (a dodge roll or a dash sets the velocity anew every frame, along its own direction: the part into the boss is taken out
     // of that, and it runs on along the body as along a wall. A Twinfire roll at 15 m/s stood 1.1 m in it for 0.75 s)
-    const wr = a.weaponRunner; if (wr) { if (wr.dodgeT > 0) offWay(wr.dodgeDir, ux, uz); if (wr.dodge) offWay(wr._dodgeDir, ux, uz); if (wr.dashT > 0) offWay(wr.dashDir, ux, uz); }
+    offRoll(a.weaponRunner, ux, uz);
     this._overlap(a);
     const recent = this.bt - E.bt < TURN_BACK, on = seen && (E.wx !== 0 || E.wz !== 0); let W = _w0;
     // the way it is on, while it is another way than the nearest or the nearest has swung round since; the nearest; another
@@ -286,6 +287,7 @@ export class Boss {
       // kid holding the stick the other way takes a quarter longer)
       const vk = v.x * W.x + v.z * W.z, on1 = vk + (vn < 0 ? vn * (ux * W.x + uz * W.z) : 0) < 0 && W.step < W.len - 1e-4 ? PLAYER.reverseDecel * dt : 0;
       if (vk < on1) { v.x += (on1 - vk) * W.x; v.z += (on1 - vk) * W.z; }
+      if (W.step < W.len - 1e-4) offRoll(a.weaponRunner, W.x, W.z);   // (a Twinfire roll against it held a body 0.53 s: JOB-59)
       E.wx = W.x; E.wz = W.z;
       if (W.step > 1e-3) { E.mx = W.x; E.mz = W.z; E.bt = this.bt; E.own = false; }
       if (W.step >= W.len - 1e-4) E.wx = E.wz = 0;   // (out: the next way is a new one)

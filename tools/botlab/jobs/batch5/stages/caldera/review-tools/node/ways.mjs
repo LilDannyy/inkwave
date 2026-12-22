@@ -15,4 +15,4 @@ boss._pushActors = function (dt) {
   } f++; }
 };
 const run0 = s.frame; globalThis.GO = false; const upd = boss.brain.update; boss.brain.update = function (dt) { if (Math.hypot(me.pos.x - kx, me.pos.z - kz) < 1) globalThis.GO = true; return upd.call(this, dt); };
-s.run({ kid: [+kx, +kz], at: [+a0, +a1], yaw: +yaw, v: M[0], w: M[1], hz: +(process.env.HZ || 60), T: 1.4, ...I, by: map === 'caldera' ? 1.2 : boss.nav.floorY }); process.exit(0);
+s.run({ kid: [+kx, +kz], at: [+a0, +a1], yaw: +yaw, v: M[0], w: M[1], hz: +(process.env.HZ || 60), T: +(process.env.T || 1.4), ...I, by: map === 'caldera' ? 1.2 : boss.nav.floorY }); process.exit(0);

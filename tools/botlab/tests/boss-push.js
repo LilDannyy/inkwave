@@ -221,7 +221,7 @@
   //              a tree the boss can stand by (picked by a seeded walk over its ground, 7 m apart)
   // Parts: found an idle kid put 0.1-2.2 m deep in each push circle and in each overlap of two, the boss standing / walking
   //              3.8 m/s / turning 1.75 rad/s either way (so its arm comes back at a body just eased out) / charging 16 m/s
-  //        walk  a kid holding the stick at the boss, a squid swimming at it in its own ink, a kid hopping at it, from just
+  //        walk  a kid holding the stick at the boss, a squid swimming at it in its own ink, a kid hopping at it, one doing two Twinfire rolls at it, from just
   //              outside its outline and from 0.6 m in, the boss standing (as in a slam, a frenzy's rest, the stun), turning, walking
   //        hold  (not by default: 'part=hold') the kid with the stick at the boss and the squid swimming at it for the whole of each
   //              move the boss stands in, set off by its real brain in phase 3 (slam, sweep, frenzy, and the 3.3 s stun): the
@@ -344,8 +344,9 @@
         else brain._start({ id: mo, face: yaw }, me);
         real_ = true;
       }
-      const own = inp === 'kid' || inp === 'swim' || inp === 'hop';
-      me.bot && (me.bot.update = function () { still(); if (inp === 'hop' || inp === 'jump') it.jump = Math.floor(G.time * 3) % 2 === 0; if (inp === 'swim') it.squid = true; if (own) { const dx = boss.pos.x - me.pos.x, dz = boss.pos.z - me.pos.z, l = Math.hypot(dx, dz) || 1; it.move.set(dx / l, 0, dz / l); } });
+      const own = inp === 'kid' || inp === 'swim' || inp === 'hop' || inp === 'roll', w0 = me.weaponId; let rolls = 0;
+      if (inp === 'roll') me.setWeapon('twins');
+      me.bot && (me.bot.update = function () { still(); if (inp === 'hop' || inp === 'jump') it.jump = Math.floor(G.time * 3) % 2 === 0; if (inp === 'swim') it.squid = true; if (own) { const dx = boss.pos.x - me.pos.x, dz = boss.pos.z - me.pos.z, l = Math.hypot(dx, dz) || 1; it.move.set(dx / l, 0, dz / l); if (inp === 'roll' && rolls < 2 && me.weaponRunner.dodgeT <= 0) { rolls++; me.weaponRunner.dodgeDir.set(dx / l, 0, dz / l); me.weaponRunner.dodgeT = me.weapon.rollTime; } } });
       if (inp === 'swim') G.paint.sample = () => me.team + 1;
       const d0 = nearest(P.w, P.u)[0], r = { site, in: P.in, at: [r2(P.w), r2(P.u)], K: K.map(r2), mo, inp, yaw: r2(yaw), hz, d0: r2(d0), far: 0, fro: 0, netFro: 0, solid: 0, grew: 0, sinks: 0, late: 0, held: 0, moved: 0, spell: 0, spot: 0, lava: 0, out: null, max: 0, over: 0, deepT: 0, noWay: 0 };
       let last = null, clean = true, wasOut = d0 === 0, sank = 0, inT = 0, px = me.pos.x, pz = me.pos.z, lastN = null, ox = px, oz = pz, pairs = 0, openRun = 0, sp = 0, spOpen = null, n = 0, stop = false; const trail = [], say = (k, F, x) => { r[k]++; r.first ||= n; (r.when ||= {})[k] ||= [n, r2(F.d0), r2(F.d1), x]; };
@@ -366,7 +367,7 @@
           if (F.d0 > 1e-6) {
             if (!F.open) clean = false;
             inT += F.dt;
-            if (clean && !wasOut && F.d1 > 0.05 && F.d1 > (last ? last.d1 : d0) + 0.01) say('grew', F);
+            if (clean && !wasOut && F.d1 > 0.05 && F.d1 > (last ? last.d1 : inp === 'roll' ? d0 + 0.21 : d0) + 0.01) say('grew', F);   // (a roll set off inside: its first 0.2 m came before the push first saw it)
             if (clean && !wasOut && !own && inT > d0 / EASE + 0.15 && F.d1 > 0.01) say('late', F, r2(inT));
             if (wasOut && clean && F.d1 > 0.05) { if (++sank >= 2) say('sinks', F); } else sank = 0;
             // held?
@@ -378,7 +379,7 @@
           last = F;
         }
       }
-      G.paint.sample = sample0; mot = motions.stand; pose = false;
+      G.paint.sample = sample0; mot = motions.stand; pose = false; if (inp === 'roll') me.setWeapon(w0);
       if (setPiece) { real_ = false; boss.move = null; boss.stunned = false; for (const q of [...boss.hz.moves]) boss.hz.moves.splice(boss.hz.moves.indexOf(q), 1); }
       if (r.when) r.trail = trail; return r;
     };
@@ -420,7 +421,7 @@
       }
       const rows = [], wants = (p) => !partArg || partArg.includes(p), thin = hz === 60 ? 1 : 3;
       if (wants('found')) for (const mo of Object.keys(motions)) PL.forEach(([yaw, P], i) => { if (i % thin === 0) rows.push(one(site, K, yaw, P, mo, 'idle', hz)); });
-      if (wants('walk')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['kid', 'swim', 'hop']) for (const mo of ['stand', 'turn', 'turn-', 'walk']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
+      if (wants('walk')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['kid', 'swim', 'hop', 'roll']) for (const mo of ['stand', 'turn', 'turn-', 'walk']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
       if (wants('air') && site.startsWith('block')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['jump', 'fall']) for (const mo of ['walk', 'turn', 'turn-', 'charge']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
       const bad = rows.filter((r) => r.when), runsWith = {}; for (const k of KEYS) runsWith[k] = rows.filter((r) => r[k]).length;
       const by = {}; for (const r of rows) { const b = (by[r.inp + '/' + r.mo] ||= { n: 0, bad: 0, deepT: 0, outMax: 0, stay: 0 }); b.n++; if (r.when) b.bad++; b.deepT = Math.max(b.deepT, r.deepT); if (r.out === null) b.stay++; else b.outMax = Math.max(b.outMax, r.out); }
