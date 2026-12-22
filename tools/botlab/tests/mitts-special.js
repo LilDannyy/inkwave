@@ -16,6 +16,7 @@
   const HZ = +(opt.hz || 60), N = +(opt.n || 24), only = opt.only || 'gate', m = g.match, Lv = m.lava, dbg = g.debug, nav = __G.nav, lvl = __G.level, r2 = (v) => Math.round(v * 100) / 100;
   if (!Lv) { R('a stage with lava', false); return out; }
   dbg.freeze();
+  const frame = () => { g._skipRender = true; try { g._frame(1 / HZ); } finally { g._skipRender = false; } };   // (one real frame of 1 / HZ s: debug.step(33 ms) would run two of 1/60)
   const bots = m.actors.filter((a) => a.bot && a !== m.local), kit = (a) => { const k = a.weaponRunner?.kit; return k && k.mitts ? k : null; };
   if (only.includes('match')) {
     const all = m.actors.filter((a) => a.bot), use = new Map(), S = { uses: 0, inLeap: 0, by: {}, readyS: 0, heldS: 0, heldMax: 0, leaps: 0 };
@@ -25,7 +26,7 @@
     const o2 = on('mitts:leap', () => S.leaps++);
     let i = 0;
     for (; i < 185 * HZ && m.state === 'playing'; i++) {
-      dbg.step(1000 / HZ);
+      frame();
       for (const a of all) { const k = kit(a), rdy = a.alive && a.specialReady(), h = rdy && k && (k.charging || k.leaping); if (rdy) S.readyS += 1 / HZ; if (h) { S.heldS += 1 / HZ; held.set(a, (held.get(a) || 0) + 1 / HZ); S.heldMax = Math.max(S.heldMax, held.get(a)); } else held.set(a, 0); }
     }
     o1?.(); o2?.();
@@ -40,7 +41,9 @@
   const put = (a, p) => { if (a.specialActive) { __G.specials?.end?.(a, 'splat'); a.specialActive = null; } a.weaponRunner?.reset?.(); if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); calm(a); a.pos.copy(p); a.grounded = false; a._lavaFoot = null; a.invuln = 1e6; a.ink = 100; a.special = 0; a.form = 'kid'; };
   for (const a of m.actors) if (a.bot) a.bot.update = () => calm(a);
   X.setWeapon('mitts');
-  let used = null, want = false; on('special:use', (e) => { if (e.actor === X) { const k = kit(X); used ||= { id: e.id, crouch: !!k?.charging, leap: !!k?.leaping, i: step }; } });
+  let used = null, want = false; on('special:use', (e) => { if (e.actor === X) { const k = kit(X); used ||= { id: e.id, crouch: !!k?.charging, leap: !!k?.leaping, landed, i: step }; } });
+  // (the touch-down is the actor's own landing event: a 33 ms frame runs the match twice, and the landing and the special can both be in one)
+  let landed = false; on('actor:land', (e) => { if (e.actor === X && left >= 0) landed = true; });
   let step = 0, left = -1; on('mitts:leap', (e) => { if (e.actor === X) left = step; });
   b.sp.act = function (dt, it, mv) { const r = act.call(this, dt, it, mv); if (want) it.special = true; return r; };
   const P = { kind: 'none', pos: V(0, 0, 0), normal: V(0, 0, 0), hitPt: V(0, 0, 0), block: -1, t: 0, n: 0 }, tmp = V(0, 0, 0);
@@ -51,7 +54,7 @@
       const n = dry[Math.floor(Math.random() * dry.length)], id = L.length % 2 ? 'kraken' : 'wail';
       Lv.debugT(12); __G.paint.clear();
       for (const a of m.actors) { const pad = lvl.spawnPads[a.team]; put(a, V(pad.x, pad.y + 0.1, pad.z)); }
-      put(X, V(n.x, n.y + 0.02, n.z)); X.setSpecial(id); b.update = () => calm(X); want = false; used = null; left = -1;
+      put(X, V(n.x, n.y + 0.02, n.z)); X.setSpecial(id); b.update = () => calm(X); want = false; used = null; left = -1; landed = false;
       for (let i = 0; i < 4; i++) dbg.step(1000 / 60);
       const k = MITTS.K(X.weaponRunner); if (!X.grounded || !k) continue;
       const yaw = Math.random() * Math.PI * 2, c = 0.3 + Math.random() * 0.7;
@@ -65,10 +68,11 @@
       for (; step < 6 * HZ; step++) {
         const kk = kit(X), busy = !!kk && (kk.charging || kk.leaping), was = used;
         if (q.land === null && busy) { q.frames++; if (kk.charging) q.crouch++; if (bodySpecialOk(b)) q.open++; else q.refused++; }
-        dbg.step(1000 / HZ);
+        frame();
         const k2 = kit(X), after = !!k2 && (k2.charging || k2.leaping);
-        if (used && !was) { q.used = used.crouch ? 'crouch' : used.leap ? 'leap' : 'after'; q.usedS = r2(q.land === null ? -1 : (step + 1 - q.land) / HZ); break; }
-        if (q.land === null && busy && !after) { if (left < 0) break; q.land = step + 1; q.d = r2(Math.hypot(X.pos.x - p0.x, X.pos.z - p0.z)); }
+        if (q.land === null && landed) { q.land = step + 1; q.d = r2(Math.hypot(X.pos.x - p0.x, X.pos.z - p0.z)); }
+        if (used && !was) { q.used = used.crouch ? 'crouch' : used.leap || !used.landed ? 'leap' : 'after'; q.usedS = r2(q.land === null ? -1 : (step + 1 - q.land) / HZ); break; }
+        if (q.land === null && busy && !after) { q.lost = left >= 0; break; }   // (called off in the crouch; or a leap that ended without a landing)
         if (q.land !== null && step + 1 - q.land > 0.6 * HZ) break;
       }
       want = false;

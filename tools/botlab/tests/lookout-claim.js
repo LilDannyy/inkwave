@@ -18,6 +18,7 @@
   const m = g.match, Lv = m.lava, T = m.tower, lvl = __G.level, dbg = g.debug, r2 = (v) => Math.round(v * 100) / 100;
   if (!Lv || !T) { R('Tower Command on a stage with lava', false, { map: lvl.layout?.id, tower: !!T }); return out; }
   dbg.freeze();
+  const frame = () => { g._skipRender = true; try { g._frame(1 / HZ); } finally { g._skipRender = false; } };   // (one real frame of 1 / HZ s: debug.step(33 ms) would run two of 1/60)
   const rnd0 = Math.random; let s0 = 1;
   Math.random = () => { s0 = (s0 + 0x6d2b79f5) >>> 0; let t = s0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   T.update = () => {};
@@ -48,7 +49,7 @@
     let t = 0, tc = -1, rel = -1, offAt = -1, routed = 0, back = false, last = -1, claim = false;
     const now = () => Lv.clock.t;
     const tick = () => {
-      dbg.step(1000 / HZ); t += 1 / HZ;
+      frame(); t += 1 / HZ;
       const c = W.claim === b && !!b._look;
       if (c !== claim) { claim = c; L.claims.push([r2(now()), c ? 'claim' : 'gone']); }
       const f = floorOf(a); if (f && f !== L.floors[L.floors.length - 1]?.[1]) L.floors.push([r2(now()), f]);

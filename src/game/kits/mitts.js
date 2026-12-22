@@ -828,7 +828,7 @@ function botLeap(r, k, c, yaw, pitch, kind = 'ground') {
   return true;
 }
 // at release: does the leap still come down where the bot planned (it may have been nudged while crouching)?
-function botReleaseOk(a, k, c = k.charge) {   // (c, fix round A6.6: the charge it leaves with; the brain asked with the frame before's, up to 7 % short at 30 Hz)
+function botReleaseOk(a, k, c = k.charge) {   // (c, fix round A6.6: the charge it leaves with; the brain asked with the frame before's, 4 % of a full one short at 60 fps)
   predictLeap(a.pos, leapVelocity(a, k, c, _bv), _bp, null);
   return (k.botKind === 'wall' ? _bp.kind === 'wall' && !SUB_KITS.bobber?.webHit?.(a.team, _bp.pos.x, _bp.pos.y, _bp.pos.z, W().landRadius) && !wallOverHazard(_bp.pos) : landingOk(a, _bp))   // ([b5-int3] a wall landing smashes too)
     && botFlightOk(a, k, c, false);   // [b5-caldera] fix round A5.2: and its flight as the body flies it, the lava as it will be
