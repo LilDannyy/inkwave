@@ -39,6 +39,9 @@ float lavaMaskAt(vec2 xz) { vec2 q = (xz - uLavaBox.xy) * uLavaBox.zw; if (q.x <
 float lavaProxAt(vec2 xz) { vec2 q = (xz - uLavaBox.xy) * uLavaBox.zw; vec2 p = texture2D(uLavaMap, q).gb; return mix(p.x, p.y, uLavaW.w); }`;
 const BASE = /* glsl */`
   if (vWNorm.y > 0.6) gBaseRough = max(gBaseRough, uLavaR);   // [b5-caldera] (the dusk glints)
+  // [b5-caldera] fix round A6.7 (acceptance review 6: "a lamp blows out on a gauge pier's top" — no lamp: the low sun mirrored
+  // in the iron plates of the Surge Gauge's piers and tie girders, seen from mid looking up to the west) as the floors'
+  if (uLavaR > 0.0 && vWNorm.y <= 0.6 && vWPos.y > 2.6 && max(abs(vWPos.x), abs(vWPos.z) + 2.4) < 5.0) { gBaseRough = 1.0; gTexORM.b = 0.0; }
   gLavaIn = lavaMaskAt(vWPos.xz);
   if (gLavaIn > 0.01 && vWPos.y < uLavaS.y + 0.1) {
     float lhm = uLavaS.y, ly = vWPos.y;

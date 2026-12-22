@@ -377,17 +377,18 @@ export function registerArch(D, H) {
         // Corner angle irons running up the four corners of the pier
         for (const cx of [-0.54, 0.56]) {
           for (const cz of [-0.54, 0.56]) {
-            pbox(B, NS('metal'), K.iron, 0.05, 4.4, 0.05, px + sx * cx, 4.6, pz + sz * cz);
+            pbox(B, NS('paint'), K.iron, 0.05, 4.4, 0.05, px + sx * cx, 4.6, pz + sz * cz);
           }
         }
         // Capital collar below tie girders / pier top (y = 6.6 to 7.0)
         pbox(B, 'metal', K.ironDk, colW, 0.4, colD, colX, 6.8, colZ);
       }
 
-      // Tie girder trim (y = 6.0 to 6.9, z = +-1.75)
+      // Tie girder trim (y = 6.0 to 6.9, z = +-1.75). [b5-caldera] fix round A6.7: painted, not bare metal (at dusk the low sun
+      // blew out on it over the pier, seen from mid), and 2 cm clear of the girder's own faces (its underside z-fought)
       for (const sz of [-1, 1]) {
-        pbox(B, 'metal', K.greenDk, 9.6, 0.12, 0.44, 0, 6.06, sz * 1.75);
-        pbox(B, 'metal', K.greenDk, 9.6, 0.12, 0.44, 0, 6.84, sz * 1.75);
+        pbox(B, 'paint', K.greenDk, 9.6, 0.12, 0.44, 0, 6.04, sz * 1.75);
+        pbox(B, 'paint', K.greenDk, 9.6, 0.12, 0.44, 0, 6.86, sz * 1.75);
       }
 
       // Upper Polished Copper Float-Well (strictly above y = 7.2 m inside gauge works box; 0 below 7.0!)

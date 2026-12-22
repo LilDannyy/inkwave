@@ -588,7 +588,7 @@ export function registerCoverDress(D, H) {
           P.setXYZ(i, s * (x + ux * t - uz * a), up ? y + k * t + 0.02 : 2.39, s * (z + uz * t + ux * a));
         }
         const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const q = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = q; }   // (the frame above is left-handed)
-        g.computeVertexNormals(); B.add('paint', g, '#5a5d63', 0, 0, 0, {});
+        g.computeVertexNormals(); B.add('paint', g, '#4a4d53', 0, 0, 0, {});
       }
     },
   };
