@@ -1,0 +1,135 @@
+JOB-66 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 01:23:09
+branch botlab-b5-bluestone, ran at 8009b429, exit code 0, wall time 7min
+(a written-up JOB-66.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-66.sh load { 5.10 6.29 7.96 } | b5-caldera-eng3 f4988078 (pinned) | 2026-12-23 01:16
+== mutant noA: 518 characters out
+== mutant noB: 80 characters out
+== mutant noC: 22 characters out
+== look60: RESULT 7/7  0 FAIL
+== look30: RESULT 7/7  0 FAIL
+== look-noA: RESULT 2/7  5 FAIL
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after 
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after
+FAIL D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far
+== look-noB: RESULT 6/7  1 FAIL
+FAIL D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.08,"routed":66,"landed":"organB","again":8.27,"bad":["a new claim with the tower out of reach"]},{"team":1,"released":1.58,"off":1.17,"rou
+== look-noC: RESULT 5/7  2 FAIL
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.32,"routed":66,"landed":"organB","again":3.1,"bad":["a new claim inside the ban"]},{"team":1,"re
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.4,"routed":66,"landed":"organB","again":3.1,"bad":["a new claim inside the ban"]},{"team":1,"re
+== gate60: RESULT 2/2  0 FAIL
+== gate30: RESULT 1/2  1 FAIL
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":23,"of":24,"latest":0.03,"late":[{"id":"kraken","c":0.86,"refused":14,"open":0,"frames":14,"crouch":12,"land":null,"used":null,"d":null,"plan":12.62,"lost":true}],"sample":[{"id":"wail","c":0.39,"refused":28,"open":0,"frame
+== gmatch: RESULT 1/1  0 FAIL
+== gate-noG: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":79,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.46,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"late":[{"id":"wail","c":0.46,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":8.33,"usedS":-1},{"id":"kraken","c":0.65,"refused":0,"open":1,"frames":1,"crouch":
+== fl30: RESULT 2/2  0 FAIL
+== flreal30: RESULT 1/1  0 FAIL
+== flreal48: RESULT 1/1  0 FAIL
+== bspec: RESULT 19/19  0 FAIL
+### done 01:23
+
+## last 15 lines of job.log
+== look-noC: RESULT 5/7  2 FAIL
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.32,"routed":66,"landed":"organB","again":3.1,"bad":["a new claim inside the ban"]},{"team":1,"re
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.4,"routed":66,"landed":"organB","again":3.1,"bad":["a new claim inside the ban"]},{"team":1,"re
+== gate60: RESULT 2/2  0 FAIL
+== gate30: RESULT 1/2  1 FAIL
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":23,"of":24,"latest":0.03,"late":[{"id":"kraken","c":0.86,"refused":14,"open":0,"frames":14,"crouch":12,"land":null,"used":null,"d":null,"plan":12.62,"lost":true}],"sample":[{"id":"wail","c":0.39,"refused":28,"open":0,"frame
+== gmatch: RESULT 1/1  0 FAIL
+== gate-noG: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":79,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.46,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"late":[{"id":"wail","c":0.46,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":8.33,"usedS":-1},{"id":"kraken","c":0.65,"refused":0,"open":1,"frames":1,"crouch":
+== fl30: RESULT 2/2  0 FAIL
+== flreal30: RESULT 1/1  0 FAIL
+== flreal48: RESULT 1/1  0 FAIL
+== bspec: RESULT 19/19  0 FAIL
+### done 01:23
+
+## a-new.txt
+== look60: RESULT 7/7  0 FAIL
+PASS keep: with the tower in reach and the perch role the claimant holds the top — LOW, 60 Hz  {"ok":6,"of":6,"runs":[{"team":0,"bad":[]},{"team":0,"bad":[]},{"team":0,"bad":[]},{"team":1,"bad":[]},{"team":1,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS keep: with the tower in reach and the perch role the claimant holds the top — HIGH, 60 Hz  {"ok":6,"of":6,"runs":[{"team":0,"bad":[]},{"team":0,"bad":[]},{"team":0,"bad":[]},{"team":1,"bad":[]},{"team":1,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 60 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":0.03,"off":0.65,"routed":16,"landed":"organB","again":null,"bad":[]},{"team":0,"released":0.03,"off":0.65,"routed":16,"landed":"organB","again":null,"bad":[]},{"team":0,"released":0.03,"off":0.65,"routed":16,"landed":"organB","again":null,"bad":[]
+PASS A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 60 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":0.03,"off":0.87,"routed":17,"landed":"organB","again":null,"bad":[]},{"team":0,"released":0.03,"off":0.87,"routed":17,"landed":"organB","again":null,"bad":[]},{"team":0,"released":0.03,"off":0.88,"routed":17,"landed":"organB","again":null,"bad":[
+PASS B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":1.58,"off":1.55,"routed":78,"landed":"organB","again":8.27,"bad":[]},{"team":0,"released":1.58,"off":0.65,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":0,"released":1.58,"off":0.97,"routed":66,"
+PASS B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":1.58,"off":1.15,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":0,"released":1.58,"off":1.15,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":0,"released":1.58,"off":1.17,"routed":66,
+PASS D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":1.58,"off":1.03,"routed":66,"landed":"organB","again":10.33,"bad":[]},{"team":0,"released":1.58,"off":1.68,"routed":66,"landed":"organB","again":10.33,"bad":[]},{"team":0,"released":1.58,"off":1.15,"routed":66,"landed":"organB","again":10.33,"bad":[]}
+== look30: RESULT 7/7  0 FAIL
+PASS keep: with the tower in reach and the perch role the claimant holds the top — LOW, 30 Hz  {"ok":6,"of":6,"runs":[{"team":0,"bad":[]},{"team":0,"bad":[]},{"team":0,"bad":[]},{"team":1,"bad":[]},{"team":1,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS keep: with the tower in reach and the perch role the claimant holds the top — HIGH, 30 Hz  {"ok":6,"of":6,"runs":[{"team":0,"bad":[]},{"team":0,"bad":[]},{"team":0,"bad":[]},{"team":1,"bad":[]},{"team":1,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 30 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":0.03,"off":0.73,"routed":16,"landed":"organB","again":null,"bad":[]},{"team":0,"released":0.03,"off":0.67,"routed":16,"landed":"organB","again":null,"bad":[]},{"team":0,"released":0.03,"off":0.67,"routed":16,"landed":"organB","again":null,"bad":[]
+PASS A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 30 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":0.03,"off":1.17,"routed":17,"landed":"organB","again":null,"bad":[]},{"team":0,"released":0.03,"off":0.87,"routed":17,"landed":"organB","again":null,"bad":[]},{"team":0,"released":0.03,"off":1.13,"routed":17,"landed":"organB","again":null,"bad":[
+PASS B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 30 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":1.6,"off":1,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":0,"released":1.6,"off":1.1,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":0,"released":1.6,"off":1.07,"routed":66,"landed"
+PASS B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 30 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":1.6,"off":1.13,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":0,"released":1.6,"off":1.23,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":0,"released":1.6,"off":0.93,"routed":66,"la
+PASS D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 30 Hz  {"ok":6,"of":6,"runs":[{"team":0,"released":1.6,"off":1.47,"routed":66,"landed":"organB","again":10.33,"bad":[]},{"team":0,"released":1.6,"off":1.27,"routed":66,"landed":"organB","again":10.33,"bad":[]},{"team":0,"released":1.6,"off":1.47,"routed":66,"landed":"organB","again":10.33,"bad":[]},{"
+
+## b-undone.txt
+== look-noA: RESULT 2/7  5 FAIL
+PASS keep: with the tower in reach and the perch role the claimant holds the top — LOW, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS keep: with the tower in reach and the perch role the claimant holds the top — HIGH, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[25.33,"claim"]],"floors":[[25.13,"organL"]],"trail":[[25.12,-10.5,2
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[46.18,"claim"]],"floors":[[46.03,"organL"]],"trail":[[46.02,-10.5,
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[25.28,"claim"]],"floors":[[25
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[46.18,"claim"]],"floors":[[4
+FAIL D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[46.18,"claim"]],"floors":[[46.03,"organL"]],"trail":[[46.02,-10.5,4.67,
+== look-noB: RESULT 6/7  1 FAIL
+PASS keep: with the tower in reach and the perch role the claimant holds the top — LOW, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS keep: with the tower in reach and the perch role the claimant holds the top — HIGH, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"released":0.03,"off":0.83,"routed":16,"landed":"organB","again":null,"bad":[]},{"team":1,"released":0.03,"off":0.87,"routed":15,"landed":"organB~","again":null,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"released":0.03,"off":0.83,"routed":17,"landed":"organB","again":null,"bad":[]},{"team":1,"released":0.03,"off":0.88,"routed":16,"landed":"organB~","again":null,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"released":1.58,"off":1.17,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":1,"released":1.58,"off":1.22,"routed":65,"landed":"organB~","again":8.27,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[
+PASS B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"released":1.58,"off":1.6,"routed":66,"landed":"organB","again":8.27,"bad":[]},{"team":1,"released":1.58,"off":1.1,"routed":66,"landed":"organB~","again":8.27,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]
+FAIL D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.08,"routed":66,"landed":"organB","again":8.27,"bad":["a new claim with the tower out of reach"]},{"team":1,"released":1.58,"off":1.17,"routed":65,"landed":"organB~","again":8.27,"bad":["a new claim with the tower out of reach"]}],"reach":
+== look-noC: RESULT 5/7  2 FAIL
+PASS keep: with the tower in reach and the perch role the claimant holds the top — LOW, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS keep: with the tower in reach and the perch role the claimant holds the top — HIGH, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"released":0.03,"off":0.65,"routed":16,"landed":"organB","again":null,"bad":[]},{"team":1,"released":0.03,"off":0.72,"routed":15,"landed":"organB~","again":null,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"released":0.03,"off":1.07,"routed":17,"landed":"organB","again":null,"bad":[]},{"team":1,"released":0.03,"off":0.78,"routed":16,"landed":"organB~","again":null,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.32,"routed":66,"landed":"organB","again":3.1,"bad":["a new claim inside the ban"]},{"team":1,"released":1.58,"off":1.15,"routed":65,"landed":"organB~","again":3.1,"bad":["a new claim inside the ba
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.4,"routed":66,"landed":"organB","again":3.1,"bad":["a new claim inside the ban"]},{"team":1,"released":1.58,"off":0.97,"routed":65,"landed":"organB~","again":3.1,"bad":["a new claim inside the ba
+PASS D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"released":1.58,"off":1.18,"routed":66,"landed":"organB","again":10.33,"bad":[]},{"team":1,"released":1.58,"off":1.12,"routed":66,"landed":"organB~","again":10.33,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+
+## c-gate.txt
+== gate60: RESULT 2/2  0 FAIL
+PASS gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":114,"calledOff":10,"framesRefused":1564,"framesOpen":0,"bad":0,"inCrouch":0,"inFlight":0,"first":[]}
+PASS gate: the same special is set off within 0.5 s of the touch-down  {"ok":24,"of":24,"latest":0.02,"late":[],"sample":[{"id":"wail","c":0.7,"refused":66,"open":0,"frames":66,"crouch":19,"land":66,"used":"after","d":10.01,"plan":9.78,"usedS":0.02},{"id":"kraken","c":0.9,"refused":81,"open":0,"frames":81,"crouch":25,"land":81,"used":"after","d":12.99,"plan":12.59,"usedS":0.02}]}
+== gate30: RESULT 1/2  1 FAIL
+PASS gate: 24 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":107,"calledOff":8,"framesRefused":773,"framesOpen":0,"bad":0,"inCrouch":0,"inFlight":0,"first":[]}
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":23,"of":24,"latest":0.03,"late":[{"id":"kraken","c":0.86,"refused":14,"open":0,"frames":14,"crouch":12,"land":null,"used":null,"d":null,"plan":12.62,"lost":true}],"sample":[{"id":"wail","c":0.39,"refused":28,"open":0,"frames":28,"crouch":6,"land":28,"used":"after","d":7.96,"plan":7.87,"usedS":0},{"id":"kraken","c":0.86,"r
+== gmatch: RESULT 1/1  0 FAIL
+PASS match: a 180 s Turf War, 8 Mitts bots: they use their specials, none in a leap, the gate always opens again (held 6 s at most)  {"simS":179.87,"uses":3,"inLeap":0,"by":{"strike":1,"slam":2},"readyS":9.1,"heldS":0,"heldMax":0,"leaps":22,"perBot":{"Sprinkle":1,"Zest":2}}
+== gate-noG: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":79,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.46,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":8.33,"usedS":-1},{"id":"kraken","c":0.65,"refused":0,"open":1,"frames
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"late":[{"id":"wail","c":0.46,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":8.33,"usedS":-1},{"id":"kraken","c":0.65,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":10.12,"usedS":-1},{"id":"wail","c":0.35,"refused":0,"o
+== fl30: RESULT 2/2  0 FAIL
+PASS the traced leap over Organ A’s corner at HIGH and its twin, 624 small shifts: no leap botFlightOk calls dry ends in the lava  {"launch":{"e":0.009922542827695224,"c":0.9600000000000007,"pitch":0,"vh":14.06,"vy":11.8},"msPerAsk":{"median":0.7,"p95":1.1,"max":2.1},"asks":[["ground",-12.19,1.4,-8.19,"coping","refSlide"],["gr
+PASS property: 2000 seeded leaps (seed 7, 30 Hz), 781 taken: none ends in the lava  {"ready":1997,"taken":781,"died":0,"perT":{"12":59,"13":41,"36":24,"37":21,"38":41,"39":31,"40":42,"41":34,"45":50,"46":22,"60":74,"61":25,"71":73,"72":21,"73":45,"74":15,"75":23,"76":37,"78":54,"79":49},"counts":{"checked":624,"ok":0,"refUnder":
+== flreal30: RESULT 1/1  0 FAIL
+PASS property: 2000 seeded leaps (seed 7, 30 Hz), 781 taken: none ends in the lava  {"ready":1997,"taken":781,"died":0,"perT":{"12":59,"13":41,"36":24,"37":21,"38":41,"39":31,"40":42,"41":34,"45":50,"46":22,"60":74,"61":25,"71":73,"72":21,"73":45,"74":15,"75":23,"76":37,"78":54,"79":49},"counts":{"checked":0,"ok":0,"refUnder":0,"refLand":0,"refRun":0,"refSlide":0,"refNone":0,"relRef":1213,"taken":
+== flreal48: RESULT 1/1  0 FAIL
+PASS property: 2000 seeded leaps (seed 7, 48 Hz), 779 taken: none ends in the lava  {"ready":1997,"taken":779,"died":0,"perT":{"12":59,"13":40,"36":24,"37":20,"38":41,"39":30,"40":41,"41":34,"45":48,"46":23,"60":72,"61":25,"71":73,"72":22,"73":44,"74":15,"75":23,"76":41,"78":53,"79":51},"counts":{"checked":0,"ok":0,"refUnder":0,"refLand":0,"refRun":0,"refSlide":0,"refNone":0,"relRef":1215,"taken":
+== bspec: RESULT 19/19  0 FAIL
+PASS Tidal Slam: rollers brawling the jumper get out of its kill ring (3.2 m) before it lands — hard bots nearly all (at most 2 of 9 caught over 3 scenes), normal bots (slower to react) fewer (at mo
+PASS Bomb Barrage: a Splat Bomb armed at the feet of chargers mid-charge (slow on their feet: a squid hop out) — on: at most one caught; off: splatted; shooters mid-duel (3 × 3: the old behaviour d
+PASS Vortex Strike: chargers in a fight under the ring are out of it when the missile lands — on: none in it (2 scenes); off: many stay (at least 4 of 9 over 3 scenes)  {"on":{"inRing":0,"dead":0,"e
+PASS Vortex Strike: a route past the standing vortex goes round it and the bot never walks in (off: straight through)  {"on":{"nodesInside":0,"framesInside":0},"off":{"nodesInside":10}}
+PASS Howl Box: chargers standing in the beam's line step out of it during the 1.3 s charge — on: none in it (none splatted); off: splatted  {"on":{"inBeam":0,"dead":0,"escapes":2},"off":{"inBeam":2,
+PASS Cheer Orb: chargers where the orb comes down are clear of its 8.4 m blast when it goes off — on: none splatted; off: splatted  {"on":{"atBlast":[{"d":8.9,"los":true},{"d":9,"los":true},{"d":9.1
+PASS Ink Tempest: chargers under the cloud leave the rain (a light area: nobody in Turf War takes it) — on: under 0.8 s each in it on average (3 scenes); off: a second or more (2 scenes)  {"on":{"sI
+PASS Twister Zooka, sustained (6 shots a round: 30 rounds off, 30 on for a normal bot, 12 for a hard one): a bot mid-duel with a zooka user 20 m off to one side firing (led) once a second — on: it s
+PASS Twister Zooka: a hard bot walking in on the zooka user sidesteps a twister led at it from ~25 m (on: at most 3 of 10 hit; off: 6+) — a normal bot, slower, dodges fewer  {"hardOn":{"hits":0,"not
+PASS Kraken (2 rounds): rollers in their own turf don't roll at it — they swim out of its reach (dodging its jumps), no more lost than the old behaviour — then go for it once it's a kid again  {"o
+PASS Bubble Guard: no shots into the shield and backed out of its reach; back on it straight after it pops (off: shoots the shield)  {"on":{"shotsShielded":0,"distShielded":14.3,"shotsAfter":50,"first
+PASS Bubble Guard at the very edge of the deck: the shove can put it in the sea — judged worth it, so the bot keeps shooting  {"shots":80,"sunk":true,"knockShots":1}
+PASS Crab Rig: out of its gun lane, no shots into the armoured front (off: stands in the lane shooting the hull); from behind it shoots the rider  {"on":{"dead":false,"sInLane":0.1,"frontShots":0,"st"
+PASS Mega Stamp: no shots into its front, guarded swing after swing (the old code held them only mid-swing); out of the lane in front of it  {"on":{"dead":false,"frontShots":0,"sInFront":0,"st":{"noti
+PASS Bubble Blower: out of an enemy bubble's blast while one of theirs can set it off (off: stays in it); no shots into one on the line of fire (a charge is held till the line clears)  {"on":{"bubbles
+PASS Bubble Blower, counter-play: one of theirs ducks out of sight behind a wall right by our team's bubble — the bot shoots the bubble and it goes off on them  {"on":{"bubble":true,"sawItFirst":tru
+PASS Ink Jet: a hard charger mid-charge gets out of a blast's path and splash seen coming from ~28 m (avg damage on well under off)  {"avgDmgOn":25,"avgDmgOff":82}
+PASS Ink Jet: a jetpacker in reach is taken before a closer foe (floating, in the open); one out of reach doesn't lure the bot out (the foe it can reach, and never under it)  {"framesOnJetpacker":90,"
+PASS the sight rule: a shield / a slam / a kraken behind a wall, unseen and unheard, is nothing to the bot; heard close by (slam 8 m, kraken 7 m) or on the map (a strike ring behind it): noticed  {"sh
