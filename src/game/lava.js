@@ -1089,7 +1089,7 @@ export class StageLava {
     let feet = a.grounded ? a.pos.y : Math.min(a.pos.y, L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid));
     // ([b5-caldera] fix round A6.5: standing on a step's lip by the rim of its foot, its middle already over the dry floor below
     // (the Pour Floor's block, 0.6 m): it is measured from there, or every spot was refused, its own too)
-    if (a.grounded) { const g = L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid); if (g < feet - 0.5 && g > feet - 1 && !this.covers(a.pos.x, a.pos.z, g, 0)) feet = g; }
+    if (a.grounded) { const g = L.groundHeight(a.pos.x, a.pos.z, a.pos.y + PLAYER.stepUp + 0.05, squid); if (g < feet - 0.5 && g > feet - 1 && !this.covers(a.pos.x, a.pos.z, g, 0)) feet = g; }
     if (!Number.isFinite(feet)) return false;
     const top = feet + PLAYER.stepUp + 0.05, floor = (px, pz) => { const g = L.groundHeight(px, pz, top, squid); return g >= feet - 0.5 && !this.covers(px, pz, g, 0); };
     if (vx === undefined) return floor(x, z);

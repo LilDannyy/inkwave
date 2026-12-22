@@ -247,7 +247,7 @@ export class Boss {
       k = 2;
       // (still a long way on it: now and then a look whether a much quicker one has opened since)
       if (W.t > 0.15 && this.bt - E.look > 0.09) {
-        E.look = this.bt; const t = W.t * 0.6;
+        E.look = this.bt; const t = W.t * 0.75;
         if (!back && this._tryWay(a, S, ux, uz, s, c, dt, _w1) && _w1.t < t) { k = 1; W = _w1; } else if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, t)) W = _w1;
       }
     }
@@ -261,7 +261,10 @@ export class Boss {
     let tx = x0, tz = z0, rx = 0, rz = 0;
     if (k) {
       tx += W.x * W.step; tz += W.z * W.step; rx = W.x * W.rest * 4; rz = W.z * W.rest * 4;   // (rest m in the next 0.25 s)
-      const vk = v.x * W.x + v.z * W.z; if (vk < 0) { v.x -= vk * W.x; v.z -= vk * W.z; }
+      // (still on its way out: what it walks against it goes, and as much as its legs put back into it by the next frame, or a
+      // kid holding the stick the other way takes a quarter longer)
+      const vk = v.x * W.x + v.z * W.z, on1 = vk + (vn < 0 ? vn * (ux * W.x + uz * W.z) : 0) < 0 && W.step < W.len - 1e-4 ? PLAYER.reverseDecel * dt : 0;
+      if (vk < on1) { v.x += (on1 - vk) * W.x; v.z += (on1 - vk) * W.z; }
       E.wx = W.x; E.wz = W.z;
       if (W.step > 1e-3) { E.mx = W.x; E.mz = W.z; E.bt = this.bt; }
       if (W.step >= W.len - 1e-4) E.wx = E.wz = 0;   // (out: the next way is a new one)

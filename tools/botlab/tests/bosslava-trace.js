@@ -88,7 +88,7 @@
   const solidAt = (x, y, z) => L.pointInside(_pi.set(x, y, z), 0);
   const second = (a, x0, z0, y0, x, z, q) => {   // the second look at the spot a move ends on → what is wrong with it, or null
     if (!Lv) return null;
-    const sq = a.form === 'squid', g0 = L.groundHeight(x0, z0, y0 + 0.05, sq), lip = a.grounded && g0 < y0 - 0.5 && g0 > y0 - 1 && !Lv.covers(x0, z0, g0, 0);   // (on a step's lip by the rim of its foot, its middle already over the dry floor below: measured from there, as pushOk does)
+    const sq = a.form === 'squid', g0 = L.groundHeight(x0, z0, y0 + 0.05, sq), lip = a.grounded && L.groundHeight(x0, z0, y0 + PLAYER.stepUp + 0.05, sq) < y0 - 0.5 && g0 < y0 - 0.5 && g0 > y0 - 1 && !Lv.covers(x0, z0, g0, 0);   // (on a step's lip by the rim of its foot, its middle already over the dry floor below: measured from there, as pushOk does)
     const feet = lip ? g0 : a.grounded ? y0 : Math.min(y0, g0), top = feet + PLAYER.stepUp + 0.05;
     const fl = (px, pz) => { const gh = L.groundHeight(px, pz, top, sq); return gh >= feet - 0.5 && !Lv.covers(px, pz, gh, 0); };
     if (!fl(x, z)) return !fl(x0, z0) && a.grounded ? null : 'no floor';   // (from the very edge, its middle over nothing, back in)
@@ -134,7 +134,7 @@
       const H = hist.get(a), x = a.pos.x, z = a.pos.z, mx = x - x0, mz = z - z0, len = Math.hypot(mx, mz), hi = y0 > boss.pos.y + 4.2;
       const D0 = inC(C, x0, z0), u0 = depthU(C, x0, z0), Q = asks.get(a) || [], last = H.at(-1), run = last && last.f === fi - 1;
       const h = { f: fi, u0: r3(u0), u1: r3(depthU(C, x, z)), c: D0.map((d) => (d > 0 ? r2(d) : 0)), m: [r3(mx), r3(mz)], own: run ? [r3(x0 - last.x), r3(y0 - last.y), r3(z0 - last.z)] : null, b: dC.map((d) => r3(Math.hypot(d[0], d[1]))), no: Q.filter((q) => !q.ok).length, yes: Q.filter((q) => q.ok).length, hi: hi ? 1 : 0, x, y: y0, z };
-      H.push(h); if (H.length > 90) H.shift();
+      h.f2 = (a.form === 'squid' ? 's' : 'k') + (a.grounded ? 'g' : 'a'); H.push(h); if (H.length > 90) H.shift();
       if (hi || u0 <= 0) { const c = IN.cur.get(a); if (c) { IN.spells.push(c); IN.cur.delete(a); } if (len < 1e-4) continue; }
       M.frames++;
       // pressed into a solid by this push?
@@ -143,7 +143,7 @@
       if (r) r.pen = [pa, pb];
       // the body's net move this frame against the last one's
       if (run) { h.net = [x - last.x, z - last.z]; if (last.net) { const l0 = Math.hypot(...last.net), l1 = Math.hypot(...h.net); const o1 = -(h.m[0] * last.net[0] + h.m[1] * last.net[1]) / (l0 || 1), o0 = -(last.m[0] * h.net[0] + last.m[1] * h.net[1]) / (l1 || 1);   // (what the push of either frame did against the other's way)
-        if (l0 > 0.1 && l1 > 0.1 && l0 < 1 && l1 < 1 && Math.max(o0, o1) > 0.05 && (last.net[0] * h.net[0] + last.net[1] * h.net[1]) / (l0 * l1) < -0.5) { const again = fi - (turned.get(a) ?? -99) < 15; turned.set(a, fi); if (again) M.net.push({ t: r2(simT), who: a.name, move: id, before: last.net.map(r3), now: h.net.map(r3), push: h.m, depth: r3(u0), at: [r2(x), r2(y0), r2(z)] }); else M.turns++; } } }
+        if (l0 > 0.1 && l1 > 0.1 && l0 < 1 && l1 < 1 && Math.max(o0, o1) > 0.05 && (last.net[0] * h.net[0] + last.net[1] * h.net[1]) / (l0 * l1) < -0.5) { const again = fi - (turned.get(a) ?? -99) < 15; turned.set(a, fi); if (again) M.net.push({ t: r2(simT), who: a.name, move: id, before: last.net.map(r3), now: h.net.map(r3), push: h.m, depth: r3(u0), at: [r2(x), r2(y0), r2(z)], tr: H.slice(-10).map((e) => [e.f - fi, 'depth', e.u0, 'own', e.own, 'push', e.m, e.f2, 'solid', e.p, r2(e.x), r2(e.y), r2(e.z)]) }); else M.turns++; } } }
       if (u0 > 0.3 && !(a.superJumpState && !a.grounded)) { IN.frames++;   // (a super jump coming down through the boss's height is on its own path until it lands)
         let c = IN.cur.get(a); if (!c) IN.cur.set(a, (c = { who: a.name, t: r2(simT), n: 0, max: 0, move: id, no: 0, took: 0, open: -1, since: 0, at: [r2(x0), r2(y0), r2(z0)], boss: [r2(boss.pos.x), r2(boss.pos.z), r2(boss.yaw)], ks: '' })); c.n++; c.max = Math.max(c.max, r2(u0)); if (len < 1e-4) c.no++;
         const k = a._bossEase?.k; if (k === undefined ? len >= 1e-4 : k === 1 || k === 2) c.took++;
@@ -236,7 +236,7 @@
   if (ruled) R('the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, floor ahead, no solid', M.bad.length === 0, { n: M.bad.length, bad: cut(M.bad), seams: M.seams, widestSeam: M.seamW });
   R('the push in one frame: no body moved farther than the boss itself came on at it + BOSS_PUSH_EASE x dt (+ 0.02 m)', M.tooFar.length === 0 && M.moved > 0, { ease: EASE, frames: M.frames, moved: M.moved, held: M.refused, over: M.over, by: M.by, n: M.tooFar.length, tooFar: cut(M.tooFar) });
   R('no body sent to and fro (two frames running, both over 0.1 m, opposite ways)', M.fro.length === 0, { n: M.fro.length, fro: cut(M.fro) });
-  R('no body shaken: its net move to and fro (it turns round between two frames running, both over 0.1 m, twice within 0.25 s)', M.net.length === 0, { n: M.net.length, turnedOnce: M.turns, net: M.net.slice(0, 12) });
+  R('no body shaken: its net move to and fro (it turns round between two frames running, both over 0.1 m, twice within 0.25 s)', M.net.length === 0, { n: M.net.length, turnedOnce: M.turns, net: M.net.slice(0, 6) });
   const why = {}; for (const e of M.big) { const k = e.why.replace(/\d+/g, 'N'); why[k] = (why[k] || 0) + 1; }
   R('every one-frame move over 0.5 m by how the body came to be that deep, information', true, { n: M.big.length, why, big: M.big });
   for (const c of IN.cur.values()) IN.spells.push(c); IN.spells.sort((a, b) => b.n - a.n);
