@@ -222,7 +222,7 @@
   // Every frame of the first 1.2 s, of the whole push (all of _pushActors): the move at most what a circle the kid is in
   // moved along it + BOSS_PUSH_EASE x dt (+ 0.02 m); never two frames running opposite ways (over 0.1 m each, dot < -0.5);
   // the depth (to the nearest point of the circles' common outline) never growing over a frame whose way out was not
-  // refused; never left on a spot the stage refused or with its middle in a solid; and out within depth / EASE + 0.15 s of
+  // refused (1 cm of slack; up to 0.05 m, 'mid's line, it is a body in contact, not one inside); never left on a spot the stage refused or with its middle in a solid; and out within depth / EASE + 0.15 s of
   // frames that were not refused.
   async function EASE_() {
     const EASE = (await import('./src/config.js')).BOSS_PUSH_EASE || 8, nav = boss.nav, C0 = FLOOR_BODY.map((b) => [b.z, b.r + 0.75]), _p = new V3();
@@ -272,7 +272,7 @@
         r.max = Math.max(r.max, r2(F.len)); r.over = Math.max(r.over, r2(F.len - F.bound));
         if (F.len > F.bound + 0.02) r.far++;
         if (last && last.len > 0.1 && F.len > 0.1 && (last.m[0] * F.m[0] + last.m[1] * F.m[1]) / (last.len * F.len) < -0.5) r.fro++;
-        if (!F.no && F.after > (last ? last.after : d0) + 0.01) { r.grew++; (r.grewAt ||= []).push([f, r2(last ? last.after : d0), r2(F.after)]); }
+        if (!F.no && F.after > 0.05 && F.after > (last ? last.after : d0) + 0.01) { r.grew++; (r.grewAt ||= []).push([f, r2(last ? last.after : d0), r2(F.after)]); }
         if (!F.spot) r.spot++;
         if (L.pointInside(_p.set(me.pos.x, me.pos.y + 0.3, me.pos.z), 0)) r.solid++;
         if (r.out === null) { if (F.after <= 0.01) r.out = f + 1; else if (F.no) r.no++; else r.open++; }

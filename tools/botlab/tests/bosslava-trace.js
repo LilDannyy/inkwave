@@ -179,7 +179,8 @@
   off();
   const lava = events.filter((e) => e.kind === 'lava'), drops = events.filter((e) => e.kind === 'drop'), inside = events.filter((e) => e.kind === 'inside');
   R('no squad death in the lava (Boss Battle holds it LOW)', lava.length === 0, { lavaY: Lv ? r2(Lv.y) : null, simT: r2(simT), deaths: events.filter((e) => e.kind === 'death' || e.kind === 'lava').map((e) => e.cause || 'lava'), lava });
-  R("no squad body's middle inside a solid within 6 m of the boss", inside.length === 0, { n: inside.length, inside });
+  // (a rule of the stages that answer pushOk; on the others the plain push never looked at solids, and it is counted only)
+  R("no squad body's middle inside a solid within 6 m of the boss" + (ruled ? '' : ', information'), !ruled || inside.length === 0, { n: inside.length, inside });
   for (const l of [M.big, M.tooFar, M.fro]) l.sort((a, b) => b.len - a.len);
   const cut = (l) => l.slice(0, 12);
   if (ruled) R('the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, floor ahead, no solid', M.bad.length === 0, { n: M.bad.length, bad: cut(M.bad), seams: M.seams, widestSeam: M.seamW });
