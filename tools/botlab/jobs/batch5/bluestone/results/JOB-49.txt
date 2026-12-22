@@ -1,0 +1,218 @@
+JOB-49: Highmark fix round A6.4 interim at b5-caldera-boss2 c726edee (pinned), Mac mini, 2026-12-22 16:12-18:36 (143 min)
+(raw: JOB-49.raw.txt; full logs of every run that fails a line: JOB-49-logs/)
+Load: my boss-wedge pair ran beside block 1 until 16:51 (four sims, load 93, swap 9.5 GB). Block 1's wall time is inflated
+by that; its stepped results are not. Blocks 2-6 ran alone at load 6-10.
+
+THE GATE, line by line
+- 0 squad lava deaths: PASS. 0 in all 44 boss-lava runs (30 traced + 10 plain on caldera, 4 traced on the others).
+- 0 bodies inside a solid: FAIL. Caldera tr-5 1; calamari 4 (trx-calamari-1 1, trx-calamari-2 3); treehills 1; kelpline 1.
+- 0 moves over the bound: PASS. 0 in all 34 traced runs. Largest one-frame move 0.218 m (caldera tr-17, sweep/act);
+  0.189 m off caldera. JOB-48 had 2.14 m.
+- 0 to-and-fro pairs: PASS. 0 in all 34.
+- 0 'bad' moves: FAIL. Caldera tr-3 1, tr-24 2, tr-27 1 (all "no floor ahead"). Off caldera the line reads n/a.
+- 'ease' on all four stages: FAIL. Caldera ease (block) "deeper" 2 of 540. Calamari ease (open) deeper 2. Treehills ease (open)
+  deeper 18, late 14. Kelpline ease (open) deeper 2, late 23.
+- probe-bosscamp 7/7: PASS, 10 of 10.
+- boss-check no worse than JOB-43: PASS.
+  - caldera 5 of 5 at 6/6; calamari 6/6 x2; treehills 4/6 x2 (home ground 115 m2, roams); kelpline 5/6 x2 (roams).
+
+1. boss-push on caldera: 11/12. east, south, shore, mid, ram, hook, collar, mac, ease (open), ease (edge) pass.
+   ease (block) fails on deeper 2: both "turn-" at yaw 0, circle 0, (1.76, -1.64) d0 0.5 and (1.66, -2.03) d0 0.1.
+   Each grew +0.01 m in single frames while the way out was refused.
+   Information:
+   - ease (open) longest move 0.36 m, slowest out 0.33 s.
+   - ease (edge) longest move 0.37 m, slowest out 0.92 s, refusedSome 288.
+   - ease (block): stay 5 under stand, still in at 1.2 s, each after 71 refused frames.
+   prop: seed 6303, 400 placements (230 edge cells), 0 lava deaths the control lacks. 2/2.
+2. boss-push only=hook,ease: hook passes on calamari, treehills and kelpline. ease (open) fails on all three:
+   - calamari: deeper 2 (turn-, the body out first, then the turning body re-took it: to 0.12 m and 0.48 m).
+   - treehills: deeper 18 (turn 7, turn- 9, charge 2; the worst back in to 0.39 m); late 14 (stand 13, turn 1).
+   - kelpline: deeper 2 (turn, to 0.15 m and 0.25 m); late 23 (all stand).
+   Every late body sits under "stand" with 0 refused frames, so the ease never moved them out.
+3. bosslava-trace x30 + bosslava x10 on caldera: plain 2/2 x10. Traced 9/9 x26, 8/9 x4.
+   - tr-3, tr-24, tr-27: bad moves. tr-5: inside, Kelp at t 11.6, (0.58, 1.45, -4.98).
+     Kelp was nudged 0.10-0.11 m by the push on its way up from a squid hop. In its last two frames, kid form, pushOk refused
+     every ask and its own velocity (-3.3, 0.5, 2.9) took it in.
+   - The push over 30 runs: 116633 body-frames, moved 105359, held 10837. Over 0.15 m 614; over 0.25 m 0.
+   - Drops: 35, none fatal.
+4. bosslava-trace on calamari x2, treehills, kelpline: all 7/8 on "inside a solid". The push caused 2 of the 6:
+   - calamari Juno t 105.32: pushed 0.18 m a frame for 6 frames while it hopped. On calamari pushOk is never asked.
+   - calamari P1 t 87.4: pushed 0.179 m in its landing frame.
+   The other 4 are not the push:
+   - calamari Wasabi: its own airborne move, push 0.003 m.
+   - calamari Moxie and treehills Marlo: squids rising 27-54 m/s up a face while 'grounded'; last pushed 0.8 / 1.9 s before.
+   - kelpline Tako: airborne at 9-11 m/s; last pushed 1.7 s before.
+   Largest move 0.189 m; drops calamari 3, treehills 23, kelpline 16, none fatal.
+5. probe-bosscamp x10: 10 of 10 at 7/7. boss-check as above.
+6. match.cjs MODE=boss SECS=180 DIAG=1:
+   - caldera x3: 21 % left, 33 % left, sunk; squad downs 3 / 9 / 9, all by the boss.
+   - calamari: 21 % left, 11 by the boss; 5 pinned super jumps out.
+   - All four: lava 0, water 0, stuck episodes over 5 s 0, issue-log stuck rows 0, CONSOLE 0.
+(1) INSIDE THE BOSS (over 0.3 m deep): every spell over 0.5 s (> 30 frames at 60 Hz), with the trace's "no" (frames refused)
+    held = every frame of the spell refused (no == frames); else the body was not refused in (frames - no) of its frames
+  caldera: 30 traced runs, 112 spells over 0.5 s, 3 of them held by refusal on every frame
+    tr-1: spells 18, over 0.2 s 9, over 0.5 s 2, body-frames 252
+      Zest      t   44.93 |  35 frames (0.58 s) | max 0.66 m | boss sweep/act | no 35 of 35  HELD (all refused)
+      Inky Vee  t  148.97 |  32 frames (0.53 s) | max 1.16 m | boss walk | no 32 of 32  HELD (all refused)
+    tr-2: spells 21, over 0.2 s 12, over 0.5 s 4, body-frames 370
+      Zest      t  147.15 |  46 frames (0.77 s) | max 1.1 m | boss walk | no 34 of 46  (12 frames not refused)
+      Suki      t  154.48 |  41 frames (0.68 s) | max 0.83 m | boss crablets/tele | no 31 of 41  (10 frames not refused)
+      Suki      t  139.35 |  36 frames (0.60 s) | max 0.87 m | boss charge/rec | no 25 of 36  (11 frames not refused)
+      Sprinkle  t  122.38 |  32 frames (0.53 s) | max 1.4 m | boss crablets/tele | no 26 of 32  (6 frames not refused)
+    tr-3: spells 12, over 0.2 s 7, over 0.5 s 2, body-frames 208
+      Bubbles   t   128.1 |  59 frames (0.98 s) | max 1.91 m | boss slam/rec | no 32 of 59  (27 frames not refused)
+      Blotch    t    37.8 |  39 frames (0.65 s) | max 0.74 m | boss charge/rec | no 29 of 39  (10 frames not refused)
+    tr-4: spells 2, over 0.2 s 1, over 0.5 s 0, body-frames 26
+    tr-5: spells 25, over 0.2 s 15, over 0.5 s 9, body-frames 718
+      Riptide   t  106.58 | 111 frames (1.85 s) | max 2.11 m | boss sweep/rec | no 57 of 111  (54 frames not refused)
+      Zest      t  106.33 |  94 frames (1.57 s) | max 1.94 m | boss sweep/act | no 27 of 94  (67 frames not refused)
+      Sprinkle  t   36.22 |  73 frames (1.22 s) | max 0.74 m | boss barrage/act | no 73 of 73  HELD (all refused)
+      Sprinkle  t   33.23 |  53 frames (0.88 s) | max 1.41 m | boss walk | no 52 of 53  (1 frames not refused)
+      Zest      t  110.22 |  53 frames (0.88 s) | max 2.13 m | boss slam/act | no 45 of 53  (8 frames not refused)
+      Zest      t   126.6 |  44 frames (0.73 s) | max 0.91 m | boss walk | no 41 of 44  (3 frames not refused)
+      P1        t   33.78 |  36 frames (0.60 s) | max 1.48 m | boss barrage/tele | no 32 of 36  (4 frames not refused)
+      Zest      t   33.02 |  33 frames (0.55 s) | max 1.21 m | boss walk | no 32 of 33  (1 frames not refused)
+      Coral     t   55.48 |  32 frames (0.53 s) | max 1.2 m | boss charge/rec | no 23 of 32  (9 frames not refused)
+    tr-6: spells 9, over 0.2 s 8, over 0.5 s 3, body-frames 224
+      Wasabi    t   37.02 |  62 frames (1.03 s) | max 1.9 m | boss walk | no 35 of 62  (27 frames not refused)
+      Suki      t  176.83 |  40 frames (0.67 s) | max 1.39 m | boss sweep/rec | no 30 of 40  (10 frames not refused)
+      Wasabi    t  125.78 |  37 frames (0.62 s) | max 1.04 m | boss sweep/act | no 9 of 37  (28 frames not refused)
+    tr-7: spells 30, over 0.2 s 21, over 0.5 s 5, body-frames 680
+      Riptide   t   33.63 | 123 frames (2.05 s) | max 1.91 m | boss walk | no 84 of 123  (39 frames not refused)
+      P1        t  115.92 |  57 frames (0.95 s) | max 1.68 m | boss walk | no 40 of 57  (17 frames not refused)
+      Coral     t  106.92 |  51 frames (0.85 s) | max 2.2 m | boss walk | no 20 of 51  (31 frames not refused)
+      Riptide   t  161.38 |  40 frames (0.67 s) | max 1.57 m | boss slam/tele | no 26 of 40  (14 frames not refused)
+      P1        t  152.25 |  35 frames (0.58 s) | max 0.61 m | boss walk | no 30 of 35  (5 frames not refused)
+    tr-8: spells 12, over 0.2 s 6, over 0.5 s 1, body-frames 179
+      Moxie     t   54.08 |  35 frames (0.58 s) | max 1.17 m | boss walk | no 18 of 35  (17 frames not refused)
+    tr-9: spells 9, over 0.2 s 7, over 0.5 s 1, body-frames 179
+      Zest      t   36.37 |  51 frames (0.85 s) | max 1.99 m | boss walk | no 33 of 51  (18 frames not refused)
+    tr-10: spells 16, over 0.2 s 10, over 0.5 s 4, body-frames 399
+      Squiddo   t  112.83 |  86 frames (1.43 s) | max 1.95 m | boss barrage/act | no 50 of 86  (36 frames not refused)
+      Squiddo   t  133.52 |  63 frames (1.05 s) | max 1.31 m | boss slam/act | no 49 of 63  (14 frames not refused)
+      Moxie     t   107.3 |  55 frames (0.92 s) | max 1.21 m | boss sweep/act | no 41 of 55  (14 frames not refused)
+      Moxie     t  131.38 |  36 frames (0.60 s) | max 2.01 m | boss walk | no 24 of 36  (12 frames not refused)
+    tr-11: spells 23, over 0.2 s 13, over 0.5 s 5, body-frames 415
+      Inky Vee  t   19.05 |  52 frames (0.87 s) | max 2.11 m | boss charge/rec | no 36 of 52  (16 frames not refused)
+      Pip       t    73.8 |  41 frames (0.68 s) | max 0.9 m | boss crablets/tele | no 36 of 41  (5 frames not refused)
+      Drip      t     156 |  41 frames (0.68 s) | max 1.39 m | boss walk | no 22 of 41  (19 frames not refused)
+      Drip      t   27.18 |  32 frames (0.53 s) | max 1.84 m | boss walk | no 21 of 32  (11 frames not refused)
+      Marlo     t  156.33 |  32 frames (0.53 s) | max 0.5 m | boss walk | no 23 of 32  (9 frames not refused)
+    tr-12: spells 13, over 0.2 s 7, over 0.5 s 5, body-frames 335
+      Fizz      t   32.47 |  98 frames (1.63 s) | max 1.4 m | boss barrage/tele | no 60 of 98  (38 frames not refused)
+      Zest      t    20.8 |  54 frames (0.90 s) | max 0.9 m | boss barrage/act | no 44 of 54  (10 frames not refused)
+      Wasabi    t   30.52 |  41 frames (0.68 s) | max 1.89 m | boss sweep/rec | no 31 of 41  (10 frames not refused)
+      P1        t    20.6 |  33 frames (0.55 s) | max 0.81 m | boss barrage/act | no 20 of 33  (13 frames not refused)
+      P1        t   30.22 |  32 frames (0.53 s) | max 1.88 m | boss sweep/rec | no 23 of 32  (9 frames not refused)
+    tr-13: spells 10, over 0.2 s 6, over 0.5 s 1, body-frames 132
+      Blotch    t  132.07 |  35 frames (0.58 s) | max 1.13 m | boss walk | no 27 of 35  (8 frames not refused)
+    tr-14: spells 18, over 0.2 s 15, over 0.5 s 6, body-frames 426
+      Marlo     t   37.65 |  53 frames (0.88 s) | max 0.79 m | boss walk | no 42 of 53  (11 frames not refused)
+      Coral     t   167.7 |  51 frames (0.85 s) | max 1.14 m | boss walk | no 48 of 51  (3 frames not refused)
+      Fizz      t   53.82 |  48 frames (0.80 s) | max 1.17 m | boss charge/rec | no 36 of 48  (12 frames not refused)
+      Fizz      t   91.02 |  36 frames (0.60 s) | max 1.19 m | boss charge/rec | no 25 of 36  (11 frames not refused)
+      Fizz      t    67.7 |  33 frames (0.55 s) | max 1.46 m | boss walk | no 24 of 33  (9 frames not refused)
+      Juno      t   110.8 |  31 frames (0.52 s) | max 0.72 m | boss walk | no 7 of 31  (24 frames not refused)
+    tr-15: spells 16, over 0.2 s 5, over 0.5 s 2, body-frames 193
+      Pip       t   97.52 |  38 frames (0.63 s) | max 0.94 m | boss walk | no 36 of 38  (2 frames not refused)
+      Pip       t  136.75 |  35 frames (0.58 s) | max 1.63 m | boss walk | no 13 of 35  (22 frames not refused)
+    tr-16: spells 14, over 0.2 s 5, over 0.5 s 2, body-frames 250
+      Marlo     t  164.78 |  77 frames (1.28 s) | max 1.47 m | boss walk | no 33 of 77  (44 frames not refused)
+      Wasabi    t    74.8 |  32 frames (0.53 s) | max 1.94 m | boss walk | no 24 of 32  (8 frames not refused)
+    tr-17: spells 11, over 0.2 s 7, over 0.5 s 3, body-frames 206
+      Juno      t   92.68 |  46 frames (0.77 s) | max 0.91 m | boss charge/rec | no 31 of 46  (15 frames not refused)
+      Juno      t  163.77 |  38 frames (0.63 s) | max 1.41 m | boss charge/rec | no 32 of 38  (6 frames not refused)
+      Nori      t   93.28 |  36 frames (0.60 s) | max 1.94 m | boss walk | no 16 of 36  (20 frames not refused)
+    tr-18: spells 23, over 0.2 s 17, over 0.5 s 5, body-frames 654
+      Coral     t    38.1 | 173 frames (2.88 s) | max 1.91 m | boss walk | no 95 of 173  (78 frames not refused)
+      Kelp      t   78.72 |  47 frames (0.78 s) | max 1.95 m | boss charge/rec | no 31 of 47  (16 frames not refused)
+      Kelp      t   38.78 |  41 frames (0.68 s) | max 0.93 m | boss walk | no 18 of 41  (23 frames not refused)
+      Nori      t   95.72 |  40 frames (0.67 s) | max 1.96 m | boss slam/tele | no 22 of 40  (18 frames not refused)
+      Sprinkle  t   83.03 |  32 frames (0.53 s) | max 1.92 m | boss slam/tele | no 23 of 32  (9 frames not refused)
+    tr-19: spells 8, over 0.2 s 3, over 0.5 s 1, body-frames 121
+      Inky Vee  t  141.52 |  33 frames (0.55 s) | max 1.21 m | boss walk | no 24 of 33  (9 frames not refused)
+    tr-20: spells 16, over 0.2 s 9, over 0.5 s 4, body-frames 503
+      Drip      t    14.5 | 159 frames (2.65 s) | max 0.73 m | boss barrage/act | no 101 of 159  (58 frames not refused)
+      Suki      t    87.7 | 109 frames (1.82 s) | max 1.98 m | boss walk | no 88 of 109  (21 frames not refused)
+      Suki      t  153.52 |  47 frames (0.78 s) | max 1.74 m | boss charge/rec | no 27 of 47  (20 frames not refused)
+      Inky Vee  t   78.27 |  35 frames (0.58 s) | max 0.82 m | boss crablets/act | no 21 of 35  (14 frames not refused)
+    tr-21: spells 13, over 0.2 s 9, over 0.5 s 5, body-frames 339
+      P1        t   14.47 |  73 frames (1.22 s) | max 0.77 m | boss slam/tele | no 36 of 73  (37 frames not refused)
+      Loop      t   91.08 |  48 frames (0.80 s) | max 1.93 m | boss walk | no 29 of 48  (19 frames not refused)
+      Blotch    t    74.3 |  40 frames (0.67 s) | max 2.08 m | boss walk | no 27 of 40  (13 frames not refused)
+      Loop      t  129.43 |  40 frames (0.67 s) | max 1.52 m | boss barrage/act | no 33 of 40  (7 frames not refused)
+      Blotch    t   68.58 |  36 frames (0.60 s) | max 1.87 m | boss anim | no 27 of 36  (9 frames not refused)
+    tr-22: spells 12, over 0.2 s 8, over 0.5 s 2, body-frames 225
+      Drip      t   91.73 |  41 frames (0.68 s) | max 1.98 m | boss charge/rec | no 22 of 41  (19 frames not refused)
+      Inky Vee  t      39 |  38 frames (0.63 s) | max 1.43 m | boss walk | no 10 of 38  (28 frames not refused)
+    tr-23: spells 20, over 0.2 s 15, over 0.5 s 9, body-frames 692
+      P1        t  105.08 | 157 frames (2.62 s) | max 1.99 m | boss crablets/tele | no 96 of 157  (61 frames not refused)
+      P1        t  102.63 |  91 frames (1.52 s) | max 1.42 m | boss sweep/act | no 59 of 91  (32 frames not refused)
+      Squiddo   t     119 |  63 frames (1.05 s) | max 1.22 m | boss walk | no 47 of 63  (16 frames not refused)
+      Fizz      t   169.2 |  56 frames (0.93 s) | max 1.46 m | boss charge/rec | no 38 of 56  (18 frames not refused)
+      Sprinkle  t   21.37 |  37 frames (0.62 s) | max 0.89 m | boss barrage/tele | no 25 of 37  (12 frames not refused)
+      Fizz      t  172.22 |  37 frames (0.62 s) | max 1.2 m | boss frenzy/act | no 26 of 37  (11 frames not refused)
+      Loop      t  168.75 |  32 frames (0.53 s) | max 1.22 m | boss charge/rec | no 28 of 32  (4 frames not refused)
+      Sprinkle  t  156.97 |  31 frames (0.52 s) | max 1.05 m | boss walk | no 15 of 31  (16 frames not refused)
+      Squiddo   t  168.93 |  31 frames (0.52 s) | max 1.37 m | boss charge/rec | no 23 of 31  (8 frames not refused)
+    tr-24: spells 18, over 0.2 s 15, over 0.5 s 7, body-frames 492
+      P1        t  120.98 |  68 frames (1.13 s) | max 1.95 m | boss sweep/tele | no 25 of 68  (43 frames not refused)
+      Fizz      t   36.37 |  51 frames (0.85 s) | max 1.18 m | boss charge/rec | no 39 of 51  (12 frames not refused)
+      Blotch    t    35.9 |  48 frames (0.80 s) | max 1.2 m | boss charge/rec | no 30 of 48  (18 frames not refused)
+      Bubbles   t  114.97 |  44 frames (0.73 s) | max 2.05 m | boss charge/rec | no 24 of 44  (20 frames not refused)
+      Blotch    t  114.97 |  34 frames (0.57 s) | max 0.97 m | boss charge/rec | no 23 of 34  (11 frames not refused)
+      Bubbles   t   133.3 |  33 frames (0.55 s) | max 0.67 m | boss slam/tele | no 11 of 33  (22 frames not refused)
+      P1        t   41.93 |  32 frames (0.53 s) | max 1.42 m | boss barrage/act | no 23 of 32  (9 frames not refused)
+    tr-25: spells 8, over 0.2 s 3, over 0.5 s 0, body-frames 93
+    tr-26: spells 13, over 0.2 s 12, over 0.5 s 5, body-frames 337
+      Nori      t  135.25 |  53 frames (0.88 s) | max 1.3 m | boss barrage/act | no 46 of 53  (7 frames not refused)
+      Wasabi    t  151.87 |  43 frames (0.72 s) | max 1.25 m | boss crablets/tele | no 26 of 43  (17 frames not refused)
+      Kelp      t   11.07 |  38 frames (0.63 s) | max 1.92 m | boss sweep/rec | no 28 of 38  (10 frames not refused)
+      Nori      t   118.6 |  36 frames (0.60 s) | max 1.26 m | boss walk | no 21 of 36  (15 frames not refused)
+      Sprinkle  t  119.12 |  34 frames (0.57 s) | max 1.12 m | boss walk | no 12 of 34  (22 frames not refused)
+    tr-27: spells 14, over 0.2 s 6, over 0.5 s 3, body-frames 222
+      Suki      t   177.5 |  51 frames (0.85 s) | max 0.56 m | boss walk | no 39 of 51  (12 frames not refused)
+      Kelp      t  108.45 |  32 frames (0.53 s) | max 1.06 m | boss barrage/rec | no 26 of 32  (6 frames not refused)
+      P1        t   105.5 |  31 frames (0.52 s) | max 1.88 m | boss barrage/act | no 22 of 31  (9 frames not refused)
+    tr-28: spells 16, over 0.2 s 7, over 0.5 s 3, body-frames 265
+      Moxie     t  172.88 |  43 frames (0.72 s) | max 0.78 m | boss walk | no 32 of 43  (11 frames not refused)
+      Marlo     t  172.57 |  35 frames (0.58 s) | max 1.55 m | boss walk | no 13 of 35  (22 frames not refused)
+      Tako      t  110.05 |  32 frames (0.53 s) | max 1.4 m | boss walk | no 24 of 32  (8 frames not refused)
+    tr-29: spells 22, over 0.2 s 16, over 0.5 s 8, body-frames 577
+      Suki      t   84.62 |  65 frames (1.08 s) | max 2.09 m | boss sweep/tele | no 39 of 65  (26 frames not refused)
+      Suki      t   99.37 |  55 frames (0.92 s) | max 2.01 m | boss charge/rec | no 29 of 55  (26 frames not refused)
+      Suki      t   86.07 |  43 frames (0.72 s) | max 1.57 m | boss sweep/act | no 35 of 43  (8 frames not refused)
+      Suki      t   48.77 |  36 frames (0.60 s) | max 0.87 m | boss charge/rec | no 28 of 36  (8 frames not refused)
+      Squiddo   t  100.35 |  36 frames (0.60 s) | max 1.9 m | boss charge/rec | no 19 of 36  (17 frames not refused)
+      Suki      t  145.77 |  35 frames (0.58 s) | max 0.51 m | boss walk | no 23 of 35  (12 frames not refused)
+      Suki      t   12.55 |  33 frames (0.55 s) | max 1.78 m | boss walk | no 19 of 33  (14 frames not refused)
+      P1        t  106.68 |  33 frames (0.55 s) | max 1.92 m | boss walk | no 26 of 33  (7 frames not refused)
+    tr-30: spells 14, over 0.2 s 11, over 0.5 s 5, body-frames 370
+      Coral     t  127.63 |  72 frames (1.20 s) | max 1.92 m | boss walk | no 62 of 72  (10 frames not refused)
+      Coral     t  129.72 |  58 frames (0.97 s) | max 1.83 m | boss slam/tele | no 46 of 58  (12 frames not refused)
+      Squiddo   t  126.52 |  40 frames (0.67 s) | max 1.07 m | boss charge/rec | no 27 of 40  (13 frames not refused)
+      Nori      t  126.92 |  40 frames (0.67 s) | max 0.96 m | boss charge/rec | no 27 of 40  (13 frames not refused)
+      Loop      t   78.82 |  31 frames (0.52 s) | max 0.55 m | boss charge/rec | no 22 of 31  (9 frames not refused)
+  calamari: 2 traced runs, 3 spells over 0.5 s, 0 of them held by refusal on every frame
+    trx-calamari-1: spells 4, over 0.2 s 3, over 0.5 s 3, body-frames 165
+      Loop      t   17.65 |  82 frames (1.37 s) | max 0.48 m | boss sweep/act | no 0 of 82  (82 frames not refused)
+      P1        t   70.72 |  39 frames (0.65 s) | max 1.05 m | boss walk | no 0 of 39  (39 frames not refused)
+      Loop      t   20.75 |  32 frames (0.53 s) | max 0.57 m | boss walk | no 0 of 32  (32 frames not refused)
+    trx-calamari-2: spells 7, over 0.2 s 3, over 0.5 s 0, body-frames 90
+  kelpline: 1 traced runs, 0 spells over 0.5 s, 0 of them held by refusal on every frame
+    trx-kelpline-1: spells 5, over 0.2 s 4, over 0.5 s 0, body-frames 77
+  treehills: 1 traced runs, 0 spells over 0.5 s, 0 of them held by refusal on every frame
+    trx-treehills-1: spells 21, over 0.2 s 3, over 0.5 s 0, body-frames 155
+
+(2) "BAD" MOVES (the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, floor ahead, no solid)
+    tr-3 t 29.48 Bubbles (mitts, squid, grounded) boss walk | push 0.179 m (bound 0.179) | from [6.64, 1.2, 9.56] to [6.79, 9.48] | depth 0.237 > 0.058 | ahead 1.7 m, gap 0.68 m wide
+    tr-24 t 36.28 Blotch (roller, kid, grounded) boss charge/rec | push 0.133 m (bound 0.133) | from [7.42, 1.2, 8.45] to [7.5, 8.56] | depth 1.153 > 1.111 | ahead 2.4 m, gap 0.66 m wide
+    tr-24 t 36.8 Fizz (mitts, squid, grounded) boss walk | push 0.133 m (bound 0.137) | from [6.9, 1.2, 8.39] to [7, 8.48] | depth 1.184 > 1.148 | ahead 2.8 m, gap 0.68 m wide
+    tr-27 t 177.53 Suki (roller, kid, grounded) boss walk | push 0.133 m (bound 0.133) | from [-7.27, 1.2, -7.49] to [-7.34, -7.6] | depth 0.543 > 0.503 | ahead 3.3 m, gap 0.64 m wide
+    trx-calamari-1: no line (None)
+    trx-calamari-2: no line (None)
+    trx-kelpline-1: no line (None)
+    trx-treehills-1: no line (None)
+  per run (bad, seams, widest seam): tr-1 0/3/0.08, tr-2 0/11/0.14, tr-3 1/7/0.12, tr-4 0/0/0, tr-5 0/6/0.14, tr-6 0/0/0, tr-7 0/8/0.1, tr-8 0/5/0.14, tr-9 0/1/0.1, tr-10 0/2/0.12, tr-11 0/3/0.08, tr-12 0/3/0.14, tr-13 0/2/0.12, tr-14 0/9/0.14, tr-15 0/0/0, tr-16 0/5/0.08, tr-17 0/0/0, tr-18 0/11/0.08, tr-19 0/2/0.08, tr-20 0/4/0.1, tr-21 0/3/0.08, tr-22 0/0/0, tr-23 0/4/0.1, tr-24 2/3/0.1, tr-25 0/1/0.06, tr-26 0/0/0, tr-27 1/5/0.1, tr-28 0/2/0.08, tr-29 0/1/0.06, tr-30 0/0/0
+  runs with a bad move: 3 of 30; bad moves 4
+  seams wider than 0.15 m: none (widest 0.14 m)

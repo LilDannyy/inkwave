@@ -1,0 +1,10 @@
+INKWAVE issue log: /Users/danielosling/inkwave-botlab/.botlab/ud-slot1/issues.log
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+PASS boss match running on the stage  {"mode":"boss"}
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":14,"cells4m":4,"trail":[[-5.7,11.2],[-6.8,9.2],[-11.3,0.5],[-11.3,0.5],[-11.3,0.5],[-11.3,0.5],[-11.1,0.2],[-11.2,0],[-11.2,0],[-11.2,0],[-11.2,0],[-10.9,-0.8]]}
+PASS it never stands idle for long (outside a move)  {"maxIdle_s":3}
+PASS (information) seconds on each half (z < 0 / z ≥ 0) and the longest spell within 6 m of one spot  {"halves_s":[52,68],"longestSpell_s":106,"at":[-9.7,3.6],"camps":null,"backOuts":0}
+PASS it plays its moves (charges included)  {"played":{"barrage":15,"slam":3,"charge":1,"sweep":1,"crablets":1},"stuns":1,"hp":0.54,"dead":false}
+RESULT 4/6
+console errors: none
