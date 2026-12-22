@@ -116,3 +116,10 @@ WEDGE: boss-wedge x2 at 7a271ff2, rerun by hand ALONE, 2026-12-22 18:37-19:37: N
   - JOB-47: silent at 322 / 327 s, with a 90-min watchdog.
   - This rerun: 60-min watchdog, alone.
   None has produced a RESULT.
+  So boss-wedge never produced a RESULT at 7a271ff2, in three tries:
+  - a 20-min watchdog under swap (JOB-43);
+  - silent at 322 / 327 s (JOB-47);
+  - a 60-min watchdog alone, at 92-100 % CPU (this rerun).
+  By the lead's call (2026-12-22) it is carried to the current head: one copy at b5-caldera-boss2 32ceadd4 (boss-wedge.js is
+  byte-identical there), capped at 45 min, with a console line per state, run in a real gap of the runner. If no gap comes,
+  it goes into the final-head record (JOB-70+) instead. Its result goes beside this file.
