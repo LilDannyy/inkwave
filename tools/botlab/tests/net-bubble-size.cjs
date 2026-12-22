@@ -216,9 +216,9 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
   await wait(LAG ? 1500 : 900);
   const queued = await J(A, `window.__q`) || [], isQ = (k, g) => queued.some((d) => (k === 'bu' ? d[1] === 'bu' && d[2] === g : d[1] === g && d[2] === k));
   const hurt = []; for (const c of [A, C]) hurt.push(await J(c, `({ blasts: window.__hits, alive: __G.match.local.alive })`));
-  R('e its owner gone as it blew (the blast still queued on the host\'s screen): each of the two enemies beside it is hurt once, and lives', bye.blew && isQ('x', gid) && hurt.every((h) => h.blasts.length === 1 && h.blasts[0] > 50 && h.blasts[0] < 99 && h.alive), { queued, A: hurt[0], C: hurt[1], arrivedAtA: await J(A, `window.__in`) });
+  R('e its owner gone as it blew (the blast still queued on the host\'s screen): each of the two enemies beside it is hurt once, and lives', bye.blew && isQ('x', gid) && hurt.every((h) => h.blasts.length === 1 && h.blasts[0] > 50 && h.blasts[0] < 99 && h.alive), { queued, A: hurt[0], C: hurt[1] });
   const e1 = []; for (const c of [A, C]) { const t = (await log(c, gid)).end; e1.push(t === null ? null : t - await c.js(`window.__leave`)); }
-  R(`e …and it is gone from both screens within ${LIM} ms of the leave notice`, (await sizes(gid)).every((x) => x === null || x === 'left') && e1.every((t) => t !== null && t <= LIM), { afterLeaveMs: e1 });
+  R(`e …and it is gone from both screens within ${LIM} ms of the leave notice`, (await sizes(gid)).every((x) => x === null || x === 'left') && e1.every((t) => t !== null && t <= LIM), { afterLeaveMs: e1, arrivedAtA: await J(A, `window.__in`), atC: await J(C, `window.__in`) });
   const s4 = await sizes(bye.g2), has = await J(A, `(() => { const w = window.__w(${bye.g2}); return !!w && !w.ghost; })()`);
   R('e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host\'s now', isQ('bu', bye.g2) && has && [s4[0], s4[2]].every((x) => x !== null && Math.abs(x - bye.r) <= 0.05), { owner: bye.r, sizes: s4, hostHasIt: has });
   for (const c of [A, C]) await c.js(`(window.__mortal = false, 1)`);
