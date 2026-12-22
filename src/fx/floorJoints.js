@@ -16,19 +16,43 @@ import * as THREE from 'three';
 
 export const FILL = { sink: 0.01, lap: 0.02, out: 0.1, step: 0.025, hair: 0.02, hairOut: 0.045, bend: 0.1, foot: [0.07, 0.16, 0.03] };
 
+// A6.11: a gap between two copings and a floor that no arris runs along (Highmark's North Head, its outer corner: 2 to 6 cm wide,
+// the lava below): a small top laid across it, 1 cm under the floor, its lake end down with the floor's rounded edge. Rows of
+// [x, z, y] from the coping's stone into the floor's; wear: on the floor whose stone it wears. Also at the twin place (-x, -z).
+// Laid only where all its corners lie in drawn stone, so on a stage (or a changed layout) without those blocks nothing comes
+const PLUGS = [{ wear: [-21.6, 0.1], rows: [[[-21.8, 0.21, 1.19], [-21.66, 0.21, 1.19]], [[-21.77, 0.05, 1.19], [-21.66, 0.05, 1.19]], [[-21.8, 0.012, 1.16], [-21.66, 0.012, 1.16]]] }];
+
 // level.buildGeometry's rounding of a block (bev) and which of its edges keep it
 function bevelOf(level, b) {
   const h = [b.half.x, b.half.y, b.half.z], minH = Math.min(...h);
   return Math.min(b.bevel ?? Math.max(0.04, Math.min(0.13, minH * 0.14)), minH * 0.45);
 }
-function rounded(level, b, s) {   // the top edge on side s (0: ±x, 2: ±z of the block)
-  const [k, sg] = s, h = [b.half.x, b.half.y, b.half.z], k3 = 2 - k, E = new THREE.Vector3();
-  if (b.faces[k * 2 + (sg > 0 ? 0 : 1)] < 0 || b.faces[2] < 0) return false;
+function rounded(level, b, s, t = [1, 1]) {   // the edge between the sides s and t ([axis 0: x, 1: y, 2: z, ±1]); the top edge on side s
+  const [k, sg] = s, [k2, s2] = t, h = [b.half.x, b.half.y, b.half.z], k3 = 3 - k - k2, E = new THREE.Vector3();
+  if (b.faces[k * 2 + (sg > 0 ? 0 : 1)] < 0 || b.faces[k2 * 2 + (s2 > 0 ? 0 : 1)] < 0) return false;
   for (let t = -1; t <= 1; t += 0.25) {
-    E.copy(b.center).addScaledVector(b.axes[k], sg * (h[k] + 0.04)).addScaledVector(b.axes[1], h[1] + 0.04).addScaledVector(b.axes[k3], t * h[k3] * 0.98);
+    E.copy(b.center).addScaledVector(b.axes[k], sg * (h[k] + 0.04)).addScaledVector(b.axes[k2], s2 * (h[k2] + 0.04)).addScaledVector(b.axes[k3], t * h[k3] * 0.98);
     if (level.pointInside(E, 0, b.id, level._need(b))) return false;
   }
   return true;
+}
+// A6.11: the stone as it is DRAWN, its rounded edges taken off (LEAD-NOTES ruling 15: no part of a strip stands above or outside
+// it). under(p, self): p lies in the drawn stone of a block other than self, a few mm deep (the arcs are drawn as chords)
+function drawnStone(level) {
+  const cache = new Map(), q = [], c = new THREE.Vector3();
+  const edge = (o, k1, s1, k2, s2) => {
+    let m = cache.get(o.id); if (!m) cache.set(o.id, m = new Map());
+    const key = k1 * 27 + s1 * 9 + k2 * 3 + s2; if (!m.has(key)) m.set(key, rounded(level, o, [k1, s1], [k2, s2])); return m.get(key);
+  };
+  const out = (o, p, m1) => {   // (how far p stands outside o as drawn; negative: inside; m1: a point on a side's plane counts as m1 deep: a floor's strip runs to the neighbour's very corner)
+    c.copy(p).sub(o.center); const d = [0, 1, 2].map((k) => c.dot(o.axes[k])), g = d.map((v) => (v > 0 ? 1 : -1)), r = d.map((v, k) => Math.abs(v) - o.half.getComponent(k));
+    let m = Math.max(r[1], r[0] - m1 - 0.0005, r[2] - m1 - 0.0005); const bev = bevelOf(level, o); if (Math.max(...r) > 0.0005) return Math.max(...r); if (bev < 0.01) return m;
+    const w = r.map((v) => v + bev), e = [[0, 1], [0, 2], [1, 2]].map(([i, j]) => w[i] > 0 && w[j] > 0 && edge(o, i, g[i], j, g[j]) && (m = Math.max(m, Math.hypot(w[i], w[j]) - bev), true));
+    return e[0] && e[1] && e[2] ? Math.max(m, Math.hypot(...w) - bev) : m;
+  };
+  const near = (p, self, f) => level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q).some((id) => { const o = level.blocks[id]; return id !== self && o.solid && !o.hidden && !o.grate && !o.dynamic && f(o); });
+  let slack = 1, side = true; const deep = (o, p) => { const m = slack * (0.0025 + 0.019 * bevelOf(level, o)); return out(o, p, side ? m : -0.0005) <= -m; };
+  return { deep, sides: (v) => { side = v; }, thin: (f) => { slack = 0.1; const v = f(); slack = 1; return v; }, under: (p, self) => near(p, self, (o) => deep(o, p)), rim: (p, self) => near(p, self, (o) => level.pointInBlock(o, p, -0.0005)) };   // (rim: p lies in the box of another block, so where that is not its stone, at its rounded edge: no crack)
 }
 
 // → { geometry (null: none), strips: [{ block, tag, len, a, b }] }; size: the paint atlas' (main.js afterMeshes)
@@ -66,6 +90,16 @@ export function jointFill(level, size = 4096) {
     }
     return best;
   };
+  // A6.11: p of block b, d past its side in direction dir, lowered until the stone drawn at the joint covers it (at most 16 cm;
+  // null: none there; sg 1: lifted): the stone p lies in, or, in b's own rounding or in a crack, the stone that begins straight across
+  const stone = drawnStone(level), W = new THREE.Vector3();
+  const covered = (p, b, dir, d) => {
+    if (stone.under(p, b.id) || (d < 0 && stone.deep(b, p))) return true;
+    if (d < -bevelOf(level, b) || (d > 0.001 && stone.rim(p, b.id))) return false;
+    for (const x of [0.006, 0.014, 0.022, 0.03]) if (stone.under(W.copy(p).addScaledVector(dir, Math.max(0, -d) + x), b.id)) return true;
+    return false;
+  };
+  const tuck = (p, b, dir, d, sg = -1, max = 0.16) => { const y = p.y; for (let k = 0; k <= max / 0.0025; k++) { p.y = y + sg * k * 0.0025; if (covered(p, b, dir, d)) return p; } p.y = y; return null; };
   for (const b of level.blocks) {
     if (!b.solid || b.hidden || b.grate || b.dynamic || b.axes[1].y < 0.7 || b.faces[2] < 0) continue;
     const bev0 = bevelOf(level, b);
@@ -101,24 +135,33 @@ export function jointFill(level, size = 4096) {
         if (j > i) {
           // (neighbours that both round towards each other lay one strip each: their depths differ by a millimetre or more)
           const i0 = idx.length, sink = FILL.sink + (b.id % 4) * 0.0012, dn = N.clone().multiplyScalar(-sink), rows = [];
-          for (const t of [t0, t1]) {
-            const inn = at(t, -bev - FILL.lap).add(dn), edge = at(t, 0), low = y - sink;
-            const mid = edge.clone().setY(low), far = edge.clone().addScaledVector(flat, reach).setY(low);
+          // (A6.11: where the neighbour's own edge is rounded at the run's end, the strip goes down with it, under the stone as drawn)
+          const lay = (t) => {
+            const inn = at(t, -bev - FILL.lap).add(dn), mid = at(t, 0).setY(y - sink), far = at(t, 0).addScaledVector(flat, reach).setY(y - sink);
+            tuck(inn, b, flat, -bev - FILL.lap, -1, 0.05); const sure = tuck(mid, b, flat, 0, -1, 0.08) && tuck(far, b, flat, reach, -1, 0.08); return [inn, mid, far, sure];   // (8 cm: no further, a lower floor begins there)
+          };
+          for (let k = 0; k < 8 && !lay(t0)[3]; k++) t0 += 0.01;   // (at the very end of the block there is no stone under its rounded corner)
+          for (let k = 0; k < 8 && !lay(t1)[3]; k++) t1 -= 0.01;
+          const drops = (t) => { const [, m, w] = lay(t); return Math.min(m.y, w.y) < y - sink - 0.001; }, ts = [t0, t1];
+          for (const [t, dir] of [[t0, 1], [t1, -1]]) if (drops(t)) { let x = 0.0125; while (x < 0.15 && drops(t + dir * x)) x += 0.0125; if (x < (t1 - t0) / 2) ts.push(t + dir * x * 0.45, t + dir * x); }
+          ts.sort((u, v) => u - v);
+          for (const t of ts) {
+            const [inn, mid, far] = lay(t);
             // (the groove's mouth at the strip's two ends, a centimetre in: the corner between the rounding and the strip)
             const c = Math.abs(t1 - t0) > 0.05 ? (t === t0 ? 0.01 : -0.01) : 0;
-            rows.push([vert(f, inn, N), vert(f, mid, N), vert(f, far, N), [at(t + c, -bev).add(dn), at(t + c, 0).setY(low), at(t + c, 0).addScaledVector(N, -bev)]]);
+            rows.push([vert(f, inn, N), vert(f, mid, N), vert(f, far, N), [at(t + c, -bev).add(dn), lay(t + c)[1], at(t + c, 0).addScaledVector(N, -bev)]]);
           }
-          const [a, d] = rows;
+          const a = rows[0], d = rows[rows.length - 1];
           // (at a rounded corner of the block the strip goes down with the rounding, a little inside it)
           for (const [t, dir] of [[t0, -1], [t1, 1]]) if (dir < 0 ? round0 : round1) {
             const nn = N.clone().add(T.clone().multiplyScalar(dir)).normalize();
-            const top = [at(t, -bev * 0.45), at(t, 0), at(t, 0).addScaledVector(flat, reach)].map((p) => p.setY(y - sink));
-            const low = top.map((p) => p.clone().addScaledVector(T, dir * (inset - 0.012)).setY(y - bev * 0.72));
+            const top = [at(t, -bev * 0.45), at(t, 0), at(t, 0).addScaledVector(flat, reach)].map((p, c) => { p.setY(y - sink); tuck(p, b, flat, [-bev * 0.45, 0, reach][c]); return p; });
+            const low = top.map((p) => p.clone().addScaledVector(T, dir * (inset - 0.012)).setY(y - bev * 0.72)); low.forEach((p, c) => tuck(p, b, flat, [-bev * 0.45, 0, reach][c]));
             const u = top.map((p) => vert(f, p, nn)), w = low.map((p) => vert(f, p, nn));
             for (let c = 0; c < 2; c++) { tri(u[c], w[c], w[c + 1], nn); tri(u[c], w[c + 1], u[c + 1], nn); }
           }
-          for (let c = 0; c < 2; c++) { tri(a[c], d[c], d[c + 1], N); tri(a[c], d[c + 1], a[c + 1], N); }
-          for (const [r, dir] of [[a, -1], [d, 1]]) { if (dir < 0 ? round0 : round1) continue; const nn = T.clone().multiplyScalar(dir), v = r[3].map((p) => vert(f, p, N));   // (lit as the floor: the top face's frame has no sense on an upright face)
+          for (let k = 1; k < rows.length; k++) { const a = rows[k - 1], d = rows[k]; for (let c = 0; c < 2; c++) { tri(a[c], d[c], d[c + 1], N); tri(a[c], d[c + 1], a[c + 1], N); } }
+          for (const [r, dir] of [[a, -1], [d, 1]]) { if (hair || (dir < 0 ? round0 : round1)) continue; const nn = T.clone().multiplyScalar(dir), v = r[3].map((p) => vert(f, p, N));   // (lit as the floor: the top face's frame has no sense on an upright face)
             tri(v[0], v[1], v[2], nn); }
           strips.push({ block: b.id, tag: b.tag, len: t1 - t0, tris: (idx.length - i0) / 3, a: at(t0, 0).toArray(), b: at(t1, 0).toArray() });
         }
@@ -128,6 +171,7 @@ export function jointFill(level, size = 4096) {
   }
   // the same hole stood upright: a drawn block's upright arris, rounded, against a neighbour whose side there is not drawn
   // (the lake's copings, in a row round a curve: a sky-blue line down the joint from the causeway's head)
+  stone.sides(false);
   let shut = false, nb = null;   // (into's: a block over p has its side against dir drawn: it closes the joint; the neighbour)
   const V = new THREE.Vector3(), into = (p, self, dir) => {   // the drawn block p lies in, its side against dir not drawn
     let yes = false; shut = false;
@@ -152,10 +196,10 @@ export function jointFill(level, size = 4096) {
       if (sharp) continue;
       // (how deep under face A the neighbour begins, past the arris: ds; es: and 5 cm on, where a neighbour that stands at an
       // angle, its face turning away from face A, begins deeper: the strip bends with it, up to FILL.bend)
-      const n = Math.max(2, Math.ceil((2 * h[1]) / FILL.step)), ds = [], es = [], nbs = [];
+      const n = Math.max(2, Math.ceil((2 * h[1]) / FILL.step)), ds = [], es = [], nbs = [], nts = [];
       for (let i = 0; i <= n; i++) {
         const y = -h[1] + 0.004 + (i / n) * (2 * h[1] - 0.008); let d = null;
-        for (let a = 0; a < bev; a += 0.005) if (into(V.copy(at(y, -a - 0.005, 0.015)), b.id, nB) || (a < 0.01 && into(V.copy(at(y, -a - 0.005, 0.022)), b.id, nB))) { d = a; break; }   // (0.022: a neighbour up to 2 cm off, as the floor's hair)
+        for (let a = 0; a < bev; a += 0.005) if (into(V.copy(at(y, -a - 0.005, 0.015)), b.id, nB) || (a < 0.01 && into(V.copy(at(y, -a - 0.005, 0.022)), b.id, nB))) { d = a; nts[i] = nb; break; }   // (0.022: a neighbour up to 2 cm off, as the floor's hair)
         let e = d; while (e != null && !into(V.copy(at(y, -e - FILL.sink - 0.012, 0.05)), b.id, nB)) { e += 0.005; if (e > d + FILL.bend) e = null; }
         if (e > d && shut) e = null;   // (three blocks in a ring, a drum's: the third one's drawn side stands behind the arris)
         if (e > d) nbs[i] = nb;
@@ -169,12 +213,28 @@ export function jointFill(level, size = 4096) {
           // (past the arris a bent strip wears the neighbour's own face: its stone, its light, its ink; tip: a centimetre under that face, measured square to it)
           let g = null, gn = 0.2; const o = e > d ? nbs[i] : null;
           if (o) for (const [ax, sd, id] of [[0, 1, 0], [0, -1, 1], [2, 1, 4], [2, -1, 5]]) { const dt = o.axes[ax].dot(nA) * sd; if (o.faces[id] >= 0 && dt > gn) { gn = dt; g = level.faces[o.faces[id]]; } }
-          const tip = e + FILL.sink + (g ? 0.007 + FILL.sink / gn : 0.006);
-          const r = [y0, y1].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, -tip, 0.05), nA)]);
-          const r2 = g ? [y0, y1].map((y) => [vert(g, at(y, -k, 0), g.n), vert(g, at(y, -tip, 0.05), g.n)]) : r.map((v) => v.slice(1));
+          let tip = e + FILL.sink + (g ? 0.007 + FILL.sink / gn : 0.006);
+          if (!g && !stone.under(at((y0 + y1) / 2, -tip, 0.05), b.id)) tip = e + FILL.sink + 0.012;   // (as deep as the neighbour was found)
+          // (A6.11: the strip's top goes down with the neighbour's rounded edge, a few mm under the stone as drawn; ends: the neighbour stops at y1)
+          const ends = j < n && !(tuck(V.copy(at(y1 + 0.035, -k, 0)), b, nB, 0) && V.y > at(y1 + 0.03, 0, 0).y);
+          const fit = (y, a, d, sg) => tuck(at(y, a, d), b, nB, d, sg) || stone.thin(() => tuck(at(y, a, d), b, nB, d, sg));
+          const top = (a, d) => { const p = fit(y1 + (ends ? 0.03 : 0), a, d); return p ? Math.min(y1, p.y - b.center.y - (ends ? 0.004 : 0)) : null; };
+          const yk = top(-k, 0) ?? y1, yt = top(-tip, 0.05) ?? yk, rim = [Math.min(yk, top(-FILL.sink, -bev - FILL.lap) ?? yk), yk, yt], low = (a, d) => { const p = fit(y0, a, d, 1); return p ? p.y - b.center.y : y0; }, foot = [low(-FILL.sink, -bev - FILL.lap), low(-k, 0), low(-tip, 0.05)];
+          const r = [foot, rim].map((y) => [vert(f, at(y[0], -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y[1], -k, 0), nA), vert(f, at(y[2], -tip, 0.05), nA)]);
+          const r2 = g ? [foot, rim].map((y) => [vert(g, at(y[1], -k, 0), g.n), vert(g, at(y[2], -tip, 0.05), g.n)]) : r.map((v) => v.slice(1));
           for (const q2 of [r, r2]) { tri(q2[0][0], q2[1][0], q2[1][1], nA); tri(q2[0][0], q2[1][1], q2[0][1], nA); }
-          // (the neighbour ends lower than the block: from above one looks into the groove behind the strip; a lid, a centimetre under the neighbour's top)
-          if (g && j < n) { const l = [[-FILL.sink, -bev - FILL.lap], [-k, 0], [-tip, 0.05], [-bev - 0.03, 0.02], [-bev - 0.03, -bev]].map(([a, c]) => vert(f, at(y1 - FILL.sink, a, c), up)); for (let c = 1; c < 4; c++) tri(l[0], l[c], l[c + 1], up); }
+          // (the neighbour ends lower than the block: from above one looks into the groove behind the strip; a lid, a centimetre under the
+          // neighbour's top; A6.11: it follows the neighbour's rounded edge down to the strip's top and wears the neighbour's top face)
+          if (ends) {
+            const o = nts[j], ft = o && o.faces[2] >= 0 ? level.faces[o.faces[2]] : f, rows = [];
+            for (const a of [k, k + (bev - k) * 0.2, k + (bev - k) * 0.55, bev + 0.03]) {
+              const c = Math.max(0, bev - a), own = bev - Math.sqrt(bev * bev - c * c) + 0.012, yi = a === k ? yk : top(-a, 0); if (yi == null) continue;
+              let dn = 0, yo = yi; for (const x of [0.03, 0.018, 0.009]) { const y = top(-a, x); if (y != null) { dn = x; yo = y; break; } }   // (a neighbour at an angle may begin deeper there)
+              const nn = up.clone().multiplyScalar(Math.sqrt(bev * bev - c * c)).addScaledVector(nA, c).normalize();
+              rows.push([vert(ft, at(yi, -a, -own), nn), vert(ft, at(yo, -a, dn), nn)]);
+            }
+            for (let c = 1; c < rows.length; c++) { const [p, w] = [rows[c - 1], rows[c]]; tri(p[0], w[0], w[1], up); tri(p[0], w[1], p[1], up); }
+          }
           // (and where the block stands on a floor whose edge stops a few cm short of the arris, the lava shows at the strip's foot: a flap, a centimetre under that floor)
           if (g && i === 0 && [0.05, 0.08].some((a) => drawn(V.copy(at(y0 - 0.02, a, 0)), b.id)) && !drawn(V.copy(at(y0 + 0.02, 0.05, 0)), b.id)) {
             const l = [[-FILL.sink - 0.03, -0.06], [0.05, -0.06], [0.05, 0.06], [-tip - 0.02, 0.06]].map(([a, c]) => vert(f, at(y0 - FILL.sink, a, c), up)); tri(l[0], l[1], l[2], up); tri(l[0], l[2], l[3], up);
@@ -193,6 +253,14 @@ export function jointFill(level, size = 4096) {
         i = j;
       }
     }
+  }
+  for (const pl of PLUGS) for (const s of [1, -1]) {
+    const pt = ([x, z, y]) => new THREE.Vector3(s * x, y, s * z), pts = pl.rows.map((w) => w.map(pt)), y = pl.rows[0][0][2], up = new THREE.Vector3(0, 1, 0);
+    const w = pt([...pl.wear, y]), id = level.queryBlocks(w.x - 0.01, w.z - 0.01, w.x + 0.01, w.z + 0.01, q).find((i) => { const o = level.blocks[i]; return o.solid && o.faces[2] >= 0 && Math.abs(o.center.y + o.half.y - y - 0.01) < 0.004 && level.pointInBlock(o, w, 0); });
+    if (id == null || !pts.flat().every((p) => stone.under(p, -1))) continue;
+    const b = level.blocks[id], i0 = idx.length, r = pts.map((w) => w.map((p) => vert(level.faces[b.faces[2]], p, up)));
+    for (let c = 1; c < r.length; c++) { tri(r[c - 1][0], r[c][0], r[c][1], up); tri(r[c - 1][0], r[c][1], r[c - 1][1], up); }
+    strips.push({ block: id, tag: b.tag, len: pts[0][0].distanceTo(pts[pts.length - 1][0]), plug: true, tris: (idx.length - i0) / 3, a: pts[0][0].toArray(), b: pts[pts.length - 1][0].toArray() });
   }
   if (!idx.length) return { geometry: null, strips };
   const g = new THREE.BufferGeometry(), SZ = { paintUv: 2, lightUv: 2, faceUv: 2, faceData: 4 };
