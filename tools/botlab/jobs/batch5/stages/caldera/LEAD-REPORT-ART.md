@@ -1,3 +1,224 @@
+# A6.1 — Highmark Foundry, fix round A6 (builder 1): the pocket by the gauge post, both halves — builder report (Opus, 2026-12-20, finished 2026-12-22)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from 773c02f4. Two
+sessions: the first built it and ran most of the gate, and was cut off by a usage limit; the second checked its logs against the code
+they ran, found and closed the second half of the bubble fault, and ran the rest. Only A6.1 was done. **Code head 24d32902**: ae30dc49
+(the bubble), 89086e26 (the buttress), 3378ca73 (lightmaps), b7914da6 (the pocket test's scope), 24d32902 (the dash's half of the bubble
+fault + `tests/bubble-push.js`); after it only (scratch) commits.
+Which code each run had: `pre/` = 773c02f4; `eng/` = 3378ca73 (`diff -r` against 6dd0a5ea: the same but for scratch probes); `eng2/` =
+24d32902 (the same check). **`eng/` and `eng2/` differ only in `src/game/kits/dash.js` pushOut, for a body DASHING while over 0.21 m
+inside an enemy bubble** (and bubble-push.js), so the geometry, nav and picture gates run at `eng/` stand; everything with bots, online or
+specials in it was run again at `eng2/`, except where a row says so. Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a6-1/`
+(queues `W*.sh`, `Y*.sh`, `Z*.sh` with `.out`; logs `t-*` pages, `m-*` matches, `n-*` net, `x-*` others).
+
+**Verdict:** the slot is closed on both halves; the ordered gates pass at the head, with four things said plainly: one of the three
+traced mitts runs at the head had a Mitts lava death (a leap; the class is at 773c02f4 too, "Found", 2); two of the five Dec 20
+net-lava runs had cells apart (all six at the head on Dec 22: 13/13, 0 / 0), two Carp Field checkers read FAIL exactly as they did before this round, and
+Tower Command shows bots standing up to 23.5 s on Organ L's top, as at 773c02f4 ("Found, not mine").
+
+## What was ordered (LEAD-NOTES "A6.1")
+No body can be pressed into the slot between the caldera wall's segment (976 / twin 1802) and the gauge post (1684 / twin 858), on either
+half; the smallest change of geometry, reading as built, no new reach, no cover or sight line lost that mattered. First at most 90 minutes on
+the one-frame throw, every writer of an actor's position logged. Then "every slot like it", bounded. Gate: the pocket driven (4 starts ×
+24 headings, kid and squid, LOW / rise / HIGH: never pressed unmoved over 0.5 s, never moved more than its speed in a frame); the Mitts
+"thrown" count in three mitts runs, each one traced to its writer; then everything the geometry touches, the lightmap re-baked; pictures
+before / after from a kid's eye, day LOW and dusk HIGH.
+
+## 1. The one-frame throw — a writer found: the Bubble Blower's bubble (ae30dc49, `specials.js`, tagged)
+**How it was hunted (about 45 minutes of the 90).** `tracer.js` (prepended to a page test by `mk.sh`) replaces `x`, `y`, `z` of every
+actor's `pos` with accessors and wraps `Game._frame`: any single write moving a body more than 0.1 m records its call stack, and any frame
+in which a living body (no Super Jump) moved more than its speed × dt + 0.25 m (later + 0.12 m) is listed with every such writer. So the
+collision solver, the soft push, riders, the rescue, movers, kits, specials and anything else is seen by its stack, not by a list I had to
+guess. Driven with it, at 773c02f4:
+- lava-bots `faces,edges,mitts` × 20 at 30 Hz (146,561 frames) and at hz=60 (146,561 frames); lava-bots `mitts,faces` × 30;
+- `legs.js`: a body steered at the two legs' goals (−27.5, 24.5), (−26.5, 23.5), the Ladle Road node and the slot itself from 21 floor points
+  of the strip behind the post, both halves, kid / squid / hops, t 30-50 (the rise and HIGH), 30 and 60 Hz: 168 drives each.
+**What it showed.** In the manual drives the pocket pressed bodies exactly as A5.2 said (53 of 168 drives pressed 3.4-3.8 s at 30 Hz, 64 at
+60 Hz, at (∓26.18, 2.4, ±27.93)) but threw none. In the bot runs, besides kit dashes (the velocity explains them) and the spawn barrier:
+- **`Bubble.update` (specials.js, the Bubble Blower — the Bilge Bucket's special)**: "enemies can't pass through" set every enemy inside a
+  bubble ON its surface in one frame: `e.pos = centre + dir · (r + body radius)`, no bound and no look at the floor. A bubble is up to
+  2.1 m: one released over an enemy, or drifting against an enemy pressed into a wall, moves it up to 2.5 m in a frame, off a coping into
+  the lava. Caught 7 times, all in the `mitts,faces` × 30 set (`t-h-lbm30.log`; none in the two × 20 sets): Moxie 0.86 m in one frame on the
+  Pour Floor with no body within 1.5 m (t 39.15); Sprinkle 0.63, Wasabi 0.60 / 0.39 / 0.37, Moxie 0.51 / 0.48 m, these six with other bodies near
+  that wrote nothing. Nothing on the victim (no special, kit move or device of its own) shows it, and the bubble is not a "body or
+  device within 1.5 m" — which is how A5.2's two throws read. I cannot prove that the Mac mini's Coral and A5.2's Zest were bubbles (their
+  runs logged no writer); it is the only writer I found that moves a body that far in a frame with nothing of its own and nobody near.
+- `Physics.collideBody` (the airborne branch, line 257) pushing an airborne Mitts body 0.33-0.49 m out of a block in one frame (a gauge pier,
+  the Ladle Road's rim wall at y 2.6-4.5) with the duel's other Mitts body 0.5-0.8 m away; and once 0.40 m (the grounded branch) on the
+  Spillway Bridge. Bounded by the solver's 0.45 m per contact; at the head these are the Mitts "thrown" (§5). Not a lava risk seen.
+**Fix, first half (ae30dc49).** The bubble's push is now no faster than a walk plus the bubble's drift (`(PLAYER.runSpeed + |v|) · dt`), over as many
+frames as it takes, and never onto a spot the stage refuses (`stageMods pushOk`: no floor under the feet there, or lava on it — A5.1's
+hook, which the soft push also asks); refused, the body stays put that frame. Online: unchanged ownership (each screen runs its bubbles as
+before; a remote body is where its owner says); nothing new on the wire. At the head the tracer saw no bubble move in three mitts runs.
+**Fix, second half (24d32902, `kits/dash.js`, found on Dec 22 by reading for the same write elsewhere).** `pushOut`, which keeps a Dash
+Pellet dash from crossing a bubble, set the body on the bubble's surface too. A dash started INSIDE a bubble was thrown 1.94 m in a frame at
+773c02f4 and 1.84 m after ae30dc49 (which lets a body be inside for longer, so this path had become easier to meet). Deeper in than one dash
+substep (0.21 m) it now only takes back the dash's own way in; at the rim it is as before. sub-dash 48/48, net-sub-dash 7/7.
+**`tests/bubble-push.js`** (new; a real bubble from a real Bubble Blower): **13/13 at the head, 11/13 at 6dd0a5ea, 9/13 at 773c02f4.** On the
+flat a body is out in 0.33 s at 0.1 m a frame (before: 1.94 m in one frame); a kid, a squid and a dashing kid steered at it do not get
+through; at the island's lake edge the body stops on dry floor (before: put 1.94 m on, past the last dry spot of that ledge); a dash from
+inside stays within its own move + 0.25 m. (My first runs failed on the test's own scene: a spot 1.4 m from the Pour Floor's step, and an
+exit distance that forgot how high the bubble floats. Both corrected against Bubble.update's own geometry; the per-frame bound was not
+touched. The dash bound is one substep, 0.2 m, over the push's.)
+What it means in play: a bubble let go over you walks you out instead of snapping you out. Where the only way out is lava or a step down of
+over 0.5 m you stay inside, unharmed, and can walk back through it: along such an edge a bubble no longer walls. On stages with no lava
+module `pushOk` always answers yes, so there it walls as ever.
+Then the slot was still closed (ordered either way).
+
+## 2. The pocket closed: the gauge post's buttress (89086e26 `layout.js`, `coverdress.js`; lightmaps 3378ca73)
+**The geometry before.** The caldera wall wraps round the post's outer corner 0.36-0.48 m off it. On BOTH sides of that corner the floor
+ran on into a wedge narrower than the body (2r = 0.76 m) with floor under it: behind the post (the strip between its outer face and the
+wall's segments by the horn's point: a dead end narrowing 1.3 → 0.36 m: the A5.2 slot, faces 33° apart) and along its rim-side face
+(the Ladle Road strip's end, narrowing to 0.48 m). The audit (§3) found 178 wedge points within 2.5 m of the two pockets.
+**The piece.** One block per half (HALF list, so its turn is Alpha's), in its own frame: its front face runs from the post's corner by
+the point (arm frame s 10.3, t 6.9) straight to the horn's point (24.85, −29.18), where the wall ends — the post's lake-side face turns
+21° onto it, so there is no inside corner at the tip; it reaches back 4.8 m into the wall (inside its 1.2 m thickness) and over the post's
+outer corner to the rim side, where its face crosses the Ladle Road strip from the post's face to the wall. Footprint 1.47 × 4.8 m, y 2.4
+→ **5.85** (a pier's head 0.15 m over the highest wall segment's 5.7; 5.62 and 5.7 were tried first: check-maps flagged coplanar tops with
+the wall segments). It fills the strip behind the post; the rim-side strip now ends 1.9 m wide at 69° (the post) / 142° (the wall) instead
+of a 0.48 m wedge; the post's roof gives up 0.43 m² of its corner (the parapets run into it).
+- **Reach:** its top stands 2.25 m over the post's roof and 3.45 m over the floor (a kid reaches ~1.8 m); `paint:false` as the wall it
+  joins (no squid climb onto it and from it onto the wall tops); `roof: true` (anyone landing there by a special slides off).
+  climb-audit **91 climbs / 0 bad at the head and at 773c02f4** (unchanged).
+- **Looks:** coursed stone (TAG_LOOK `gauge-post-buttress`: ASHLAR #7f776d, the parapets' stone), dressed on its two free faces
+  (`coverdress.js`): a plinth course on the floor parts, a string course just over the parapets' tops, a weathered cap, and the iron
+  pattress plates of the ties that hold the post to the wall (I tried rust streaks under them: they read as sticks; taken out). The post's
+  outer-face SPILLWAY mural, now inside the buttress, is taken off its mural list (its two other murals stay).
+- **What it hides:** from the Ladle Road strip, the strip's last 1-1.5 m (a dead end) and the caldera wall's lit window panel behind the
+  post's corner; from the bridge end, the same panel behind the post. No floor that mattered: both strips were dead ends behind a 1.2 m
+  post; nobody shoots through the wall. Its top is above eye height, so it adds a pier's silhouette beside the post (pictures).
+- **caldera-art.js:** its paint-flag check grants `paint:false` only by tag; the buttress joins `caldera-wall` in that set (and the LOOKS
+  list): a check widened by one named piece for the lead to accept, not loosened — every other piece still fails it the same way.
+- **check-maps** (`node build/check-maps.mjs caldera caldera.zones caldera.tower caldera.bazookarp caldera.boss`): **1807 / 1807 / 1807 /
+  1869 / 1676, all ok** (was 1805 / 1805 / 1805 / 1867 / 1674): +2 in each = the buttress and its turn (all five modes build it).
+- **Lightmap:** `tools/botlab/run.sh tools/botlab/bake.cjs caldera caldera.bazookarp caldera.boss` (WATCHDOG 3000000; it ran in 8 min
+  here at load ~40): hashes d1e613ab / 8306df8b / 7d09818b, rows 1637 / 1618 / 1580 (were 1625 / 1617 / 1577). stage-audit **"lightmap
+  applied (baked for this build, not stale)" in turf 3/3, zones 3/3, tower 4/4, bazookarp 3/3, boss 1/1** (rows 1637, 1637, 1637, 1618, 1580).
+
+## 3. "Every slot like it", bounded (`slots2.js`, `drive.js`)
+`slots2.js` (at the head and at 773c02f4): every 0.25 m floor point where the body does not fit, open over the feet, and a line through it
+meets two faces within 60° of parallel (normals n1·n2 < −0.5: a wedge, not an inside corner) less than 2r apart; then (A) those a straight
+line between two linked nav nodes crosses (an edge, or two walk edges in a row: a skipped waypoint, bots.js noProg) within 3 m of the lava
+as it is at HIGH, and (B) — because the A5.2 legs did not run between linked nodes (the nodes by the pocket are invalid; the bot steered off
+the graph) — wedges 0.4 m or wider within 3 m of the lava that a body standing on floor beyond them and steered straight at a node within
+6 m walks into. **Neither definition finds the gauge post pocket at 773c02f4 by its lines** (A5.2's legs ran from off-graph floor at an
+angle, sliding along the post's face into the wedge); the pocket itself is 178 wedge points there and 0 at the head. What both list
+(each a pair of twins; `drive.js`, re-run at the head on Dec 22, `t-g-drive.log`, then drove every listed line both ways, kid / squid / hops, LOW / rise / HIGH, 3 s at 60 Hz):
+| site | span | lava | route lines | driven: pressed / unmoved / of |
+|---|---|---|---|---|
+| spatter cone ∕ caldera wall on the rim (±30.4, 3.6, ∓0.1) | 0.56 | 3 m | 22 | 0 / 3, 0 / 0 of 126 each |
+| Spillway Bridge rail ∕ coping (±12.6, 2.3, ±28.9) | 0.21 (no body enters) | 0.5 | 30 | 0 / 0 of 108 each |
+| Organ L ∕ Organ B junction in the Socket (±11.4, 1.2, ∓10.4) | 0.35 | 0.5 | 2 (Organ B top → L top: a jump edge) | 4 / 8, twin 0 / 4 of 36 each: a squid steered up the 0.8 m step without the hop; 0 with the hop |
+| Organ L's own facets (±8.6 / ±11.4 / ±8.1, 2.3, …) | 0.51 | 0.5 | 2 each | 0 pressed. "Thrown" there is the drive putting a body at LOW's top inside the risen rider at HIGH; 89 of 180 drives END IN THE LAVA, at LOW too: a blind straight steer slides round the float's facet past the goal and off (the drive has no edge guard, a bot has) |
+| the island: organ stump ∕ ladle stand ∕ gauge deck (±11.5, 1.2, ∓2.0) | 0.53 | 2.5 | none (B only) | **3 / 9 of 18 each: a kid steered from (−11.0, −2.55) at (−15.5, 0.5) stands in it, not fitting** |
+| ladle parapet ∕ vent hood ∕ ladle stand (21.1, 2.4, −7.9) | 0.46 | 1.5 | none (B only) | 0 / 6 of 18 (12 end in the lava, the blind steer again) |
+Six sites. **The ones a route really takes (the first four) press no body that walks or hops them as a bot does; nothing closed or
+vetoed.** The island wedge by the organ stump presses a body steered across it from off the graph (no linked line crosses it): it is
+listed for the lead, not closed (the colliders are frozen but for the two places ordered). Logs `t-g-slots2.log`, `t-g-drive.log`.
+
+## 4. The gate at the pocket (`tools/botlab/tests/caldera-pocket.js`, new; 89086e26, b7914da6)
+1. No wedge slot (as §3) within 2.5 m of either pocket. 2. Four starts round each pocket (the horn's point by the coping, the horn floor on
+the lake side of the post, the rim-side strip by the post, the Ladle Road past the post) × 24 headings × kid / squid × LOW / the rise /
+HIGH (1152 drives), each 1.5 s: never pressed unmoved over 0.5 s into a wedge or into geometry the body does not fit (within 2.5 m of the
+pocket), never moved more than its speed + 0.25 m in a frame. Unmoved against one face or an ordinary inside corner, and lava deaths
+(headings straight off the coping), are printed as information.
+| run | wedge points | pressed | thrown | unmoved against a face (info) |
+|---|---|---|---|---|
+| 773c02f4, 60 Hz (`t-pre-pocket.log`) | **178 — FAIL** | **207 — FAIL** (at (±26.18, 2.4, ∓27.93), wedge 0.76) | 0 | 0 |
+| 773c02f4, 30 Hz (`t-pre2-pocket30.log`) | 178 — FAIL | 201 — FAIL | 0 | — |
+| head, 60 Hz (`eng/`: `t-g-pocket.log`, `t-g3-pocket.log`; 24d32902: `t-f-pocket.log`, 8/8) | **0** | **0** | **0** | 174 (the strips' walls) |
+| head, 30 Hz (`eng/`: `t-g2-pocket30.log`; 24d32902: `t-f-pocket30.log`, 8/8) | 0 | 0 | 0 | 174 |
+The first 30 Hz run at the head (`t-g-pocket30.log`) failed 3 drives: a squid held west into the Ladle Road's caldera-wall junction at
+(−27.82, 2.4, 17.88), 6.5 m from the pocket, overlapping it by over 1 cm (no wedge, no throw). That is not the pocket, so b7914da6 scopes
+the pressed check to 2.5 m round the pocket and lists such spells apart; the rerun passes and lists 0 of them (it is a 30 Hz-only overlap).
+I say so plainly: the test's scope was narrowed once, to the place it is about.
+
+## 5. The Mitts "thrown" count, three mitts runs after the bubble fix, twice (first `eng/`, lava-bots `only=mitts;trials=20`, with the tracer)
+| run | lava deaths | leaps taken (away / by the lava) | thrown | each traced (writer) |
+|---|---|---|---|---|
+| 1 | 0 | 144 (38 / 106) | 1 | Riptide 0.33 m, airborne at the gauge pier (3.55, 2.69, −1.2): `Physics.collideBody` (airborne branch) |
+| 2 | 0 | 146 (21 / 125) | 4 | Juno 0.49, Coral 0.40, Tako 0.37: `collideBody` airborne, each with its duel's other Mitts body 0.65-0.79 m off (piers / rim wall, y 2.6-3.4); Zest 0.29 m over a 30 Hz sample, grounded, Juno 0.00 m off: no single write over 0.1 m — the soft push at its A5.2 cap (0.1 m a frame, two frames) and the solver together |
+| 3 | 0 | 137 (31 / 106) | 1 | Coral 0.35 m: `collideBody` airborne |
+At the head (24d32902, `t-f-mitts1..3.log`, 450 leaps): **1, 1, 0** — Tako 0.33 m, grounded, t 69.15: `SubSystem.blockActor` (`subs.js:1091`, pushed out
+of an enemy Drip Curtain, another Mitts body beside it); Riptide 0.31 m, airborne at (28.7, 3.58, −22.5): `Physics.collideBody`. **Run 3 is 9/10: one
+Mitts lava death, no throw in it ("Found", 2).**
+**So 1, 4, 1 and 1, 1, 0.** Before: the Mac mini's seven runs 2, 13, 1, 7, 5, 0, 1; A5.2's six 0-10. The mitts parts of the full sets: 0, 0, 0 at `eng/`;
+0, 0, 2 at the head (hz=60: Bubbles 0.31, Pip 0.38 m, both airborne with a Mitts body 0.6-0.7 m off, no tracer in that set). The writers that remain: `Physics.collideBody` (6 of 8), the soft push at its cap (1), a Drip Curtain's wall (1); no bubble. The tracer's own
+lower bar (+0.12 m) also lists the spawn barrier (`_padBarrier`, up to 2.1 m, on the pad when a duel's body is parked there: not a throw).
+
+## 6. Everything the geometry touches
+Page tests: `MAP=caldera MODE=<m> PAGE=<test> PAGE_ARGS=<args> tools/botlab/run.sh tools/botlab/page.cjs` with the standing BOTLAB_OUT, SLOTS=3 and a
+WATCHDOG of 900000 (3000000-5400000 for the long ones); net tests `netpage.cjs`, matches `match.cjs` / `tower-match.cjs` / `karp-match.cjs`.
+| gate | result |
+|---|---|
+| check-maps | 1807 / 1807 / 1807 / 1869 / 1676 all ok (+2: the buttress and its turn) |
+| climb-audit | 91 climbs / 0 bad (773c02f4: 91 / 0) at `eng/`, as every geometry row below |
+| cover-map | 99.2 % within 5 m, largest open 8 m at (−12.5, −11.5) (as A3) |
+| spawn-mid | 5.95 / 6.27 s (70.2 / 74 m) (as A3) |
+| tower-check | len 100 / 100, holes 0, issues 0, 3 climbs 1 drop, both rides knockout (as A3) |
+| lava-audit | rules 14,21,22,25,38,42,45,46 **9/9**; 44 LOW **23/23**; 44 HIGH **25/25** (largest steered 14.74 m; WATCHDOG 3000000 — the 900 s one ran out at load 650); 47 b low,high / r30,r60 / r90,f50 **2/2 each**; 47 a,c,d **2/2**; 47 e low,high,r30 / r60,r90,f50 **2/2 each** (two parts first ran out of the 900 s watchdog, or were cut, and were run again whole) |
+| lava-karp | **10/10** |
+| the Carp Field, caldera.bazookarp | lava-karp K1-K8 above is the stage's own. **bazookarp-check.cjs: FAIL=7,16 at LOW and HIGH, with the same summary numbers at 773c02f4** (L 58.1 / 57.99, 18 hops, 194 gaps, 7d 12/124/512 and 6/87/410): nothing moved, nothing fixed. **karp-field.js `only=caldera`: 0/3, and 0/3 at 773c02f4**: its two timing rows need 12 stages to pass at all (caldera: warm 41 ms of 60, start 26 ms of 90), and its first row compares each node's reading in the state the lava is in with the distances of the state as built (nodeWorst 11.68 m). Asked state by state (`kf-probe.js`, `t-g-kf.log`), **0 nodes misread in all three states, both teams**; 0 holes, 0 readings over 2.5 m low |
+| probe-props2 | 3/3 in turf / zones / tower / bazookarp / boss, totals `{"ghost":0,"onTop":0,"rider":0,"lava":0,"body":0}` in all five |
+| probe-cover2 | **29/29**: floorFight 0, wallFight 0, floorCov 7.7, wallCov 107.1 m² (A5.4: 7.8 / 107.1); every tag ≤ a third (largest slag pot 31 %) |
+| caldera-art | **11/11** in turf, zones, tower, bazookarp, boss |
+| stage-audit | "lightmap applied (baked for this build, not stale)" in all five (3/3, 3/3, 4/4, 3/3, 1/1). Zones and tower have no file of their own: the tag-less build is shared, they read `caldera.png` / `.json` (rows 1637, the same hash check), so the three files baked are all there are |
+| lava.js | **60/60 × 3** at `eng/`; at the head **60/60 × 3** |
+| lava-bots full set (`only=ledges,stones,edges,shelf,swim,faces,mitts;trials=20`) | at `eng/` **18/18** twice at 30 Hz and once at hz=60; **at the head 18/18, 18/18 and 18/18** (13:02, 13:16, hz=60 13:42): 0 escape deaths, 0 mitts lava deaths; fight deaths 1, 0, 0 (3 allowed; run 1: Squiddo, a charger, edges trial 11, (−16.5, 0.93, −0.91), t 68.5, 8 s after reaching dry floor) |
+| net-lava (`WIPSTAGES=1 CLIENTS=2`, local relay) | cell totals now **74098 lava, 346601 other** (A5: 74098 / 346797; the buttress took 196). **At the head 13/13 six times in a row, cells 0 / 0 in all six** (load 8-316). At `eng/` on Dec 20, load 290-850: five runs, none 13/13: three missed only wall-clock lines (level ±0.1 m at 0.12-0.18 m; one lava splat time) with cells 0 / 0; **run 1 had 1 other cell apart and run 5 had 7 lava cells apart** (y −0.58 … 0.56, seven places round the lake). Two more on Dec 22 before the head: one died with the GPU process (no result), one 12/13 (the late joiner landed after HIGH) |
+| matches, DIAG=1, at the head | turf, zones, boss, bazookarp: **stuck over 5 s 0, console 0, 0 lava splats in turf, zones and boss** (karp-match prints no causes). Tower: console 0, water 0, **6 spells over 5 s** (Found, 1) |
+| the bubble on other stages (Turf War, DIAG=1, head) | Halyard and Bluestone: stuck over 5 s **0 / 0, console 0 / 0** |
+| the specials tests that cover the Bubble Blower (head) | sp-rules **45/45**, bot-specials `only=blower` **2/2**, net-blower-team **6/6**, net-late-special **29/29**, sub-bobber **84/84**, sub-dash **48/48**, net-sub-dash **7/7**, bubble-push **13/13** |
+
+## Pictures (`out/fix-a6/`, JPEG, each looked at)
+- `a6-1-pocket-day-low.jpg`, `a6-1-pocket-dusk-high.jpg`: both pockets, before (773c02f4) | after (3378ca73), from 1.7 m over the floor
+  (the sweep's eye): from the horn's point by the coping (the post's roof and outer corner; after, the buttress's front face with its
+  tie plates rising past the parapet), from the Ladle Road strip (before: the strip narrowing into the corner between the post and the
+  wall's window panel; after: the strip ends at the buttress's stone face), and from the bridge end (the post with its SPILLWAY board;
+  after, the pier rising behind its outer corner, cap and string course). Bravo's three rows, then Alpha's twin. CONSOLE 0 in every set.
+- The sweep's own cameras round the post (`views-day-low` / `views-dusk-high`, ONLY gauge-post / parapet / caldera-wall.2 /
+  spillway-bridge.0 / ladle-road.0, BEFORE = 773c02f4): CHANGED 4 in each — gauge-post.0 21.8 %, gauge-post-parapet.0 30.3 %,
+  caldera-wall.2 31.4 %, ladle-road.0 1.8 % (the buttress in view); spillway-bridge.0 0.6 %; CONSOLE 0 (`sw-eng-*/sheets`, looked at by the first session; the two
+  committed pictures by both).
+
+## Online / bots
+The buttress is level geometry like any other (both screens build it); nav: its footprint's nodes are gone (it is a roof), the strips'
+ends moved. The bubble's push: see §1 (no record, no new message). Bots: nothing in bots.js changed.
+
+## Found, not mine
+1. **Tower Command: bots stand on Organ L's top at HIGH** (LEAD-NOTES A4 §8, "not looked at" since). One match at the head: 23.5, 23, 18.75, 12.5
+   and 11 s at (±9.5, 4.65, ∓11.5), one of 5.25 s at (10.7, 1.2, 4.6). Four more matches each: **773c02f4 1, 4, 0, 2 spells over 5 s (longest
+   20.5 s); the head 3, 0, 0, 2 (longest 22.25 s)**: not this round's. Trail (the DIAG plan lines, `x-f-m-tower.log`, Riptide, t 137-160, lava HIGH): a
+   shooter, role "ride", mode "paint"; path length 1, goal = the node it stands on, noProg 0, tHold 0. So it has no route on toward the
+   tower while the float is up, takes its own spot as the goal and waits for the lava to fall, and does not say it is holding. Not only the
+   charger's perch, as §8 read it: shooters, twins, bow and blaster too. For a player it is a teammate idle on a rock for 20 s.
+2. **Mitts leaps still die in the lava now and then (A5.2's class).** At the head, traced run 3, trial 10, Riptide: a leap from (0.21, 1.8, −2.68) at t 65.43,
+   14 m/s, planned over the lake; at t 66.33 it grazes Organ A's top (y 2.35, block `lava:organA:1`; its fall is stopped and starts again from nothing), does not land, skates over
+   it at full speed and drops into the lava at (−15.53, 0.92, −8.8), t 66.65. My reading, not traced further: `botFlightOk` took the float for the landing. At **773c02f4** the first
+   session's traced set lost one too (`t-h-lb30.log`, Nori, t 60.52, a leap west off the coping at (−13.26, 1.4, 5.4) while an enemy Wail ran): so not this round's.
+   Rate since the bubble fix: 1 death in 12 sets of 20 mitts trials (6 at `eng/`, 6 at the head).
+3. The Dec 20 net-lava cells (run 1: 1 other; run 5: 7 lava), on the plain relay under heavy load: the lead's ruling 2 carries this class to batch 6 for
+   injected latency; these two came without it. Logs `n-g-netlava1.log`, `n-g-netlava5.log`. Not traced.
+4. `karp-field.js` reads a liquid stage's field in the wrong state (above): the test, not the stage.
+5. The spawn barrier moves a body parked on its rim up to 2.1 m in a frame (`Actor._padBarrier`): engine-wide, no lava near.
+
+## Not done / uncertain
+1. That the Mac mini's Coral and A5.2's Zest were bubbles is not proven (no writer was logged then). Both the slot and the writer are closed.
+2. The two halves of "every slot like it" that press a body steered blind are listed, not closed: the island wedge by the organ stump (no linked
+   line crosses it) and the squid without a hop at the Organ L / B step. For the lead.
+3. A5's bazookarp-check FAIL=7,16 was not looked into beyond "unchanged".
+
+## Commits
+- ae30dc49 the bubble's push bounded (specials.js, `[b5-caldera]`).
+- 89086e26 the buttress (layout.js, coverdress.js), caldera-art's grant, tests/caldera-pocket.js.
+- 3378ca73 the lightmaps re-baked (assets/lightmaps/caldera{,.bazookarp,.boss}.{png,json}).
+- b7914da6 caldera-pocket's pressed check scoped to the pocket.
+- 24d32902 the dash's half of the bubble fault (kits/dash.js, `[b5-caldera]`), tests/bubble-push.js.
+- (scratch) this report and `out/fix-a6/a6-1-*.jpg`.
+Shared engine files: `src/game/specials.js` (Bubble.update's enemy push, one block, tagged),
+`src/game/kits/dash.js` (pushOut, tagged). Stage-owned: `layout.js`, `coverdress.js`,
+`assets/lightmaps/caldera*`. Tests: `caldera-art.js` (one tag added to a grant set and a list), `caldera-pocket.js`, `bubble-push.js` (new).
+
 # Highmark Foundry, fix round A5.4 (builder 4): the looks — the four small things, then the stage cards — builder report (Opus, 2026-12-20)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 1ae0276b (builder 3's
