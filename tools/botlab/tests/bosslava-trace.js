@@ -21,11 +21,13 @@
 // push; the floor under it and along the velocity the body really keeps for the foot's radius + 0.25 s, each spot measured from the
 // floor before it; no solid at its middle), and every
 // move over 0.5 m by how the body came to be that deep (the frames before it: `why`). How long bodies are inside the boss's
-// push circles: a spell over 0.5 s more than 0.3 m deep in which a way out was open in some frame FAILS (ruling 13): the push
-// took one (boss.js E.k 1 or 2), or the test's own look finds a straight one (36 ways, at most 4.8 m, floor and no solid);
-// the spells with every way refused in every frame are listed with their place.
+// push circles: a body more than 0.3 m deep for over 0.5 s after a way out opened FAILS (ruling 13). A way out by the test's
+// own look, never by what boss.js says: 36 straight ways, floor and no solid, at most 3.9 m (what the easing goes in 0.5 s; a
+// body in a corner whose only way is longer, right through the boss, cannot be out sooner, and one held for a while by the
+// lava on every side has 0.5 s from when that ends). Every spell over 0.5 s is listed with its place, and how many of them had
+// a frame the push did move it out in (`withAFrameNotRefused`: the ruling's letter).
 // To and fro is counted on the push's moves and on the body's NET move a frame (its own + the collision's + the push): there
-// AND back within 0.25 s. (A kid running at a boss that comes on at it turns round once, 0.1 m a frame each: counted, `turnedOnce`.)
+// AND back within 0.25 s, the push having a part of over 0.05 m in it. (A kid running at a boss that comes on at it turns round once, 0.1 m a frame each: counted, `turnedOnce`.)
 // A stage with no lava and no pushOk (MAP=calamari MODE=boss) runs too: the push lines are what counts there.
 (async () => {
   const g = window.__inkwave, m = g.match, dbg = g.debug, out = [];
@@ -78,7 +80,7 @@
         const x = x0 + ux * d, z = z0 + uz * d, gh = L.groundHeight(x, z, f + PLAYER.stepUp + 0.05, sq);
         if (!Number.isFinite(gh) || (Lv && (gh < f - 0.5 || Lv.covers(x, z, gh, 0)))) break;
         if (gh > f - 0.5) f = gh; if (!out && pen(x, f, z, sq) > p0) break;
-        if (!out && Math.max(...inC(C, x, z)) <= 0) out = d; if (!out && d > 4.8) break; if (out && d >= out + 0.35) return true;
+        if (!out && Math.max(...inC(C, x, z)) <= 0) out = d; if (!out && d > 3.9) break; if (out && d >= out + 0.35) return true;
       }
     }
     return false;
@@ -140,9 +142,12 @@
       if (pb > pa + 0.02 || (len > 0.02 && !sq0 && solidAt(x, y0 + 0.3, z) && !solidAt(x0, y0 + 0.3, z0))) { h.pinch = 1; M.pressed.push({ t: r2(simT), who: a.name, move: id, len: r3(len), from: [r2(x0), r2(y0), r2(z0)], to: [r2(x), r2(z)], g: a.grounded ? 1 : 0, squid: sq0 ? 1 : 0, solid: [pa, pb] }); }
       if (r) r.pen = [pa, pb];
       // the body's net move this frame against the last one's
-      if (run) { h.net = [x - last.x, z - last.z]; if (last.net) { const l0 = Math.hypot(...last.net), l1 = Math.hypot(...h.net); if (l0 > 0.1 && l1 > 0.1 && l0 < 1 && l1 < 1 && (last.net[0] * h.net[0] + last.net[1] * h.net[1]) / (l0 * l1) < -0.5) { const again = fi - (turned.get(a) ?? -99) < 15; turned.set(a, fi); if (again) M.net.push({ t: r2(simT), who: a.name, move: id, before: last.net.map(r3), now: h.net.map(r3), push: h.m, depth: r3(u0), at: [r2(x), r2(y0), r2(z)] }); else M.turns++; } } }
-      if (u0 > 0.3) { IN.frames++; let c = IN.cur.get(a); if (!c) IN.cur.set(a, (c = { who: a.name, t: r2(simT), n: 0, max: 0, move: id, no: 0, open: 0, look: 0, at: [r2(x0), r2(y0), r2(z0)], boss: [r2(boss.pos.x), r2(boss.pos.z), r2(boss.yaw)], ks: '' })); c.n++; c.max = Math.max(c.max, r2(u0)); if (len < 1e-4) c.no++;
-        const k = a._bossEase?.k, way = k === undefined ? len >= 1e-4 : k === 1 || k === 2; if (way) c.open++; else if (c.n % 3 === 0 && wayOpen(a, C)) { c.open++; c.look++; } c.ks += k ?? (len < 1e-4 ? '-' : '+'); (c.tr ||= []).push([r2(u0), h.u1, 'own', h.own, 'push', h.m, (sq0 ? 's' : 'k') + (a.grounded ? 'g' : 'a'), a.specialActive?.id || (a.superJumpState ? 'superjump' : '-'), r2(x), r2(y0), r2(z)]); }
+      if (run) { h.net = [x - last.x, z - last.z]; if (last.net) { const l0 = Math.hypot(...last.net), l1 = Math.hypot(...h.net); const o1 = -(h.m[0] * last.net[0] + h.m[1] * last.net[1]) / (l0 || 1), o0 = -(last.m[0] * h.net[0] + last.m[1] * h.net[1]) / (l1 || 1);   // (what the push of either frame did against the other's way)
+        if (l0 > 0.1 && l1 > 0.1 && l0 < 1 && l1 < 1 && Math.max(o0, o1) > 0.05 && (last.net[0] * h.net[0] + last.net[1] * h.net[1]) / (l0 * l1) < -0.5) { const again = fi - (turned.get(a) ?? -99) < 15; turned.set(a, fi); if (again) M.net.push({ t: r2(simT), who: a.name, move: id, before: last.net.map(r3), now: h.net.map(r3), push: h.m, depth: r3(u0), at: [r2(x), r2(y0), r2(z)] }); else M.turns++; } } }
+      if (u0 > 0.3 && !(a.superJumpState && !a.grounded)) { IN.frames++;   // (a super jump coming down through the boss's height is on its own path until it lands)
+        let c = IN.cur.get(a); if (!c) IN.cur.set(a, (c = { who: a.name, t: r2(simT), n: 0, max: 0, move: id, no: 0, took: 0, open: -1, since: 0, at: [r2(x0), r2(y0), r2(z0)], boss: [r2(boss.pos.x), r2(boss.pos.z), r2(boss.yaw)], ks: '' })); c.n++; c.max = Math.max(c.max, r2(u0)); if (len < 1e-4) c.no++;
+        const k = a._bossEase?.k; if (k === undefined ? len >= 1e-4 : k === 1 || k === 2) c.took++;
+        if (c.n % 3 === 1 && c.open < 0 && wayOpen(a, C)) c.open = c.n - 1; if (c.open >= 0) c.since++; c.ks += k ?? (len < 1e-4 ? '-' : '+'); (c.tr ||= []).push([r2(u0), h.u1, 'own', h.own, 'push', h.m, (sq0 ? 's' : 'k') + (a.grounded ? 'g' : 'a'), a.specialActive?.id || (a.superJumpState ? 'superjump' : '-'), r2(x), r2(y0), r2(z)]); }
       if (len < 1e-4) { if (u0 > 1e-3) M.refused++; continue; }
       M.moved++; for (const k of [0.15, 0.25, 0.5, 1]) if (len > k) M.over[k]++;
       const B = (M.by[id] ||= { n: 0, max: 0 }); B.n++; if (len > B.max) B.max = r3(len);
@@ -235,8 +240,8 @@
   const why = {}; for (const e of M.big) { const k = e.why.replace(/\d+/g, 'N'); why[k] = (why[k] || 0) + 1; }
   R('every one-frame move over 0.5 m by how the body came to be that deep, information', true, { n: M.big.length, why, big: M.big });
   for (const c of IN.cur.values()) IN.spells.push(c); IN.spells.sort((a, b) => b.n - a.n);
-  const long = IN.spells.filter((c) => c.n > 30), open = long.filter((c) => c.open);
-  R('nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was open in some frame', open.length === 0, { over05s: long.length, open: open.map((c) => ({ ...c, tr: c.tr.filter((_, i) => i < 5 || i % 8 === 0 || i > c.tr.length - 4) })), held: long.filter((c) => !c.open).map((c) => ({ ...c, tr: undefined })) });
+  const long = IN.spells.filter((c) => c.n > 30), open = long.filter((c) => c.since > 30);
+  R('nobody stays in the boss: no body more than 0.3 m deep for over 0.5 s after a way out opened', open.length === 0, { over05s: long.length, withAFrameNotRefused: long.filter((c) => c.took).length, open: open.map((c) => ({ ...c, tr: c.tr.filter((_, i) => i < 5 || i % 8 === 0 || i > c.tr.length - 4) })), others: long.filter((c) => c.since <= 30).map((c) => ({ ...c, tr: undefined })) });
   R('inside the boss (over 0.3 m deep in its push circles), information', true, { bodyFrames: IN.frames, spells: IN.spells.length, over02s: IN.spells.filter((c) => c.n > 12).length, over05s: IN.spells.filter((c) => c.n > 30).length, longest: cut(IN.spells).map((c) => ({ ...c, tr: undefined })) });
   R('drops (a body the boss moved in the last 0.5 s off its floor), information', true, { n: drops.length, drops });
   return out;

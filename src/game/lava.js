@@ -41,7 +41,7 @@ import '../audio/sfx-lava.js';
 export { LAVA, lavaSchedule, lavaAt, lavaMax, riderTop };
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _c = new THREE.Vector3(), _h = new THREE.Vector3(), _pp = {};
 const UP = new THREE.Vector3(0, 1, 0);
-const _pk = new THREE.Vector3();   // [b5-caldera] fix round A6.3 (pushOk)
+const _pk = new THREE.Vector3(), _pf = [];   // [b5-caldera] fix round A6.3 (pushOk)
 const RES = 0.25;   // m per texel of the region mask
 
 registerCause('lava', { name: 'Burned in the lava', knocked: 'Knocked into the lava', icon: LAVA_ICON, flood: '#a3121a', clear: true, byColor: '#ff5a2a' });
@@ -1104,11 +1104,16 @@ export class StageLava {
     if (!here && !rim) return false;
     if (v < 1e-3) return true;
     let f = here ? L.groundHeight(x, z, top, squid) : feet, on = here;
-    for (let i = 1, n = Math.ceil(reach / 0.15); i <= n; i++) {
-      const d = (reach * i) / n, px = x + (vx / v) * d, pz = z + (vz / v) * d, t = f + PLAYER.stepUp + 0.05;
-      if (L.pointInside(_pk.set(px, t, pz), 0)) break;
-      const g = L.groundHeight(px, pz, t, squid);
-      if (g < f - 0.5 || this.covers(px, pz, g, 0)) { if (!on && Math.hypot(px - a.pos.x, pz - a.pos.z) < 0.3) continue; return false; }
+    const n = Math.ceil(reach / 0.15), q = reach / n / v;
+    for (let i = 1; i <= n; i++) {
+      const px = x + vx * q * i, pz = z + vz * q * i, g = L.groundHeight(px, pz, f + PLAYER.stepUp + 0.05, squid);
+      _pf[i] = f;
+      if (g < f - 0.5 || this.covers(px, pz, g, 0)) {
+        if (!on && Math.hypot(px - a.pos.x, pz - a.pos.z) < 0.3) continue;
+        // (no floor here: does a wall stand before it?)
+        for (let j = 1; j <= i; j++) if (L.pointInside(_pk.set(x + vx * q * j, _pf[j] + PLAYER.stepUp + 0.05, z + vz * q * j), 0)) return on;
+        return false;
+      }
       f = g; on = true;
     }
     return on;

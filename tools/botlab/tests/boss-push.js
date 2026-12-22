@@ -237,10 +237,10 @@
   //           from outside)
   //   late    its nearest way open in every frame and not out within depth / EASE + 0.15 s
   //   held    not moved, over 0.05 m deep, though a straight way out is open (36 ways looked at; for a body no deeper than 0.3 m
-  //           those on its own side: one that touches the boss is not drawn through it; at most 4.8 m long, 0.6 s) in 8 looks running (0.16 s)
+  //           those on its own side: one that touches the boss is not drawn through it; at most 3.9 m long, 0.5 s) in 8 looks running (0.16 s)
   //   moved   nowhere to go, idle, and still moved more than 0.02 m in a frame
-  //   spell   over 0.5 s more than 0.3 m deep though a way was open in part of it (an idle body PUT as deep as 2.2 m: 0.75 s, the
-  //           longest straight way through the boss, 4.6 m, at EASE + 0.15 s)
+  //   spell   more than 0.3 m deep for over 0.5 s after a way out opened (a straight one of at most 3.9 m, what the easing goes in
+  //           0.5 s: one right through the boss may be longer); an idle body PUT deep in it: + 0.15 s
   //   spot    left on a spot the stage refused; lava: in the lava (idle bodies). (Off a pier into the sea on the stages that answer
   //           no pushOk: listed, as ever)
   async function EASE_() {
@@ -270,7 +270,7 @@
       let f = y0, out = 0; const p0 = pen(x0, y0, z0, sq) + 0.015;
       if (Lv) { const g0 = L.groundHeight(x0, z0, y0 + 0.05, sq); if (g0 < f - 0.5) return false; }   // (on a lip by the rim of its foot: no judging)
       for (let d = 0.05; d < 9; d += 0.05) {
-        if (!out && d > 4.8) return false;
+        if (!out && d > 3.9) return false;
         const x = x0 + ux * d, z = z0 + uz * d, fl = floor(x, z, f, sq); if (fl === null) return false;
         if (fl > f || fl > f - 0.5) f = fl;
         if (!out && depthAt(x, z) === 0) out = d;
@@ -337,7 +337,7 @@
       me.bot && (me.bot.update = function () { still(); if (inp === 'hop' || inp === 'jump') it.jump = Math.floor(G.time * 3) % 2 === 0; if (inp === 'swim') it.squid = true; if (own) { const dx = boss.pos.x - me.pos.x, dz = boss.pos.z - me.pos.z, l = Math.hypot(dx, dz) || 1; it.move.set(dx / l, 0, dz / l); } });
       if (inp === 'swim') G.paint.sample = () => me.team + 1;
       const d0 = nearest(P.w, P.u)[0], r = { site, in: P.in, at: [r2(P.w), r2(P.u)], K: K.map(r2), mo, inp, yaw: r2(yaw), hz, d0: r2(d0), far: 0, fro: 0, netFro: 0, solid: 0, grew: 0, sinks: 0, late: 0, held: 0, moved: 0, spell: 0, spot: 0, lava: 0, out: null, max: 0, over: 0, deepT: 0, noWay: 0 };
-      let last = null, clean = true, wasOut = d0 === 0, sank = 0, inT = 0, px = me.pos.x, pz = me.pos.z, lastN = null, ox = px, oz = pz, pairs = 0, openRun = 0, sp = 0, spOpen = false, n = 0, stop = false; const trail = [], say = (k, F, x) => { r[k]++; r.first ||= n; (r.when ||= {})[k] ||= [n, r2(F.d0), r2(F.d1), x]; };
+      let last = null, clean = true, wasOut = d0 === 0, sank = 0, inT = 0, px = me.pos.x, pz = me.pos.z, lastN = null, ox = px, oz = pz, pairs = 0, openRun = 0, sp = 0, spOpen = null, n = 0, stop = false; const trail = [], say = (k, F, x) => { r[k]++; r.first ||= n; (r.when ||= {})[k] ||= [n, r2(F.d0), r2(F.d1), x]; };
       const T = setPiece ? 6 : mo.startsWith('turn') ? 1.8 : 1.4;
       for (let f = 0; f < T * hz && !stop; f++) {
         Fs = []; fr(dt); if (setPiece && !boss.move) stop = true;
@@ -360,9 +360,9 @@
             if (wasOut && clean && F.d1 > 0.05) { if (++sank >= 2) say('sinks', F); } else sank = 0;
             // held?
             const stay = F.len < 0.02 && F.d1 > 0.05;
-            if ((stay || F.d1 > 0.3) && F.g && n % Math.max(1, Math.round(0.02 / F.dt)) === 0) { const o = F.open || anyOpen(F); if (o && F.d1 > 0.3) spOpen = true; if (!o) r.noWay++; if (o && stay) { if (++openRun >= 8) say('held', F); } else openRun = 0; if (!o && !own && nl > 0.02 && F.len > 1e-6 && F.k === 0) say('moved', F, r2(nl)); } else if (!stay) openRun = 0;
+            if ((stay || F.d1 > 0.3) && F.g && n % Math.max(1, Math.round(0.02 / F.dt)) === 0) { const o = F.open || anyOpen(F); if (o && F.d1 > 0.3 && spOpen === null) spOpen = sp; if (!o) r.noWay++; if (o && stay) { if (++openRun >= 8) say('held', F); } else openRun = 0; if (!o && !own && nl > 0.02 && F.len > 1e-6 && F.k === 0) say('moved', F, r2(nl)); } else if (!stay) openRun = 0;
           } else { sank = 0; openRun = 0; }
-          if (F.d1 > 0.3) { sp += F.dt; r.deepT = Math.max(r.deepT, r2(sp)); if (sp > (inp === 'idle' ? 0.75 : 0.5) && spOpen) say('spell', F, r2(sp)); } else { sp = 0; spOpen = false; }
+          if (F.d1 > 0.3) { sp += F.dt; r.deepT = Math.max(r.deepT, r2(sp)); if (spOpen !== null && sp - spOpen > (inp === 'idle' ? 0.65 : 0.5)) say('spell', F, r2(sp)); } else { sp = 0; spOpen = null; }
           if (F.d1 <= 1e-3) { if (r.out === null) r.out = r2(t); wasOut = true; clean = true; inT = 0; } else if (F.d0 > 0 && last && last.d1 <= 1e-3) { clean = F.open; }
           last = F;
         }

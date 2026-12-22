@@ -273,6 +273,7 @@ export class Boss {
       if (w > 1e-5) {
         const l = Math.min(w, most), hx = x0 + ux * l, hz = z0 + uz * l;
         if (this._fitsNow(a, hx, hz) && (!S || S.pushOk(a, hx, hz))) { tx = hx; tz = hz; } else if (Math.hypot(E.x - x0, E.z - z0) <= most && this._fitsNow(a, E.x, E.z)) { tx = E.x; tz = E.z; }
+        const q = Math.hypot(tx - x0, tz - z0); if (q > 0.05) { E.mx = (tx - x0) / q; E.mz = (tz - z0) / q; E.bt = this.bt; }
       }
     }
     a.pos.x = tx; a.pos.z = tz; E.k = k;
@@ -291,7 +292,8 @@ export class Boss {
       P.x = (tx - x0) * idt; P.z = (tz - z0) * idt; P.bt = this.bt;
     }
   }
-  _keeps(a, S, x, z, rx, rz) { const v = a.vel; return S.pushOk(a, x, z, v.x, v.z) && ((!rx && !rz) || S.pushOk(a, x, z, v.x + rx, v.z + rz)); }
+  // (with the rest of its way only where it turns that way by more than a little: the way alone has been asked)
+  _keeps(a, S, x, z, rx, rz) { const v = a.vel; return S.pushOk(a, x, z, v.x, v.z) && ((!rx && !rz) || v.x * v.x + v.z * v.z < 0.25 || S.pushOk(a, x, z, v.x + rx, v.z + rz)); }
   // may the push take the body out along (kx, kz)? → W: this frame's step, the length out, and the way still to go in the next
   // 0.25 s (to the outline, or as far as the boss comes on that way). The whole way is asked: a way that ends at a wall or at
   // the lava before the body is out is no way out
