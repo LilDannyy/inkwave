@@ -41,7 +41,7 @@ export function jointFill(level, size = 4096) {
     B.position.push(p.x, p.y, p.z); B.normal.push(n.x, n.y, n.z); lin.copy(f.color); B.color.push(lin.r, lin.g, lin.b);
     if (f.atlas) B.paintUv.push((f.atlas.x + f.atlas.pad + u * f.atlas.ppm) / size, (f.atlas.y + f.atlas.pad + v * f.atlas.ppm) / size); else B.paintUv.push(0, 0);
     if (f.light) B.lightUv.push((f.light.x + f.light.pad + Math.min(f.su, Math.max(0, u)) * f.light.ppm) / LS, (f.light.y + f.light.pad + Math.min(f.sv, Math.max(0, v)) * f.light.ppm) / LS); else B.lightUv.push(-1, -1);
-    B.faceUv.push(u, v); B.faceData.push(f.pattern, f.atlas ? 1 : 0, f.su, f.sv); B.faceFlags.push(0, 0, f.mural); B.faceTan.push(f.u.x, f.u.y, f.u.z);
+    B.faceUv.push(u, v); B.faceData.push(f.pattern, f.atlas ? 1 : 0, f.su, f.sv); B.faceFlags.push(f.wall ? 1 : 0, f.groundedBottom ? 1 : 0, f.mural); B.faceTan.push(f.u.x, f.u.y, f.u.z);
     return i;
   };
   const tri = (a, b, c, n) => {   // (wound to face n)
@@ -109,6 +109,47 @@ export function jointFill(level, size = 4096) {
           for (const [r, dir] of [[a, -1], [d, 1]]) { const nn = T.clone().multiplyScalar(dir), v = r[3].map((p) => vert(f, p, N));   // (lit as the floor: the top face's frame has no sense on an upright face)
             tri(v[0], v[1], v[2], nn); }
           strips.push({ block: b.id, tag: b.tag, len: t1 - t0, a: at(t0, 0).toArray(), b: at(t1, 0).toArray() });
+        }
+        i = j;
+      }
+    }
+  }
+  // the same hole stood upright: a drawn block's upright arris, rounded, against a neighbour whose side there is not drawn
+  // (the lake's copings, in a row round a curve: a sky-blue line down the joint from the causeway's head)
+  const V = new THREE.Vector3(), into = (p, self, dir) => {   // the drawn block p lies in, its side against dir not drawn
+    for (const id of level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q)) {
+      const o = level.blocks[id]; if (id === self || !o.solid || o.hidden || o.grate || o.dynamic || o.axes[1].y < 0.9999 || !level.pointInBlock(o, p, 0)) continue;
+      const dx = o.axes[0].dot(dir), dz = o.axes[2].dot(dir), side = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 0) : (dz > 0 ? 5 : 4);
+      if (o.faces[side] < 0) return true;
+    }
+    return false;
+  };
+  for (const b of level.blocks) {
+    if (!b.solid || b.hidden || b.grate || b.dynamic || b.axes[1].y < 0.9999) continue;
+    const bev = bevelOf(level, b); if (bev < 0.01) continue;
+    const h = [b.half.x, b.half.y, b.half.z], up = b.axes[1];
+    for (const [ka, sa] of [[0, 1], [0, -1], [2, 1], [2, -1]]) for (const sb of [1, -1]) {
+      const kb = 2 - ka, fa = b.faces[ka * 2 + (sa > 0 ? 0 : 1)]; if (fa < 0 || b.faces[kb * 2 + (sb > 0 ? 0 : 1)] < 0) continue;
+      const nA = b.axes[ka].clone().multiplyScalar(sa), nB = b.axes[kb].clone().multiplyScalar(sb), f = level.faces[fa];
+      const at = (y, a, d) => b.center.clone().addScaledVector(up, y).addScaledVector(nA, h[ka] + a).addScaledVector(nB, h[kb] + d);
+      let sharp = false;
+      for (let t = -1; t <= 1; t += 0.25) if (level.pointInside(at(t * h[1] * 0.98, 0.04, 0.04), 0, b.id, level._need(b))) { sharp = true; break; }
+      if (sharp) continue;
+      // (how deep under face A the neighbour begins, past the arris)
+      const n = Math.max(2, Math.ceil((2 * h[1]) / FILL.step)), ds = [];
+      for (let i = 0; i <= n; i++) {
+        const y = -h[1] + 0.004 + (i / n) * (2 * h[1] - 0.008); let d = null;
+        for (let a = 0; a < bev; a += 0.005) if (into(V.copy(at(y, -a - 0.005, 0.015)), b.id, nB)) { d = a; break; }
+        ds.push(d != null && into(V.copy(at(y, -d - FILL.sink - 0.012, 0.05)), b.id, nB) ? d : null);
+      }
+      for (let i = 0; i <= n; i++) {
+        if (ds[i] == null) continue;
+        let j = i, d = ds[i]; while (j < n && ds[j + 1] != null && Math.abs(ds[j + 1] - ds[i]) < 0.012) { j++; d = Math.max(d, ds[j]); }
+        if (j > i + 1) {
+          const y0 = -h[1] + (i / n) * 2 * h[1], y1 = Math.min(-h[1] + (j / n) * 2 * h[1], h[1] - bev * 0.5), k = d + FILL.sink;
+          const r = [y0, y1].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, -k - 0.006, 0.05), nA)]);
+          for (let c = 0; c < 2; c++) { tri(r[0][c], r[1][c], r[1][c + 1], nA); tri(r[0][c], r[1][c + 1], r[0][c + 1], nA); }
+          strips.push({ block: b.id, tag: b.tag, len: y1 - y0, upright: true, a: at(y0, 0, 0).toArray(), b: at(y1, 0, 0).toArray() });
         }
         i = j;
       }
