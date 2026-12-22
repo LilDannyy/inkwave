@@ -223,6 +223,9 @@
   //              3.8 m/s / turning 1.75 rad/s either way (so its arm comes back at a body just eased out) / charging 16 m/s
   //        walk  a kid holding the stick at the boss, a squid swimming at it in its own ink, a kid hopping at it, from just
   //              outside its outline and from 0.6 m in, the boss standing (as in a slam, a frenzy's rest, the stun), turning, walking
+  //        hold  (not by default: 'part=hold') the kid with the stick at the boss and the squid swimming at it for the whole of each
+  //              move the boss stands in, set off by its real brain in phase 3 (slam, sweep, frenzy, and the 3.3 s stun): the
+  //              longest it is over 0.3 m deep, at every edge and block site, with the floor's width there
   //        air   (block sites) an idle kid hopping, one falling at 20 m/s, the boss walking, turning, charging at it
   // Judged from outside, over the whole of _pushActors, by the test's own look at the level (never by what boss.js says):
   //   far     a frame's push longer than a circle it is in came on along it + BOSS_PUSH_EASE x dt (+ 0.02 m)
@@ -287,8 +290,9 @@
     const around = []; for (const d of [-0.15, 0.6]) for (let k = 0; k < 12; k++) { const t = ((k + 0.5) * Math.PI) / 6, i = Math.cos(t) > 0.4 ? 0 : Math.cos(t) < -0.4 ? 2 : 1, w = C0[i][0] + Math.cos(t) * (C0[i][1] - d), u = Math.sin(t) * (C0[i][1] - d); if (d > 0 || nearest(w, u)[0] === 0) around.push({ in: 'round', w, u }); }
     const motions = { stand: [0, 0], walk: [3.8, 0], turn: [0, 1.75], 'turn-': [0, -1.75], charge: [16, 0] };
     let mot = motions.stand, pose = false;
-    const upd0 = brain.update;
+    const upd0 = brain.update; let real_ = false;
     brain.update = function (dt) {
+      if (real_) { this.cool = 99; this.retarget = 99; this.goalT = 99; const p = boss.pos.clone(), y = boss.yaw; real.call(this, dt); if (!boss.move) { boss.pos.copy(p); boss.yaw = y; boss.vel.set(0, 0, 0); boss.turn = 0; } return; }   // (part=hold: the brain's own move, then it stands)
       const b = this.b; b.bt += dt; b.visible = true; b.anim = 0; b.move = null; b.stunned = false; b.invuln = true;
       const nx = b.pos.x + Math.sin(b.yaw) * mot[0] * dt, nz = b.pos.z + Math.cos(b.yaw) * mot[0] * dt, ny = b.yaw + mot[1] * dt;
       if (pose && !nav.poseOk(nx, nz, ny)) mot = motions.stand; else { b.pos.x = nx; b.pos.z = nz; b.yaw = ny; }   // (the boss only where it can stand)
@@ -309,6 +313,7 @@
       prevC = C; asks = null;
     };
     const upd = me.bot?.update, sample0 = G.paint.sample;
+    const HOLD = ['slam', 'sweep', 'frenzy', 'stun'];
     const one = (site, K, yaw, P, mo, inp, hz) => {
       const dt = 1 / hz; mot = motions.stand; pose = false;
       if (!me.alive) me.respawn();
@@ -320,15 +325,22 @@
       for (let i = 0; i < 3; i++) { me.pos.set(pd.x + 3, pd.y + 0.05, pd.z); me.vel.set(0, 0, 0); fr(dt); }
       boss.pos.x = bx; boss.pos.z = bz; boss.yaw = yaw;
       const fall = inp === 'fall';
-      me.pos.set(K[0], y0 + (fall ? 2.2 : 0.01), K[1]); me.vel.set(0, fall ? -20 : 0, 0); me.grounded = !fall; mot = motions[mo]; pose = P.pose;
+      me.pos.set(K[0], y0 + (fall ? 2.2 : 0.01), K[1]); me.vel.set(0, fall ? -20 : 0, 0); me.grounded = !fall; mot = motions[mo] || motions.stand; pose = P.pose;
+      const setPiece = HOLD.includes(mo);
+      if (setPiece) {
+        boss.phase = 3; boss.target = me.nid ?? me.slot; brain.pendingPhase = 0; brain.plan = null; brain.path = null; brain._tl = null; brain._reloc = null;
+        if (mo === 'stun') boss.move = { id: 'charge', t0: +(boss.bt - 0.71).toFixed(3), d: [0.7, 0.01, 3.3], p: { x: boss.pos.x, y: boss.pos.y, z: boss.pos.z, yaw, L: 0, wall: 1, v: 16, stun: 1 } };
+        else brain._start({ id: mo, face: yaw }, me);
+        real_ = true;
+      }
       const own = inp === 'kid' || inp === 'swim' || inp === 'hop';
       me.bot && (me.bot.update = function () { still(); if (inp === 'hop' || inp === 'jump') it.jump = Math.floor(G.time * 3) % 2 === 0; if (inp === 'swim') it.squid = true; if (own) { const dx = boss.pos.x - me.pos.x, dz = boss.pos.z - me.pos.z, l = Math.hypot(dx, dz) || 1; it.move.set(dx / l, 0, dz / l); } });
       if (inp === 'swim') G.paint.sample = () => me.team + 1;
       const d0 = nearest(P.w, P.u)[0], r = { site, in: P.in, at: [r2(P.w), r2(P.u)], K: K.map(r2), mo, inp, yaw: r2(yaw), hz, d0: r2(d0), far: 0, fro: 0, netFro: 0, solid: 0, grew: 0, sinks: 0, late: 0, held: 0, moved: 0, spell: 0, spot: 0, lava: 0, out: null, max: 0, over: 0, deepT: 0, noWay: 0 };
       let last = null, clean = true, wasOut = d0 === 0, sank = 0, inT = 0, px = me.pos.x, pz = me.pos.z, lastN = null, ox = px, oz = pz, pairs = 0, openRun = 0, sp = 0, spOpen = false, n = 0, stop = false; const trail = [], say = (k, F, x) => { r[k]++; r.first ||= n; (r.when ||= {})[k] ||= [n, r2(F.d0), r2(F.d1), x]; };
-      const T = mo.startsWith('turn') ? 1.8 : 1.4;
+      const T = setPiece ? 6 : mo.startsWith('turn') ? 1.8 : 1.4;
       for (let f = 0; f < T * hz && !stop; f++) {
-        Fs = []; fr(dt);
+        Fs = []; fr(dt); if (setPiece && !boss.move) stop = true;
         if (!me.alive || (Lv && Lv.under(me.pos))) { if (Lv) { if (!own) { r.lava++; r.when ||= { lava: [n] }; } } else r.sea = 1; break; }
         for (const F of Fs) {
           n++; const t = n * F.dt, net = [F.x - px, F.z - pz], nl = Math.hypot(net[0], net[1]); px = F.x; pz = F.z;
@@ -356,6 +368,7 @@
         }
       }
       G.paint.sample = sample0; mot = motions.stand; pose = false;
+      if (setPiece) { real_ = false; boss.move = null; boss.stunned = false; for (const q of [...boss.hz.moves]) boss.hz.moves.splice(boss.hz.moves.indexOf(q), 1); }
       if (r.when) r.trail = trail; return r;
     };
     // ---- the sites
@@ -385,6 +398,15 @@
     const KEYS = ['far', 'fro', 'netFro', 'solid', 'grew', 'sinks', 'late', 'held', 'moved', 'spell', 'spot', 'lava'];
     for (const [site, K, PL] of sites) for (const hz of HZS) {
       if (siteArg && !siteArg.some((s) => site.startsWith(s))) continue;
+      if (partArg && partArg.includes('hold')) {
+        // (how wide the floor is at the spot: the narrowest of 8 lines through it, floor to floor's end)
+        let wide = Infinity; for (let k = 0; k < 8; k++) { let w = 0; for (const sg of [1, -1]) { let f = floor(K[0], K[1], fy, false) ?? fy; for (let d = 0.1; d < 12; d += 0.1) { const gh = floor(K[0] + Math.cos(k * Math.PI / 8) * d * sg, K[1] + Math.sin(k * Math.PI / 8) * d * sg, f, false); if (gh === null || L.pointInside(_p.set(K[0] + Math.cos(k * Math.PI / 8) * d * sg, gh + 0.6, K[1] + Math.sin(k * Math.PI / 8) * d * sg), 0)) break; f = gh; w += 0.1; } } wide = Math.min(wide, w); }
+        const H = []; for (const [yaw, P] of byPose(K, around, 10)) for (const mo of HOLD) for (const inp of ['kid', 'swim']) H.push(one(site, K, yaw, P, mo, inp, hz));
+        const longest = {}; for (const r of H) { const k = r.mo + '/' + r.inp; longest[k] = Math.max(longest[k] || 0, r.deepT); }
+        const badH = H.filter((r) => r.when);
+        R(`hold (${site}, ${hz} Hz): a kid with the stick at the boss and a squid swimming at it, the boss standing in a slam, a sweep, a frenzy, the stun: never over 0.5 s more than 0.3 m deep with a way out open, never deeper by walking`, badH.length === 0 && H.length > 0, { n: H.length, at: K.map(r2), floorWidth: r2(wide), longestDeep: longest, over05s: H.filter((r) => r.deepT > 0.5).map((r) => [r.mo, r.inp, r.yaw, r.at, r.deepT, 'no way for ' + r2(r.noWay * 0.02)]).slice(0, 10), bad: badH.slice(0, 4) });
+        continue;
+      }
       const rows = [], wants = (p) => !partArg || partArg.includes(p), thin = hz === 60 ? 1 : 3;
       if (wants('found')) for (const mo of Object.keys(motions)) PL.forEach(([yaw, P], i) => { if (i % thin === 0) rows.push(one(site, K, yaw, P, mo, 'idle', hz)); });
       if (wants('walk')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['kid', 'swim', 'hop']) for (const mo of ['stand', 'turn', 'turn-', 'walk']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
