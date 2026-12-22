@@ -42,20 +42,21 @@
   const put = (a, p) => { if (a.specialActive) { __G.specials?.end?.(a, 'splat'); a.specialActive = null; } a.weaponRunner?.reset?.(); if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); calm(a); a.pos.copy(p); a.grounded = false; a._lavaFoot = null; a.invuln = 1e6; a.ink = 100; a.special = 0; a.form = 'kid'; };
   for (const a of m.actors) if (a.bot) a.bot.update = () => calm(a);
   X.setWeapon('mitts');
-  let used = null, want = false; on('special:use', (e) => { if (e.actor === X) { const k = kit(X); used ||= { id: e.id, crouch: !!k?.charging, leap: !!k?.leaping, landed: landed || !!k?.cling, left: left >= 0, i: step }; } });
-  // (the touch-down is the actor's own landing event: a 33 ms frame runs the match twice, and the landing and the special can both be in one)
-  let landed = false; on('actor:land', (e) => { if (e.actor === X && left >= 0) landed = true; });
+  let used = null, want = false; on('special:use', (e) => { if (e.actor === X) { const k = kit(X); used ||= { id: e.id, crouch: !!k?.charging, leap: !!k?.leaping, landed, left: left >= 0, i: step }; } });
+  // (the touch-down is the kit's own event, on the floor or on a wall; the actor's 'land' is not sent for a soft one, under 3 m/s, as on a rim at the top of the arc. A 33 ms frame runs the match twice, and the landing and the special can both be in one)
+  let landed = false, wall = false; on('mitts:land', (e) => { if (e.actor === X && left >= 0) landed = true; });
   let step = 0, left = -1; on('mitts:leap', (e) => { if (e.actor === X) left = step; });
   b.sp.act = function (dt, it, mv) { const r = act.call(this, dt, it, mv); if (want) it.special = true; return r; };
   const P = { kind: 'none', pos: V(0, 0, 0), normal: V(0, 0, 0), hitPt: V(0, 0, 0), block: -1, t: 0, n: 0 }, tmp = V(0, 0, 0);
   const dry = nav.nodes.filter((n) => nav.valid[n.id] !== false && nav.valid[n.id] !== 0 && !n.wet && Math.hypot(n.x, n.z) < 34 && !Lv.covers(n.x, n.z, n.y, 4));
+  on('mitts:cling', (e) => { if (e.actor === X && e.on && left >= 0) landed = wall = true; });
   const L = []; let tries = 0, off = 0;
   try {
     while (L.length < N && tries++ < N * 40) {
       const n = dry[Math.floor(Math.random() * dry.length)], id = L.length % 2 ? 'kraken' : 'wail';
       Lv.debugT(12); __G.paint.clear();
       for (const a of m.actors) { const pad = lvl.spawnPads[a.team]; put(a, V(pad.x, pad.y + 0.1, pad.z)); }
-      put(X, V(n.x, n.y + 0.02, n.z)); X.setSpecial(id); b.update = () => calm(X); want = false; used = null; left = -1; landed = false;
+      put(X, V(n.x, n.y + 0.02, n.z)); X.setSpecial(id); b.update = () => calm(X); want = false; used = null; left = -1; landed = wall = false;
       for (let i = 0; i < 4; i++) dbg.step(1000 / 60);
       const k = MITTS.K(X.weaponRunner); if (!X.grounded || !k) continue;
       const yaw = Math.random() * Math.PI * 2, c = 0.3 + Math.random() * 0.7;
@@ -71,8 +72,7 @@
         if (q.land === null && busy) { q.frames++; if (kk.charging) q.crouch++; if (bodySpecialOk(b)) q.open++; else q.refused++; }
         frame();
         const k2 = kit(X), after = !!k2 && (k2.charging || k2.leaping);
-        if (left >= 0 && k2?.cling && q.land === null) landed = q.cling = true;   // (a leap can also end on a wall it met: a touch-down like the floor)
-        if (q.land === null && landed) { q.land = step + 1; q.d = r2(Math.hypot(X.pos.x - p0.x, X.pos.z - p0.z)); }
+        if (q.land === null && landed) { q.land = step + 1; q.wall = wall; q.d = r2(Math.hypot(X.pos.x - p0.x, X.pos.z - p0.z)); }
         if (used && !was) { q.used = used.crouch ? 'crouch' : used.leap || !used.landed ? 'leap' : 'after'; q.usedS = r2(q.land === null ? -1 : (step + 1 - q.land) / HZ); break; }
         if (q.land === null && busy && !after) { q.lost = left >= 0; break; }   // (called off in the crouch; or a leap that ended without a landing)
         if (q.land !== null && step + 1 - q.land > 0.6 * HZ) break;
@@ -84,6 +84,6 @@
   } finally { Math.random = rnd0; b.sp.act = act; }
   const inLeap = L.filter((q) => q.used === 'crouch' || q.used === 'leap' || q.open > 0), after = L.filter((q) => q.used === 'after' && q.usedS >= 0 && q.usedS <= 0.5);
   R('gate: ' + N + ' leaps with a ready, wanted special (' + HZ + ' Hz): none set off from the crouch to the touch-down', L.length === N && !inLeap.length, { leaps: L.length, tries, calledOff: off, framesRefused: L.reduce((s, q) => s + q.refused, 0), framesOpen: L.reduce((s, q) => s + q.open, 0), bad: inLeap.length, inCrouch: L.filter((q) => q.used === 'crouch').length, inFlight: L.filter((q) => q.used === 'leap').length, first: inLeap.slice(0, 3) });
-  R('gate: the same special is set off within 0.5 s of the touch-down', L.length === N && after.length === L.length, { ok: after.length, of: L.length, latest: Math.max(...after.map((q) => q.usedS)), onAWall: L.filter((q) => q.cling).length, late: L.filter((q) => !after.includes(q)).slice(0, 4), sample: L.slice(0, 2) });
+  R('gate: the same special is set off within 0.5 s of the touch-down', L.length === N && after.length === L.length, { ok: after.length, of: L.length, latest: Math.max(...after.map((q) => q.usedS)), onAWall: L.filter((q) => q.wall).length, late: L.filter((q) => !after.includes(q)).slice(0, 4), sample: L.slice(0, 2) });
   return out;
 })()
