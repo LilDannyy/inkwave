@@ -7,6 +7,8 @@
 //   c  its ends, every screen within the limit, then A rolls across the place: blown up by its own team; time up; time up with
 //      the owner's clock behind, and ahead (a machine under 24 fps runs its clock slow); after its owner was splatted; its
 //      owner gone in Practice (it goes too); its owner gone in a Turf War (the host has it: it shrinks and ends for both)
+//   e  its owner gone in the moment one of their bubbles blew and another was let go and shrunk (a Turf War; those records
+//      still queued on the host's screen): the blast hurts each kid beside it once, and the other bubble is on both screens
 // Every time is Date.now() of one machine. Limits: plain 0.25 s a step, 0.5 s the rest; with NET_ARGS=lag=1 (every client
 // receives 150 ms late + up to 60 ms, in order) 0.8 s for both: 0.1 the record's spacing + 0.05 the tick + 0.21 the wire + at
 // most 0.3 the playback buffer, and two frames.
@@ -42,7 +44,7 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
   const ARM = `(async () => { const { PLAYER } = await import('./src/config.js'); window.__act = null;
     const still = () => { for (const a of __G.match ? __G.match.actors : []) if (a.bot && !a.bot.__still) { a.bot.__still = 1; const me = a === __G.match.local; a.bot.update = () => { const it = a.intent; it.move.set(0, 0, 0); it.fire = it.squid = it.sub = it.special = it.jump = false; if (me && a.alive) { a.invuln = window.__mortal ? 0 : 1e6; window.__act?.(a, it); } }; } };
     const nm = __G.netm; window.__sent = []; const rk = nm.recKit.bind(nm); nm.recKit = (a, k, d) => { if (k === 'sp' && d[0] === 3 && d[2] === 'r') window.__sent.push([Date.now(), d[1], d[3]]); return rk(a, k, d); };
-    still(); if (window.__b) return 1;
+    still(); if (window.__b) { window.__b = {}; return 1; }   // (a new match: a reopened page counts its bubbles from 1 again)
     window.__b = {}; window.__leave = null; __G.net.on('leave', () => { window.__leave = Date.now(); });
     window.__w = (gid) => __G.specials.world.find((x) => x.kind === 'bubble' && x.gid === gid && !x.dead && !x.held) || null;
     const g = window.__inkwave, f = g._frame.bind(g);
@@ -189,6 +191,35 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
   R('c its owner gone from a Turf War: the bubble is the host\'s now, C\'s shots shrink it on both screens alike', mine === true && s3[0] !== null && s3[0] < 1.8 && Math.abs(s3[0] - s3[2]) <= 0.05, { hostHasIt: mine, sizes: s3 });
   await life(A, gid, 0.3); await life(C, gid, 3);
   await ended('its owner gone from a Turf War, then its time is up (the host\'s clock ahead)', gid, at);
+  // ---- e: the owner leaves with the records still queued
+  // (set off, let go, shrunk, sent and hung up in one go: a window closed at that moment. 3.7 m from the middle: 78 damage)
+  await A.js(`(__G.netm.sendEnd(), window.__inkwave.netMatchEnd(), 1)`);
+  for (const c of [A, C]) await c.until(`__G.net.state === 'lobby' && __G.mode === 'menu'`, 40000, 500);
+  await open(1, Q);
+  S = await match({ mode: 'turf', map: 'saltpan', time: 'day', duration: 180, botCount: 1 }, true);
+  gid = await blow(true);
+  const mid = `${S.x} + ${S.dx} * 4, ${S.y} + 1.9, ${S.z} + ${S.dz} * 4`;
+  for (const [c, side] of [[A, 1], [C, -1]]) await c.js(`(() => { const w = window.__w(${gid}), me = __G.match.local; w.pos.set(${mid}); w.vel.set(0, 0, 0); w.life = 9;
+    me.pos.set(${S.x} + ${S.dx} * 7.39 - ${S.dz} * ${side}, ${S.y} + 0.02, ${S.z} + ${S.dz} * 7.39 + ${S.dx} * ${side}); me.vel.set(0, 0, 0); me.netTp = (me.netTp || 0) + 1;
+    window.__mortal = true; me.invuln = 0; me.hp = 100; window.__hits = []; const d = me.damage.bind(me); me.damage = (x, by, src) => { if (src === 'blower') window.__hits.push(+x.toFixed(1)); return d(x, by, src); };
+    const nm = __G.netm, ad = nm._adopt.bind(nm); window.__q = null; nm._adopt = (a, q) => { window.__q = (q || []).filter((e) => e[1] === 'k' && e[3] === 'sp').map((e) => e[4].slice(0, 3)); return ad(a, q); };
+    window.__leave = null; return 1; })()`);
+  await B.js(`(() => { const w = window.__w(${gid}); w.pos.set(${mid}); w.vel.set(0, 0, 0); window.__act = (a, it) => { it.fire = true; }; return 1; })()`); await wait(LAG ? 900 : 700);
+  const bye = await J(B, `(() => { const me = __G.match.local, SP = __G.specials, w = window.__w(${gid}), h = me.specialActive.cur; w.pos.set(${mid});
+    SP._bubbleHit(w, w.team, 99, me); SP.end(me, 'time'); SP._bubbleHit(h, 1 - h.team, 100, null); h.update(1 / 60); __G.netm._sendTick(); __G.net.tr.close(); return { blew: w.dead, g2: h.gid, r: +h.r.toFixed(3) }; })()`);
+  close(1); for (const c of [A, C]) await c.until(`window.__leave !== null`, 30000, 40);
+  await wait(LAG ? 1500 : 900);
+  const queued = await J(A, `window.__q`) || [], isQ = (k, g) => queued.some((d) => (k === 'bu' ? d[1] === 'bu' && d[2] === g : d[1] === g && d[2] === k));
+  const hurt = []; for (const c of [A, C]) hurt.push(await J(c, `({ blasts: window.__hits, alive: __G.match.local.alive })`));
+  R('e its owner gone as it blew (the blast still queued on the host\'s screen): each of the two enemies beside it is hurt once, and lives', bye.blew && isQ('x', gid) && hurt.every((h) => h.blasts.length === 1 && h.blasts[0] > 50 && h.blasts[0] < 99 && h.alive), { queued, A: hurt[0], C: hurt[1] });
+  const e1 = []; for (const c of [A, C]) e1.push((await log(c, gid)).end - await c.js(`window.__leave`));
+  R(`e …and it is gone from both screens within ${LIM} ms of the leave notice`, (await sizes(gid)).every((x) => x === null || x === 'left') && e1.every((t) => t <= LIM), { afterLeaveMs: e1 });
+  const s4 = await sizes(bye.g2), has = await J(A, `(() => { const w = window.__w(${bye.g2}); return !!w && !w.ghost; })()`);
+  R('e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host\'s now', isQ('bu', bye.g2) && has && [s4[0], s4[2]].every((x) => x !== null && Math.abs(x - bye.r) <= 0.05), { owner: bye.r, sizes: s4, hostHasIt: has });
+  for (const c of [A, C]) await c.js(`(window.__mortal = false, 1)`);
+  at = await lane(bye.g2) ?? 3; await life(A, bye.g2, 0.3); await life(C, bye.g2, 3);
+  if (s4[0] !== null && s4[2] !== null) await ended('e that one, then its time is up (the host\'s clock ahead)', bye.g2, at);
+  else R('c e that one, then its time is up (the host\'s clock ahead): not on both screens to begin with', false, s4);
   const errs = [...new Set(clients.flatMap((c) => c.log))].filter((l) => /TypeError|ReferenceError|Cannot read|Uncaught|\[inkwave\]/.test(l));
   R('no console errors', !errs.length, errs.slice(0, 4)); void say;
 };
