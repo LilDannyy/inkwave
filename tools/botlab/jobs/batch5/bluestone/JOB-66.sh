@@ -3,7 +3,7 @@
 # timeout: 1
 # [b5-bluestone] JOB-66 (A6.6, part 2): lookout-claim.js as corrected (JOB-65 ran it with the team plan dealing the ride to its claimant), at
 # b5-caldera-eng3 d5e0e703 (the game's code is 2c66e445's), 60 and 30 Hz, and with each half of its rule undone in a scratch copy (must FAIL);
-# bot-specials on Halyard (the gate's line was touched). About 15 minutes.
+# bot-specials on testbox (the gate's line was touched). About 15 minutes.
 H=d5e0e703; B=1b44a718
 set -u
 J="$JOB_OUT"; RP="$PWD"; mkdir -p "$J/t"
@@ -29,7 +29,7 @@ at() { local t=$1; shift; ( cd "$J/m-$t" && pg "$@" ); }
 sho() { local f="$J/t/$1.log"; echo "== $1: $(res "$f")"; grep -E '^(PASS|FAIL) ' "$f" | cut -c1-"${2:-900}"; grep -E '^console errors' "$f" | grep -v none; grep -qE '^RESULT' "$f" || tail -5 "$f" | cut -c1-400; }
 slot; at new look60 MAP=caldera MODE=tower PAGE=$TS/lookout-claim.js PAGE_ARGS=reps=3 & slot; at new look30 MAP=caldera MODE=tower PAGE=$TS/lookout-claim.js "PAGE_ARGS=hz=30;reps=3" &
 for v in noA noB noC; do slot; at $v look-$v MAP=caldera MODE=tower PAGE=$TS/lookout-claim.js PAGE_ARGS=reps=1 & done
-slot; at new bspec MAP=halyard MODE=turf PAGE=$TS/bot-specials.js & wait
+slot; at new bspec MAP=testbox MODE=turf PAGE=$TS/bot-specials.js & wait
 { sho look60 1700; sho look30 1700; } > "$J/a-new.txt"; { for n in look-noA look-noB look-noC; do sho $n 760; done; } > "$J/b-undone.txt"; sho bspec 200 > "$J/c-bspec.txt"
 for f in a-new b-undone c-bspec; do grep -E '^== |^FAIL' "$J/$f.txt" | cut -c1-300; done
 cd "$RP"; rm -rf "$J"/m-*; echo "### done $(date +%H:%M)"
