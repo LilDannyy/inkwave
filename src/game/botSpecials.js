@@ -82,7 +82,8 @@ export function bodySpecialOk(b) {
   // [b5-caldera] fix round A6.1: none set off in a Mitts leap or its crouch by a stage hazard: a special that takes the weapon
   // stops the kit, which holds the leap's speed, and the leap comes down short of the floor it was planned for (lava-bots
   // mitts: a Howl Box at the release, 12.8 → 4.6 m/s in 0.4 s, down in the lake). It waits for the landing
-  const k = SM && a.weaponRunner?.kit; if (k && k.mitts && (k.charging || k.leaping)) return false;
+  // (fix round A6.6: only where the stage has such floor — a `wet` hook; Bluestone's eras and the pipes have none, the special goes off there as anywhere)
+  const k = SM && SM.h.wet.length && a.weaponRunner?.kit; if (k && k.mitts && (k.charging || k.leaping)) return false;
   if (!BODY_SPECIALS[id] || !SM || !SM.botSpecial) return true;
   if (SM.botSpecial(b, id) !== false) return true;
   SPECIAL_STATS.lavaHeld = (SPECIAL_STATS.lavaHeld || 0) + 1;
