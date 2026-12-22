@@ -117,7 +117,7 @@ twice: 0 rolls): it now presses until both rolls have started. I also tightened 
 ### Found, not mine
 - **Online, an enemy's shots shrink a bubble on its owner's screen only.** `_bubbleHit` (specials.js:566) sends a ghost's hits to the owner, whose copy shrinks (`w.r`, down to 0.675 m); nothing sends the new size back. After four
   sets of rolls and shots the shooter still sees, and is held by, 2.1 m where the owner sees 0.68-1.98 m (seven free runs, JOB-62 and 64). The code is the same at 50cc16b3. It now matters more, because the shooter's own copy is
-  the wall that holds them: shooting a bubble down does not open the way online. The fix is one small record (the size, when it changes); for the lead to order.
+  the wall that holds them: shooting a bubble down does not open the way online. The fix is one small record (the size, when it changes); for the lead to order. **Built in A6.8: part 3.**
 
 ### Not done, not proven
 - The climb case is proven on eight of the fifteen stages (Halyard and Highmark among them; the gate row above names the rest).
@@ -194,3 +194,82 @@ every run whose times I read, at LOW and HIGH (the test's limit is 6 s, all 84 s
 - lava-bots and the cost table ran at 2c66e445; the head's `src/` differs from it by one comment. lookout-claim ran at f4988078; it and `src/` are unchanged since.
 - The lookout scenes have no enemy near and one kit, the charger.
 - **I broke one of the run rules once:** at about 01:20 I started a single Electron run on this Mac with 6514 MB of swap in use, over the 6000 limit; my wrapper printed the number and did not stop. The run finished normally. The wrapper now refuses.
+
+## Part 3 (A6.8). The bubble's size online
+Game code ae1314cd (`src/` is unchanged since); gated at d476b911 (JOB-82). `git diff 14a02f14 d476b911 -- src` touches two files: `specials.js` (43 lines) and `netmatch.js` (7).
+
+### 1. What crosses the network today (read before the change, written down after it)
+1. Each squidkid has one owner. The owner's client sends a tick 20 times a second; world events ride in it as `['k', nid, 'sp', data]` (`recKit`, netmatch.js:163) and are played on the other screens on the sender's clock, 0.07-0.3 s behind (`_play`, :557).
+2. A bubble being blown exists on its owner's screen only. Letting it go sends one record, `[2, 'bu', gid, place, size, direction]`; the others build a "ghost" from it (`_ghostObj`).
+3. After that **nothing regular is sent**: each screen drifts its own copy and counts its own 9 s. There was no record to put the size in.
+4. The only other bubble record was `[3, gid, 'x']`, blown up. Timing out sent nothing.
+5. A shot at a ghost goes straight to the owner's client as `{k:'dh'}`, kind `sp` (enemy) or `spTeam` (own team); the owner's copy decides.
+6. Records were played whoever sent them: a third client could blow up somebody's bubble on another screen (seen at 14a02f14, JOB-81 and 82).
+7. The relay is a WebSocket and keeps each sender's order; the lag the tests ask for keeps it too.
+8. An owner who leaves: in a match the host runs their squidkid as a bot, in Practice it is removed. Either way the ghosts of their bubbles stood on for up to 9 s and no shot could change them.
+9. A client that joins a Practice late is told the roster, pods, stage state and ink (session.js:437), **nothing about bubbles already out**.
+
+### 2. What was built (specials.js unless named)
+- **The size:** `[3, gid, 'r', size]` from the owner, sent on a change and at most every 0.1 s (line 1165). Chosen because `[3, gid, what]` is the existing record for "something happened to this object", and the Drip Curtain's ink already does the same at the same rate (subs.js:717). No new channel.
+- **A bubble can grow only while it is being blown**, before any other screen has it. Let go, it only shrinks, so a ghost takes the smaller of what it has and what it is told (:1183), floor 0.675 m. A late record cannot make it larger.
+- **Only the owner's word:** a bubble record counts only if its sender owned that squidkid when it arrived (netmatch.js:330, :589) and the bubble belongs to that squidkid (:309 on).
+- **Its end:** the owner also says when the time is up, `[3, gid, 't']` (:1166). The launch record now ends in `1`, "I will say when it ends"; such a ghost waits for that word, 3 s at most. Needed because a client under 24 frames a second runs its clock slow.
+- **The owner gone:** in a match the host takes the bubble over (`adoptBubbles`, :373; netmatch.js:954); in Practice it goes with its owner (`dropBubbles`, :378; netmatch.js:869).
+- **The look:** a ghost's mesh eases to the told size, nine tenths of the way in about 0.1 s (:1169); the wall is the new size at once. Nothing else about the look changed. docs/NET.md has the records.
+
+### 3. The ends of a bubble
+| end | other screens at 14a02f14 | now |
+|---|---|---|
+| shot down to nothing | **there is no such end:** enemy fire stops at 0.675 m (:589) and the bubble stands until its time; the others showed 2.1 m | 0.675 m on every screen |
+| its own team's fire | already right: `explode` sends `'x'`; 0.07-0.09 s apart | the same |
+| its 9 s are up | already right with equal clocks (0.07 s apart); with clocks 1.5 and 2 s apart, 1.5 and 2.0 s wrong | 0.08-0.12 s apart in all three cases |
+| its owner splatted | not an end: it stands on, and the one being blown is let go, on every screen (already right); its later end was up to 6 s apart when the owner's clock ran ahead | the same; its later end 0.08-0.09 s apart |
+| its owner gone, Practice | stood for 8 s more | gone 0.01-0.02 s after the leave notice |
+| its owner gone, a match | stood, and no shot changed it | the host's: shots shrink it on both screens; ends 0.00-0.02 s apart |
+
+Times are the four plain runs of JOB-82, and its one run at 14a02f14. The test sets the clocks apart by changing the bubble's remaining time on one screen; it does not slow a machine down.
+
+### 4. Old and new clients in one match
+There is a protocol number (`PROTO = 1`, transport.js:7; the relay turns another number away). This change leaves it at 1, so it does **not** keep the two apart. Read at new-stages 73e58438:
+- **Old screen, new owner:** the old `netEvent` acts on `'x'` only, so `'r'` and `'t'` do nothing; the extra `1` is never read. It shows the full size for its own 9 s, as today.
+- **New screen, old owner:** no size and no `1` arrive, so the ghost keeps its launch size and ends on its own clock, as today.
+- If an old client becomes host after a new owner leaves, it does not take the bubble over; new clients' ghosts then end up to 3 s after their 9 s.
+
+Partly run: 14a02f14 was sent all three record kinds in JOB-82 (no console error), and the new code was sent an old launch record (shown, ended by itself). **Two different builds in one match were not run:** the Mac mini's runner refused the job that needed a second build served (JOB-80, never ran), and I did not go round that.
+
+### 5. The tests
+`tests/net-bubble-size.cjs` (new): three clients, A and C against B; 20 checks. Limits: plain 0.25 s a step and 0.5 s for the rest; lagged (every client receives 150 ms late plus up to 60) 0.8 s for both, which is 0.1 record spacing + 0.05 tick + 0.21 wire + at most 0.3 playback buffer + two frames.
+Changed: `net-bubble-roll.cjs` keeps B's bubble full from before A's first shot (that shot now shrinks it on both screens); `net-turf.cjs` takes `secs=`.
+
+**Not every line fails at 14a02f14, as was ordered: 14 of 20 do.** The six that pass there: the set-up, "no console errors", an older client's record, and the three things that were already right (own team's fire, 9 s with equal clocks, the splat itself).
+
+### 6. Gates (all JOB-82, Mac mini, d476b911; online runs one at a time, pages two at a time)
+| gate | result |
+|---|---|
+| net-bubble-size, plain x4 | **20/20 x4**; a step reached both screens in at most 0.11-0.19 s; settled 0.02-0.10 s after the last change; 7-8 records for 13-14 changes, never closer than 0.10 s |
+| net-bubble-size, lagged x2 | **20/20 x2**; a step in at most 0.38 s, settled in 0.32 s, ends at most 0.32 s apart |
+| the same file on 14a02f14's `src/` | **6/20** |
+| the roll at a bubble shot down to 0.675 m, on A's screen, all six runs | through the old rim (2.48 m from the middle), held at the new one (1.06 m), 0.005 m outside it |
+| net-bubble-roll x4 | 7/7 x4; its free fourth run now reads the same size on both screens (1.98, 1.98, 1.98, 1.14 m) |
+| net-blower-team; net-sub-dash | 6/6; 7/7 |
+| net-lava x3, Highmark | 13/13 x3 |
+| bubble-push, Halyard and Highmark, 60 and 30 Hz | 37/37, 37/37, 57/57, 57/57 |
+| sp-rules; sub-bobber | 45/45; 84/84 |
+| online Turf War on Highmark, 180 s, 2 players + 6 bots | 9/9, console errors and warnings **0** |
+
+The order names JOB-47 as the model for net-lava; on the runner branch JOB-47 is a boss-wedge run. I ran net-lava as caldera's JOB-6 did (two clients), with MAP=caldera.
+JOB-81 (87b113bb) was the first look: 19/20 plain and lagged. The failing line was the test's own: it wanted exactly 0.675 where the record's rounding gives 0.68.
+
+### 7. What players will notice
+- Online, shooting an enemy bubble visibly shrinks it on your screen, and you can then go where it no longer is. Before, it stayed full size for you.
+- It floats, so one shot down to the smallest size usually hangs over a kid's head: you walk under it. The roll test puts it at body height for that reason.
+- When a player leaves, their bubbles no longer stand there untouchable: in a match they can still be shot down and set off, in Practice they go.
+
+### 8. Not proven, and left
+- Two different builds in one match (above). A real slow machine (the clocks were set apart by hand).
+- The **host** leaving with a bubble out: the same code runs on the new host, but only a guest leaving was run.
+- A third client's shots at an adopted bubble were run for shrinking; its own team setting off an adopted bubble was not.
+- The mesh's easing was read frame by frame in one local offline page (2.1 to 1.2 m: 1.79, 1.59, 1.46, 1.37, 1.31 ...), not looked at in a picture.
+- The 180 s match had random loadouts; I did not count whether a Bubble Blower was used in it.
+- **Found, left:** a client that joins a Practice late does not see bubbles already out (at most 9 s). Not ordered; it needs a line in the join message.
+- A screen's size is the owner's rounded to 0.01 m, so up to 0.005 m off.
