@@ -958,3 +958,97 @@ the builders' forty clean runs that is about 1 in 50, and it is A5.1's class.
   `src/game/lava.js`, `src/game/bots.js` for (3), `tests/boss-push.js`. Builder A6.1 is working in the stage's layout
   and perhaps the collision code in the other worktree at the same time: keep out of those. The report goes in its own
   file, `LEAD-REPORT-A6-3.md` beside this one (not into LEAD-REPORT-ART.md: that would not merge).
+
+## Round A6, second half (the lead, 2026-12-22 evening): what came back, the rulings, sections A6.4 to A6.6
+Written while A6.5 and A6.6 are still being built; their outcome and the merge get their own section after this one.
+
+### What came back, and what I accept
+- **A6.1, the pocket** (code 50cc16b3, report 3a7faa90, the top section of LEAD-REPORT-ART.md): accepted. The gauge-post
+  pocket is closed on both halves by the post's buttress (89086e26, lightmaps re-baked 3378ca73); the one-frame "throw"
+  was the Bubble Blower's bubble setting an enemy on its surface at once (ae30dc49) and the Dash Pellet's own bubble
+  push (24d32902); a Mitts bot's leap is flown in the body's own steps before it is taken (768120ab, tests/mitts-flight.js);
+  the bots standing on Organ L in Tower Command were the lookout claim's (50cc16b3). Its gates at 50cc16b3: the full
+  lava-bots set 18/18 twice at 30 Hz and once at hz=60, lava.js 60/60 ×3, net-lava 13/13 ×3 with 0 / 0 cells, a match in
+  each of five modes clean, caldera-pocket 8/8, check-maps 1807 / 1807 / 1807 / 1869 / 1676.
+- **A6.2, the looks** (code f98211f1, cards c59b998f, report bb3e5da0): accepted by my eye from its five pictures
+  (`out/fix-a6/a6-2-*.jpg`): the gold trough is banded rock; both closed gorges are a crusted lava flow between rock
+  beds; the buttress ends the Ladle Road strip in a bricked-up arch with a cast plate and a lamp and its joint with the
+  post is covered by quoins; the day card's gold corner is gone. Beyond the order and right: the caldera's smoke puffs
+  each drew a dark square in the sky (the ambient-occlusion pass), at every head before f98211f1; no review had named it.
+  For the looks reviewer to judge, not ordered: whether the gorge's rock beds read as strata or as patches from
+  caldera-wall.0.2 by day.
+- **A6.3, the boss's pinch** (b5-caldera-boss2 2d595598, code 61d637fb, LEAD-REPORT-A6-3.md): my reading above was wrong;
+  the writer was the plain push pressing a body into the Pour Floor's block. The Mac mini at 2d595598 (JOB-48): 40 Boss
+  matches, 0 squad lava deaths, 0 bodies inside a solid. It also showed what A6.4 is about: 95 one-frame moves over 1 m
+  in 20 traced matches, the largest 2.14 m.
+- **The Mac mini's behaviour record at 7a271ff2** (JOB-43 to 47, `bluestone/results/JOB-43-47.txt` on the fork's
+  botlab-b5-bluestone): everything passes (lava-bots 18/18 ×7, specials 0 deaths in 23 × 120, lava-spret, lava.js,
+  lava-audit, lava-karp, net-lava 13/13 ×10 and ×5 under lag, net-spret 6/6 ×3, probe-bosscamp 40/40, boss-check
+  10/10, 18 matches with 0 lava deaths, nothing stuck over 5 s, console 0) except bosslava 9/10 (run 10: A6.3's death)
+  and boss-wedge, which never returned a RESULT there: it needs about 62 minutes alone on that machine and every try
+  was cut off sooner (105 of 144 states at 32ceadd4: none failed). The final record runs it in two halves.
+
+### Rulings (they bind the builders and the reviewers of review 6)
+5. **The boss's push eases a body out; it never throws it** (A6.4). One frame moves a body no farther than the touching
+   circle's own step toward the body plus BOSS_PUSH_EASE × dt; one way out of the union of the three body circles;
+   deeper than 0.05 m in the boss only while being eased; the same code on all four boss stages; never onto a spot the
+   stage refuses, never into a solid.
+6. **"The touching circle's own step" counts the boss's turn** as well as its walk: a body in front of an arm that
+   swings round is carried and does not sink in.
+7. **Nobody gains anything by being inside the boss.** A player cannot walk into it anywhere; a body the boss arrived
+   on is out within depth / EASE + 0.15 s unless every way out is refused in every one of those frames, and then it
+   stays where it is, unharmed, and nothing shakes it.
+8. **A Bubble Blower bubble is a wall to every enemy move, on every stage, and it throws nobody** (A6.6). From outside
+   a body is held at the rim (only its own way in that frame is taken back); a body found inside is eased out no
+   faster than a run plus the bubble's drift, never onto a spot the stage refuses. Where every way out is lava or a drop
+   of over 0.5 m the body stays inside: a bubble does not wall along a lava edge. A dash that starts inside a bubble let
+   go over the body may leave by any side.
+9. **The two leftover wedge slots stay open**: the island wedge by the organ stump at (±11.5, 1.2, ∓2.0), which no
+   linked route crosses, and a squid without a hop at the Organ L / Organ B step. A body walks back out of both.
+10. caldera-art's paint:false grant is widened by one named piece, the buttress; caldera-pocket's "pressed" check is the
+    pocket's own (2.5 m round it). Both accepted.
+11. **Highmark's Bazookarp layout is not a gate for this stage's badge.** `bazookarp-check` reads FAIL=7,16 on
+    caldera.bazookarp (7 and 6 entrances into the Gate's ring where 2 to 5 are allowed, carrier shortcuts by swim jump;
+    at HIGH the checker drives edges the field masks) and karp-field `only=caldera` 0/3 (its rows need twelve stages),
+    both unchanged since before this round. In the whole game only Halyard and Lockgate read `ok` in that checker
+    (karp-ref/LEAD-REPORT.md); Bazookarp the MODE carries its own PUBLIC BETA badge, and the stage layouts are that
+    mode's work. For this stage's badge the Carp Field gates are lava-karp 10/10, a Bazookarp match clean with DIAG=1,
+    and check-maps' counts. DESIGN.md's line "bazookarp-check RESULT ok at LAVA=low and LAVA=high" moves to the
+    Bazookarp mode's list with the other stages'.
+12. **How the game is run on the lead's Mac from now on.** At 19:04 on 2026-12-22 that Mac kernel-panicked under our
+    sims (WindowServer starved for 120 s; swap full). ONE game sim at a time there for everybody (a governor holds the
+    run.sh lock: `inkwave-upstream/.botlab/b5-scratch/governor.sh`); everything repeated runs on the Mac mini; nothing
+    worth keeping lives under /tmp (the reboot wiped it: every builder's logs of this round before 19:04 are gone, the
+    numbers above are from their reports). Reviewers follow the same rule.
+
+### A6.4 (boss worktree) The push eases (built: c726edee, 32ceadd4; the builder was cut off by the crash)
+BOSS_PUSH_EASE 8 m/s. The Mac mini at c726edee (JOB-49, `results/JOB-49.txt`, logs in `results/JOB-49-logs/`): 0 squad
+lava deaths in 44 matches; 0 moves over the bound in 34 traced, the largest one-frame move 0.218 m; no to-and-fro;
+probe-bosscamp 10/10; boss-check as before. Failing: boss-push 'ease' on all four stages; the push puts a body's middle
+inside a solid on calamari (two events: nothing asks about solids where no stage answers pushOk); four moves with "no
+floor ahead" at one place, the north causeway's side at (±7.0..7.5, 1.2, ±7.5..9.5), a 0.64 to 0.68 m gap; and bodies
+stay inside the boss: 112 spells of over 0.5 s more than 0.3 m deep in 30 matches, the longest 2.88 s.
+
+### A6.5 (boss worktree, after the crash) The eased push on all four stages
+The order is the workflow's (the two code reviews are `inkwave-upstream/.botlab/b5-scratch/static-review-a6/boss.json`
+and `art.json`): never into a solid on any stage (the test belongs to boss.js, independent of the frame rate); rulings
+6 and 7; a refused push also takes away the body's velocity into the boss; the look-ahead asked with the velocity the
+body then carries; bosslava-trace's 'inside a solid' line tells a push's pinch from a body's own move; tests at 30, 60
+and 144 Hz with a kid holding toward the boss. Gate on the Mac mini (the builder's jobs JOB-50 to 59): boss-push every
+scene on caldera and hook + ease on the other three; bosslava-trace caldera ×20, calamari ×4, treehills ×3, kelpline ×3
+with 0 lava deaths, 0 pinches, 0 over the bound, 0 to-and-fro, 0 bad moves and 0 spells over 0.5 s inside the boss with
+a frame not refused; probe-bosscamp, boss-check, matches. Report: the top section of LEAD-REPORT-A6-3.md.
+
+### A6.6 (a third worktree, st-b5-caldera-eng3, branch b5-caldera-eng3) The bubble is a wall again
+A code review of A6.1's bubble change found that a Twinfire roll (its velocity is written again every frame) crossed a
+bubble on every stage. Confirmed in the game: bubble-push with the roll cases reads 16/34 and 30/53 at 50cc16b3 and
+34/34 and 53/53 with the fix (the Mac mini's JOB-60). Ruling 8 is the order; then the bubble's way out tried along the
+tangents, the dash's rim push asking the stage, the Mitts leap check's cost (not in every crouch frame, not on stages
+with no hazard), and tests that can fail for the lookout claim and for "no special set off in a leap". Report:
+LEAD-REPORT-A6-6.md. Jobs JOB-60 to 69.
+
+### Then
+I merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (and new-stages' run.sh fix 73e58438), run the sanity
+set, and order acceptance review 6 with THREE reviewers (the looks; play: lava, bots, specials, Mitts, Tower, the Carp
+Field by ruling 11; Boss Battle on four stages, online, and regressions outside the stage) while the Mac mini records
+the final head (JOB-70 on).
