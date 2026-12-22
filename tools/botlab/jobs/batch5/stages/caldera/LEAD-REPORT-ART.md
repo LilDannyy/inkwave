@@ -1,3 +1,97 @@
+# A6.2 — Highmark Foundry, fix round A6 (builder 2): the gold trough, the gorge sheets, the buttress, then the cards — builder report (Opus, 2026-12-22)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 3a7faa90 plus the uncommitted
+edits the crash of 19:04 left (backdrop.js, coverdress.js): read, saved as c4ed8bd3, then judged in pictures; what was kept and what was
+rebuilt is said per item. **Code head f98211f1; cards c59b998f (assets only).** Every Electron run through run.sh (SLOTS=3, the governor's one
+slot). Scratch (survives a reboot): `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-2/` — `before/` (git archive of
+3a7faa90), `it.json` (the 31 iteration cameras: 20 committed ones and turns, 10 at the buttress, the art camera), `b-*` / `a1…a5-*` their
+sweeps, `fb-*` / `fa-*` the full four sets before / after, `gate.out` + `t-*.log` the probes, `full.out`, `last.out`, `ink/`, `cards/`.
+
+**Verdict I would give myself:** all three items fixed in the sweep's own shots by day and at dusk, every gate of the section run and passed at f98211f1.
+One fix goes beyond the order (§4), in its own commit.
+
+## What was ordered (LEAD-NOTES "A6.2")
+The flat gold trough in Spillway B's notch; the closed gorge sheets that read as one flat orange gradient from caldera-wall.0.2 (both gorges, four
+sets); A6.1's buttress from the nearest committed cameras (the bare strip face, the seam at the gauge post); then LAST the four cards. Dressing and
+colour only: no collider, level face or paint flag.
+
+## 1. The gold trough — FIXED (`backdrop.js`, `a6-2-trough.jpg`)
+`getColor`'s inTrough gold is gone: the apron in the notch is the gorge's rock (dark basalt with the gorge's beds), because the lava runs in the
+gorge's own flow above it. The notch's quads are up to 70 m wide, one flat tone each, so they are split fine and coloured bed by bed; the open
+notch's spokes lie 10 m lower, under the gorge sheet (their long edges cut up through the flow as a blade). ladle-road.0.1 and its turn: no gold
+wedge at the left edge, by day and at dusk. The art camera's bottom-right corner: a sliver of banded rock where the gold / orange patch was.
+
+## 2. The gorge sheets — FIXED (`backdrop.js`, `a6-2-gorge.jpg`)
+The 10-column colour gradient over a plane became two pieces, each gorge the other's turn:
+- **the rock**: beds that step up from the flow's edge on both sides, riser and tread, in the crater wall's own tuff / rust / basalt, lit ember-red
+  beside the flow. The crashed session's version was a plain grid with noise: in the pictures it read as crumpled paper with a sawtooth edge on the
+  lava, so I rebuilt it with the mesh's columns running ALONG the beds' edges and the flow's edge (no teeth);
+- **the flow** (`CalderaGorgeFlow`, one mesh, one small shader): the lake's crust and lit cracks (same colours, no orange band), plates drawn out
+  along the flow and moving down it, narrowing and bending between the banks. Kept from the crashed session, plates made larger and the cores
+  duller; and one fault of it mended: the mesh had no normals, so the ambient-occlusion pass drew a hard-edged dark shape over the lake's lava at the
+  mouth (terrace.0.0, spillway-bridge.0.0 / 0.1, first sweep `a1-dl`). Gone.
+Also gone with the old sheet: the flat orange / grey slab lying over the lava at the mouth at LOW (terrace.0.0, spillway-bridge.0.1-0.4,
+horn-step.0.0 / 0.1).
+
+## 3. The buttress — DRESSED (`coverdress.js`, `a6-2-buttress.jpg`)
+- **The Ladle Road strip's end:** a blind arch in pale dressed stone (quoined jambs, imposts, tapered voussoirs, keystone, sill), bricked up in red
+  firebrick round a cast plate HIGHMARK / TIE NO 7 / 1931, a caged bulkhead lamp over it. It shows from gauge-post.0.1 / 0.2 and
+  gauge-post-parapet.0.1 / 0.2 and, small, from cairn.2.2, hummock.0.2 and outcrop.2.2. All of it within 8.5 cm (probe-props2 "ghost" 0).
+- **The seam:** a corner of long-and-short dressed quoins turns from the buttress onto the parapet's end (it stops under the parapet's white cap) and,
+  above the string course, onto the buttress's own arris; below the roof an iron angle strap covers the post's side. No courses meet out of step any
+  more (rows 3-4 of the picture).
+- From the bridge end it still reads as the tower with tie plates, string course and cap.
+
+## 4. One thing beyond the order: dark squares in the sky (f98211f1, its own commit; `a6-2-smoke.jpg`)
+Same cause as the flow's fault above. The volcano's and the fumaroles' smoke puffs are billboards, and the ambient-occlusion pass drew each as a solid
+square: a dark blue (violet at dusk) rectangle in the sky, in 3a7faa90 too, e.g. from the horn's point's turn and spillway-bridge.0.3 / 0.4. They
+are kept out of that pass now, the way `lavaFx.js` keeps its surface out. Three lines in `backdrop.js`; drop the commit if you do not want it here
+(the cards were rendered with it).
+
+## Gates (code f98211f1)
+- **check-maps: 1807 / 1807 / 1807 / 1869 / 1676, all ok** (as A6.1 left them).
+- **stage-audit** 3/3, 3/3, 4/4, 3/3, 1/1 (turf, zones, tower, bazookarp, boss), each "lightmap applied (baked for this build, not stale)", rows 1637 /
+  1637 / 1637 / 1618 / 1580 (A6.1's). No re-bake.
+- **probe-props2** 3/3 in five modes, totals `{"ghost":0,"onTop":0,"rider":0,"lava":0,"body":0}` in each.
+- **probe-cover2 29/29**: floorFight **0**, wallFight **0**, floorCov 7.7, wallCov 107.4 m²; largest shares slag pot 31 %, surge office 27 %, firebrick
+  store 25 %.
+- **caldera-art 11/11** in five modes. Console errors: none in all 16 page runs.
+- **Sweeps**, four sets x 509 committed views (`review-tools/views-<set>.json`), BEFORE = 3a7faa90 shot the same evening: **CONSOLE 0 in all eight runs**;
+  clusters CHANGED over 1 %: day-low 50, dusk-high 58, day-high 47, dusk-low 50. I laid out every changed view before over after and looked at them
+  (the ones under about 2 % as thumbnails). Largest: caldera-wall.0.2 23.5-24.4 % (the gorge), gauge-post-parapet.0.1 / gauge-post.0.1 11-16 % (the arch),
+  ladle-road.0.1 8-12 % (the gold wedge), yard.0.0 10-11 %, caldera-wall.2.1 9-10 % (the quoins), spillway-bridge.0.3 6-9 % (the slab on the lava, the
+  smoke square). The rest are the smoke squares gone from the sky, the arch small in the distance, or the lava's sparks and phase.
+- **Ink metric** (`ink-shoot.sh`, 24 frames): worst **2.57 %** (K5b, aqua-cherry, HIGH, dusk; all red lava) against the 7.4 % gate; A5.4's was 3.95 %.
+
+## 5. The stage cards — RE-RENDERED LAST (c59b998f; `a6-2-cards.jpg`)
+stageart.cjs at 3840 x 2160, cwebp -q 86 to 1920 x 1080 and 480 x 270, PIL luma, top third = rows 0-359, as A5.4:
+| | mean | top third | committed before | Halyard |
+|---|---|---|---|---|
+| day | **118.2** (-sm 118.3) | **160.0** | 118.3 / 160.0 | 118.4 / 174.4 |
+| dusk | **93.4** (-sm 93.5) | 120.2 | 93.6 / 120.2 | 91.0 / 133.9 |
+Within 0.2 % of 118 and 2.7 % of 91. All four corners of both looked at: sky and volcano, sky and stacks, crates, chimneys; bottom right, a sliver of
+banded rock where the gold (orange at dusk) patch was. The orange patches at Spillway B's bridge, middle right, are lava now. 312 / 288 KB, 37 / 35 KB.
+
+## Online / bots
+Nothing that crosses the wire or that bots read changed: backdrop meshes, one backdrop shader, dressing.
+
+## Found, not mine
+Nothing new outside this section's files.
+
+## Not done / uncertain
+1. **No frame-time comparison was run.** The gorges add one draw call (the flow), its shader and some tens of thousands of backdrop triangles at most; the
+   ink run's page reported 170 calls and 1.34 M triangles. The Mac mini's perf block at the final head should confirm it.
+2. Both halves' plates say TIE NO 7 (one block turned, as every dressed piece here).
+3. stageart.cjs prints no CONSOLE count; its log has no error line.
+4. The buttress and joint cameras (`b-*` in `it.json`) are mine, not committed sweep cameras; the committed ones show the same (gate section).
+
+## Commits
+- c4ed8bd3 the crashed session's edits, saved. - a8d24bd1 the beds, the flow's normals, the arch and quoins. - f98211f1 the smoke squares.
+- c59b998f the four cards (assets only). - (scratch) this report and `out/fix-a6/a6-2-*.jpg` (gorge, trough, buttress, smoke, cards).
+Shared engine files: none touched. Stage-owned: `backdrop.js`, `coverdress.js`, `assets/stages/caldera-*.webp`.
+
+---
+
 # A6.1 — Highmark Foundry, fix round A6 (builder 1): the pocket by the gauge post, both halves — builder report (Opus, 2026-12-20, finished 2026-12-22)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from 773c02f4. Two
