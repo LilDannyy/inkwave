@@ -21,6 +21,7 @@ import { SPECIAL_ICONS } from '../ui/ui-icons.js';
 import { KIT_GHOSTS, SUB_KITS, netRec, netId, netHurt, netMuted, ghostMute } from './kits/registry.js';   // ([b5-sub-glide] SUB_KITS: the Stamp's smash)
 import { teamKnown } from './botSight.js';
 import { joinChain, shareShield, shieldNet, chainPrompt } from './sp-bubble.js';   // [b5-sprules] the Bubble Guard chain
+import { holdOut, easeOut, letGo } from './bubbleHold.js';   // [b5-caldera] the bubble as a wall
 import { sjFlightDur } from './jumpMarks.js';   // [b5-caldera] fix round A5 (the return's flight time: _homeWatch)
 
 // world props for the big specials (kraken, speaker, missile, jetpack, crab) — optional until they exist
@@ -1126,6 +1127,7 @@ class Bubble {
     this.held = false;
     this.vel.set(dir.x, 0, dir.z).normalize().multiplyScalar(SPECIALS.blower.drift);
     this.vel.y = 0.25;
+    letGo(this);   // [b5-caldera]
     if (near(this.pos)) play('bubble_release', { pos: this.pos, volume: 0.7 });
   }
   update(dt) {
@@ -1143,27 +1145,9 @@ class Bubble {
       if (g > -Infinity && this.pos.y - this.r * 0.85 < g) { this.pos.y = g + this.r * 0.85; this.vel.y = Math.max(0, this.vel.y); }
       const w = G.physics.raycast(_v, _v2.copy(this.vel).normalize(), this.r * 0.8 + this.vel.length() * dt, _hit, true);
       if (w.hit && Math.abs(w.normal.y) < 0.6) { this.pos.copy(_v); this.vel.set(0, this.vel.y, 0); }
-      // enemies can't pass through
-      for (const e of G.actors) {
-        if (e.team === this.team || !e.alive) continue;
-        _v.set(e.pos.x - this.pos.x, 0, e.pos.z - this.pos.z);
-        const dy = e.pos.y + 0.8 - this.pos.y;
-        const R = Math.sqrt(Math.max(0, this.r * this.r - dy * dy)) + PLAYER.radius;
-        const dh = _v.length();
-        if (dh < R && dh > 1e-3) {
-          // [b5-caldera] fix round A6.1 (LEAD-NOTES A6.1, the one-frame throw): an enemy inside a bubble (one released over
-          // it at up to 2.1 m, or one pressed into a wall it drifts against) was set on its surface in ONE frame, up to
-          // 2.5 m, whatever lay there (A6.1's tracer: 0.5-0.86 m frames with no body near; off a coping, into the lava).
-          // Now no faster than a walk plus the bubble's drift, over as many frames as it takes, and never onto a spot the
-          // stage refuses (stageMods pushOk: the lava — no floor under the feet there, or lava on it): it then stays put
-          const S = G.match?.stage, s = Math.min(R - dh, (PLAYER.runSpeed + Math.hypot(this.vel.x, this.vel.z)) * dt);
-          const px = e.pos.x + (_v.x / dh) * s, pz = e.pos.z + (_v.z / dh) * s;
-          if (S && !S.pushOk(e, px, pz)) continue;
-          e.pos.x = px; e.pos.z = pz;
-          const vn = (e.vel.x * _v.x + e.vel.z * _v.z) / dh;
-          if (vn < 0) { e.vel.x -= (_v.x / dh) * vn; e.vel.z -= (_v.z / dh) * vn; }
-        }
-      }
+      // enemies can't pass through: held at the rim in their own moves; one found inside is eased out (bubbleHold.js)
+      // [b5-caldera] fix rounds A6.1 / A6.6 (it was set on the bubble's surface in ONE frame, up to 2.5 m, off a coping too)
+      for (const e of G.actors) if (e.team !== this.team && e.alive) easeOut(this, e, dt);
       if (this.life <= 0) { this._pop(); return false; }
     }
     const wob = 1 + Math.sin(this.t * 6 + this.ph) * 0.025;
@@ -1988,6 +1972,7 @@ const IMPL = {
         _zb.copy(a.pos);
         a.pos.addScaledVector(a.vel, h);
         a._resolve(false, py, false);
+        holdOut(a);   // [b5-caldera] (an enemy bubble stops the zip as a wall does: z.stuck)
         if (a.pos.distanceTo(_zb) < step * 0.3) z.stuck += h; else z.stuck = 0;
       }
       s.faceYaw = Math.atan2(a.vel.x, a.vel.z);

@@ -17,6 +17,7 @@ import { PLAYER, WEAPONS, SPECIALS, SUBS, TOWER, BAZOOKARP } from '../config.js'
 import { makeContacts, Hit, GroundHit, WALKABLE } from './physics.js';
 import { WeaponRunner } from './weapons.js';
 import { MAIN_KITS } from './kits/registry.js';
+import { holdMark, holdOut } from './bubbleHold.js';   // [b5-caldera] an enemy bubble is a wall to every move
 import { sjFlightDur } from './jumpMarks.js';   // [b5-jumpui] the flight time the landing countdown predicts
 
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _fwd = new THREE.Vector3();
@@ -266,6 +267,7 @@ export class Actor {
     }
     const SM = G.match?.stage;   // [b5-stagehooks] a stage module may own the body this frame (a pipe ride): it moved us
     if (SM && SM.ownsBody(this, dt)) { this._finishFrame(dt); return; }
+    holdMark(this);   // [b5-caldera] where it stands before its own moves (bubbleHold.js)
     const P = PLAYER;
     const intent = this.intent;
     const prev = this._prevIntent;
@@ -1309,6 +1311,7 @@ export class Actor {
 
   // ------------------------------------------------------------------ visuals
   _finishFrame(dt) {
+    if (!this.remote) holdOut(this, true);   // [b5-caldera] (a special's own body moves: they pass no blockActor)
     const a = this.anim;
     const isSquid = this.form === 'squid';
     // online proxies arrive already facing the owner's way (net/netmatch.js applyRemote)
