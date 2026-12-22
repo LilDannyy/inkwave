@@ -194,15 +194,65 @@ export function registerCoverDress(D, H) {
       run(-w / 2, w / 2, 0, 0.3, 0.03, capC);
       run(-w / 2, w / 2 + 0.04, str, str + 0.09, 0.03, stone);
       run(-w / 2, w / 2 + 0.045, h - 0.15, h - 0.02, 0.045, capC);
-      tie(-0.3, 1.0); tie(-0.3, 2.75); tie(0.35, 1.75);
+      tie(-0.35, 1.0); tie(-0.35, 2.75); tie(0.14, 1.75);   // (A6.2: the middle one 0.21 m in, clear of the quoins)
       B.pop();
       // the face over the post's roof (local −x; a = z)
       B.push(-w / 2, 0, 0, -HP);
       run(z0, z1, 0, 0.3, 0.03, capC);
       run(-d / 2, z1, str, str + 0.09, 0.03, stone);
       run(-d / 2, z1, h - 0.15, h - 0.02, 0.045, capC);
-      tie(-0.9, 2.75); tie((z0 + z1) / 2, 1.0); tie((z0 + z1) / 2, 2.75);
+      tie(-0.9, 2.75); tie((z0 + z1) / 2, 2.75);
+      // [b5-caldera] fix round A6.2 (the lead: from the Ladle Road strip this face "is a plain dark brick wall that ends the
+      // strip") a blind arch where the strip ends on it: impost blocks and a ring of voussoirs in the pale dressed stone,
+      // the opening bricked up in the works' own red firebrick round a cast plate, a bulkhead lamp over the keystone
+      { const ac = (z0 + z1) / 2, R = 0.46, sp = 1.2, foot = 0.3, W = 0.19, pale = '#a89d8b', paleDk = '#978c7b', red = ['#8a4a36', '#94523c', '#7c4232', '#9a5a42'];
+        const slab = (a, y, sw, sh, t, c, mat = 'paint', o = {}) => pbox(B, mat, c, sw, sh, t, a, y, t / 2 + 0.006, o);
+        // the infill's bed (mortar) and its bricks, running bond, cut to the arch
+        for (let y = foot; y < sp + R - 0.02; y += 0.115) {
+          const yt = Math.min(y + 0.115, sp + R), ym = (y + yt) / 2, hw = yt <= sp ? R : Math.sqrt(Math.max(0, R * R - (yt - sp - 0.02) ** 2)), row = Math.round((y - foot) / 0.115);
+          if (hw < 0.05) continue;
+          slab(ac, ym, 2 * hw + 0.04, yt - y + 0.001, 0.008, '#4c4038');
+          for (let a = -R - (row & 1 ? 0.13 : 0); a < R; a += 0.26) { const l = Math.max(a + 0.007, -hw), r = Math.min(a + 0.253, hw); if (r - l > 0.03) slab(ac + (l + r) / 2, ym, r - l, 0.1, 0.018, red[(row * 5 + Math.round((a + 1) * 7)) & 3]); }
+        }
+        // the jambs (quoined), the imposts, the voussoirs, the keystone, the sill
+        for (const sx of [-1, 1]) {
+          for (let k = 0; k < 4; k++) { const jw = k & 1 ? W : W + 0.07; slab(ac + sx * (R + jw / 2), foot + 0.1 + k * 0.205, jw, 0.195, 0.045, k & 1 ? paleDk : pale); }
+          slab(ac + sx * (R + W / 2 + 0.01), sp - 0.045, W + 0.1, 0.075, 0.065, pale);
+        }
+        const nV = 11; for (let k = 0; k < nV; k++) { if (k === 5) continue; const th = PI * (k + 0.5) / nV, rr = R + W / 2; slab(ac + Math.cos(th) * rr, sp + Math.sin(th) * rr, W, (PI * rr) / nV - 0.012, 0.045, k & 1 ? paleDk : pale, 'paint', { rz: th }); }
+        slab(ac, sp + R + W / 2 + 0.02, 0.17, W + 0.07, 0.07, pale);
+        slab(ac, foot + 0.03, 2 * R + 0.02, 0.06, 0.055, paleDk);
+        // the cast plate: iron, a raised brass-lettered face, four bolts
+        slab(ac, 1.13, 0.62, 0.4, 0.03, K.ironDk, 'metal'); slab(ac, 1.13, 0.56, 0.34, 0.036, K.greenDk, 'metal');
+        B.push(ac, 0, 0.036, 0);
+        raised(B, 'HIGHMARK', 1.18, 0.07, K.brass); raised(B, 'TIE NO 7', 1.07, 0.06, K.cream); raised(B, '1931', 0.985, 0.05, K.brass);
+        B.pop();
+        for (const sx of [-1, 1]) for (const sy of [-1, 1]) B.add('metal', sphG(0.013, 6, 4), K.ironLt, ac + sx * 0.265, 1.13 + sy * 0.155, 0.045, {});
+        // the bulkhead lamp under the string course: a cast back, a flat round lens, its guard and the conduit up to the course
+        B.add('metal', KIT.cylGeo(0.115, 0.125, 0.03, 16), K.greenDk, ac, 2.07, 0.021, { rx: HP });
+        B.add('glow', sphG(0.09, 14, 8), K.lamp, ac, 2.07, 0.034, { glow: 0.9, sz: 0.45 });
+        for (const o of [0, HP]) B.add('metal', KIT.cylGeo(0.007, 0.007, 0.2, 5), K.iron, ac, 2.07, 0.076, { rz: o });
+        B.add('metal', torG(0.095, 0.01, 5, 16), K.iron, ac, 2.07, 0.05, {});
+        B.add('metal', KIT.cylGeo(0.014, 0.014, 0.12, 6), K.greenDk, ac, 2.21, 0.02, {});
+      }
       B.pop();
+      // [b5-caldera] fix round A6.2 (the lead: "a faint vertical seam with the brick courses out of step where the buttress meets
+      // the gauge post": the coursing starts at each face's own foot, 2.4 m here and 3.6 m on the parapet) the joint is a
+      // corner of dressed quoins, long and short, turning onto the parapet's end (whose face stands 21 deg off this one) and,
+      // over it, onto the buttress's own arris; under the post's roof an iron angle strap covers the post's side of it
+      { const pale = '#91887b', paleDk = '#857c70', t = 0.034, QH = 0.225;
+        const quoin = (k, y, sh, len2, turn, L = 0.3, S = 0.18) => { const c = k & 1 ? paleDk : pale, a = k & 1 ? S : L, b = Math.min(len2, k & 1 ? L : S);
+          B.push(0, 0, -d / 2, PI); pbox(B, 'paint', c, a + 0.009, sh - 0.014, t, w / 2 - a / 2 + 0.0045, y + sh / 2, t / 2 + 0.006);
+          B.push(w / 2, 0, 0, turn); if (b > 0) pbox(B, 'paint', c, b + 0.009, sh - 0.014, t, b / 2 - 0.0045, y + sh / 2, t / 2 + 0.006); B.pop(); B.pop(); };
+        const T21 = Math.atan2(0.5, 1.3);   // (the post's lake side against this face: HALF's arm frame, s 10.3 -> 11.6, t 6.9 -> 7.4)
+        for (let k = 0; k < 4; k++) quoin(k, 0.3 + k * QH, QH, 0, T21);                          // beside the post's iron side
+        for (let k = 4; k < 8; k++) quoin(k, 1.2 + (k - 4) * QH, QH, 0.27, T21);                  // onto the parapet's end (3.6-4.5)
+        for (let k = 8; k < 12; k++) quoin(k, str + 0.1 + (k - 8) * 0.235, 0.235, 0.36, HP);           // the buttress's own arris, string course to cap
+        B.push(0, 0, -d / 2, PI); B.push(w / 2, 0, 0, T21);
+        pbox(B, 'metal', K.iron, 0.13, 0.86, 0.02, 0.062, 0.67, 0.016);
+        for (let y = 0.32; y < 1.06; y += 0.14) B.add('metal', sphG(0.014, 6, 4), K.ironLt, 0.065, y, 0.028, {});
+        B.pop(); B.pop();
+      }
     },
     // [b5-caldera] (fix round A3) the stilling drum: a riveted steel well — hoops, rivet rows, a flanged inlet, its stencil
     'stilling-drum'(B, w, d, h, blk) {

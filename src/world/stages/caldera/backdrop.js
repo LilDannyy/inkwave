@@ -15,10 +15,61 @@ import { G } from '../../../core/ctx.js';
 const D_ = Math.PI / 180;
 const DEG = D_;
 
+// [b5-caldera] fix round A6.2: the lava running out through the Spillway gorges, drawn as the lake's (src/fx/lavaFx.js
+// SURF_FS: the same crust, the same crimson-scarlet-white cracks between drifting plates, the weaker channels lifted the
+// same way so it never out-shouts the ink; no orange band, so no team ink meets its own colour), the plates drawn out along
+// the flow and borne down it, the crust thickening to its banks. aFlow = (m across from the middle, m out, half width)
+function flowMaterial(THREE, uTime) {
+  const lin = (h) => ({ value: new THREE.Color(h) });
+  return new THREE.ShaderMaterial({
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime, uCrA: lin('#3b1f1a'), uCrB: lin('#4a2219'), uS0: lin('#a3121a'), uS1: lin('#e0301e'), uS3: lin('#fff0c8') },
+    fog: true,
+    vertexShader: /* glsl */`attribute vec3 aFlow; varying vec3 vF;
+#include <common>
+#include <fog_pars_vertex>
+void main() { vF = aFlow; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+#include <fog_vertex>
+}`,
+    fragmentShader: /* glsl */`uniform float uTime; uniform vec3 uCrA, uCrB, uS0, uS1, uS3; varying vec3 vF;
+#include <common>
+#include <fog_pars_fragment>
+float lh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+vec2 lh2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+float lvn(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(lh(i), lh(i + vec2(1.0, 0.0)), u.x), mix(lh(i + vec2(0.0, 1.0)), lh(i + vec2(1.0, 1.0)), u.x), u.y); }
+vec2 plates(vec2 x) { vec2 n = floor(x), f = fract(x); float F1 = 8.0, F2 = 8.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)), r = g + 0.5 + 0.4 * sin(6.2831 * lh2(n + g)) - f; float d = dot(r, r); if (d < F1) { F2 = F1; F1 = d; } else if (d < F2) F2 = d; }
+  return vec2(sqrt(F1), sqrt(F2)); }
+void main() {
+  float mid = 1.0 - smoothstep(0.35, 1.0, abs(vF.x) / vF.z);              // 1 down the middle, 0 at the banks
+  vec2 p = vec2(vF.x, vF.y * 0.55 - uTime * 0.12);                        // (the plates stretched and borne along the flow)
+  vec2 warp = vec2(lvn(p * 0.21), lvn(p * 0.21 - 5.3)) * 2.4 + vec2(lvn(p * 0.7 + 3.1), lvn(p * 0.7 - 1.7)) * 0.5;
+  vec2 c1 = plates(p * 0.55 + warp), c2 = plates(p * 1.5 + warp * 2.0);
+  float e = c1.y - c1.x, e2 = c2.y - c2.x, px = fwidth(vF.y) + fwidth(vF.x), far = smoothstep(0.35, 1.6, px);
+  float sw = 0.24 + 0.2 * mid;
+  float seam = (1.0 - smoothstep(0.0, sw + px * 0.5, e)) * (0.75 + 0.25 * lvn(p * 0.9));
+  seam = max(seam, (1.0 - smoothstep(0.0, sw * 0.35 + px * 0.6, e2)) * 0.45);
+  seam = mix(seam, 0.3 + 0.25 * mid, far * 0.7);                          // (cracks finer than a pixel: their mean)
+  float core = (1.0 - smoothstep(0.0, sw * 0.16 + px * 0.25, e)) * (1.0 - 0.6 * far);
+  vec3 crust = mix(uCrA, uCrB, lvn(p * 1.3)) * (0.82 + 0.36 * lvn(p * 4.7)) * (0.7 + 0.3 * mid);
+  vec3 hot = mix(uS0 * 0.55, uS1 * 0.9, smoothstep(0.35, 1.0, seam));
+  hot = mix(hot, uS3 * 2.3, core * core * (0.3 + 0.3 * mid));
+  float sm = smoothstep(0.05, 0.75, seam);
+  vec3 col = mix(crust, hot * 0.95, sm);
+  float mx = max(col.r, max(col.g, col.b)); col.g = mix(col.g, mx, 0.26 * sm); col.b = mix(col.b, mx, 0.13 * sm);
+  gl_FragColor = vec4(col, 1.0);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+#include <fog_fragment>
+}`,
+  });
+}
+
 export function buildBackdrop(kit, data = {}) {
   const { THREE, prep, box, cyl, sph, fbm, mulberry, sceneryMaterial, U } = kit;
   const rnd = mulberry(1931);
   const out = { static: [], plain: [], terrain: [], instances: [], objects: [] };
+  const flowTime = { value: 0 };   // [b5-caldera] fix round A6.2 (the gorge flow's clock: out.animate)
 
   const C = (hex) => new THREE.Color(hex);
   // [b5-caldera] fix round A5 (acceptance review 5: the notch-edge sector's "sawtooth top" deep in the Spillway A gorge)
@@ -277,6 +328,46 @@ export function buildBackdrop(kit, data = {}) {
   // Slopes gently DOWNWARD from the rim crest (y = 12-14 m) down to y = -15 m at r = 250 m and y = -35 m at r = 500 m.
   // =========================================================================================================
   {
+    // [b5-caldera] fix round A6.2: the gorge's shape, one half's frame (see the sheet below). The Spillway's lip runs from
+    // lat −8.4 to +16.7 at d ≈ 0-4: the flow leaves it as wide as the lip, narrows between the banks and bends
+    const FLOW = {
+      c: (d) => 4.1 - 7.5 * sm(2, 20, d) - 4.5 * sm(18, 40, d) + 9.0 * sm(42, 75, d),
+      w: (d) => 12.6 - 4.6 * sm(1, 18, d) + 1.6 * Math.sin(d * 0.31) * sm(6, 14, d) + 3.0 * sm(40, 70, d),
+      y: (d) => lerpAt([-4, 1, 3.5, 6, 14, 25, 45, 75, 120, 180], [-1.15, -1.25, -1.5, -2.6, -6.2, -10.4, -15.0, -21.0, -34.0, -52.0], d),
+    };
+    const lerpAt = (xs, ys, x) => { let i = 0; while (i < xs.length - 2 && x > xs[i + 1]) i++; const k = Math.min(1, Math.max(0, (x - xs[i]) / (xs[i + 1] - xs[i]))); return ys[i] + (ys[i + 1] - ys[i]) * k; };
+    // (how far past the flow's ragged edge a point lies: < 0 in the flow)
+    const bankAt = (lat, d) => Math.abs(lat - FLOW.c(d)) - FLOW.w(d) - (fbm(lat * 0.35 + 11, d * 0.35, 2) - 0.5) * 3.4 * sm(3, 9, d);
+    // (the rock stands in beds: a tread, then a steep riser, BED m to a bed)
+    const BED = 1.9, step = (h) => { const k = Math.max(0, h) / BED, f = k - Math.floor(k); return BED * (Math.floor(k) + 0.2 * f + 0.8 * sm(0.55, 0.95, f)); };
+    const gorgeY = (lat, d) => {
+      const b = bankAt(lat, d), y0 = FLOW.y(d), out0 = sm(5, 26, d);
+      if (b < 0) return y0 - 0.25 - 0.8 * sm(0, 2, -b);
+      const crag = (fbm(lat * 0.16 + 3.1, d * 0.16, 3) - 0.5);
+      const h = 0.35 * sm(0, 0.8, b) + (6.4 * sm(0, 12, b) + 3.4 * crag * sm(1, 6, b)) * out0;
+      // (at the mouth the rock stays under the arena's foot, as the old sheet did: 0.2 at the inner edge to −1.2 at 4 m)
+      return y0 + step(h) + 0.12 + (1 - out0) * sm(0, 3, b) * (d < 0 ? 1.0 : 0.8 * (1 - d / 27));
+    };
+    // the colour of a face of the gorge's rock: its bed's (their edges wandering), and by the flow, lit by it
+    const RUST = K.basaltDk.clone().lerp(K.scoriaStrata, 0.5), TUFF = K.basalt.clone().lerp(K.tuffStrata, 0.6), EMBER = C('#54241a');
+    const BEDS = [K.basaltBase, K.basaltDk, TUFF, K.basalt, RUST, K.basaltDk, K.basalt, TUFF];
+    const bedCol = (u, v, h) => {   // (h: over the bottom bed's foot)
+      const k = (h + 0.5 * (fbm(u * 0.12 + 7, v * 0.12, 2) - 0.5)) / BED + 0.12, i = Math.max(0, Math.floor(k));
+      return BEDS[i % BEDS.length].clone().multiplyScalar(0.66 + 0.24 * fbm(u * 0.7, v * 0.7 + 4, 2));
+    };
+    // (a flat-shaded, unindexed copy of an indexed sheet, coloured face by face: f(cx, cy, cz, corner, faceBase))
+    const faceted = (pos, ix, colOf) => {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix);
+      const n = g.toNonIndexed(); n.computeVertexNormals();
+      const P = n.attributes.position.array, col = new Float32Array(P.length);
+      for (let i = 0; i < P.length; i += 9) {
+        const cs = colOf(ix.slice(i / 3, i / 3 + 3), (P[i + 1] + P[i + 4] + P[i + 7]) / 3);
+        for (let k = 0; k < 3; k++) { col[i + k * 3] = cs[k].r; col[i + k * 3 + 1] = cs[k].g; col[i + k * 3 + 2] = cs[k].b; }
+      }
+      n.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      return n;
+    };
+    const flowPos = [], flowUv = [], flowIdx = [];
     for (const s of [1, -1]) {
       const p0 = [s * -14.0, s * -44.0], p1 = [s * 30.0, s * -22.0];
       const dx = p1[0] - p0[0], dz = p1[1] - p0[1], len = Math.hypot(dx, dz);
@@ -286,38 +377,47 @@ export function buildBackdrop(kit, data = {}) {
       // gorges, (−0.447, 0.894): outward for Spillway B's sheet but INWARD for A's, which ran from the gorge's mouth down
       // under the arena and left the gorge itself open to the sky. Each sheet now runs outward, A the mirror of B
       const nx = dz / len, nz = -dx / len;   // (was (dz / len) * −s, (−dx / len) * −s: the same vector for both)
-      const gPos = [], gCols = [], gIdx = [];
-      const steps = 10, dists = [-4, 0, 6, 14, 25, 45, 75, 120, 180];
-      const drops = [0.2, -0.2, -2.5, -6.5, -14.0, -22.0, -32.0, -42.0, -52.0];
-
-      for (let di = 0; di < dists.length; di++) {
-        const d = dists[di], y = drops[di];
-        for (let u = 0; u <= steps; u++) {
-          const t = u / steps;
-          const spread = 1.0 + di * 0.35;
-          const lx = p0[0] + dx * (0.5 + (t - 0.5) * spread) + nx * d;
-          const lz = p0[1] + dz * (0.5 + (t - 0.5) * spread) + nz * d;
-          gPos.push(lx, y, lz);
-          const isCore = t > 0.42 && t < 0.58 && di > 0 && di < 8;
-          const isCrust = t > 0.32 && t < 0.68 && di > 0 && di < 8;
-          const c = isCore ? K.gold : (isCrust ? K.orange : (di < 3 ? K.basalt : K.basaltDk));
-          gCols.push(c.r, c.g, c.b);
-        }
+      // [b5-caldera] fix round A6.2 (the lead: from caldera-wall.0.2 the closed gorge was "one flat orange gradient" — 10
+      // columns of vertex colour, gold through orange to basalt, over a plane) the gorge in two pieces: its rock, a fine
+      // facetted sheet in beds that rises into banks and crags either side of the flow and dips under it, and the flow
+      // itself (flowGeo, the lava's own crust and lit cracks). lat = metres along the mouth line from its middle, d = metres
+      // out from it; the noise is read in (lat, d), so the two gorges stay each other's turn
+      const mx = (p0[0] + p1[0]) / 2, mz = (p0[1] + p1[1]) / 2, tx = dx / len, tz = dz / len;
+      const at = (lat, d) => [mx + tx * lat + nx * d, mz + tz * lat + nz * d];
+      const DS = [-4, -1.5, 1, 2.5, 4, 5.2, 6.4, 7.6, 8.8, 10, 11.3, 12.6, 14, 15.4, 16.8, 18.3, 19.8, 21.4, 23, 24.8, 26.6, 28.6, 30.6, 33, 35.5, 38, 41, 44, 48, 52, 57, 63, 70, 78, 90, 120, 180];
+      const gPos = [], gLD = [], gIdx = [], NL = 73;
+      for (const d of DS) for (let i = 0; i < NL; i++) {
+        const u = (i / (NL - 1)) * 2 - 1, half = (len / 2) * (1 + Math.max(0, d) * 0.018);
+        const lat = half * (0.55 * u + 0.45 * u * u * u) + FLOW.c(d) * (1 - u * u);   // (finer over the flow)
+        const y = gorgeY(lat, d), [x, z] = at(lat, d);
+        gPos.push(x, y, z);
+        gLD.push(lat, d);
       }
-      for (let di = 0; di + 1 < dists.length; di++) {
-        for (let u = 0; u < steps; u++) {
-          const i00 = di * (steps + 1) + u;
-          const i01 = di * (steps + 1) + u + 1;
-          const i10 = (di + 1) * (steps + 1) + u;
-          const i11 = (di + 1) * (steps + 1) + u + 1;
-          gIdx.push(i00, i01, i10, i01, i11, i10);   // (the reverse: twoSided, above)
-        }
+      for (let di = 0; di + 1 < DS.length; di++) for (let u = 0; u + 1 < NL; u++) {
+        const i00 = di * NL + u, i01 = i00 + 1, i10 = i00 + NL, i11 = i10 + 1;
+        if ((di + u) & 1) gIdx.push(i00, i01, i10, i01, i11, i10); else gIdx.push(i00, i01, i11, i00, i11, i10);
       }
-      const gorgeG = new THREE.BufferGeometry();
-      gorgeG.setAttribute('position', new THREE.Float32BufferAttribute(gPos, 3));
-      gorgeG.setAttribute('color', new THREE.Float32BufferAttribute(gCols, 3));
-      gorgeG.setIndex(gIdx);
-      out.plain.push(...twoSided(gorgeG));
+      out.plain.push(faceted(gPos, gIdx, (ix, y) => {
+        const lat = (gLD[ix[0] * 2] + gLD[ix[1] * 2] + gLD[ix[2] * 2]) / 3, d = (gLD[ix[0] * 2 + 1] + gLD[ix[1] * 2 + 1] + gLD[ix[2] * 2 + 1]) / 3, c = bedCol(lat, d, y - FLOW.y(d));
+        return ix.map((i) => { const b = bankAt(gLD[i * 2], gLD[i * 2 + 1]); return c.clone().lerp(EMBER, 0.85 * (1 - sm(0, 2.2, Math.max(0, b)))); });
+      }));
+      // the flow: a strip down the middle, its edges under the rock of the banks
+      const fPos = [], fUv = [], fIdx = [], NF = 13, base = flowPos.length / 3;
+      for (const d of DS) { if (d > 90) break; for (let i = 0; i < NF; i++) {
+        const v = (i / (NF - 1)) * 2 - 1, lat = FLOW.c(d) + v * (FLOW.w(d) + 2.5), [x, z] = at(lat, d);
+        fPos.push(x, FLOW.y(d) + 0.12 * (1 - v * v), z); fUv.push(lat - FLOW.c(d), d, FLOW.w(d));
+      } }
+      const nD = fPos.length / 3 / NF;
+      for (let di = 0; di + 1 < nD; di++) for (let u = 0; u + 1 < NF; u++) { const i00 = base + di * NF + u; fIdx.push(i00, i00 + 1, i00 + NF, i00 + 1, i00 + NF + 1, i00 + NF); }
+      flowPos.push(...fPos); flowUv.push(...fUv); flowIdx.push(...fIdx);
+    }
+    {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(flowPos, 3));
+      g.setAttribute('aFlow', new THREE.Float32BufferAttribute(flowUv, 3));
+      g.setIndex(flowIdx);
+      const m = new THREE.Mesh(g, flowMaterial(THREE, flowTime)); m.name = 'CalderaGorgeFlow';
+      out.objects.push(m);
     }
 
     // [b5-caldera] (acceptance review 2: past each Spillway's cut the far view was an empty, flat horizon) a second ridge across
@@ -379,8 +479,9 @@ export function buildBackdrop(kit, data = {}) {
       const inSpillA = aDeg > -80 && aDeg < -35;
       const inSpillB = aDeg > 100 && aDeg < 145;
       if (inSpillA || inSpillB) {
-        if (r <= 48) return -2.0 - (r - 36) * 0.45;
-        return Math.max(-48.0, -8.0 - (r - 48) * 0.22);
+        const under = r0 === 36.0 ? 10.0 : 0;   // [b5-caldera] fix round A6.2: the open notch's spokes lie under the gorge's own sheet (4 m let the long edge to the next spoke cut up through the flow as a blade)
+        if (r <= 48) return -2.0 - (r - 36) * 0.45 - under;
+        return Math.max(-48.0, -8.0 - (r - 48) * 0.22 - under);
       }
       // Outer volcano slope: slopes gently downward from crest (12-14 m) down to -25 m on horizon
       const crestH = 12.0 + 2.5 * Math.cos(aDeg * 2 * D_);
@@ -394,8 +495,8 @@ export function buildBackdrop(kit, data = {}) {
       const inSpillA = aDeg > -78 && aDeg < -38;
       const inSpillB = aDeg > 102 && aDeg < 142;
       if (inSpillA || inSpillB) {
-        const inTrough = (inSpillA && Math.abs(aDeg - (-57.5)) < 11) || (inSpillB && Math.abs(aDeg - 122.5) < 11);
-        if (inTrough) return K.gold;
+        // [b5-caldera] fix round A6.2 (the lead: the apron's trough in the notch was flat gold — a gold patch in the day card's
+        // corner, the gold wedge at ladle-road.0.1's left edge) it is the gorge's rock now: the lava runs in the sheet above it
         return K.basaltDk;
       }
       // (acceptance review 1: the slopes either side of the notches read as smooth maroon planes) strata by height, each
@@ -427,6 +528,7 @@ export function buildBackdrop(kit, data = {}) {
       }
     }
 
+    const openSpoke = (si) => getR0((si / sectors) * 360 - 180, 0) === 36.0, s0 = (si) => (si < sectors / 2 ? 1 : -1);
     for (let ri = 0; ri + 1 < ringFactors.length; ri++) {
       for (let si = 0; si < sectors; si++) {
         const nextS = (si + 1) % sectors;
@@ -434,6 +536,19 @@ export function buildBackdrop(kit, data = {}) {
         const i01 = ri * sectors + nextS;
         const i10 = (ri + 1) * sectors + si;
         const i11 = (ri + 1) * sectors + nextS;
+        // [b5-caldera] fix round A6.2: the notch's own quads (a spoke at r 36 either side) are up to 70 m wide, one flat tone
+        // each (gold until now); they are the gorge's rock, so they get its beds: split fine, coloured face by face
+        if (ri < 4 && (openSpoke(si) || openSpoke(nextS))) {
+          const Q = [i00, i01, i10, i11].map((i) => new THREE.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2])), NU = 20, NV = ri === 0 ? 20 : 8, pp = [], ix = [];
+          for (let v = 0; v <= NV; v++) for (let u = 0; u <= NU; u++) {
+            const q = Q[0].clone().lerp(Q[1], u / NU).lerp(Q[2].clone().lerp(Q[3], u / NU), v / NV);
+            const e = Math.min(u, NU - u, v, NV - v) > 0 ? 1.6 * (fbm(q.x * s0(si) * 0.2 + 5, q.z * s0(si) * 0.2 + q.y * 0.3, 3) - 0.5) : 0;   // (broken, but for its edges)
+            pp.push(q.x + e, q.y + e, q.z + e * s0(si));
+          }
+          for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) { const a0 = v * (NU + 1) + u, b0 = a0 + NU + 1; ix.push(a0, a0 + 1, b0, a0 + 1, b0 + 1, b0, a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }   // (both sides)
+          out.plain.push(faceted(pp, ix, (f, y) => { const c = bedCol(pp[f[0] * 3] * s0(si), pp[f[0] * 3 + 2] * s0(si), y + 30); return [c, c, c]; }));
+          continue;
+        }
         idx.push(i00, i01, i10, i01, i11, i10);   // (the reverse: twoSided, above)
       }
     }
@@ -715,6 +830,7 @@ export function buildBackdrop(kit, data = {}) {
   // 7. ANIMATION: Radio mast blinker, ash puff on surge
   // =========================================================================================================
   out.animate = (t) => {
+    flowTime.value = t;
     const lava = G.match?.lava;
     const isRise = lava && lava.state && (lava.state() === 'rise' || lava.state() === 'warn-rise');
   };
