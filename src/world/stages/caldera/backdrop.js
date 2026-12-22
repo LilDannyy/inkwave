@@ -44,7 +44,7 @@ void main() {
   float mid = 1.0 - smoothstep(0.35, 1.0, abs(vF.x) / vF.z);              // 1 down the middle, 0 at the banks
   vec2 p = vec2(vF.x, vF.y * 0.55 - uTime * 0.12);                        // (the plates stretched and borne along the flow)
   vec2 warp = vec2(lvn(p * 0.21), lvn(p * 0.21 - 5.3)) * 2.4 + vec2(lvn(p * 0.7 + 3.1), lvn(p * 0.7 - 1.7)) * 0.5;
-  vec2 c1 = plates(p * 0.55 + warp), c2 = plates(p * 1.5 + warp * 2.0);
+  vec2 c1 = plates(p * 0.43 + warp * 0.8), c2 = plates(p * 1.2 + warp * 1.6);
   float e = c1.y - c1.x, e2 = c2.y - c2.x, px = fwidth(vF.y) + fwidth(vF.x), far = smoothstep(0.35, 1.6, px);
   float sw = 0.24 + 0.2 * mid;
   float seam = (1.0 - smoothstep(0.0, sw + px * 0.5, e)) * (0.75 + 0.25 * lvn(p * 0.9));
@@ -53,7 +53,7 @@ void main() {
   float core = (1.0 - smoothstep(0.0, sw * 0.16 + px * 0.25, e)) * (1.0 - 0.6 * far);
   vec3 crust = mix(uCrA, uCrB, lvn(p * 1.3)) * (0.82 + 0.36 * lvn(p * 4.7)) * (0.7 + 0.3 * mid);
   vec3 hot = mix(uS0 * 0.55, uS1 * 0.9, smoothstep(0.35, 1.0, seam));
-  hot = mix(hot, uS3 * 2.3, core * core * (0.3 + 0.3 * mid));
+  hot = mix(hot, uS3 * 2.3, core * core * (0.22 + 0.26 * mid));
   float sm = smoothstep(0.05, 0.75, seam);
   vec3 col = mix(crust, hot * 0.95, sm);
   float mx = max(col.r, max(col.g, col.b)); col.g = mix(col.g, mx, 0.26 * sm); col.b = mix(col.b, mx, 0.13 * sm);
@@ -336,32 +336,44 @@ export function buildBackdrop(kit, data = {}) {
       y: (d) => lerpAt([-4, 1, 3.5, 6, 14, 25, 45, 75, 120, 180], [-1.15, -1.25, -1.5, -2.6, -6.2, -10.4, -15.0, -21.0, -34.0, -52.0], d),
     };
     const lerpAt = (xs, ys, x) => { let i = 0; while (i < xs.length - 2 && x > xs[i + 1]) i++; const k = Math.min(1, Math.max(0, (x - xs[i]) / (xs[i + 1] - xs[i]))); return ys[i] + (ys[i + 1] - ys[i]) * k; };
-    // (how far past the flow's ragged edge a point lies: < 0 in the flow)
-    const bankAt = (lat, d) => Math.abs(lat - FLOW.c(d)) - FLOW.w(d) - (fbm(lat * 0.35 + 11, d * 0.35, 2) - 0.5) * 3.4 * sm(3, 9, d);
-    // (the rock stands in beds: a tread, then a steep riser, BED m to a bed)
-    const BED = 1.9, step = (h) => { const k = Math.max(0, h) / BED, f = k - Math.floor(k); return BED * (Math.floor(k) + 0.2 * f + 0.8 * sm(0.55, 0.95, f)); };
-    const gorgeY = (lat, d) => {
-      const b = bankAt(lat, d), y0 = FLOW.y(d), out0 = sm(5, 26, d);
-      if (b < 0) return y0 - 0.25 - 0.8 * sm(0, 2, -b);
-      const crag = (fbm(lat * 0.16 + 3.1, d * 0.16, 3) - 0.5);
-      const h = 0.35 * sm(0, 0.8, b) + (6.4 * sm(0, 12, b) + 3.4 * crag * sm(1, 6, b)) * out0;
-      // (at the mouth the rock stays under the arena's foot, as the old sheet did: 0.2 at the inner edge to −1.2 at 4 m)
-      return y0 + step(h) + 0.12 + (1 - out0) * sm(0, 3, b) * (d < 0 ? 1.0 : 0.8 * (1 - d / 27));
+    // the rock stands in beds, each a steep riser and a tread, drawn out along the flow: a section across the gorge at d on
+    // one side (sd = ±1) is a row of points [b, h, bed]: b = m past the flow's ragged edge (< 0 in the flow), h = m over the
+    // flow there. The mesh's columns run ALONG the beds' edges (a plain grid cut every edge into teeth). bed: the riser's
+    // number, −1 a tread
+    const RISE = [1.3, 1.9, 1.0, 1.9, 1.2, 1.5];
+    const edgeAt = (sd, d) => FLOW.w(d) + (fbm(d * 0.42 + 11, sd * 5.3 + 7, 2) - 0.5) * 3.6 * sm(3, 9, d);
+    const section = (sd, d, room) => {
+      const out0 = sm(5, 26, d), k0 = Math.min(1, room / 21), rows = [[-9, -1.3, -1], [-2, -1.1, -1], [-0.05, -0.35, -1], [0.12, 0.3, 0]];
+      let b = 0.9 + 0.9 * fbm(d * 0.35, sd * 3 + 1, 2), h = 0.4;
+      for (let k = 0; k < RISE.length; k++) {
+        const run = 0.35 + 0.5 * fbm(d * 0.5 + k * 7, sd + 2, 2), tread = 0.9 + 3.0 * fbm(d * 0.16 + k * 5.7, sd * 2 + 4, 2);
+        const rise = 0.85 * RISE[k] * (0.7 + 0.6 * fbm(d * 0.2 + k * 9.1, sd * 4 + 3, 2)) * out0;
+        rows.push([b, h, -1]); b += run; h += rise; rows.push([b, h, k + 1]);
+        rows.push([b + tread * 0.5, h + (0.1 + 0.5 * (fbm(d * 0.6 + k * 3.3, sd + 9, 2) - 0.4)) * out0, -1]);
+        b += tread; h += 0.12 * out0;
+      }
+      for (let k = 0; k < 5; k++) { const e = k / 4; rows.push([b + (Math.max(b + 1, 21) - b) * 0.35 * e + 40 * e * e, h + 2.4 * (fbm(d * 0.13 + 5, sd * 6 + k * 1.7, 3) - 0.45) * out0, -1]); }
+      return rows.map(([bb, hh, bed]) => {
+        const b1 = bb > 0 ? Math.min(room, bb * k0) : bb, y0 = FLOW.y(d);
+        // (at the mouth the rock stays under the arena's foot, as the old sheet did: 0.2 at the inner edge to −1.2 at 4 m)
+        return [b1, y0 + hh + (bb > 0 ? (1 - out0) * sm(0, 3, bb) * (d < 0 ? 1.0 : 0.8 * (1 - d / 27)) : 0), bed];
+      });
     };
     // the colour of a face of the gorge's rock: its bed's (their edges wandering), and by the flow, lit by it
     const RUST = K.basaltDk.clone().lerp(K.scoriaStrata, 0.5), TUFF = K.basalt.clone().lerp(K.tuffStrata, 0.6), EMBER = C('#54241a');
-    const BEDS = [K.basaltBase, K.basaltDk, TUFF, K.basalt, RUST, K.basaltDk, K.basalt, TUFF];
+    const BED = 1.9, BEDS = [K.basaltBase, K.basaltDk, TUFF, K.basalt, RUST, K.basaltDk, K.basalt, TUFF];
+    const RISERS = [K.basaltDk, K.basaltDk, TUFF, K.basaltDk, RUST, TUFF, K.basalt], SCREE = K.basaltDk.clone().lerp(K.scree, 0.5);
     const bedCol = (u, v, h) => {   // (h: over the bottom bed's foot)
       const k = (h + 0.5 * (fbm(u * 0.12 + 7, v * 0.12, 2) - 0.5)) / BED + 0.12, i = Math.max(0, Math.floor(k));
       return BEDS[i % BEDS.length].clone().multiplyScalar(0.66 + 0.24 * fbm(u * 0.7, v * 0.7 + 4, 2));
     };
-    // (a flat-shaded, unindexed copy of an indexed sheet, coloured face by face: f(cx, cy, cz, corner, faceBase))
+    // (a flat-shaded, unindexed copy of an indexed sheet, coloured face by face: colOf(its three indices, its mean y, its number) = its corners' colours)
     const faceted = (pos, ix, colOf) => {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix);
       const n = g.toNonIndexed(); n.computeVertexNormals();
       const P = n.attributes.position.array, col = new Float32Array(P.length);
       for (let i = 0; i < P.length; i += 9) {
-        const cs = colOf(ix.slice(i / 3, i / 3 + 3), (P[i + 1] + P[i + 4] + P[i + 7]) / 3);
+        const cs = colOf(ix.slice(i / 3, i / 3 + 3), (P[i + 1] + P[i + 4] + P[i + 7]) / 3, i / 9);
         for (let k = 0; k < 3; k++) { col[i + k * 3] = cs[k].r; col[i + k * 3 + 1] = cs[k].g; col[i + k * 3 + 2] = cs[k].b; }
       }
       n.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -378,29 +390,30 @@ export function buildBackdrop(kit, data = {}) {
       // under the arena and left the gorge itself open to the sky. Each sheet now runs outward, A the mirror of B
       const nx = dz / len, nz = -dx / len;   // (was (dz / len) * −s, (−dx / len) * −s: the same vector for both)
       // [b5-caldera] fix round A6.2 (the lead: from caldera-wall.0.2 the closed gorge was "one flat orange gradient" — 10
-      // columns of vertex colour, gold through orange to basalt, over a plane) the gorge in two pieces: its rock, a fine
-      // facetted sheet in beds that rises into banks and crags either side of the flow and dips under it, and the flow
+      // columns of vertex colour, gold through orange to basalt, over a plane) the gorge in two pieces: its rock, a
+      // facetted sheet on each side of the flow, in beds that step up from its edge, dipping under it, and the flow
       // itself (flowGeo, the lava's own crust and lit cracks). lat = metres along the mouth line from its middle, d = metres
       // out from it; the noise is read in (lat, d), so the two gorges stay each other's turn
       const mx = (p0[0] + p1[0]) / 2, mz = (p0[1] + p1[1]) / 2, tx = dx / len, tz = dz / len;
       const at = (lat, d) => [mx + tx * lat + nx * d, mz + tz * lat + nz * d];
       const DS = [-4, -1.5, 1, 2.5, 4, 5.2, 6.4, 7.6, 8.8, 10, 11.3, 12.6, 14, 15.4, 16.8, 18.3, 19.8, 21.4, 23, 24.8, 26.6, 28.6, 30.6, 33, 35.5, 38, 41, 44, 48, 52, 57, 63, 70, 78, 90, 120, 180];
-      const gPos = [], gLD = [], gIdx = [], NL = 73;
-      for (const d of DS) for (let i = 0; i < NL; i++) {
-        const u = (i / (NL - 1)) * 2 - 1, half = (len / 2) * (1 + Math.max(0, d) * 0.018);
-        const lat = half * (0.55 * u + 0.45 * u * u * u) + FLOW.c(d) * (1 - u * u);   // (finer over the flow)
-        const y = gorgeY(lat, d), [x, z] = at(lat, d);
-        gPos.push(x, y, z);
-        gLD.push(lat, d);
+      for (const sd of [1, -1]) {
+        const gPos = [], gB = [], gBed = [], gIdx = [];
+        for (const d of DS) {
+          const e0 = edgeAt(sd, d), room = (len / 2) * (1 + Math.max(0, d) * 0.018) - e0 - sd * FLOW.c(d);
+          for (const [b, y, bed] of section(sd, d, room)) { const [x, z] = at(FLOW.c(d) + sd * (e0 + b), d); gPos.push(x, y, z); gB.push(b); gBed.push(bed); }
+        }
+        const NC = gB.length / DS.length;
+        for (let di = 0; di + 1 < DS.length; di++) for (let u = 0; u + 1 < NC; u++) {
+          const i00 = di * NC + u, i01 = i00 + 1, i10 = i00 + NC, i11 = i10 + 1;
+          if (sd > 0) gIdx.push(i00, i01, i10, i01, i11, i10); else gIdx.push(i00, i10, i01, i01, i10, i11);
+        }
+        out.plain.push(faceted(gPos, gIdx, (ix, y, f) => {
+          const q = f >> 1, u = q % (NC - 1), di = Math.floor(q / (NC - 1)), bed = gBed[u + 1];   // (the quad's: its outer column's)
+          const c = (bed >= 0 ? RISERS[bed] : u > NC - 6 ? BEDS[Math.max(0, Math.floor((y - FLOW.y(DS[di]) + fbm(di * 0.3, u, 2)) / 1.1)) % BEDS.length] : SCREE).clone().multiplyScalar((bed >= 0 ? 0.72 : 0.62) + 0.34 * fbm(di * 0.9 + u * 3.1, sd * 2 + u * 1.7, 2));
+          return ix.map((i) => c.clone().lerp(EMBER, 0.85 * (1 - sm(0, 2.6, Math.max(0, gB[i])))));
+        }));
       }
-      for (let di = 0; di + 1 < DS.length; di++) for (let u = 0; u + 1 < NL; u++) {
-        const i00 = di * NL + u, i01 = i00 + 1, i10 = i00 + NL, i11 = i10 + 1;
-        if ((di + u) & 1) gIdx.push(i00, i01, i10, i01, i11, i10); else gIdx.push(i00, i01, i11, i00, i11, i10);
-      }
-      out.plain.push(faceted(gPos, gIdx, (ix, y) => {
-        const lat = (gLD[ix[0] * 2] + gLD[ix[1] * 2] + gLD[ix[2] * 2]) / 3, d = (gLD[ix[0] * 2 + 1] + gLD[ix[1] * 2 + 1] + gLD[ix[2] * 2 + 1]) / 3, c = bedCol(lat, d, y - FLOW.y(d));
-        return ix.map((i) => { const b = bankAt(gLD[i * 2], gLD[i * 2 + 1]); return c.clone().lerp(EMBER, 0.85 * (1 - sm(0, 2.2, Math.max(0, b)))); });
-      }));
       // the flow: a strip down the middle, its edges under the rock of the banks
       const fPos = [], fUv = [], fIdx = [], NF = 13, base = flowPos.length / 3;
       for (const d of DS) { if (d > 90) break; for (let i = 0; i < NF; i++) {
@@ -416,6 +429,7 @@ export function buildBackdrop(kit, data = {}) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(flowPos, 3));
       g.setAttribute('aFlow', new THREE.Float32BufferAttribute(flowUv, 3));
       g.setIndex(flowIdx);
+      g.computeVertexNormals();   // (the shader reads none; the ambient occlusion's depth / normal pass does: without them the lake over it went dark)
       const m = new THREE.Mesh(g, flowMaterial(THREE, flowTime)); m.name = 'CalderaGorgeFlow';
       out.objects.push(m);
     }
@@ -543,7 +557,7 @@ export function buildBackdrop(kit, data = {}) {
           for (let v = 0; v <= NV; v++) for (let u = 0; u <= NU; u++) {
             const q = Q[0].clone().lerp(Q[1], u / NU).lerp(Q[2].clone().lerp(Q[3], u / NU), v / NV);
             const e = Math.min(u, NU - u, v, NV - v) > 0 ? 1.6 * (fbm(q.x * s0(si) * 0.2 + 5, q.z * s0(si) * 0.2 + q.y * 0.3, 3) - 0.5) : 0;   // (broken, but for its edges)
-            pp.push(q.x + e, q.y + e, q.z + e * s0(si));
+            pp.push(q.x + e * s0(si), q.y + e, q.z + e * s0(si));
           }
           for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) { const a0 = v * (NU + 1) + u, b0 = a0 + NU + 1; ix.push(a0, a0 + 1, b0, a0 + 1, b0 + 1, b0, a0, b0, a0 + 1, a0 + 1, b0, b0 + 1); }   // (both sides)
           out.plain.push(faceted(pp, ix, (f, y) => { const c = bedCol(pp[f[0] * 3] * s0(si), pp[f[0] * 3 + 2] * s0(si), y + 30); return [c, c, c]; }));

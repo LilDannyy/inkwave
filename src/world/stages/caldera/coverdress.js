@@ -207,19 +207,21 @@ export function registerCoverDress(D, H) {
       // the opening bricked up in the works' own red firebrick round a cast plate, a bulkhead lamp over the keystone
       { const ac = (z0 + z1) / 2, R = 0.46, sp = 1.2, foot = 0.3, W = 0.19, pale = '#a89d8b', paleDk = '#978c7b', red = ['#8a4a36', '#94523c', '#7c4232', '#9a5a42'];
         const slab = (a, y, sw, sh, t, c, mat = 'paint', o = {}) => pbox(B, mat, c, sw, sh, t, a, y, t / 2 + 0.006, o);
-        // the infill's bed (mortar) and its bricks, running bond, cut to the arch
+        // the infill's bed (mortar) and its bricks, running bond, cut to the arch (their ends under its stones)
         for (let y = foot; y < sp + R - 0.02; y += 0.115) {
-          const yt = Math.min(y + 0.115, sp + R), ym = (y + yt) / 2, hw = yt <= sp ? R : Math.sqrt(Math.max(0, R * R - (yt - sp - 0.02) ** 2)), row = Math.round((y - foot) / 0.115);
+          const yt = Math.min(y + 0.115, sp + R), ym = (y + yt) / 2, hw = yt <= sp ? R : Math.sqrt(Math.max(0, (R + 0.11) ** 2 - (yt - sp) ** 2)), row = Math.round((y - foot) / 0.115);
           if (hw < 0.05) continue;
           slab(ac, ym, 2 * hw + 0.04, yt - y + 0.001, 0.008, '#4c4038');
-          for (let a = -R - (row & 1 ? 0.13 : 0); a < R; a += 0.26) { const l = Math.max(a + 0.007, -hw), r = Math.min(a + 0.253, hw); if (r - l > 0.03) slab(ac + (l + r) / 2, ym, r - l, 0.1, 0.018, red[(row * 5 + Math.round((a + 1) * 7)) & 3]); }
+          for (let a = -R - 0.26 - (row & 1 ? 0.13 : 0); a < hw; a += 0.26) { const l = Math.max(a + 0.007, -hw), r = Math.min(a + 0.253, hw); if (r - l > 0.03) slab(ac + (l + r) / 2, ym, r - l, 0.1, 0.018, red[(row * 5 + Math.round((a + 1) * 7)) & 3]); }
         }
         // the jambs (quoined), the imposts, the voussoirs, the keystone, the sill
         for (const sx of [-1, 1]) {
           for (let k = 0; k < 4; k++) { const jw = k & 1 ? W : W + 0.07; slab(ac + sx * (R + jw / 2), foot + 0.1 + k * 0.205, jw, 0.195, 0.045, k & 1 ? paleDk : pale); }
           slab(ac + sx * (R + W / 2 + 0.01), sp - 0.045, W + 0.1, 0.075, 0.065, pale);
         }
-        const nV = 11; for (let k = 0; k < nV; k++) { if (k === 5) continue; const th = PI * (k + 0.5) / nV, rr = R + W / 2; slab(ac + Math.cos(th) * rr, sp + Math.sin(th) * rr, W, (PI * rr) / nV - 0.012, 0.045, k & 1 ? paleDk : pale, 'paint', { rz: th }); }
+        // (a voussoir: a block narrowing to the arch's centre)
+        const wedge = new THREE.BoxGeometry(1, 1, 1); { const p = wedge.attributes.position, m = R + W / 2; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (p.getX(i) > 0 ? (R + W) / m : R / m)); }
+        const nV = 11; for (let k = 0; k < nV; k++) { if (k === 5) continue; const th = PI * (k + 0.5) / nV, rr = R + W / 2; B.add('paint', wedge, k & 1 ? paleDk : pale, ac + Math.cos(th) * rr, sp + Math.sin(th) * rr, 0.0285, { rz: th, sx: W, sy: (PI * rr) / nV - 0.01, sz: 0.045 }); }
         slab(ac, sp + R + W / 2 + 0.02, 0.17, W + 0.07, 0.07, pale);
         slab(ac, foot + 0.03, 2 * R + 0.02, 0.06, 0.055, paleDk);
         // the cast plate: iron, a raised brass-lettered face, four bolts
@@ -241,12 +243,15 @@ export function registerCoverDress(D, H) {
       // corner of dressed quoins, long and short, turning onto the parapet's end (whose face stands 21 deg off this one) and,
       // over it, onto the buttress's own arris; under the post's roof an iron angle strap covers the post's side of it
       { const pale = '#91887b', paleDk = '#857c70', t = 0.034, QH = 0.225;
+        // (a dressed stone: its drafted margin, the face a shade lighter and 8 mm prouder)
+        const stoneB = (c, a, sh, x, y) => { pbox(B, 'paint', c, a + 0.009, sh - 0.014, t, x, y, t / 2 + 0.006); if (a > 0.1) pbox(B, 'paint', k1(c), a - 0.05, sh - 0.07, 0.008, x, y, t + 0.009); };
+        const k1 = (c) => (c === pale ? '#9b9285' : '#8f867a');
         const quoin = (k, y, sh, len2, turn, L = 0.3, S = 0.18) => { const c = k & 1 ? paleDk : pale, a = k & 1 ? S : L, b = Math.min(len2, k & 1 ? L : S);
-          B.push(0, 0, -d / 2, PI); pbox(B, 'paint', c, a + 0.009, sh - 0.014, t, w / 2 - a / 2 + 0.0045, y + sh / 2, t / 2 + 0.006);
-          B.push(w / 2, 0, 0, turn); if (b > 0) pbox(B, 'paint', c, b + 0.009, sh - 0.014, t, b / 2 - 0.0045, y + sh / 2, t / 2 + 0.006); B.pop(); B.pop(); };
+          B.push(0, 0, -d / 2, PI); stoneB(c, a, sh, w / 2 - a / 2 + 0.0045, y + sh / 2);
+          B.push(w / 2, 0, 0, turn); if (b > 0) stoneB(c, b, sh, b / 2 - 0.0045, y + sh / 2); B.pop(); B.pop(); };
         const T21 = Math.atan2(0.5, 1.3);   // (the post's lake side against this face: HALF's arm frame, s 10.3 -> 11.6, t 6.9 -> 7.4)
         for (let k = 0; k < 4; k++) quoin(k, 0.3 + k * QH, QH, 0, T21);                          // beside the post's iron side
-        for (let k = 4; k < 8; k++) quoin(k, 1.2 + (k - 4) * QH, QH, 0.27, T21);                  // onto the parapet's end (3.6-4.5)
+        for (let k = 4; k < 8; k++) quoin(k, 1.2 + (k - 4) * 0.19, 0.19, 0.27, T21);              // onto the parapet's end (3.6-4.36: up to its cap)
         for (let k = 8; k < 12; k++) quoin(k, str + 0.1 + (k - 8) * 0.235, 0.235, 0.36, HP);           // the buttress's own arris, string course to cap
         B.push(0, 0, -d / 2, PI); B.push(w / 2, 0, 0, T21);
         pbox(B, 'metal', K.iron, 0.13, 0.86, 0.02, 0.062, 0.67, 0.016);
