@@ -35,10 +35,10 @@ const _pvOut = new THREE.Vector3(), _pp = new THREE.Vector3();
 // kid's room), and the points where two of them cross, in the boss's frame [ahead, aside]
 const PUSH_C = FLOOR_BODY.map((b) => ({ z: b.z, r: b.r + 0.75 })), NOTCH = [];
 PUSH_C.forEach((p, i) => { for (let j = i + 1; j < PUSH_C.length; j++) { const q = PUSH_C[j], l = q.z - p.z, t = (l * l + p.r * p.r - q.r * q.r) / (2 * l), h2 = p.r * p.r - t * t; if (h2 > 0) for (const sg of [1, -1]) NOTCH.push([p.z + t, sg * Math.sqrt(h2), i, j]); } });
-const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3;   // s a body the push moved is not sent the opposite way; m (_otherWay)
+const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, PASS_BY = 1.6;   // s a body the push moved is not sent the opposite way; m (_otherWay)
 const PUSH_R2 = Math.max(...PUSH_C.map((p) => Math.abs(p.z) + p.r)) ** 2;
 const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.sin((i * Math.PI) / 48)]), PASS = [4, 2, 4, 1, 3, 2];   // (every 3.75 degrees)
-const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24);
+const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w2 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24), _ct = new Float64Array(24);
 
 const offWay = (d, ux, uz) => { const n = d ? d.x * ux + d.z * uz : 0; if (n < 0) { d.x -= n * ux; d.z -= n * uz; } };   // the part of d against (ux, uz) taken out
 
@@ -216,20 +216,25 @@ export class Boss {
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw), S = this.match.stage;
     const SR = S && S.h?.pushOk?.length ? S : null, idt = 1 / dt;
     this._bodyV(s, c, idt);
+    // (held bodies look for a way out in turn: up to two of them each frame, never oftener than every 0.012 s)
+    const turns = Math.max(1, Math.ceil((this._heldN || 0) / 2), Math.ceil(0.012 * idt - 0.01)); let i = this._pushN = ((this._pushN || 0) + 1) % 5040, heldN = 0;
     for (const a of G.actors) {
+      i++;
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
-      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, wait: -9, pass: 0 });   // where it was left and when, its way, its last move
+      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, pass: 0, own: false });   // where it was left and when, its way, its last move
       const x0 = a.pos.x, z0 = a.pos.z, dx = x0 - this.pos.x, dz = z0 - this.pos.z;
       const n = dx * dx + dz * dz < PUSH_R2 ? this._wayOut(x0, z0, s, c, _way) : null;
       const seen = this.bt - E.at < 0.1 && Math.hypot(x0 - E.x, z0 - E.z) < 1.5;   // (put somewhere else since: a respawn, a jump: a new start)
-      if (!seen) E.bt = E.wait = -9;
+      if (!seen) E.bt = -9;
       if (!seen || !n) { E.k = -1; E.wx = E.wz = 0; }
       if (!n) { E.x = x0; E.z = z0; E.at = this.bt; continue; }
-      this._pushOne(a, SR, n[0], n[1], n[2], seen, s, c, dt, idt, E);
+      this._pushOne(a, SR, n[0], n[1], n[2], seen, s, c, dt, idt, E, i % turns === 0);
+      if (E.k === 0) heldN++;
       E.x = a.pos.x; E.z = a.pos.z; E.at = this.bt;
     }
+    this._heldN = heldN;
   }
-  _pushOne(a, S, ux, uz, near, seen, s, c, dt, idt, E) {
+  _pushOne(a, S, ux, uz, near, seen, s, c, dt, idt, E, turn) {
     const x0 = a.pos.x, z0 = a.pos.z, v = a.vel;
     // in the air over no floor (a jump across the lava past the boss): the push has no floor to keep it on and lets it be
     if (S && !a.grounded && !S.pushOk(a, x0, z0)) { E.k = 0; return; }
@@ -248,19 +253,29 @@ export class Boss {
       // (still a long way on it: now and then a look whether a much quicker one has opened since)
       if (W.t > 0.15 && this.bt - E.look > 0.09) {
         E.look = this.bt; const t = W.t * 0.75;
-        if (!back && this._tryWay(a, S, ux, uz, s, c, dt, _w1) && _w1.t < t) { k = 1; W = _w1; } else if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, t)) W = _w1;
+        if (!back && this._tryWay(a, S, ux, uz, s, c, dt, _w1) && _w1.t < t) { k = 1; W = _w1; }
+        else {
+          if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, t)) W = _w1;
+          // (and between those directions: in a corner the short way out may be a gap a few degrees wide)
+          if (W.t > 0.15 && this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w2, W === _w1 ? W.t * 0.9 : t, 1)) W = _w2;
+        }
       }
     }
     if (!k && !back && this._tryWay(a, S, ux, uz, s, c, dt, W)) k = 1;
     if (!k && on && E.k === 1 && this._tryWay(a, S, E.wx, E.wz, s, c, dt, W)) k = 2;
-    // (none found: from then on one pass of the looks every 0.02 s)
-    if (!k && this.bt >= E.wait) {
-      const p = E.k === 0 && seen ? (E.pass = (E.pass + 1) % 6) : -1;
-      if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, W, Infinity, p)) {
+    // (none found: from then on two passes of the looks each time it is its turn: with one or two held, a way that opens is
+    // found within 0.05 s)
+    const held = E.k === 0 && seen;
+    if (!k && (turn || !held)) {
+      // (a step it walked in itself and that was taken back is no move of the push's: the way it walks is as good as any)
+      const p = held ? (E.pass = (E.pass + 1) % 6) : -1, rec = recent && !E.own;
+      if (this._otherWay(a, S, ux, uz, near, rec, s, c, dt, E, W, Infinity, p) || (held && this._otherWay(a, S, ux, uz, near, rec, s, c, dt, E, W, Infinity, E.pass = (E.pass + 1) % 6))) {
         k = 2; E.look = this.bt;
         // (a long one: is one between those directions quicker?)
-        if (W.t > 0.3 && this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, W.t * 0.9, 1)) W = _w1;
-      } else E.wait = this.bt + 0.018;
+        if (W.t > 0.3 && this._otherWay(a, S, ux, uz, near, rec, s, c, dt, E, _w1, W.t * 0.9, 1)) W = _w1;
+        // (against the last step taken back: this frame its own step just stands, the push goes on from the next)
+        if (recent && E.own && W.x * E.mx + W.z * E.mz < -0.4) { W.step = 0; E.bt = -9; }
+      }
     }
     let tx = x0, tz = z0, rx = 0, rz = 0;
     if (k) {
@@ -270,17 +285,17 @@ export class Boss {
       const vk = v.x * W.x + v.z * W.z, on1 = vk + (vn < 0 ? vn * (ux * W.x + uz * W.z) : 0) < 0 && W.step < W.len - 1e-4 ? PLAYER.reverseDecel * dt : 0;
       if (vk < on1) { v.x += (on1 - vk) * W.x; v.z += (on1 - vk) * W.z; }
       E.wx = W.x; E.wz = W.z;
-      if (W.step > 1e-3) { E.mx = W.x; E.mz = W.z; E.bt = this.bt; }
+      if (W.step > 1e-3) { E.mx = W.x; E.mz = W.z; E.bt = this.bt; E.own = false; }
       if (W.step >= W.len - 1e-4) E.wx = E.wz = 0;   // (out: the next way is a new one)
     } else {
       if (back) k = 3; E.wx = E.wz = 0;
       // held: what it walked into the boss since the last frame is taken back; where that spot is refused, its whole step (it
       // stood there)
       const w = seen ? Math.min(-((x0 - E.x) * ux + (z0 - E.z) * uz), near) : 0, most = this._pushV(x0, z0, ux, uz, s, c) * dt;
-      if (w > 1e-5) {
+      if (w > 1e-5 && vn < -0.01) {   // (it walks; an idle one the collision set right is left where it is)
         const l = Math.min(w, most), hx = x0 + ux * l, hz = z0 + uz * l;
         if (this._fitsNow(a, hx, hz) && (!S || S.pushOk(a, hx, hz))) { tx = hx; tz = hz; } else if (Math.hypot(E.x - x0, E.z - z0) <= most && this._fitsNow(a, E.x, E.z)) { tx = E.x; tz = E.z; }
-        const q = Math.hypot(tx - x0, tz - z0); if (q > 0.05) { E.mx = (tx - x0) / q; E.mz = (tz - z0) / q; E.bt = this.bt; }
+        const q = Math.hypot(tx - x0, tz - z0); if (q > 0.05) { E.mx = (tx - x0) / q; E.mz = (tz - z0) / q; E.bt = this.bt; E.own = true; }
       }
     }
     a.pos.x = tx; a.pos.z = tz; E.k = k;
@@ -304,9 +319,10 @@ export class Boss {
   // may the push take the body out along (kx, kz)? → W: this frame's step, the length out, and the way still to go in the next
   // 0.25 s (to the outline, or as far as the boss comes on that way). The whole way is asked: a way that ends at a wall or at
   // the lava before the body is out is no way out
-  _tryWay(a, S, kx, kz, s, c, dt, W, still = false) {
+  _tryWay(a, S, kx, kz, s, c, dt, W, still = false, t = -1) {
     const x0 = a.pos.x, z0 = a.pos.z, sp = this._pushV(x0, z0, kx, kz, s, c), ap = sp - BOSS_PUSH_EASE, len = this._exitLen(x0, z0, kx, kz, s, c);
-    const step = Math.min(len, sp * dt), t = this._exitT(x0, z0, kx, kz, sp), way = len > step && !still ? Math.max(len, t * sp) : len;
+    if (t < 0) t = this._exitT(x0, z0, kx, kz, sp);
+    const step = Math.min(len, sp * dt), way = len > step && !still ? Math.max(len, t * sp) : len;
     const rest = Math.max(way - step, ap * 0.25), x = x0 + kx * step, z = z0 + kz * step;
     if ((S && !S.pushOk(a, x, z, kx * rest * 4, kz * rest * 4)) || !this._fitsNow(a, x, z) || !this._clear(a, x0, z0, kx, kz, step, way)) return false;
     W.x = kx; W.z = kz; W.step = step; W.len = len; W.rest = rest; W.t = t;
@@ -314,7 +330,8 @@ export class Boss {
   }
   // the nearest way is refused: the quickest other straight way out, the boss's own motion counted. Past a
   // right angle (over to the far side of the boss) only for a body more than DEEP in it: one that merely touches the boss
-  // is never drawn through it. Not back the way it came; rather not against the kid's own walk, nor along with the boss's
+  // is never drawn through it, but for less than PASS_BY m by a boss that walks or charges past it (a charge that brushed a kid by a wall
+  // rode it along for 17 m instead of leaving it behind). Not back the way it came; rather not against the kid's own walk, nor along with the boss's
   // walk beside it (it passes the kid, it does not drag it along the edge)
   _otherWay(a, S, ux, uz, near, recent, s, c, dt, E, W, tMax, only = 0) {
     const x0 = a.pos.x, z0 = a.pos.z, v = a.vel, av = Math.hypot(v.x, v.z), bv = Math.hypot(this.vel.x, this.vel.z);
@@ -322,20 +339,22 @@ export class Boss {
     // (every 15 degrees: 0 as they are, 1 the ones between; 2-5 as if the boss stood still from now on, a quarter of the
     // steps each. only: that pass; -1: 0, 1 and 2)
     for (let pass = Math.max(0, only), end = only < 0 ? 2 : pass; pass <= end; pass++) {
-      const N = near > DEEP ? 48 : 26; let m = 0;
+      const N = near > DEEP || (bv > 2 && near > 0.05) ? 48 : 26; let m = 0;
       for (let i = PASS[pass]; i <= N; i += 4) for (let sg = 1; sg >= -1; sg -= 2) {
         if (i === 48 && sg < 0) continue;
         const co = TURN[i][0], si = TURN[i][1] * sg, kx = ux * co - uz * si, kz = uz * co + ux * si;
         if (recent && kx * E.mx + kz * E.mz < -0.4) continue;
-        let q = this._exitT(x0, z0, kx, kz, this._pushV(x0, z0, kx, kz, s, c));
-        if (q >= tMax) continue;
+        const sp = this._pushV(x0, z0, kx, kz, s, c); let q = this._exitT(x0, z0, kx, kz, sp);
+        if (q >= tMax || (i > 26 && near <= DEEP && q * sp > PASS_BY)) continue;
+        const t = q;
         if (sg !== side) q += 0.02;
+        if (i > 26 && near <= DEEP) q += 0.15;
         if (av > 1 && kx * v.x + kz * v.z < -0.3 * av) q += 0.15;
         if (beside && kx * this.vel.x + kz * this.vel.z > 0.3 * bv) q += 0.2;
-        let j = m++; while (j > 0 && _cq[j - 1] > q) { _cq[j] = _cq[j - 1]; _cx[j] = _cx[j - 1]; _cz[j] = _cz[j - 1]; j--; }
-        _cq[j] = q; _cx[j] = kx; _cz[j] = kz;
+        let j = m++; while (j > 0 && _cq[j - 1] > q) { _cq[j] = _cq[j - 1]; _cx[j] = _cx[j - 1]; _cz[j] = _cz[j - 1]; _ct[j] = _ct[j - 1]; j--; }
+        _cq[j] = q; _cx[j] = kx; _cz[j] = kz; _ct[j] = t;
       }
-      for (let j = 0; j < m; j++) if (this._tryWay(a, S, _cx[j], _cz[j], s, c, dt, W, pass > 1)) return true;
+      for (let j = 0; j < m; j++) if (this._tryWay(a, S, _cx[j], _cz[j], s, c, dt, W, pass > 1, _ct[j])) return true;
     }
     return false;
   }
@@ -345,27 +364,26 @@ export class Boss {
     const sq = a.form === 'squid';
     return G.physics.bodyFits(_pp.set(x, y, z), PLAYER.radius, feet ? 0.05 : sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, sq, m);
   }
-  // how far it may: no farther than it does where it is (+ 5 mm), and its middle never → _ov.m, in the air _ov.f with its feet
+  // how far it may: no farther than it does where it is (+ 5 mm; a free one 15 mm), and its middle never → _ov.m, in the air _ov.f with its feet
   _overlap(a) { _ov.m = this._reach(a, false); _ov.f = a.grounded ? -1 : this._reach(a, true); }
   _reach(a, feet) {
     const R = PLAYER.radius, p = a.pos;
-    if (this._fits(a, p.x, p.y, p.z, 0.005, feet)) return 0.005;
+    if (this._fits(a, p.x, p.y, p.z, 0.005, feet)) return 0.015;   // (a face it only brushes by a centimetre does not close a way)
     let lo = 0.005, hi = R; for (let i = 0; i < 7; i++) { const q = (lo + hi) / 2; if (this._fits(a, p.x, p.y, p.z, q, feet)) hi = q; else lo = q; }
-    return Math.min(hi + 0.005, R - 0.005);
+    return Math.min(Math.max(hi + 0.005, 0.015), R - 0.005);
   }
   _fitsNow(a, x, z) { return this._fits(a, x, a.pos.y, z, _ov.m) && (_ov.f < 0 || this._fits(a, x, a.pos.y, z, _ov.f, true)); }
-  // no solid on the way after this frame's step, to its end, every 0.3 m; where the body does not fit at the height it is at,
-  // a standing one is tried on the floor there (a ramp, a step up)
+  // no solid on the way, from this frame's step to its end, every 0.3 m. A standing body goes with the floor as its feet do: up
+  // a ramp or a step, and down again off the far side of it (where the ramp's own flank or a wall may shut it in)
   _clear(a, x0, z0, kx, kz, step, way) {
-    const sq = a.form === 'squid', up = (sq ? PLAYER.squidStepUp : PLAYER.stepUp) + 0.05, m = Math.max(_ov.m, 0.02);
+    const sq = a.form === 'squid', up = (sq ? PLAYER.squidStepUp : PLAYER.stepUp) + 0.05, m = Math.max(_ov.m, 0.02), end = way - 1e-3;
     let y = a.pos.y;
-    for (let d = step, i = 0; d < way - 1e-3 && i < 60; i++) {
+    for (let d = step, i = 0; i < 60; i++) {
+      const x = x0 + kx * d, z = z0 + kz * d, g = a.grounded ? G.level.groundHeight(x, z, y + up, sq) : -Infinity;
+      if (g > y + 0.02 || (g < y - 0.02 && y - g <= PLAYER.stepDown)) { if (this._fits(a, x, g, z, m)) y = g; else if (g < y || !this._fits(a, x, y, z, m)) return false; }
+      else if (i && !this._fits(a, x, y, z, m)) return false;
+      if (d >= end) break;
       d = Math.min(way, d + 0.3);
-      const x = x0 + kx * d, z = z0 + kz * d;
-      if (this._fits(a, x, y, z, m)) continue;
-      const g = a.grounded ? G.level.groundHeight(x, z, y + up, sq) : -Infinity;
-      if (g <= y || !this._fits(a, x, g, z, m)) return false;
-      y = g;
     }
     return true;
   }

@@ -214,7 +214,7 @@
   return out;
 
   // [b5-caldera] fix rounds A6.4, A6.5: the push eases a body out, on every boss stage and at any frame rate (PAGE_ARGS
-  // 'only=ease;site=open,edge,block;hz=30,60,144;part=found,walk,air': any of them alone).
+  // 'only=ease;site=open,edge,block;hz=30,60,144;part=found,walk,air;jit=<seed>': any of them alone).
   // Sites: open  the north causeway's middle / the roomiest spot of the boss's ground on the other stages
   //        edge  (caldera) 0.4 m inside the north causeway's east edge, and 3 more spots 0.45 m from the lava
   //        block (caldera) 0.5 m off the Pour Floor's block's east face; every stage: up to 3 spots 0.5 m off a crate, a wall,
@@ -314,8 +314,19 @@
     };
     const upd = me.bot?.update, sample0 = G.paint.sample;
     const HOLD = ['slam', 'sweep', 'frenzy', 'stun'];
+    // (jit=<seed>: every scene's spot moved up to 3 cm, its yaw up to 2 degrees, the clock up to 0.2 s: the same places met a little
+    // differently, so that a run which passes by luck shows)
+    const jit = +(arg('jit') || [0])[0]; let jh = jit * 7919 + 1; const jr = () => { jh = (Math.imul(jh, 1103515245) + 12345) & 0x7fffffff; return (jh / 0x7fffffff) * 2 - 1; };
+    const shake = (K, yaw, P) => {
+      for (let i = 0; i < 6; i++) {
+        const k = [K[0] + jr() * 0.03, K[1] + jr() * 0.03], y = yaw + jr() * 0.035, s = Math.sin(y), c = Math.cos(y), f = floor(k[0], k[1], fy, false);
+        if (f !== null && Math.abs(f - (floor(K[0], K[1], fy, false) ?? f)) < 0.05 && pen(k[0], f, k[1], false) === 0 && (!P.pose || nav.poseOk(k[0] - s * P.w - c * P.u, k[1] - c * P.w + s * P.u, y))) return [k, y];
+      }
+      return [K, yaw];
+    };
     const one = (site, K, yaw, P, mo, inp, hz) => {
       const dt = 1 / hz; mot = motions.stand; pose = false;
+      if (jit) { [K, yaw] = shake(K, yaw, P); boss.bt += Math.abs(jr()) * 0.2; }
       if (!me.alive) me.respawn();
       me.hp = PLAYER.hp; me.invuln = 99; me.form = 'kid'; me.climbing = false; me.superJumpState = null; me.vel.set(0, 0, 0); me.jumpBuffer = 0;
       const it = me.intent; const still = () => { it.move.set(0, 0, 0); it.fire = it.squid = it.sub = it.jump = it.special = false; }; still();
