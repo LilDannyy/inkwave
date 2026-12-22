@@ -264,5 +264,31 @@
   R('0 m² paintable floor coplanar with dressing (no z-fighting lids)', cTot.floorFight < 0.5, { floorFight: rd(cTot.floorFight), floorCov: rd(cTot.floorCov) });
   R('0 m² paintable wall coplanar with dressing (no z-fighting)', cTot.wallFight < 0.5 && cTot.wallCov < 600, { wallFight: rd(cTot.wallFight), wallCov: rd(cTot.wallCov) });
 
+  // 7. [b5-caldera] (fix round A6.7, acceptance review 6: the smoke's billboards, then the lavafalls, were drawn by the
+  // ambient-occlusion pass as solid shapes: dark squares in the sky, a dark band on the lava) every transparent or
+  // non-depth-writing mesh or sprite that shows sits out that pass (its onBeforeRender draws nothing under
+  // scene.overrideMaterial), but for the engine's own, by name, which every stage has. Points and lines the pass hides itself
+  {
+    const scene = G.scene || g.R.scene, fake = {};
+    const ENGINE = /^(Environment\/SkyDome|FX\/FX_|decor\/(Group\/)?(spawnPad:barrier|lamps:glass)|squidkid:|lava\/lava:rider:)/;
+    const scan = () => {
+      const bad = []; let n = 0; const real = scene.overrideMaterial;
+      scene.traverse((o) => {
+        if (!(o.isMesh || o.isSprite)) return;
+        const ms = [].concat(o.material); if (!ms.some((m) => m && (m.transparent || m.depthWrite === false))) return;
+        const path = []; for (let q = o; q && q !== scene; q = q.parent) { if (!q.visible) return; path.unshift(q.name || q.type); }
+        const at = path.join('/'); if (ENGINE.test(at)) return; n++;
+        const dr = o.geometry.drawRange, c0 = dr.count; let drawn = true;
+        scene.overrideMaterial = fake; try { o.onBeforeRender(g.R.renderer || G.renderer, scene, G.camera, o.geometry, ms[0], null); drawn = dr.count !== 0; } finally { scene.overrideMaterial = real; dr.count = c0; }
+        if (drawn) bad.push(at);
+      });
+      return { n, bad };
+    };
+    const r = scan(), falls = []; scene.traverse((o) => { if (/^lava:fall\d/.test(o.name)) falls.push(o); });
+    // (the check can fail: with a lavafall's guard taken off it names that lavafall)
+    let trial = null; if (falls.length) { const f = falls[0], h = f.onBeforeRender; f.onBeforeRender = () => {}; trial = scan().bad; f.onBeforeRender = h; }
+    R('no transparent mesh of the stage is drawn by the ambient-occlusion pass (dark squares); the lavafalls among them', r.n > 0 && !r.bad.length && falls.length === 2 && !!trial && trial.length === 1, { checked: r.n, drawn: r.bad.slice(0, 12), falls: falls.length, withoutItsGuard: trial });
+  }
+
   return out;
 })();
