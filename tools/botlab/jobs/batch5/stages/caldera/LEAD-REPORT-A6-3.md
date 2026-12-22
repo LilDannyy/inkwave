@@ -1,7 +1,55 @@
 # A6.4 and A6.5: the boss's push, eased and never into a solid, on all four boss stages (builder report, Opus, 2026-12-22)
 
-Branch `b5-caldera-boss2`. **Code head e961311c** (later commits are scratch: this report, review-tools). Sections: what A6.4 left, the tools, the
+Branch `b5-caldera-boss2`. The first builder's code head was e961311c; the second's is c1db6967. Sections: what A6.4 left, the tools, the
 traces, what was built, the gates, readings of the rulings the lead should confirm, found not mine, not done.
+
+## The second builder's part (2026-12-23), over what is below. **Code head c1db6967**; the last full gate is JOB-59 at b5a0cbfa, one small commit before it
+**Not finished: the whole gate has not run at c1db6967, and at b5a0cbfa three things in it did not pass** (below). My job numbers (50-59) are used up, and this Mac's swap
+was over 6000 MB, so no Electron here either. `review-tools/gate-a6-5.sh` is the gate for c1db6967, ready to queue: put a number for NN.
+
+**Trace of the treehills failure (-5.75, 8.25), JOB-57.** `review-tools/node/ways.mjs` prints every straight way out of the boss, frame by frame. The kid is pinned in the corner while the
+boss charges over it. When the boss stops, a gap at 52 degrees is 1.28 m long, and the push stays on (or takes) a 3.4-5 m way through the boss. Whether it did depended on the clock, so I gave
+boss-push `jit=<seed>` (each spot moved up to 3 cm, 2 degrees, 0.2 s). The head before then failed at that corner in 2 of the first 4 seeds (0-3), in two different ways. Causes, each from a trail, each mended in boss.js:
+| what the trail shows | mend |
+|---|---|
+| the look on the way tried only every 15 degrees; a gap a few degrees wide was missed | it also looks between them; the nearest way is asked every frame, not every 0.09 s |
+| a held body needed up to 12 frames to go through all its looks | two passes a turn; the held bodies take turns, so the cost stays (0.05 s with one or two held) |
+| a kid holding the stick was held 0.5 s with a 3.5 m way open: its own step, taken back, counted as the push's last move and barred the way it walked | that step no longer bars a way (E.own) |
+| a charge that brushed a kid by a wall rode it along 17 m (calamari) | a body barely in may go behind a boss that walks or charges past, if that is under 1.6 m |
+| the way was judged at the top of a step the body then dropped off, into a slot (treehills' mound) | `_clear` follows the floor down as well as up (a first version of this held bodies on caldera's stairs; mended in 9c2e8b85) |
+| a face brushed by 3 mm closed the nearest way | 15 mm for a free body (the order allows 20) |
+| a bot in contact only slid 0.15 m along and walked back, over and over (JOB-58) | in contact (0.04 m) with its way shut it stands as at a wall |
+| Nori (JOB-59 tr-10): a Twinfire roll against the way out, 0.21 m a frame against the push's 0.14: 0.53 s | the roll's or dash's part against the way out is taken from it (c1db6967) |
+
+**Shaken spots, plain node, lines that fail** (site=block, seeds 1-4, 30/60/144 Hz, same test): treehills 0 of 4 runs with a failure at b5a0cbfa, 2 of 4 at e961311c; calamari 1 of 4 against 4 of 4.
+All four stages, seeds 11-14 at b5a0cbfa (JOB-59): treehills 48/48, kelpline 48/48, calamari 47/48, caldera 92/96. What is left is one run in a line of 240-1040 each time: a kid or squid that resists on a straight way of about
+4 m right through the boss, 0.51-0.52 s against 0.5, and one 144 Hz body whose nearest way is refused in its first frames. At 8 m/s such a way takes 0.5 s; the limit was not touched.
+New case in 'ease': a kid doing two rolls at the boss. At b5a0cbfa it fails 4 and 4 runs (caldera, seeds 0 and 1); at c1db6967 none.
+
+**The gate, JOB-59, Electron, at b5a0cbfa**
+| gate | result |
+|---|---|
+| boss-push caldera: old scenes + mac / 'ease' / prop 6303 x400 / hold | 9/9; 16/16 + 10/10; 0 lava deaths the control lacks; 9/9, the longest 0.33 s |
+| `only=hook,ease` calamari, **treehills**, kelpline | 15/15, **15/15**, 15/15 |
+| bosslava-trace: caldera x20, calamari x4, treehills x3, kelpline x3 | **29 of 30.** 0 squad lava deaths, 0 in a solid by the push, 0 pressed, 0 over the bound, 0 to and fro (push and net), 0 bad moves (141 503 moves) |
+| ... **spells over 0.5 s** | **1: FAILS** (tr-10, Nori's roll, 0.53 s). Mended after it, in c1db6967; proven in plain node only |
+| the push's cost, 8 bodies | median 0.10-0.475 ms, p95 0.125-0.545 (it was 0.07-0.36: the worst set-up is close to the 0.5 limit) |
+| probe-bosscamp x5; boss-check caldera x5, calamari x2, treehills x2 | 7/7 x5; 6/6 x5, 6/6 x2, 4/6 x2 |
+| **boss-check kelpline x2** | 5/6 and **4/6**: "never stands idle for long" read 12 s, the limit is under 12. 5/6 in the four runs of JOBS 53 and 57. The push does not move the boss, but I have not shown this rate is the old one |
+| **Boss matches DIAG=1: caldera x3, the others x1** | nothing stuck over 5 s, console 0; **1 lava death, in caldera-3: FAILS** |
+| lava-bots edges, faces, 30 Hz | 7/7, 0 escape deaths |
+| plain node, seeds 301-340 a stage | caldera, calamari, treehills 40 of 40; kelpline 37 of 40 (below); 0 lava deaths in 160 |
+
+**The lava death** (caldera-3, match.cjs) has no trail: match.cjs prints only the count. It is the class of fact I, and again in a plain run, not a traced one. I do not know its cause, nor whether the push had a part in it. The 30 traced
+Electron matches beside it and the 320 seeded ones of JOBS 58 and 59 (80 of them on Highmark) had none. match.cjs should print place, time and attacker of a lava death (not my file); then the next one says something.
+
+At c1db6967, plain node on this Mac, one run each: boss-push 'ease' with every rate 14/14, 14/14, 14/14 and 25/25; the old scenes 9/9; hold 9/9; one traced match on caldera 12/12. On treehills, hold is 6/6 at b5a0cbfa's
+code: the squid at a sweeping boss (0.67, 0.78 s before) is at 0.37 s at most, the kid 0.42.
+
+**Found, not mine**: on kelpline by the props at (19-21, -17..-19.5) a squid fits where a kid does not; each time it stands up the collision throws it 0.3-0.7 m (seeds 301, 327, 333; "own" in the trail, the push's part 0.13-0.17). It is the 'net jump' listed below, now with
+its cause. The squid launches stay untraced: `launch.mjs` is written, but its output in JOB-59 was lost to a bad `head` flag (mended in the gate script), and three single matches here showed none.
+
+Everything below is the first builder's, at e961311c; where it differs, this part holds.
 
 ## A6.4, from its commits (its builder was cut off at 19:04; no report survived)
 - c726edee: ONE way out of the union of the three push circles, one frame's push at most the touching circle's own step along it +
