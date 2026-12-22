@@ -1,0 +1,84 @@
+JOB-64 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 22:13:51
+branch botlab-b5-bluestone, ran at ec245497, exit code 0, wall time 14min
+(a written-up JOB-64.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-64.sh load { 5.28 6.41 12.35 } | b5-caldera-eng3 266ffa03 (pinned) | 2026-12-22 21:59
+== roll-1: RESULT 7/7  0 FAIL
+== roll-2: RESULT 7/7  0 FAIL
+== roll-3: RESULT 7/7  0 FAIL
+== roll-4: RESULT 7/7  0 FAIL
+== mitts-tr-1: RESULT 9/9  0 FAIL
+== mitts-tr-2: RESULT 9/9  0 FAIL
+== mitts-tr-3: RESULT 9/9  0 FAIL
+### done 22:13
+
+## last 15 lines of job.log
+### JOB-64.sh load { 5.28 6.41 12.35 } | b5-caldera-eng3 266ffa03 (pinned) | 2026-12-22 21:59
+== roll-1: RESULT 7/7  0 FAIL
+== roll-2: RESULT 7/7  0 FAIL
+== roll-3: RESULT 7/7  0 FAIL
+== roll-4: RESULT 7/7  0 FAIL
+== mitts-tr-1: RESULT 9/9  0 FAIL
+== mitts-tr-2: RESULT 9/9  0 FAIL
+== mitts-tr-3: RESULT 9/9  0 FAIL
+### done 22:13
+
+## net.txt
+== roll-1: RESULT 7/7  0 FAIL
+PASS a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS B's bubble, a full one, floats on A's screen as a ghost  {"r":2.1,"l":4.537909411591457}
+PASS information: a fourth run with the bubble left to shrink under A's fire: its size on A's / B's screen  {"r":[2.1,1.74],"rolls":2,"A":{"max":0,"end":-0.111,"n":81},"B":{"max":-0.119,"end":-0.281,"n":40}}
+PASS A rolled twice at it, three times  [{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.138,"n":82},"B":{"max":0.144,"end":-0.039,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.06,"n":81},"B":{"max":0.061,"end":0,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.202,"n":82},"B":{"max":0.178,"end":0,"n":40}}]
+PASS on A's own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end  [{"max":0,"end":-0.138,"n":82},{"max":0,"end":-0.06,"n":81},{"max":0,"end":-0.202,"n":82}]
+PASS on B's screen (150 ms late, the bubble its own) A's body is shown within 0.3 m of the rim, through the rolls and at their end  [{"max":0.144,"end":-0.039,"n":41,"r":[2.1,2.1]},{"max":0.061,"end":0,"n":41,"r":[2.1,2.1]},{"max":0.178,"end":0,"n":40,"r":[2.1,2.1]}]
+PASS no console errors  []
+== roll-2: RESULT 7/7  0 FAIL
+PASS a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS B's bubble, a full one, floats on A's screen as a ghost  {"r":2.1,"l":4.517175535907696}
+PASS information: a fourth run with the bubble left to shrink under A's fire: its size on A's / B's screen  {"r":[2.1,0.9],"rolls":2,"A":{"max":0,"end":-0.001,"n":82},"B":{"max":-0.428,"end":-1.24,"n":40}}
+PASS A rolled twice at it, three times  [{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.005,"n":81},"B":{"max":0,"end":0,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.004,"n":82},"B":{"max":0,"end":-0.059,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.006,"n":81},"B":{"max":0,"end":0,"n":41}}]
+PASS on A's own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end  [{"max":0,"end":-0.005,"n":81},{"max":0,"end":-0.004,"n":82},{"max":0,"end":-0.006,"n":81}]
+PASS on B's screen (150 ms late, the bubble its own) A's body is shown within 0.3 m of the rim, through the rolls and at their end  [{"max":0,"end":0,"n":41,"r":[2.1,2.1]},{"max":0,"end":-0.059,"n":41,"r":[2.1,2.1]},{"max":0,"end":0,"n":41,"r":[2.1,2.1]}]
+PASS no console errors  []
+== roll-3: RESULT 7/7  0 FAIL
+PASS a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS B's bubble, a full one, floats on A's screen as a ghost  {"r":2.1,"l":4.527110787599062}
+PASS information: a fourth run with the bubble left to shrink under A's fire: its size on A's / B's screen  {"r":[2.1,1.74],"rolls":2,"A":{"max":0,"end":-0.098,"n":81},"B":{"max":-0.327,"end":-0.491,"n":40}}
+PASS A rolled twice at it, three times  [{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.11,"n":81},"B":{"max":0,"end":-0.153,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.092,"n":82},"B":{"max":0,"end":-0.136,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.207,"n":81},"B":{"max":0,"end":-0.185,"n":40}}]
+PASS on A's own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end  [{"max":0,"end":-0.11,"n":81},{"max":0,"end":-0.092,"n":82},{"max":0,"end":-0.207,"n":81}]
+PASS on B's screen (150 ms late, the bubble its own) A's body is shown within 0.3 m of the rim, through the rolls and at their end  [{"max":0,"end":-0.153,"n":41,"r":[2.1,2.1]},{"max":0,"end":-0.136,"n":41,"r":[2.1,2.1]},{"max":0,"end":-0.185,"n":40,"r":[2.1,2.1]}]
+PASS no console errors  []
+== roll-4: RESULT 7/7  0 FAIL
+PASS a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS B's bubble, a full one, floats on A's screen as a ghost  {"r":2.1,"l":4.527845499246043}
+PASS information: a fourth run with the bubble left to shrink under A's fire: its size on A's / B's screen  {"r":[2.1,0.68],"rolls":2,"A":{"max":0,"end":-0.002,"n":81},"B":{"max":-0.436,"end":-1.51,"n":41}}
+PASS A rolled twice at it, three times  [{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.006,"n":81},"B":{"max":-0.056,"end":-0.133,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.002,"n":81},"B":{"max":-0.022,"end":-0.087,"n":40}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.004,"n":82},"B":{"max":-0.123,"end":-0.204,"n":41}}]
+PASS on A's own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end  [{"max":0,"end":-0.006,"n":81},{"max":0,"end":-0.002,"n":81},{"max":0,"end":-0.004,"n":82}]
+PASS on B's screen (150 ms late, the bubble its own) A's body is shown within 0.3 m of the rim, through the rolls and at their end  [{"max":-0.056,"end":-0.133,"n":41,"r":[2.1,2.1]},{"max":-0.022,"end":-0.087,"n":40,"r":[2.1,2.1]},{"max":-0.123,"end":-0.204,"n":41,"r":[2.1,2.1]}]
+PASS no console errors  []
+
+## thrown.txt
+PASS mitts: 0 lava deaths (A4 §2 / A5.2: every lava death of a Mitts bot here fails the line)  {"lavaDeaths":0,"deaths":[]}
+== run 1: thrown 1, writes by bubbleHold 0
+  31.87 Marlo 4.09,2.29,2.28 -> 4.16,2.29,2.65 m 0.37 v 1.86 near [["Sprinkle",1.09,"crew"],["Tako",0.67,"crew"]]  sp null
+     z 0.43 Physics.collideBody (physics.js:257:15) < Actor._resolve (actor.js:867:25) < Actor._integrate (actor.js:614:10)
+     z -0.1 Match.update (match.js:320:43) < Game._frame (main.js:1446:39) < Object.step (main.js:246:46)
+     z 0.07 Physics.collideBody (physics.js:257:15) < Actor._resolve (actor.js:867:25) < Actor._integrate (actor.js:614:10)
+     x 0.05 Match.update (match.js:320:17) < Game._frame (main.js:1446:39) < Object.step (main.js:248:14)
+     z -0.08 Match.update (match.js:320:43) < Game._frame (main.js:1446:39) < Object.step (main.js:248:14)
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (120 here: 1)  {"botTrials":120,"esc":0,"fight":0,"list":[]}
+console errors: none
+PASS mitts: 0 lava deaths (A4 §2 / A5.2: every lava death of a Mitts bot here fails the line)  {"lavaDeaths":0,"deaths":[]}
+== run 2: thrown 0, writes by bubbleHold 0
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (120 here: 1)  {"botTrials":120,"esc":0,"fight":0,"list":[]}
+console errors: none
+PASS mitts: 0 lava deaths (A4 §2 / A5.2: every lava death of a Mitts bot here fails the line)  {"lavaDeaths":0,"deaths":[]}
+== run 3: thrown 1, writes by bubbleHold 0
+  81.13 Blotch 21.04,4.8,55.6 -> 21.08,4.61,54.89 m 0.7 v 10.04 near []  sp null
+     z -0.17 Actor._integrate (actor.js:613:14) < Actor.update (actor.js:383:15) < Match.update (match.js:297:86)
+     z -0.18 Actor._integrate (actor.js:613:14) < Actor.update (actor.js:383:15) < Match.update (match.js:297:86)
+     z -0.17 Actor._integrate (actor.js:613:14) < Actor.update (actor.js:383:15) < Match.update (match.js:297:86)
+     z -0.35 Physics.collideBody (physics.js:254:46) < Actor._resolve (actor.js:867:25) < Actor._integrate (actor.js:614:10)
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (120 here: 1)  {"botTrials":120,"esc":0,"fight":0,"list":[]}
+console errors: none
