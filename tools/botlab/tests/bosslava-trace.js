@@ -7,15 +7,24 @@
 //   lava   a squad death in the lava;
 //   drop   a body the boss's body moved in the last 0.5 s that leaves the boss's floor (0.5 m under its 1.2 m tier),
 //          lava death or not (the same fault, seen more often);
-//   inside a squad body whose middle (0.3 m over the feet) is inside a solid (the last 40 frames): fails its own line.
+//   inside a squad body whose middle (0.3 m over the feet) is inside a solid (the last 40 frames). [fix round A6.5] Told apart by
+//          what the push did in the last 12 frames: `push` when one of its moves left the body reaching into a solid by more
+//          than before it (+ 0.02 m; the collision's own capsule, physics.js bodyFits), or put its middle there with a move
+//          over 0.02 m: a pinch, it FAILS on every stage (JOB-49: Juno 0 to 0.18 m in for 9 frames, P1 0.08 to 0.12, Kelp 0 to 0.07);
+//          `own` when none did: the body's own move (JOB-49: Wasabi, Moxie, Marlo, Tako: 0 in all 12), listed. Every
+//          push that leaves a body deeper in a solid by more than 0.02 m also FAILS by itself, event or not (`pressed`).
 // And how far the push moves a body in one frame (fix round A6.4: measured over the whole of boss.js _pushActors, so it reads any
 // version of it): every frame's move of a squad body against the bound (the distance a body circle touching it moved this
 // frame along the body's move, + BOSS_PUSH_EASE x dt; + 0.02 m of slack: a line that FAILS), pairs of frames running that
 // send a body opposite ways (both moves over 0.1 m, dot product under -0.5: a line that FAILS), the spot looked at again
 // here, by the level itself, for every move over 0.12 m (the last answer pushOk gave for that spot, with the velocity after the
-// push; the floor under it and along that velocity for the foot's radius + 0.25 s; no solid at its middle), and every
+// push; the floor under it and along the velocity the body really keeps for the foot's radius + 0.25 s, each spot measured from the
+// floor before it; no solid at its middle), and every
 // move over 0.5 m by how the body came to be that deep (the frames before it: `why`). How long bodies are inside the boss's
-// push circles, and what reaches them there (`inside the boss`, information).
+// push circles: a spell over 0.5 s more than 0.3 m deep in which a way out was open in some frame FAILS (ruling 13): the push
+// took one (boss.js E.k 1 or 2), or the test's own look finds a straight one (36 ways, at most 4.8 m, floor and no solid);
+// the spells with every way refused in every frame are listed with their place.
+// To and fro is counted on the push's moves and on the body's NET move a frame (its own + the collision's + the push).
 // A stage with no lava and no pushOk (MAP=calamari MODE=boss) runs too: the push lines are what counts there.
 (async () => {
   const g = window.__inkwave, m = g.match, dbg = g.debug, out = [];
@@ -52,9 +61,26 @@
     return best;
   };
   let inPush = null, asks = null, Cprev = null;
-  const M = { frames: 0, moved: 0, refused: 0, ease: EASE, over: { 0.15: 0, 0.25: 0, 0.5: 0, 1: 0 }, by: {}, tooFar: [], fro: [], bad: [], big: [], seams: 0, seamW: 0 };
+  const M = { frames: 0, moved: 0, refused: 0, ease: EASE, over: { 0.15: 0, 0.25: 0, 0.5: 0, 1: 0 }, by: {}, tooFar: [], fro: [], net: [], pressed: [], bad: [], big: [], seams: 0, seamW: 0 };
   const hist = new Map(squad.map((a) => [a, []]));   // per body: its last push frames (depth before / after, moves, answers)
   const IN = { frames: 0, spells: [], cur: new Map() };
+  // [fix round A6.5] how far the collision's capsule reaches into a solid at a spot (0: not at all)
+  const PH = __G.physics, pen = (x, y, z, sq) => { const fit = (k) => PH.bodyFits(_pi.set(x, y, z), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, sq, k); if (fit(0.001)) return 0; let lo = 0, hi = PLAYER.radius; for (let i = 0; i < 9; i++) { const k = (lo + hi) / 2; if (fit(k)) hi = k; else lo = k; } return r3(hi); };
+  // is there a straight way out of the circles C from the body's spot: floor all the way (where the lava is: dry, no drop over 0.5 m) and no solid
+  const wayOpen = (a, C) => {
+    const sq = a.form === 'squid', x0 = a.pos.x, z0 = a.pos.z, y0 = a.pos.y, p0 = pen(x0, y0, z0, sq) + 0.015;
+    if (!a.grounded || (Lv && L.groundHeight(x0, z0, y0 + 0.05, sq) < y0 - 0.5)) return false;
+    for (let k = 0; k < 36; k++) {
+      const ux = Math.cos((k * Math.PI) / 18), uz = Math.sin((k * Math.PI) / 18); let f = y0, out = 0;
+      for (let d = 0.1; d <= 5.2; d += 0.1) {
+        const x = x0 + ux * d, z = z0 + uz * d, gh = L.groundHeight(x, z, f + PLAYER.stepUp + 0.05, sq);
+        if (!Number.isFinite(gh) || (Lv && (gh < f - 0.5 || Lv.covers(x, z, gh, 0)))) break;
+        if (gh > f - 0.5) f = gh; if (!out && pen(x, f, z, sq) > p0) break;
+        if (!out && Math.max(...inC(C, x, z)) <= 0) out = d; if (!out && d > 4.8) break; if (out && d >= out + 0.35) return true;
+      }
+    }
+    return false;
+  };
   const solidAt = (x, y, z) => L.pointInside(_pi.set(x, y, z), 0);
   const second = (a, x0, z0, y0, x, z, q) => {   // the second look at the spot a move ends on → what is wrong with it, or null
     if (!Lv) return null;
@@ -62,12 +88,18 @@
     const fl = (px, pz) => { const gh = L.groundHeight(px, pz, top, sq); return gh >= feet - 0.5 && !Lv.covers(px, pz, gh, 0); };
     if (!fl(x, z)) return 'no floor';
     if (solidAt(x, top, z) || solidAt(x, feet + 0.3, z)) return 'solid';
-    const v = Math.hypot(q.vx, q.vz), reach = PLAYER.footRadius + 0.25 * v;
-    for (let s = 0.1; s <= reach && v > 1e-3; s += 0.1) { const px = x + (q.vx / v) * s, pz = z + (q.vz / v) * s; if (solidAt(px, top, pz)) break;
-      if (fl(px, pz)) continue;
+    // (fix round A6.5: with the velocity the body keeps, not the one asked with; and the four "gaps 0.64-0.68 m wide" of JOB-49
+    // were cracks 0.08-0.14 m wide between the Socket Collar and Organ B's wall, 0.6 m over the floor: the width was measured on
+    // into the wall. A gap ends where a wall stands: no body falls into what is behind it)
+    const V = [a.vel.x, a.vel.z], v = Math.hypot(V[0], V[1]), reach = PLAYER.footRadius + 0.25 * v;
+    let f = L.groundHeight(x, z, top, sq);
+    const at = (px, pz) => { const gh = L.groundHeight(px, pz, f + PLAYER.stepUp + 0.05, sq); return gh >= f - 0.5 && !Lv.covers(px, pz, gh, 0) ? gh : null; };
+    const stop = (px, pz) => at(px, pz) !== null || solidAt(px, f + PLAYER.stepUp + 0.05, pz);
+    for (let s = 0.05; s <= reach && v > 1e-3; s += 0.05) { const px = x + (V[0] / v) * s, pz = z + (V[1] / v) * s; if (solidAt(px, f + PLAYER.stepUp + 0.05, pz)) break;
+      const g = at(px, pz); if (g !== null) { f = g; continue; }
       // (a gap narrower than pushOk's own 0.15 m step falls between its samples, and no foot, 0.48 m wide, goes into it: counted apart)
-      let w = 0; while (w < 0.6 && !fl(px + (q.vx / v) * w, pz + (q.vz / v) * w)) w += 0.02;
-      let u = 0; while (u < 0.6 && !fl(px - (q.vx / v) * u, pz - (q.vz / v) * u)) u += 0.02;
+      let w = 0; while (w < 0.6 && !stop(px + (V[0] / v) * w, pz + (V[1] / v) * w)) w += 0.02;
+      let u = 0; while (u < 0.6 && !stop(px - (V[0] / v) * u, pz - (V[1] / v) * u)) u += 0.02;
       if (w + u - 0.02 <= 0.15) { M.seams++; M.seamW = Math.max(M.seamW, r2(w + u - 0.02)); s += w; continue; }
       return 'no floor ahead at ' + r2(s) + ', ' + r2(w + u - 0.02) + ' m wide';
     }
@@ -77,9 +109,9 @@
   // (the velocity goes through: without it the module answers by the rule before A6.3, and the run would not be this code's)
   if (S) S.pushOk = function (a, x, z, vx, vz) {
     const v = pok0(a, x, z, vx, vz);
-    if (inPush && vx !== undefined) {   // (the ring round the spot asks without a velocity: not logged)
+    if (inPush) {
       let Q = asks.get(a); if (!Q) asks.set(a, (Q = [])); Q.push({ x, z, vx, vz, ok: !!v });
-      const R0 = rec(a); if (R0) (R0.pok ||= []).push([r2(x), r2(z), v ? 1 : 0]);
+      const R0 = vx !== undefined && rec(a); if (R0) (R0.pok ||= []).push([r2(x), r2(z), v ? 1 : 0]);
     }
     return v;
   };
@@ -99,7 +131,14 @@
       H.push(h); if (H.length > 90) H.shift();
       if (hi || u0 <= 0) { const c = IN.cur.get(a); if (c) { IN.spells.push(c); IN.cur.delete(a); } if (len < 1e-4) continue; }
       M.frames++;
-      if (u0 > 0.3) { IN.frames++; let c = IN.cur.get(a); if (!c) IN.cur.set(a, (c = { who: a.name, t: r2(simT), n: 0, max: 0, move: id, no: 0 })); c.n++; c.max = Math.max(c.max, r2(u0)); if (len < 1e-4) c.no++; }
+      // pressed into a solid by this push?
+      const sq0 = a.form === 'squid', pa = pen(x0, y0, z0, sq0), pb = len > 1e-4 ? pen(x, y0, z, sq0) : pa; h.p = [pa, pb];
+      if (pb > pa + 0.02 || (len > 0.02 && solidAt(x, y0 + 0.3, z) && !solidAt(x0, y0 + 0.3, z0))) { h.pinch = 1; M.pressed.push({ t: r2(simT), who: a.name, move: id, len: r3(len), from: [r2(x0), r2(y0), r2(z0)], to: [r2(x), r2(z)], g: a.grounded ? 1 : 0, squid: sq0 ? 1 : 0, solid: [pa, pb] }); }
+      if (r) r.pen = [pa, pb];
+      // the body's net move this frame against the last one's
+      if (run) { h.net = [x - last.x, z - last.z]; if (last.net) { const l0 = Math.hypot(...last.net), l1 = Math.hypot(...h.net); if (l0 > 0.1 && l1 > 0.1 && l0 < 1 && l1 < 1 && (last.net[0] * h.net[0] + last.net[1] * h.net[1]) / (l0 * l1) < -0.5) M.net.push({ t: r2(simT), who: a.name, move: id, before: last.net.map(r3), now: h.net.map(r3), push: h.m, depth: r3(u0), at: [r2(x), r2(y0), r2(z)] }); } }
+      if (u0 > 0.3) { IN.frames++; let c = IN.cur.get(a); if (!c) IN.cur.set(a, (c = { who: a.name, t: r2(simT), n: 0, max: 0, move: id, no: 0, open: 0, look: 0, at: [r2(x0), r2(y0), r2(z0)], boss: [r2(boss.pos.x), r2(boss.pos.z), r2(boss.yaw)], ks: '' })); c.n++; c.max = Math.max(c.max, r2(u0)); if (len < 1e-4) c.no++;
+        const k = a._bossEase?.k, way = k === undefined ? len >= 1e-4 : k === 1 || k === 2; if (way) c.open++; else if (c.n % 3 === 0 && wayOpen(a, C)) { c.open++; c.look++; } c.ks += k ?? (len < 1e-4 ? '-' : '+'); }
       if (len < 1e-4) { if (u0 > 1e-3) M.refused++; continue; }
       M.moved++; for (const k of [0.15, 0.25, 0.5, 1]) if (len > k) M.over[k]++;
       const B = (M.by[id] ||= { n: 0, max: 0 }); B.n++; if (len > B.max) B.max = r3(len);
@@ -108,7 +147,8 @@
       if (len > bound + 0.02) M.tooFar.push(row());
       if (run && len > 0.1) { const l1 = Math.hypot(last.m[0], last.m[1]); if (l1 > 0.1 && (last.m[0] * mx + last.m[1] * mz) / (l1 * len) < -0.5) M.fro.push({ ...row(), before: last.m, now: [r3(mx), r3(mz)] }); }
       if (ruled) {
-        const q = Q.filter((e) => Math.abs(e.x - x) < 1e-6 && Math.abs(e.z - z) < 1e-6).pop();
+        const back = run && Math.hypot(last.x - x, last.z - z) < 1e-6;   // (put back where it stood the frame before)
+        const q = back ? { ok: true } : Q.filter((e) => Math.abs(e.x - x) < 1e-6 && Math.abs(e.z - z) < 1e-6 && e.ok).pop();
         if (!q || !q.ok) M.bad.push({ ...row(), why: 'moved onto a spot not answered yes' });
         else if (len > 0.12) { const w = second(a, x0, z0, y0, x, z, q); if (w) M.bad.push({ ...row(), why: w }); }
       }
@@ -161,7 +201,7 @@
       if (a.grounded) floorY.set(a, a.pos.y);
       // a drop: pushed in the last 0.5 s, now under the boss's lowest floor (1.2 m) by 0.5 m, in the air; or inside a solid
       r.ins = L.pointInside(_pi.set(a.pos.x, a.pos.y + 0.3, a.pos.z), 0) ? 1 : 0;
-      if (r.ins && !a._a63in) { a._a63in = 1; events.push({ kind: 'inside', who: a.name, kit: a.weapon?.kind, t: r2(simT), at: [r2(a.pos.x), r2(a.pos.y), r2(a.pos.z)], pushedAgo: r2(simT - (lastPushT.get(a) ?? -9)), trail: dump(a).slice(-40) }); }
+      if (r.ins && !a._a63in) { a._a63in = 1; const by = hist.get(a).some((h) => h.pinch && h.f > i - 12) ? 'push' : 'own'; events.push({ kind: 'inside', by, who: a.name, kit: a.weapon?.kind, t: r2(simT), at: [r2(a.pos.x), r2(a.pos.y), r2(a.pos.z)], pushedAgo: r2(simT - (lastPushT.get(a) ?? -9)), trail: dump(a).slice(-40) }); }
       if (!r.ins) a._a63in = 0;
       if (!a.grounded && simT - (lastPushT.get(a) ?? -9) < 0.5 && floorY.has(a) && floorY.get(a) > 1.1 && a.pos.y < 0.7 && !a._a63drop) {
         a._a63drop = simT;
@@ -179,16 +219,20 @@
   off();
   const lava = events.filter((e) => e.kind === 'lava'), drops = events.filter((e) => e.kind === 'drop'), inside = events.filter((e) => e.kind === 'inside');
   R('no squad death in the lava (Boss Battle holds it LOW)', lava.length === 0, { lavaY: Lv ? r2(Lv.y) : null, simT: r2(simT), deaths: events.filter((e) => e.kind === 'death' || e.kind === 'lava').map((e) => e.cause || 'lava'), lava });
-  // (a rule of the stages that answer pushOk; on the others the plain push never looked at solids, and it is counted only)
-  R("no squad body's middle inside a solid within 6 m of the boss" + (ruled ? '' : ', information'), !ruled || inside.length === 0, { n: inside.length, inside });
+  const cutI = (l) => l.map((e) => ({ ...e, trail: e.trail.slice(-14) }));
+  R("no squad body's middle inside a solid by the push within 6 m of the boss", inside.every((e) => e.by !== 'push'), { n: inside.filter((e) => e.by === 'push').length, own: inside.filter((e) => e.by !== 'push').length, inside: inside.filter((e) => e.by === 'push'), ownMoves: cutI(inside.filter((e) => e.by !== 'push')).slice(0, 6) });
+  R('no push leaves a body reaching into a solid by more than before it (+ 0.02 m)', M.pressed.length === 0, { n: M.pressed.length, pressed: M.pressed.slice(0, 12) });
   for (const l of [M.big, M.tooFar, M.fro]) l.sort((a, b) => b.len - a.len);
   const cut = (l) => l.slice(0, 12);
   if (ruled) R('the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, floor ahead, no solid', M.bad.length === 0, { n: M.bad.length, bad: cut(M.bad), seams: M.seams, widestSeam: M.seamW });
   R('the push in one frame: no body moved farther than the boss itself came on at it + BOSS_PUSH_EASE x dt (+ 0.02 m)', M.tooFar.length === 0 && M.moved > 0, { ease: EASE, frames: M.frames, moved: M.moved, held: M.refused, over: M.over, by: M.by, n: M.tooFar.length, tooFar: cut(M.tooFar) });
   R('no body sent to and fro (two frames running, both over 0.1 m, opposite ways)', M.fro.length === 0, { n: M.fro.length, fro: cut(M.fro) });
+  R('no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite ways)', M.net.length === 0, { n: M.net.length, net: M.net.slice(0, 12) });
   const why = {}; for (const e of M.big) { const k = e.why.replace(/\d+/g, 'N'); why[k] = (why[k] || 0) + 1; }
   R('every one-frame move over 0.5 m by how the body came to be that deep, information', true, { n: M.big.length, why, big: M.big });
   for (const c of IN.cur.values()) IN.spells.push(c); IN.spells.sort((a, b) => b.n - a.n);
+  const long = IN.spells.filter((c) => c.n > 30), open = long.filter((c) => c.open);
+  R('nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was open in some frame', open.length === 0, { over05s: long.length, open, held: long.filter((c) => !c.open) });
   R('inside the boss (over 0.3 m deep in its push circles), information', true, { bodyFrames: IN.frames, spells: IN.spells.length, over02s: IN.spells.filter((c) => c.n > 12).length, over05s: IN.spells.filter((c) => c.n > 30).length, longest: cut(IN.spells) });
   R('drops (a body the boss moved in the last 0.5 s off its floor), information', true, { n: drops.length, drops });
   return out;
