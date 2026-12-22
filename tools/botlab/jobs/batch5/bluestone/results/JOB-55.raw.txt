@@ -1,0 +1,28 @@
+JOB-55 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 01:14:42
+branch botlab-b5-bluestone, ran at 26c38c68, exit code 0, wall time 7min
+(a written-up JOB-55.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-55 (A6.5) load { 4.36 6.60 9.33 } | b5-caldera-boss2 40a2aec2 (pinned) | 2026-12-23 01:06
+SUMMARY bo:    7 RESULT 3/6   33 RESULT 4/6  |   40 FAIL home ground (plannable area for the boss);   7 FAIL it plays its moves (charges included);  40 FAIL it roams (distance walked, 4 m cells visited);
+SUMMARY bn:    7 RESULT 3/6   33 RESULT 4/6  |   40 FAIL home ground (plannable area for the boss);   7 FAIL it plays its moves (charges included);  40 FAIL it roams (distance walked, 4 m cells visited);
+== e1: RESULT 12/12  console errors: none
+== e2: RESULT 4/4  console errors: none
+### done load { 6.36 6.90 8.33 } | 01:14
+
+## last 15 lines of job.log
+### JOB-55 (A6.5) load { 4.36 6.60 9.33 } | b5-caldera-boss2 40a2aec2 (pinned) | 2026-12-23 01:06
+
+======== 1. boss-check treehills, node, 40 seeds a side   [load 4.09] 01:06
+SUMMARY bo:    7 RESULT 3/6   33 RESULT 4/6  |   40 FAIL home ground (plannable area for the boss);   7 FAIL it plays its moves (charges included);  40 FAIL it roams (distance walked, 4 m cells visited);
+SUMMARY bn:    7 RESULT 3/6   33 RESULT 4/6  |   40 FAIL home ground (plannable area for the boss);   7 FAIL it plays its moves (charges included);  40 FAIL it roams (distance walked, 4 m cells visited);
+
+======== 2. ease block3 at 60 Hz, Electron, x2 (after 30 Hz as in JOB-53, and alone)   [load 6.39] 01:10
+== e1: RESULT 12/12  console errors: none
+== e2: RESULT 4/4  console errors: none
+
+### done load { 6.36 6.90 8.33 } | 01:14
+
+## held.txt
+== e1
+== e2
