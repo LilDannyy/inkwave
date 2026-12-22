@@ -1,0 +1,56 @@
+JOB-52 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 22:26:18
+branch botlab-b5-bluestone, ran at de401c40, exit code 0, wall time 11min
+(a written-up JOB-52.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-52 (A6.5) load { 5.61 6.81 9.57 } | b5-caldera-boss2 e606ee5e (pinned) | 2026-12-22 22:15
+SUMMARY runs whose every line passes:      147 of      152
+### done load { 7.20 7.20 8.27 } | 22:26
+
+## last 15 lines of job.log
+### JOB-52 (A6.5) load { 5.61 6.81 9.57 } | b5-caldera-boss2 e606ee5e (pinned) | 2026-12-22 22:15
+
+======== plain node, seeded   [load 5.61] 22:15
+SUMMARY runs whose every line passes:      147 of      152
+
+### done load { 7.20 7.20 8.27 } | 22:26
+
+## fails-aa.txt
+== n-caldera-105: RESULT 11/12  
+FAIL no body sent to and fro (two frames running, both over 0.1 m, opposite ways) {'n': 1}
+       fro {"t": 161.88, "who": "Coral", "kit": "mitts", "move": "walk", "len": 0.133, "bound": 0.133, "depth": 0.377, "after": 0.415, "from": [11.65, 1.8, 31.27], "to": [11.78, 31.24], "g": 1, "squid": 0, "before": [-0.098, 0.022], "now": [0.131, -0.025]}
+== n-caldera-160: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 175.32, "who": "P1", "kit": "roller", "move": "slam/act", "len": 0.133, "bound": 0.133, "depth": 0.192, "after": 0.058, "from": [-0.47, 1.72, -28.88], "to": [-0.44, -29.01], "g": 1, "squid": 1, "why": "no floor ahead at 0.7, 0.64 m wide"}
+== n-calamari-106: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Inky Vee", "t": 71.77, "n": 42, "max": 1.94, "move": "charge/rec", "no": 0, "open": 42, "look": 0, "at": [-13.05, 0, -3.78], "boss": [-11.64, -5.03, -2], "ks": "222222222222222222222222222222222222222222"}
+             0.37 0.471 own [0.006, -0.119, 0.011] push [0.133, -0.008] kg - -12.92 0 -3.79
+             0.46 0.563 own [-0.012, 0, -0.001] push [0.133, -0.008] kg - -12.8 0 -3.8
+             0.56 0.66 own [-0.007, 0, -0.009] push [0.133, -0.008] kg - -12.67 0 -3.82
+             0.66 0.754 own [-0.013, 0, -0.016] push [0.133, -0.008] kg - -12.55 0 -3.84
+             0.76 0.847 own [-0.018, 0, -0.023] push [0.133, -0.008] kg - -12.44 0 -3.87
+             1.14 1.195 own [-0.023, 0, -0.032] push [0.133, -0.008] kg - -11.99 0 -4.04
+             1.39 1.425 own [-0.007, 0, -0.008] push [0.133, -0.008] kg - -11.01 0 -4.18
+             1.94 1.953 own [-0.016, 0, -0.021] push [0.133, -0.008] kg - -10 0 -4.32
+             1.4 1.336 own [-0.014, 0, -0.045] push [0.133, -0.008] kg - -9.11 0 -4.81
+             0.65 0.545 own [-0.01, 0, -0.03] push [0.133, -0.008] kg - -8.25 0 -5.1
+             0.53 0.424 own [-0.01, 0, -0.03] push [0.133, -0.008] kg - -8.13 0 -5.13
+             0.41 0.302 own [-0.01, 0, -0.03] push [0.133, -0.008] kg - -8.01 0 -5.17
+== n-calamari-114: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 1}
+       net {"t": 78.2, "who": "Tako", "move": "sweep/act", "before": [0.08, 0.165], "now": [0.019, -0.111], "push": [0.055, -0.014], "depth": 0.057, "at": [-21.11, 0, 0.69]}
+== n-treehills-103: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "P1", "t": 173.62, "n": 32, "max": 2.16, "move": "barrage/act", "no": 0, "open": 32, "look": 0, "at": [-8.11, 4.11, 1.18], "boss": [-9.51, 2.09, 2.69], "ks": "11111111222222222222222222222222"}
+             1.11 0.973 own [0.055, -0.396, 0.108] push [0.101, 0.087] kg superjump -8.01 4.11 1.27
+             1.01 0.872 own [-0.051, -0.399, 0.011] push [0.105, 0.082] kg superjump -7.95 3.71 1.36
+             0.92 0.783 own [-0.06, -0.402, 0.005] push [0.108, 0.078] kg superjump -7.9 3.31 1.45
+             0.84 0.707 own [-0.069, -0.404, 0] push [0.112, 0.072] kg superjump -7.86 2.91 1.52
+             0.78 0.642 own [-0.077, -0.405, -0.005] push [0.115, 0.067] kg superjump -7.82 2.5 1.58
+             0.62 0.539 own [-0.109, -0.407, -0.024] push [0.055, 0.121] kg superjump -7.8 0.88 1.81
+             1.27 1.398 own [-0.011, 0, 0.062] push [-0.126, -0.043] kg - -8.64 0 1.62
+             2.09 1.969 own [-0.056, 0, 0.07] push [-0.126, -0.043] sg - -9.74 0 1.93
+             0.87 0.738 own [-0.105, 0, -0.105] push [-0.126, -0.043] sg - -10.91 0 1.53
+             0.62 0.488 own [-0.088, 0, -0.091] push [-0.126, -0.043] sg - -11.13 0 1.4
+             0.39 0.259 own [-0.071, 0, -0.078] push [-0.126, -0.043] sg - -11.33 0 1.28
