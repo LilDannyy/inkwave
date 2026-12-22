@@ -1,3 +1,72 @@
+# A6.10 — Highmark Foundry, fix round A6: the two upright holes, the colour probe — builder report (Opus, 2026-12-23)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from e6e5a223. **Code head 2ec21baf; one game file changed, `src/fx/floorJoints.js`.** BEFORE is d1b8feac's code everywhere
+(the recheck's tree `b5-scratch/accept6-looks-recheck2/head`; its `src` differs from mine in that one file). Every Electron run through run.sh, one at a time, swap check before each (`runs.txt`: 5.2 to 6.5 GB, level 1). Scratch:
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-10/` (`gates.out`, `cpu1.txt`, `fb-*` before / `fa-*` after, `sw-*` the two day sweeps, `uh-*.txt`, `sc-*.txt`, `cards/`).
+
+**Verdict I would give myself:** items 1, 2 and 3 done and proven on both halves; every must-pass line passed at 2ec21baf; the committed cards stay.
+
+## 1. The North Head's lake wall — CLOSED, both halves (`a6-10-northhead.jpg`)
+- **Cause:** coping #1399 stands 31 degrees off #1400, so 5 cm past the arris its face lies deeper than the upright pass looked. Reproduced from all six cameras and their twins.
+- **Fix** (`floorJoints.js:131-187`): the strip bends with a neighbour at an angle (up to 10 cm deeper over 5 cm); past the arris it wears the neighbour's own face, so stone, light and white line run on; a lid closes the groove from
+  above; a flap a centimetre under the floor closes a 3 cm gap at the strip's foot, where a speck of lava was left. The sheet: 6 cameras x 2 halves, day LOW; three of them also at day HIGH and at dusk LOW. No sky and no lava in the joint in any.
+- At dusk from (24.8, 1.8, 3.2) a 1 cm band of the strip is lighter than the stone beside it. It reads as the edge of a stone.
+
+## 2. The foot of the causeway's lake corner — CLOSED, both halves (`a6-10-causeway.jpg`)
+- **Cause:** below y 0 nothing stands behind the corner; one looks out between two rounded blocks, the causeway #704 / #1531 and the coping #424 / #1251, about 5 cm apart. Carrying the strip straight down would have left a sliver open.
+- **Fix** (`floorJoints.js:183-193`, `FILL.foot`): one strip from the causeway's arris into the coping's end, from y -1.1 to 3 cm over y 0, in line with the Lakefront's wall above it. Seen across the lake, from close by, from the island, day and dusk.
+
+## The same two cases elsewhere (new `review-tools/upright-holes.mjs`)
+Every rounded upright arris with a neighbour within 12 cm (962 in turf), looked at from standing eyes 1.5 to 15 m away. It counts rays that run through the inside of a drawn block (ROCK) or under a strip that ends over its block's foot (FOOT).
+Turf ROCK 62921 → 41695 rays, FOOT 1120 → 0; boss 65320 → 44878, 1120 → 0; bazookarp 75490 → 54264, 1120 → 0.
+- **A strip that ends above its foot:** the causeway's corner only (and its twin).
+- **Arrises at an angle: seven more places, all closed, each with its twin** (`a6-10-other-joints.jpg`), rays before → after on one half:
+
+| joint | rays | what showed |
+|---|---|---|
+| island coping #123 / #100, (15.4, 5.4) | 465 → 0 | lava, a line on the corner from across the lake |
+| casting floor coping #437 / #1264, (22.3, 14.5) | 296 → 0 | sky and lava |
+| Horn step coping #651 / #1478, (19.7, 8.5) | 432 → 0 | the brown rock behind |
+| terrace parapet #825 / #1652, (4.5, 29.2) | 132 → 0 | what stands behind the parapet (the blocks are 1.7 cm apart) |
+| cupola stack #776 / #1603, four corners | 6738 → 0 | a dark line |
+| organ socket collars #129, #134 / #106, #111 | 1848 → 0 | nothing in the game: the Organ's column stands before it |
+| stilling drum #735 / #1562 | 78 → 0 | nothing I could see |
+
+- The same strip also lies in hairlines the probe does not count (under 2.4 cm): organ stumps, oil drums, cable drums, copings #96, #642 and twins, caldera wall #946. I looked at 70 cameras, both halves: no line, no z-fight. (My first version did show light lines there; 230957f3 mended it.)
+- **What the 83 ROCK joints left are** (another kind, left alone as ordered): 39 k of the 41.7 k rays are the socket's wall at x ±11.63, a 15 cm gap between two collars whose back is not drawn. In my pictures from three cameras at LOW and HIGH the Organ's column and
+  ladder stand in front and no sky shows. The rest are a few rays over block tops, the crate beside the gallery (#153 / #760), and in bazookarp the free-standing Karp posts.
+
+## 3. The probe and the report — DONE
+`slit-colour.py`: the half height is now tan(fov / 2) x h / w. "The committed sweeps at your final head" I read as the two day sets shot again at 2ec21baf (509 views each, CONSOLE 0). Views over 250 px, day-low / day-high:
+
+| | before A6.9 (74a7d8c9) | A6.9 (d1b8feac) | A6.10 (2ec21baf) |
+|---|---|---|---|
+| sky in a floor: views, px in all | 13 / 15, 44246 / 44933 | 0 / 0, 223 / 207 | **0 / 0**, 240 / 205 |
+| sky in a wall: views | 7 / 7 | 6 / 6 | 6 / 5 |
+| lava glow in a floor: views | 3 / 5 | 4 / 4 | 4 / 5 |
+
+I looked at the lava views marked: the spawn pad's rings, the floor's drain slots, sparks. The sky-in-a-wall views are the same ones as before; I did not look at them again. Section A6.9 below is corrected in its three lines (marked in italics or in the heading).
+
+## Gates (code 2ec21baf)
+- **check-maps** 1807 (zones and tower are the same build) / caldera.bazookarp 1869 / caldera.boss 1676, ok; block data hash identical to d1b8feac's in five modes. **stage-audit** 3/3, 3/3, 4/4, 3/3, 1/1, "lightmap applied, not stale" in five modes.
+- **probe-props2** totals 0 in five modes. **probe-cover2** 31/31, floorFight 0, wallFight 0. **caldera-art** 12/12 in five modes. Console errors: none.
+- **joints-check** PASS in five modes: 0 points outside, 0 within 4 mm of a drawn top. *I widened it for the two foot strips only: they may lie 4 cm from a block (1.2 cm for all others), because they bridge a crack 5 cm wide.*
+- **seams.js** 25/25, gated areas 0, stage 0.017. **slit-cpu** 1.8 m (Halyard 55.6), the 24 listed joints 0. **level-frame** Halyard ee005213, 25f8c43b / 83ed7e83; Bluestone ea361e3d, d85d6e5b / 7abea1cc: as at 394a39f2.
+- **From below and from the lake** (`a6-10-below-lake.jpg`): the eight cameras, day and dusk: nothing new hangs.
+- **The two day sweeps against A6.9's:** I looked at the 15 most changed tiles of each: closed joints, sparks, the lava's phase, clouds.
+- **Cards: the committed ones stay.** My render differs by over 20/255 in 0.10 % (day) and 0.48 % (dusk) of the pixels, looked at on a map of them: the lava's cracks, cloud edges, flags, sparks. Mine reads 118.3 / 160.1 and 93.7; committed 118.2 / 160.0 and 93.6.
+
+## Not done / uncertain
+1. **Frame time not measured.** The strips are still one draw call, now 2774 triangles (A6.9: 1704). For the Mac mini.
+2. The dusk sweeps were not shot again (not ordered); dusk is proven at the named cameras and at 142 views at LOW, of which I looked at those on the sheets.
+3. **Found, not mine:** at the foot of the terrace parapet, near (6, 2.4, -28.6) and its twin, a dark triangle about 10 cm wide shows in the floor beside the wall, before and after alike (seen from (7.46, 3.9, -29.12)). It shows shaded stone, not sky.
+4. `a6-10-other-joints.jpg` uses close cameras at 30 to 50 degrees, from my probe, not committed sweep cameras.
+
+## Commits
+67b225d5 bent strips and the foot; 230957f3 the neighbour's face; 47aedcf5 the lid; 2ec21baf the flap. (scratch): 2028fc0a the probes, this report and `out/fix-a6/a6-10-*.jpg`.
+
+---
+
 # A6.9 — Highmark Foundry, fix round A6: the sky slits, the gorge's rust, the Casting Floor from above, the cards — builder report (Opus, 2026-12-23)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from 74a7d8c9. **Code head d1b8feac; the cards rendered from it
@@ -7,7 +76,7 @@ cameras `x-h-*`. Every Electron run through run.sh, one at a time, under ruling 
 
 **Verdict I would give myself:** items 1, 2, 3 and 5 done and proven; item 4 left, with the measure that says why. Every must-pass line ran and passed at d1b8feac.
 
-## 1. The sky slits — CLOSED (`a6-9-slits.jpg`, `a6-9-slits-more.jpg`, `a6-9-below-lake.jpg`, `a6-9-lava-search.jpg`)
+## 1. The sky slits — CLOSED in the floors; two upright holes were left open, see A6.10 (`a6-9-slits.jpg`, `a6-9-slits-more.jpg`, `a6-9-below-lake.jpg`, `a6-9-lava-search.jpg`)
 - **Cause, checked at every slit pixel:** the one the recheck named, for all the listed joints. Both tops are at the same height; the gap always lies inside the block whose edge is rounded, and the neighbour's covered
   side is not drawn. Causeway blocks #704 / #1531 against the island #47 and the Lakefront #1221; yard columns #1032 → #1031 → #1030 (x 10.6, 11.2) and #170 → #172; Rim Head #255 to #259; terrace #303 → #304; the gallery
   stair #1570's top. One second cause the measure did not list: the Rim Ridge's narrow columns (#672 / #674 / #677) stand 1 cm apart, and lava red showed through.
@@ -45,8 +114,9 @@ cameras `x-h-*`. Every Electron run through run.sh, one at a time, under ruling 
 | look +z y4.8 at 55.5 | 4.0 | 0 |
 | look -z y4.8 at -55.5 | 4.0 | 0 |
 
-- **Colour search** (new `slit-colour.py`), day-low / day-high: views with over 250 px of sky inside a floor **13 / 15 → 0 / 0**; the most in one view is now 71 / 74 px (gallery-side-stair.1.2: the gallery's shaded blue tiles, no hole). (The recheck counted 11 with its own, looser search.) Lava glow: 6 and 5 views stay over 250 px;
-  I looked at the six of day-low: sign lettering, the switch boxes' yellow label, the deck's yellow trim, the hot pigs. None is a slit. Day-high's five are five of the same views. **By day only:** at dusk the sky's indigo is too near the shadows' for a colour gate; the dusk proof is the pairs I looked at and the geometry.
+- **Colour search** (new `slit-colour.py`) — *figures corrected in A6.10; the probe took the horizontal field of view for the vertical one*. Day-low / day-high: views with over 250 px of sky inside a floor **13 / 15 → 0 / 0**, sky px in all
+  44246 / 44933 → 223 / 207; the most in one view is 74 / 77 px (gallery-side-stair.1.2: the gallery's shaded blue tiles, no hole). Lava glow over 250 px: 3 / 5 views before, 4 / 4 after; none of the four is a slit (the spawn pad's rings, the
+  drain slots in the casting floor, a spark). **By day only:** at dusk the sky's indigo is too near the shadows' for a colour gate; the dusk proof is the pairs I looked at and the geometry.
 - **From below and from the lake:** eight cameras at the two causeways, day and dusk: nothing hangs. New `joints-check.mjs`, five modes: no strip point outside the blocks, none within 4 mm of a drawn top.
 - What is still to be seen: a thin pale or dark line 1 cm deep along the joints from close up. It reads as a paving joint.
 
@@ -68,7 +138,7 @@ Day mean **118.2**, top third **160.0**; dusk **93.6** / 120.2 (before 118.2 / 1
 - **check-maps** 1807 (turf, and zones and tower, the same build) / caldera.bazookarp 1869 / caldera.boss 1676, ok; the block data's hash is identical to 74a7d8c9's in five modes. **stage-audit** 3/3, 3/3, 4/4, 3/3, 1/1, "lightmap applied, not stale" in five modes.
 - **probe-props2** totals 0 in five modes; **probe-cover2** 31/31, floorFight 0, wallFight 0; both read the PLACEMENTS dressing, not the joint strips (joints-check.mjs covers those). **caldera-art** 12/12 in five modes.
 - **seams.js** 25/25, the seven gated areas 0, stage 0.017 (before 0.017). **level-frame.js** Halyard ee005213, 25f8c43b / 83ed7e83; Bluestone ea361e3d, d85d6e5b / 7abea1cc: the hashes of 394a39f2. testbox stage-mods 36/36.
-- **Four full sets** (509 day, 510 dusk views), CONSOLE 0 in all. Clusters CHANGED over 1 % against 74a7d8c9: day-low 13, day-high 5, dusk-high 4, dusk-low 7. I looked at the most changed part of 48 day-low and 24 dusk-low views as pairs, and of 24 each in
+- **Four full sets** (509 day, 510 dusk views), CONSOLE 0 in all. Clusters CHANGED over 1 % against 74a7d8c9: day-low 13, day-high 5, dusk-high 4 (*A6.10: the recheck read 27 for dusk-high on the same code; the difference is the lava's animation phase, so this count proves nothing by itself*), dusk-low 7. I looked at the most changed part of 48 day-low and 24 dusk-low views as pairs, and of 24 each in
   day-high and dusk-high one strip-end fix before the final code; not at every view. Views over 25 % under luma 20: 7 / 8 / 23 / 31 (day-low, day-high, dusk-high, dusk-low; the same before; gates 8 / 20 / 50 / 72). Dusk views over 0.5 % at luma 225 or more: 0 and 0.
 - **Ink metric**, 24 frames: worst **2.31 %** (K5b, aqua-cherry, HIGH, dusk, all red lava) against 7.4 %; A6.7 read 3.02 %, the recheck 3.46 %.
 
