@@ -1,6 +1,6 @@
 # A6.4 and A6.5: the boss's push, eased and never into a solid, on all four boss stages (builder report, Opus, 2026-12-22)
 
-Branch `b5-caldera-boss2`. **Code head 256fb143** (later commits are scratch: this report, review-tools). Sections: what A6.4 left, the tools, the
+Branch `b5-caldera-boss2`. **Code head e961311c** (later commits are scratch: this report, review-tools). Sections: what A6.4 left, the tools, the
 traces, what was built, the gates, readings of the rulings the lead should confirm, found not mine, not done.
 
 ## A6.4, from its commits (its builder was cut off at 19:04; no report survived)
@@ -48,10 +48,10 @@ Mac mini after that. No Electron ran on this Mac (one start failed on a typing m
    Juno 0 to 0.18 m by the push, 9 frames running; P1 0.08 to 0.12; Kelp 0 to 0.03-0.07 in four frames as it left the ground at the step, then its own jump: item 1's. Wasabi, Moxie, Marlo, Tako: the push added 0.
 
 ## What was built
-1. **Never into a solid, every stage**: the test is boss.js's own (`_fits`, `_reach`, `_clear`, boss.js 334-370): the collision's capsule (`bodyFits`) at the
+1. **Never into a solid, every stage**: the test is boss.js's own (`_fits`, `_reach`, `_clear`, boss.js 341-375): the collision's capsule (`bodyFits`) at the
    body's real height, for this frame's spot no deeper than it was + 5 mm, in the air from the feet up as well, and along the whole way out every 0.3 m. No
    dt in it. pushOk (lava.js 1085) keeps floor and lava; Highmark's own solid ring there is gone (it was cause (b)).
-2. **Nobody stays inside** (`_tryWay` 300, `_otherWay` 312): a way out is asked to its END, with the boss's walk and turn counted (`_exitT`), not 0.25 s
+2. **Nobody stays inside** (`_tryWay` 307, `_otherWay` 319): a way out is asked to its END, with the boss's walk and turn counted (`_exitT`), not 0.25 s
    at 8 m/s. The nearest refused: the quickest of the straight ways every 15 degrees, then those between, then as if the boss stood still; kept until out,
    with a look every 0.09 s for one much quicker. Past a right angle (across the boss) only for a body over 0.3 m deep: one that touches the boss is
    never drawn through it. pushOk follows the floor sample by sample (ramps, stairs), and brings a body in from the very rim of an edge.
@@ -65,7 +65,80 @@ Mac mini after that. No Electron ran on this Mac (one start failed on a typing m
 6. **Asked = done**: the velocity a body keeps is asked by itself and together with the rest of its way; where it leads off the floor that part is taken away, else all of it.
 7. **Cost**: page test `review-tools/push-cost.js`; numbers in the gate.
 
+Later mends, each from a job's trail: a body on a ramp was taken for one on a step's lip (JOB-54, a fault of my own lip rule); a kid holding the stick against its way out took a
+quarter longer (JOB-54); a long way out is compared with the directions between (JOB-56).
+
 The tests: boss-push 'ease' and bosslava-trace as ordered, both judged by their own look at the level, never by what boss.js says it did. `part=hold` is item 4's measurement.
+
+## Every new case fails at c726edee (JOB-50, the new tests on the old engine, plain node, 60 Hz; runs with the fault)
+| stage | what fails |
+|---|---|
+| caldera, 8 sites, 1/9 lines pass | held though a way is open 613, spell 356, pressed into a solid 606, sinks in 282, net to-and-fro 1, grew 4, late 3 |
+| calamari, 4 sites | solid 1000, spell 84, grew 16, late 11, sinks 10, net to-and-fro 1 |
+| treehills, 4 sites | solid 616, spell 27, grew 4, sinks 5, held 2, net to-and-fro 1 |
+| kelpline, 4 sites | solid 502, spell 20, grew 9, late 7 |
+| bosslava-trace, caldera x4, calamari x2 | "no push leaves a body reaching into a solid by more than before" 8-665 a run in 6 of 6; "nobody stays in the boss" in 6 of 6 |
+| hold, caldera (this Mac, node) | 1/9: the kid over 0.3 m deep up to 4.42 s (frenzy, (-12.25, -22.79)), 4.33 s (4.75, 19.79), 4.22 s (4.6, 17.5), a way open all the time |
+
+(Two of these limits were made exact afterwards: a way out counts from 3.9 m down instead of 4.8, and a spell from when a way opened instead of from its first frame.)
+
+## Readings of the rulings, for the lead to confirm or turn down
+1. **Ruling 13's time.** "Out within depth / EASE + 0.15 s" holds where the NEAREST way is open. Where it is refused the body takes another, longer one, and the bound (8 m/s) does not
+   let it be out sooner than that way's length. So the trace's line FAILS a body over 0.3 m deep for over 0.5 s AFTER a straight way of at most 3.9 m (0.5 s) opened, by the test's own look. The order's letter ("any spell
+   over 0.5 s in which some frame was not refused") is counted beside it as `withAFrameNotRefused`: both numbers are in the gate.
+2. **Net to-and-fro** fails when a body turns round twice within 0.25 s with the push in it. Once is a kid running into a boss that comes on at it (`turnedOnce`, counted).
+3. **The look ahead.** A6.3's words were "its own velocity plus the push's move that frame" for 0.25 s. The push's share is now the way it really has left (or as far as the boss comes on in 0.25 s).
+4. A body no deeper than 0.3 m whose only way out is across the boss counts as refused.
+5. An idle body the test PUTS up to 2.2 m deep has 0.65 s, not 0.5, after a way opens.
+
+## The gate: JOB-57, Electron on the Mac mini, all of it at e961311c
+**One line of it fails** (treehills, 'ease', below); one more reads as it read before this round.
+| gate | runs | result |
+|---|---|---|
+| boss-push caldera: the old scenes + mac | 1 | 9/9 |
+| boss-push caldera: 'ease', 8 sites at 30 / 60 / 144 Hz | 1 (two halves) | 16/16 + 10/10 |
+| boss-push caldera: prop, seed 6303, 400 | 1 | 0 lava deaths the control lacks (0 and 0) |
+| `only=hook,ease` calamari, kelpline (4 sites x 3 rates) | 1 each | 15/15, 15/15 |
+| **`only=hook,ease` treehills** | 1 | **14/15: FAILS** one run of the 800 at 'block3', 60 Hz (below) |
+| bosslava-trace caldera | 20 | 20 of 20 at 12/12 |
+| the same, calamari / treehills / kelpline | 4 / 3 / 3 | 10 of 10 at 11/11 |
+| ... squad lava deaths; bodies in a solid by the push; pushes that press one in | 30 | 0; 0; 0 |
+| ... moves over the bound; to and fro; net to and fro; bad moves | 30 | 0; 0; 0; 0 (139 191 moves, the longest 0.347 m; 4 seams) |
+| ... **spells over 0.5 s more than 0.3 m deep** | 30 | **0, by the order's letter too** (none with a frame not refused, none held; c726edee: 112 in 30 caldera matches). Over 0.2 s: 3 in 20 on caldera (c726edee: 285 in 30) |
+| hold: kid and squid through slam, sweep, frenzy, stun, 8 caldera sites | 672 scenes | 9/9; the longest over 0.3 m deep **0.32 s**; none over 0.5 s, so no place to list as held |
+| the push's cost, 8 bodies at three edges | 9 set-ups | median 0.07-0.36 ms, p95 0.09-0.43 (this Mac under load, node: up to 0.54 in the worst one) |
+| probe-bosscamp / boss-check caldera | 5 / 5 | 7/7 x5 / 6/6 x5 |
+| boss-check calamari, kelpline | 2 each | 6/6 x2, 5/6 x2 (as before) |
+| boss-check treehills | 2 | 4/6, 3/6 (JOB-55: 7 of 40 at 3/6 before this round, 7 of 40 after) |
+| Boss matches, DIAG=1: caldera x3, the others x1 | 6 | 0 lava, 0 water, 0 stuck over 5 s, console 0 |
+| lava-bots edges, faces, 30 Hz | 1 | 7/7: 240 bot-trials, 0 escape deaths, 0 fight deaths |
+| seeded node matches at ef14d189 (the commit before the last one-line mend; not the final head) | 60 a stage | 0 lava deaths in 240; every line in 237; the other 3 (calamari) are bodies taking a 4.5-5 m way through the boss for 0.55-0.65 s |
+
+Hold, the longest over 0.3 m deep by site (floor width): north causeway middle (10 m) 0.03 s; its east edge (10 m) 0.08; (-8.25, -22.79) (3.9 m) 0.32; (-5.21, 22.75) (5.1 m) 0.03;
+(4.75, 19.79) (9.9 m) 0.08; Pour Floor's block (4.9 m) 0.22; (-0.78, -5.5) (9.1 m) 0.28; (-12.25, -22.79) (2.5 m) 0.28.
+
+
+## Found, not mine
+- **Squids launched up a face** (Moxie, calamari t 70.8: 0.21 m into a solid, then y 0 to 0.9 in one frame, vy 54 m/s; Marlo, treehills t 120.9: vy 38 to 27 m/s). No push in either's
+  last frames. In Moxie's trail the body creeps 0.02-0.05 m a frame into the solid at zero velocity while grounded, and the next frame it is 0.9 m up with vy = 54 = 0.9 m x 60. What moves it I have not traced
+  (a mover, a pod or a ground probe onto a higher top are guesses).
+- **treehills' boss-check** reads 3/6 instead of 4/6 in 7 of 40 seeded node runs BEFORE this round (c726edee) and in 7 of 40 after ("it plays its moves": no charge in 120 s). Its standing line is "4/6, now and then 3/6".
+- **Off a pier into the sea**: where no module answers pushOk (calamari, kelpline) the push may still put an idle body off an edge into the sea, as ever; boss-push lists them (`intoTheSea`).
+- **A net jump of 0.4 m** on kelpline by the props at (19-21, -17..-18.4) and (27.4, -2.5) in JOB-54 (17 in 60 matches): the collision puts a wedged body out by up to 0.45 m at once. 0 in the same 60 seeds after the next mend (JOB-56); its frames were not caught.
+
+## Not done, not proven
+- **treehills 'ease' fails 1 run in 800** at (-5.75, 8.25), a corner between the mound ramp and a planter: an idle kid the CHARGING boss presses into it is carried out on one straight way of about 5 m through the
+  boss: 0.70 s over 0.3 m deep, the test allows 0.65 s from when a way opened. JOB-53 failed one run at the same spot in another way ('held' for 0.16 s); JOB-55 passed it twice; node passes it each time. In the traced matches
+  it did not show (0 spells in 3 Electron and 60 node matches there). Not traced further: the budget was spent. The limit was not touched.
+- **On treehills a squid that swims at a SWEEPING boss** in two spots stayed over 0.3 m deep 0.67 and 0.78 s (part=hold, node, at 3542313f). The order asks that measure on Highmark only; it was not run again there after the later mends.
+- **Fact I**, the lava death at (-20.15, -0.56, 5.72): not caught again. 0 squad lava deaths in the 67 traced Electron matches of JOBS 50, 54 and 57 (44 of them on Highmark) and in about 860 seeded node matches; its cause stays unknown.
+- A squid swimming at 11.8 m/s ends its first frame of contact up to 0.07 m deep (the bound does not allow more to be undone in one frame).
+- Online: nothing new on the wire, each owner still pushes its own bodies; no net test was run. The sweep's turn is the host's and is replicated as every yaw is.
+- A6.4's 'bosslava' plain runs were not repeated; the traced ones play the same match.
+
+
+## Jobs
+50 first reading and the controls; 51, 52 seeded node matches with details; 53, 54 the gate at 256fb143; 55 treehills before / after; 56 seeds 201-260 again; **57 the gate at e961311c**.
 
 ---
 
