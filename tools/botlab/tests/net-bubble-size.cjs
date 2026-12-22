@@ -12,7 +12,7 @@
 // Every time is Date.now() of one machine. Limits: plain 0.25 s a step, 0.5 s the rest; with NET_ARGS=lag=1 (every client
 // receives 150 ms late + up to 60 ms, in order) 0.8 s for both: 0.1 the record's spacing + 0.05 the tick + 0.21 the wire + at
 // most 0.3 the playback buffer, and two frames.
-//   CLIENTS=3 Q0=autopilot Q1=autopilot Q2=autopilot NET=tools/botlab/tests/net-bubble-size.cjs [NET_ARGS=lag=1] WATCHDOG=900000 tools/botlab/run.sh tools/botlab/netpage.cjs
+//   CLIENTS=3 Q0=autopilot Q1=autopilot Q2=autopilot NET=tools/botlab/tests/net-bubble-size.cjs [NET_ARGS=lag=1;only=e] WATCHDOG=900000 tools/botlab/run.sh tools/botlab/netpage.cjs
 module.exports = async ({ clients, R, wait, say, open, close, args }) => {
   const opt = Object.fromEntries((args || '').split(';').filter(Boolean).map((kv) => [kv.slice(0, kv.indexOf('=')), kv.slice(kv.indexOf('=') + 1)]));
   const LAG = opt.lag === '1', STEP = LAG ? 800 : 250, LIM = LAG ? 800 : 500;
@@ -99,8 +99,10 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
   R('three players, A and C against B, a flat open lane', !!S, S); if (!S) return;
   await A.js(`(window.__act = (a, it) => { it.fire = true; }, 1)`); await wait(400); await A.js(`(window.__act = null, 1)`);   // (the first shots build their effects: a long frame)
 
+  let gid, at;
+  full: { if (opt.only === 'e') break full;   // (NET_ARGS=only=e: the last case alone)
   // ---- a: the size
-  let gid = await blow(), at = await lane(gid);
+  gid = await blow(); at = await lane(gid);
   await shoot(A, gid, 14, 11, 60); await wait(LAG ? 1500 : 1100);
   const own = await log(B, gid), fin = own.log[own.log.length - 1], steps = {};
   let ok = own.log.length > 5, worst = 0, worstEnd = 0;
@@ -191,11 +193,12 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
   R('c its owner gone from a Turf War: the bubble is the host\'s now, C\'s shots shrink it on both screens alike', mine === true && s3[0] !== null && s3[0] < 1.8 && Math.abs(s3[0] - s3[2]) <= 0.05, { hostHasIt: mine, sizes: s3 });
   await life(A, gid, 0.3); await life(C, gid, 3);
   await ended('its owner gone from a Turf War, then its time is up (the host\'s clock ahead)', gid, at);
+  }
   // ---- e: the owner leaves with the records still queued
   // (set off, let go, shrunk, sent and hung up in one go: a window closed at that moment. 3.7 m from the middle: 78 damage)
   await A.js(`(__G.netm.sendEnd(), window.__inkwave.netMatchEnd(), 1)`);
   for (const c of [A, C]) await c.until(`__G.net.state === 'lobby' && __G.mode === 'menu'`, 40000, 500);
-  await open(1, Q);
+  close(1); await open(1, Q);
   S = await match({ mode: 'turf', map: 'saltpan', time: 'day', duration: 180, botCount: 1 }, true);
   gid = await blow(true);
   const mid = `${S.x} + ${S.dx} * 4, ${S.y} + 1.9, ${S.z} + ${S.dz} * 4`;
@@ -203,6 +206,8 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
     me.pos.set(${S.x} + ${S.dx} * 7.39 - ${S.dz} * ${side}, ${S.y} + 0.02, ${S.z} + ${S.dz} * 7.39 + ${S.dx} * ${side}); me.vel.set(0, 0, 0); me.netTp = (me.netTp || 0) + 1;
     window.__mortal = true; me.invuln = 0; me.hp = 100; window.__hits = []; const d = me.damage.bind(me); me.damage = (x, by, src) => { if (src === 'blower') window.__hits.push(+x.toFixed(1)); return d(x, by, src); };
     const nm = __G.netm, ad = nm._adopt.bind(nm); window.__q = null; nm._adopt = (a, q) => { window.__q = (q || []).filter((e) => e[1] === 'k' && e[3] === 'sp').map((e) => e[4].slice(0, 3)); return ad(a, q); };
+    const on = nm.onMessage.bind(nm), ol = nm.onLeave.bind(nm); window.__in = []; nm.onMessage = (f, m) => { if (m.k === 't' && m.e && m.e.some((e) => e[1] === 'k' && e[3] === 'sp' && e[4][1] === ${gid})) window.__in.push(['its last tick', +performance.now().toFixed(1)]); return on(f, m); };
+    nm.onLeave = (...q) => { window.__in.push(['the leave notice', +performance.now().toFixed(1)]); return ol(...q); };
     window.__leave = null; return 1; })()`);
   await B.js(`(() => { const w = window.__w(${gid}); w.pos.set(${mid}); w.vel.set(0, 0, 0); window.__act = (a, it) => { it.fire = true; }; return 1; })()`); await wait(LAG ? 900 : 700);
   const bye = await J(B, `(() => { const me = __G.match.local, SP = __G.specials, w = window.__w(${gid}), h = me.specialActive.cur; w.pos.set(${mid});
@@ -211,7 +216,7 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
   await wait(LAG ? 1500 : 900);
   const queued = await J(A, `window.__q`) || [], isQ = (k, g) => queued.some((d) => (k === 'bu' ? d[1] === 'bu' && d[2] === g : d[1] === g && d[2] === k));
   const hurt = []; for (const c of [A, C]) hurt.push(await J(c, `({ blasts: window.__hits, alive: __G.match.local.alive })`));
-  R('e its owner gone as it blew (the blast still queued on the host\'s screen): each of the two enemies beside it is hurt once, and lives', bye.blew && isQ('x', gid) && hurt.every((h) => h.blasts.length === 1 && h.blasts[0] > 50 && h.blasts[0] < 99 && h.alive), { queued, A: hurt[0], C: hurt[1] });
+  R('e its owner gone as it blew (the blast still queued on the host\'s screen): each of the two enemies beside it is hurt once, and lives', bye.blew && isQ('x', gid) && hurt.every((h) => h.blasts.length === 1 && h.blasts[0] > 50 && h.blasts[0] < 99 && h.alive), { queued, A: hurt[0], C: hurt[1], arrivedAtA: await J(A, `window.__in`) });
   const e1 = []; for (const c of [A, C]) { const t = (await log(c, gid)).end; e1.push(t === null ? null : t - await c.js(`window.__leave`)); }
   R(`e …and it is gone from both screens within ${LIM} ms of the leave notice`, (await sizes(gid)).every((x) => x === null || x === 'left') && e1.every((t) => t !== null && t <= LIM), { afterLeaveMs: e1 });
   const s4 = await sizes(bye.g2), has = await J(A, `(() => { const w = window.__w(${bye.g2}); return !!w && !w.ghost; })()`);
