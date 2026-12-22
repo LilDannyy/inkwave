@@ -275,8 +275,8 @@ app.on('browser-window-created', (_, win) => {
           const stuck = wants && h.length >= 11 && span < 1.0;
           if (stuck) {
             stuckS += 0.25;
-            if (!open.has(a)) { const ep = { t: +simT.toFixed(1), name: a.name, w: a.weaponId, mode: b.mode, role, pos: [+a.pos.x.toFixed(1), +a.pos.y.toFixed(2), +a.pos.z.toFixed(1)], tower: +Math.hypot(a.pos.x - T.pos.x, a.pos.z - T.pos.z).toFixed(1), path: !!b.path, dur: 0 }; if (plan) ep.diag = [plan(a)]; open.set(a, ep); eps.push(ep); }
-            { const ep = open.get(a); ep.dur += 0.25; if (plan && ep.dur % ${DIAGDT} === 0) ep.diag.push(plan(a)); }
+            if (!open.has(a)) { const ep = { t: +simT.toFixed(1), name: a.name, w: a.weaponId, mode: b.mode, role, pos: [+a.pos.x.toFixed(1), +a.pos.y.toFixed(2), +a.pos.z.toFixed(1)], tower: +Math.hypot(a.pos.x - T.pos.x, a.pos.z - T.pos.z).toFixed(1), path: !!b.path, dur: 0, held: 0 }; if (plan) ep.diag = [plan(a)]; open.set(a, ep); eps.push(ep); }
+            { const ep = open.get(a); ep.dur += 0.25; if (b.holdingOnPurpose?.()) ep.held += 0.25; if (plan && ep.dur % ${DIAGDT} === 0) ep.diag.push(plan(a)); }
           } else open.delete(a);
           // against the tower's side: by it (≤ 2.6 m from its centre), on the floor below its top, not riding
           const dx = a.pos.x - T.pos.x, dz = a.pos.z - T.pos.z, c = Math.cos(T.yaw), s = Math.sin(T.yaw);
@@ -306,7 +306,7 @@ app.on('browser-window-created', (_, win) => {
         splats: m.events.length, water: m.events.filter((e) => e.cause === 'water').length, specials: ev.specials, ready: ev.ready, jumps: ev.jumps,
         cov: __G.paint.coverage().map((c) => +(c * 100).toFixed(1)),
         eras: m.eras && m.eras.botReport ? m.eras.botReport() : undefined,   // [b5-eras] Bluestone's jumps (src/game/eras.js botReport)
-        frameErr, diagEps: ${DIAG} ? eps.filter((e) => e.dur >= 2).sort((a, b) => b.dur - a.dur) : undefined, over5: eps.filter((e) => e.dur > 5).length,   // [b5-beta1]
+        frameErr, diagEps: ${DIAG} ? eps.filter((e) => e.dur >= 2).sort((a, b) => b.dur - a.dur) : undefined, over5: eps.filter((e) => e.dur > 5).length, over5free: eps.filter((e) => e.dur - e.held > 5).length,   // [b5-beta1]
         issueStuck: (window.__issueLog?.snapshot() || []).slice(issue0).filter((e) => e.kind === 'stuck-bot'),
         eps: eps.sort((a, b) => b.dur - a.dur).slice(0, 6).map(({ diag, ...e }) => e), sideEps: sideEps.sort((a, b) => b.dur - a.dur).slice(0, 6),
         sidePct: +(100 * sideS / botS).toFixed(1), sideStuckS: +sideStuckS.toFixed(1), sideStuckN: sideEps.length,
@@ -382,7 +382,7 @@ app.on('browser-window-created', (_, win) => {
     for (const l of r.y.line) console.log(`   roles ${'AB'[l.team]} ${(l.name + (l.human ? '*' : '') + '/' + l.w).padEnd(20)} ${l.s.slice(0, 150)}`);
     for (const e of DIAG ? [] : r.eps) console.log('   stuck ' + JSON.stringify(e));
     if (DIAG) { console.log(`   DIAG: ${r.diagEps.length} stuck episode(s) of 2 s or more`); for (const e of r.diagEps) { const { diag, ...rest } = e; console.log('   stuck ' + JSON.stringify(rest)); for (const d of diag) console.log('      plan ' + JSON.stringify(d)); } }
-    console.log(`   STUCK episodes over 5 s: ${r.over5} | ISSUELOG stuck-bot entries this match: ${r.issueStuck.length}${r.issueStuck.length ? ' ' + JSON.stringify(r.issueStuck.map(({ at, kind, message, build, era, lava, online, ...x }) => x)).slice(0, 1500) : ''}`);   // [b5-beta1]
+    console.log(`   STUCK episodes over 5 s: ${r.over5} (not holding a spot by the game's own holdingOnPurpose, as match.cjs counts: ${r.over5free}) | ISSUELOG stuck-bot entries this match: ${r.issueStuck.length}${r.issueStuck.length ? ' ' + JSON.stringify(r.issueStuck.map(({ at, kind, message, build, era, lava, online, ...x }) => x)).slice(0, 1500) : ''}`);   // [b5-beta1]
     for (const e of r.sideEps) console.log('   side-stuck ' + JSON.stringify(e));
     if (r.frameErr.n) console.log(`   FRAME ERRORS ${r.frameErr.n}: ${r.frameErr.msg}`);
     // [b5-deploy] devices: shot at / down, crushed by the tower, riding it; the bots' picks

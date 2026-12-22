@@ -1264,6 +1264,16 @@ export class StageLava {
       const T = P[team];
       if (!T) continue;
       const cur = T.claim;
+      // [b5-caldera] fix round A6.1 (LEAD-NOTES A4 §8): Tower Command — a claimant made a rider, or with the tower out of its
+      // reach for 2 s, comes down (matches had the team's rider stand up there 23 s with the tower 30 m away)
+      if (cur && cur._look === T.L && this.m.tower) {
+        T.L.idle = this._lookUse(cur, T, 3) ? 0 : (T.L.idle || 0) + 0.5;
+        if (cur.tRole === 'ride' || T.L.idle >= 2) {
+          cur._lookBan = t + 8; this.stats.lookTowerOuts = (this.stats.lookTowerOuts || 0) + 1;
+          if (T.L.log && !T.L.log.end) { T.L.log.end = cur.tRole === 'ride' ? 'rider' : 'tower'; T.L.log.at = +t.toFixed(1); T.L.log.held = +T.L.held.toFixed(1); }
+          this._lookRelease(cur); T.claim = null; continue;
+        }
+      }
       if (!active) { if (cur) this._lookRelease(cur); T.claim = null; continue; }
       // (fix round 4: a mid-range claimant not yet up hands the claim to a long-range kit of its team that is free again — the
       // team's only charger / bow claimed first, was splatted on the way, respawned, and the claim had passed to a blaster
@@ -1276,6 +1286,7 @@ export class StageLava {
       for (const a of this.m.actors) {
         const b = a.bot;
         if (!b || a.remote || !a.alive || a.team !== team || b._lavaEsc || b.tRole === 'ride' || b._lookBan > t) continue;   // (fix round 4: _lookBan, a claim it stalled on)
+        if (!this._lookUse(b, T, 0)) continue;   // [b5-caldera] fix round A6.1
         if (this._foot(a).kind) continue;   // (not off a stone or a drowning ledge: from its feet)
         const k = a.weapon?.kind, rg = typeof b._range === 'function' ? b._range() : 0;
         let s = LOOKOUT_KINDS.has(k) ? (k === 'charger' ? 3 : 2.5) : rg >= 10 ? 1 + rg / 40 : 0;
@@ -1290,6 +1301,14 @@ export class StageLava {
         if (LG.length < 40) { T.L.log = { t: +t.toFixed(1), team, who: best.a.name, kit: best.a.weapon?.kind, up: null, held: 0, end: null }; LG.push(T.L.log); }
       }
     }
+  }
+  // [b5-caldera] fix round A6.1: is bot b of use on the lookout of plan T? In Tower Command: not the team's rider, and only with
+  // the tower in its reach from up there (+ slack m), or a foe it is fighting; every other mode: always
+  _lookUse(b, T, slack) {
+    const tw = this.m.tower;
+    if (!tw || !tw.pos) return true;
+    if (b.tRole === 'ride') return false;
+    return (slack > 0 && b.mode === 'fight') || Math.hypot(tw.pos.x - T.x, tw.pos.z - T.z) <= b._range() * 1.05 + slack;
   }
   _lookSetup() {
     const M = this.W.navMeta, nav = G.nav, pads = G.level?.spawnPads;
