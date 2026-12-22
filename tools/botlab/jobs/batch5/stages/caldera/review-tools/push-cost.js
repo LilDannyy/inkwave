@@ -7,14 +7,18 @@
   for (let i = 0; i < 12 * 60 && (m.state !== 'playing' || !boss.visible || boss.anim); i++) g.debug.step(1000 / 60);
   const q = (a, k) => a.slice().sort((x, y) => x - y)[Math.floor(a.length * k)], r3 = (v) => Math.round(v * 1000) / 1000;
   // (the page's clock ticks in 0.1 ms: 20 pushes of one frame's set-up are timed together)
-  for (const [name, bx, bz, yaw] of [['north causeway, east edge', 4.1, 17.5, 0], ['Pour Floor\'s block', 5.0, 3.0, 1.83], ['south causeway\'s end by the shore', -8.25, -20.5, 1.57]]) for (const [n, d, mv] of [['at the rim, walking at it', 0.05, 1], ['0.8 m deep, idle', 0.8, 0], ['1.6 m deep, walking', 1.6, 1]]) {
+  for (const [name, bx, bz, yaw] of [['north causeway, east edge', 4.1, 17.5, 0], ['Pour Floor\'s block', 7.2, 2.0, 3.0], ['north causeway, west edge, across it', -2.6, 15, 1.57]]) for (const [n, d, mv] of [['at the rim, walking at it', 0.05, 1], ['0.8 m deep, idle', 0.8, 0], ['1.6 m deep, walking', 1.6, 1]]) {
     const t = [];
     for (let k = 0; k < 160; k++) {
       boss.pos.set(bx, 1.2, bz); boss.yaw = yaw + k * 0.02;
       let sum = 0;
       for (let rep = 0; rep < 20; rep++) {
         boss.bt += 1 / 60;
-        m.actors.forEach((a, i) => { const c = C0[[0, 1, 2, 0, 2, 0, 2, 1][i]], th = i * 0.785 + k * 0.05, s = Math.sin(boss.yaw), cs = Math.cos(boss.yaw), w = c[0] + Math.cos(th) * (c[1] - d), u = Math.sin(th) * (c[1] - d); a.alive = true; a.pos.set(bx + s * w + cs * u, 1.2, bz + cs * w - s * u); a.grounded = true; const dx = bx - a.pos.x, dz = bz - a.pos.z, l = Math.hypot(dx, dz) || 1; a.vel.set((dx / l) * 6 * mv, 0, (dz / l) * 6 * mv); const E = a._bossEase; if (E) { E.x = a.pos.x; E.z = a.pos.z; E.at = boss.bt - 1 / 60; E.bt = -9; } });
+        m.actors.forEach((a, i) => {
+          // (each on the floor: where its place is over the lava, the next one round that has some)
+          const c = C0[[0, 1, 2, 0, 2, 0, 2, 1][i]], s = Math.sin(boss.yaw), cs = Math.cos(boss.yaw); a.alive = true; a.grounded = true;
+          for (let j = 0; j < 24; j++) { const th = (i + j * 0.5) * 0.785 + k * 0.05, w = c[0] + Math.cos(th) * (c[1] - d), u = Math.sin(th) * (c[1] - d), x = bx + s * w + cs * u, z = bz + cs * w - s * u, gh = G.level.groundHeight(x, z, 2.4); a.pos.set(x, gh, z); if (gh > 1.1 && !m.lava.covers(x, z, gh, 0)) break; }
+          const dx = bx - a.pos.x, dz = bz - a.pos.z, l = Math.hypot(dx, dz) || 1; a.vel.set((dx / l) * 6 * mv, 0, (dz / l) * 6 * mv); const E = a._bossEase; if (E) { E.x = a.pos.x; E.z = a.pos.z; E.at = boss.bt - 1 / 60; E.bt = -9; } });
         const t0 = performance.now(); boss._pushActors(1 / 60); sum += performance.now() - t0;
       }
       if (k >= 40) t.push(sum / 20);
