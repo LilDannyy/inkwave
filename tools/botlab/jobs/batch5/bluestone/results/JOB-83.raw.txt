@@ -1,0 +1,161 @@
+JOB-83 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 04:40:23
+branch botlab-b5-bluestone, ran at 15f7595c, exit code 0, wall time 10min
+(a written-up JOB-83.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-83.sh load { 4.64 5.16 6.57 } | b5-caldera-eng3 e6c11de1 (pinned) | 2026-12-23 04:29
+== plain: RESULT 24/24  0 FAIL
+== at-a5283231: RESULT 22/24  2 FAIL
+FAIL e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2,79.2],"alive":false},"C":{"blasts":[78.2,79.2],"alive":false}}
+FAIL c e that one, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":56,"roll":{"rolls":0,"min":99},"at":3.84}
+== lag: RESULT 24/24  0 FAIL
+== at-14a02f14: RESULT 7/24  17 FAIL
+FAIL a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[2.1,1.484,2.1],"A":{"stepMs":"never","settledMs":"never"},"C":{"stepMs":"never","settledMs":"never"}}
+FAIL a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":"never","settledMs":"never"},"C":{"stepMs":"never","settledMs":"never"}}
+FAIL a its size is sent only when it changes, 10 times a second at most  {"records":0,"ownerSteps":14,"minGapMs":null,"whileStill":0}
+FAIL d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[2.1,1.484,2.1],"after":[null,1.484,2.1],"madeOne":true}
+FAIL d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [2.1,null,null,null,null,null]
+FAIL b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [2.1,0.675,2.1]
+FAIL b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":7.66},"at":5.18,"A":{"max":-1.425,"end":-1.425,"n":110}}
+FAIL b …and the owner's screen shows A within 0.3 m of that rim  {"max":-1.425,"end":-1.425,"n":53}
+FAIL c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":1483,"roll":{"rolls":2,"min":0.24},"at":3.63}
+FAIL c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":2017,"roll":{"rolls":2,"min":-0.22},"at":3.52}
+FAIL c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":6070,"roll":{"rolls":2,"min":-1.03},"at":4.33}
+FAIL c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":0,"afterLeaveMs":8062,"roll":{"rolls":2,"min":-1.35},"at":3.92}
+FAIL c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":false,"sizes":[2.1,"left",2.1]}
+FAIL c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":2734,"roll":{"rolls":2,"min":-1.12},"at":3.95}
+FAIL e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[-1797961219756,54]}
+FAIL e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[null,"left",1.99],"hostHasIt":false}
+FAIL c e that one, then its time is up (the host's clock ahead): not on both screens to begin with  [null,"left",1.99]
+### done 04:40
+
+## last 15 lines of job.log
+FAIL c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":2017,"roll":{"rolls":2,"min":-0.22},"at":3.52}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+FAIL c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":6070,"roll":{"rolls":2,"min":-1.03},"at":4.33}
+FAIL c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":0,"afterLeaveMs":8062,"roll":{"rolls":2,"min":-1.35},"at":3.92}
+FAIL c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":false,"sizes":[2.1,"left",2.1]}
+FAIL c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":2734,"roll":{"rolls":2,"min":-1.12},"at":3.95}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+FAIL e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[-1797961219756,54]}
+FAIL e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[null,"left",1.99],"hostHasIt":false}
+FAIL c e that one, then its time is up (the host's clock ahead): not on both screens to begin with  [null,"left",1.99]
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+### done 04:40
+
+## net.txt
+== plain: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":144,"settledMs":89},"C":{"stepMs":149,"settledMs":82}}
+PASS a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":144,"settledMs":89},"C":{"stepMs":149,"settledMs":82}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":7,"ownerSteps":14,"minGapMs":99,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.23},"at":5.17,"A":{"max":-0.005,"end":-0.005,"n":106}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":-0.006,"end":-0.007,"n":52}
+PASS c blown up by its own team: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":116,"roll":{"rolls":2,"min":0.5},"at":3.91}
+PASS c its 9 s are up: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":0.39},"at":3.87}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":75,"roll":{"rolls":2,"min":0.29},"at":3.66}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":84,"roll":{"rolls":2,"min":0.13},"at":3.56}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":-1.67},"at":3.55}
+PASS c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":7,"afterLeaveMs":16,"roll":{"rolls":2,"min":-1.37},"at":3.92}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":62,"roll":{"rolls":2,"min":-1.04},"at":3.95}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+PASS e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[8,72]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[1.59,"left",1.59],"hostHasIt":true}
+PASS c e that one, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":44,"roll":{"rolls":2,"min":-1.08},"at":3.81}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== at-a5283231: RESULT 22/24  2 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":114,"settledMs":48},"C":{"stepMs":100,"settledMs":34}}
+PASS a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":114,"settledMs":48},"C":{"stepMs":100,"settledMs":34}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":8,"ownerSteps":14,"minGapMs":100,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.23},"at":5.17,"A":{"max":-0.005,"end":-0.005,"n":105}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":-0.007,"end":-0.007,"n":53}
+PASS c blown up by its own team: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":0.52},"at":3.92}
+PASS c its 9 s are up: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":82,"roll":{"rolls":2,"min":0.39},"at":3.78}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":80,"roll":{"rolls":2,"min":0.24},"at":3.66}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":80,"roll":{"rolls":2,"min":0.14},"at":3.52}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":80,"roll":{"rolls":2,"min":-1.71},"at":3.55}
+PASS c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":13,"afterLeaveMs":15,"roll":{"rolls":2,"min":-1.35},"at":3.92}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":41,"roll":{"rolls":2,"min":-1.01},"at":3.92}
+FAIL e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2,79.2],"alive":false},"C":{"blasts":[78.2,79.2],"alive":false}}
+PASS e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[16,57]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[1.59,"left",1.59],"hostHasIt":true}
+FAIL c e that one, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":56,"roll":{"rolls":0,"min":99},"at":3.84}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== lag: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 800 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":362,"settledMs":296},"C":{"stepMs":365,"settledMs":299}}
+PASS a each step of it reached every screen (to 0.05 m) within 800 ms  {"ownerSteps":14,"A":{"stepMs":362,"settledMs":296},"C":{"stepMs":365,"settledMs":299}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":7,"ownerSteps":14,"minGapMs":132,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.42},"at":5.36,"A":{"max":-0.005,"end":-0.005,"n":136}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":-0.005,"end":-0.005,"n":67}
+PASS c blown up by its own team: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":296,"roll":{"rolls":2,"min":0.56},"at":3.94}
+PASS c its 9 s are up: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":278,"roll":{"rolls":2,"min":0.54},"at":3.93}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":294,"roll":{"rolls":2,"min":0.52},"at":3.88}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":297,"roll":{"rolls":2,"min":0.46},"at":3.85}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":293,"roll":{"rolls":2,"min":-1.41},"at":3.8}
+PASS c its owner gone from a Practice: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":30,"afterLeaveMs":10,"roll":{"rolls":2,"min":-1.3},"at":3.92}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":253,"roll":{"rolls":2,"min":-1.02},"at":3.92}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[4,64]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c e that one, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":240,"roll":{"rolls":2,"min":-0.9},"at":4.41}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== at-14a02f14: RESULT 7/24  17 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+FAIL a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[2.1,1.484,2.1],"A":{"stepMs":"never","settledMs":"never"},"C":{"stepMs":"never","settledMs":"never"}}
+FAIL a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":"never","settledMs":"never"},"C":{"stepMs":"never","settledMs":"never"}}
+FAIL a its size is sent only when it changes, 10 times a second at most  {"records":0,"ownerSteps":14,"minGapMs":null,"whileStill":0}
+FAIL d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[2.1,1.484,2.1],"after":[null,1.484,2.1],"madeOne":true}
+FAIL d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [2.1,null,null,null,null,null]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+FAIL b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [2.1,0.675,2.1]
+FAIL b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":7.66},"at":5.18,"A":{"max":-1.425,"end":-1.425,"n":110}}
+FAIL b …and the owner's screen shows A within 0.3 m of that rim  {"max":-1.425,"end":-1.425,"n":53}
+PASS c blown up by its own team: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":119,"roll":{"rolls":2,"min":0.55},"at":3.92}
+PASS c its 9 s are up: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":121,"roll":{"rolls":2,"min":0.36},"at":3.82}
+FAIL c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":1483,"roll":{"rolls":2,"min":0.24},"at":3.63}
+FAIL c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":2017,"roll":{"rolls":2,"min":-0.22},"at":3.52}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+FAIL c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":6070,"roll":{"rolls":2,"min":-1.03},"at":4.33}
+FAIL c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":0,"afterLeaveMs":8062,"roll":{"rolls":2,"min":-1.35},"at":3.92}
+FAIL c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":false,"sizes":[2.1,"left",2.1]}
+FAIL c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":2734,"roll":{"rolls":2,"min":-1.12},"at":3.95}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+FAIL e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[-1797961219756,54]}
+FAIL e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[null,"left",1.99],"hostHasIt":false}
+FAIL c e that one, then its time is up (the host's clock ahead): not on both screens to begin with  [null,"left",1.99]
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
