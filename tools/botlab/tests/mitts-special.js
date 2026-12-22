@@ -41,7 +41,7 @@
   const put = (a, p) => { if (a.specialActive) { __G.specials?.end?.(a, 'splat'); a.specialActive = null; } a.weaponRunner?.reset?.(); if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); calm(a); a.pos.copy(p); a.grounded = false; a._lavaFoot = null; a.invuln = 1e6; a.ink = 100; a.special = 0; a.form = 'kid'; };
   for (const a of m.actors) if (a.bot) a.bot.update = () => calm(a);
   X.setWeapon('mitts');
-  let used = null, want = false; on('special:use', (e) => { if (e.actor === X) { const k = kit(X); used ||= { id: e.id, crouch: !!k?.charging, leap: !!k?.leaping, landed, i: step }; } });
+  let used = null, want = false; on('special:use', (e) => { if (e.actor === X) { const k = kit(X); used ||= { id: e.id, crouch: !!k?.charging, leap: !!k?.leaping, landed, left: left >= 0, i: step }; } });
   // (the touch-down is the actor's own landing event: a 33 ms frame runs the match twice, and the landing and the special can both be in one)
   let landed = false; on('actor:land', (e) => { if (e.actor === X && left >= 0) landed = true; });
   let step = 0, left = -1; on('mitts:leap', (e) => { if (e.actor === X) left = step; });
@@ -76,7 +76,7 @@
         if (q.land !== null && step + 1 - q.land > 0.6 * HZ) break;
       }
       want = false;
-      if (left < 0 && !used) { off++; continue; }   // (its own release check, or its brain, called the leap off: no leap to judge)
+      if (left < 0 && (!used || (!used.crouch && !used.left))) { off++; continue; }   // (its own release check, or its brain, called the leap off: no leap to judge; nor is a special set off after that, at 30 Hz in the same frame)
       L.push(q);
     }
   } finally { Math.random = rnd0; b.sp.act = act; }
