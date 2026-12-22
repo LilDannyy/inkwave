@@ -1,0 +1,69 @@
+JOB-48 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 15:25:52
+branch botlab-b5-bluestone, ran at 4e2314dd, exit code 0, wall time 60min
+(a written-up JOB-48.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### A6.3 interim (JOB-48) load { 5.43 4.75 4.13 } | b5-caldera-boss2 2d595598 (pinned) | 2026-12-22 14:25
+== push: RESULT 9/9  0 FAIL
+== bl-1: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.73
+== bl-2: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.97
+== bl-3: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.9
+== bl-4: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.92
+== bl-5: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs ? | simT 179.78
+== bl-6: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.85
+== bl-7: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 119.38
+== bl-8: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.87
+== bl-9: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.87
+== bl-10: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.85
+== bl-11: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.83
+== bl-12: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.88
+== bl-13: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 156.3
+== bl-14: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 149.97
+== bl-15: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.9
+== bl-16: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 159.23
+== bl-17: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs ? | simT 179.83
+== bl-18: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 129.15
+== bl-19: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.85
+== bl-20: RESULT 2/2 0 FAIL | squad lava deaths 0 | squad downs undefined | simT 179.88
+== tr-1: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 3 | simT 169.72 | inside 0 | push calls 3959 refused 169 over0.5 16 over1 11 | whole frame over0.5 13 over1 7 | drops 0
+== tr-2: RESULT 5/6 1 FAIL | squad lava deaths 0 | squad downs 6 | simT 164.78 | inside 0 | push calls 2985 refused 229 over0.5 10 over1 5 | whole frame over0.5 7 over1 4 | drops 0
+== tr-3: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 3 | simT 179.83 | inside 0 | push calls 3256 refused 68 over0.5 3 over1 2 | whole frame over0.5 3 over1 2 | drops 0
+== tr-4: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 10 | simT 179.78 | inside 0 | push calls 3298 refused 63 over0.5 5 over1 1 | whole frame over0.5 7 over1 1 | drops 0
+== tr-5: RESULT 5/6 1 FAIL | squad lava deaths 0 | squad downs 3 | simT 179.8 | inside 0 | push calls 1698 refused 57 over0.5 2 over1 0 | whole frame over0.5 2 over1 0 | drops 0
+== tr-6: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 15 | simT 179.78 | inside 0 | push calls 2529 refused 33 over0.5 0 over1 0 | whole frame over0.5 0 over1 0 | drops 0
+== tr-7: RESULT 5/6 1 FAIL | squad lava deaths 0 | squad downs 9 | simT 179.8 | inside 0 | push calls 3328 refused 112 over0.5 11 over1 10 | whole frame over0.5 9 over1 7 | drops 0
+== tr-8: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 9 | simT 179.88 | inside 0 | push calls 5448 refused 194 over0.5 15 over1 7 | whole frame over0.5 12 over1 6 | drops 1
+== tr-9: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 4 | simT 179.87 | inside 0 | push calls 4362 refused 300 over0.5 22 over1 17 | whole frame over0.5 16 over1 14 | drops 1
+== tr-10: RESULT 5/6 1 FAIL | squad lava deaths 0 | squad downs 1 | simT 179.85 | inside 0 | push calls 4677 refused 86 over0.5 9 over1 7 | whole frame over0.5 5 over1 3 | drops 1
+== tr-11: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 6 | simT 157.27 | inside 0 | push calls 4517 refused 250 over0.5 17 over1 14 | whole frame over0.5 10 over1 9 | drops 1
+== tr-12: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 7 | simT 179.78 | inside 0 | push calls 5595 refused 395 over0.5 29 over1 18 | whole frame over0.5 17 over1 12 | drops 2
+== tr-13: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 7 | simT 179.9 | inside 0 | push calls 2851 refused 211 over0.5 2 over1 0 | whole frame over0.5 2 over1 0 | drops 1
+== tr-14: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 5 | simT 149.98 | inside 0 | push calls 3680 refused 26 over0.5 9 over1 8 | whole frame over0.5 4 over1 4 | drops 0
+== tr-15: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 6 | simT 179.88 | inside 0 | push calls 4856 refused 240 over0.5 4 over1 2 | whole frame over0.5 4 over1 2 | drops 0
+== tr-16: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 0 | simT 142.47 | inside 0 | push calls 2579 refused 50 over0.5 2 over1 1 | whole frame over0.5 3 over1 1 | drops 0
+== tr-17: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 6 | simT 179.8 | inside 0 | push calls 4747 refused 257 over0.5 11 over1 6 | whole frame over0.5 11 over1 5 | drops 0
+== tr-18: RESULT 5/6 1 FAIL | squad lava deaths 0 | squad downs 6 | simT 179.85 | inside 0 | push calls 5496 refused 338 over0.5 16 over1 9 | whole frame over0.5 16 over1 9 | drops 2
+== tr-19: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 7 | simT 179.8 | inside 0 | push calls 6901 refused 56 over0.5 4 over1 2 | whole frame over0.5 4 over1 2 | drops 0
+== tr-20: RESULT 6/6 0 FAIL | squad lava deaths 0 | squad downs 11 | simT 179.88 | inside 0 | push calls 5369 refused 537 over0.5 20 over1 11 | whole frame over0.5 12 over1 7 | drops 0
+== bosslava: 40 runs (0 with no RESULT) | runs with a squad lava death 0 (deaths 0) | traced runs 20: runs with an 'inside' event 0 (events 0), drops 9
+== the push in one frame, 20 traced runs: calls 82131, refused 3671; per body circle over 0.5 m 207, over 1 m 131; whole frame over 0.5 m 157, over 1 m 95
+== longest by the boss's move: walk 2.141 (n 35783), slam/rec 2.088 (n 3309), sweep/act 2.068 (n 5498), charge/rec 2.056 (n 10498), barrage/act 1.981 (n 7685), charge/act 1.918 (n 103), sweep/rec 1.872 (n 2955), crablets/tele 1.846 (n 1122), sweep/tele 1.78 (n 2523), slam/tele 1.78 (n 3129), barrage/tele 1.739 (n 2093), slam/act 1.677 (n 2554), frenzy/tele 0.503 (n 287), charge/tele 0.475 (n 696),
+== the ten largest one-frame moves:
+### done load { 6.73 7.87 10.10 } | 15:25   (logs kept in /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-48-1222-1425/t)
+
+## last 15 lines of job.log
+== the push in one frame, 20 traced runs: calls 82131, refused 3671; per body circle over 0.5 m 207, over 1 m 131; whole frame over 0.5 m 157, over 1 m 95
+== longest by the boss's move: walk 2.141 (n 35783), slam/rec 2.088 (n 3309), sweep/act 2.068 (n 5498), charge/rec 2.056 (n 10498), barrage/act 1.981 (n 7685), charge/act 1.918 (n 103), sweep/rec 1.872 (n 2955), crablets/tele 1.846 (n 1122), sweep/tele 1.78 (n 2523), slam/tele 1.78 (n 3129), barrage
+== the ten largest one-frame moves:
+   {"run":"tr-2","t":94.48,"who":"Marlo","kit":"mitts","move":"walk","len":2.141,"kind":"slide","depthOf":0.06,"from":[-8.28,1.3,-7.15],"to":[-6.15,-7.27],"g":1,"v0":[5.81,0,-3.24],"squid":true,"ok":true,"feet":1.3,"floor":{"gh":1.2,"ok":true},"vAfter":21.17,"reach":5.53,"solid":false,"ahead":"floor
+   {"run":"tr-9","t":142.5,"who":"Moxie","kit":"brush","move":"walk","len":2.118,"kind":"slide","depthOf":0.08,"from":[-0.55,1.8,-2.04],"to":[-2.4,-3.07],"g":1,"v0":[1.51,0,11.49],"squid":true,"ok":true,"feet":1.8,"floor":{"gh":1.8,"ok":true},"vAfter":8.09,"reach":2.26,"solid":false,"ahead":"floor",
+   {"run":"tr-19","t":113.68,"who":"Kelp","kit":"brolly","move":"walk","len":2.102,"kind":"slide","depthOf":0.1,"from":[2.83,2.29,-1.31],"to":[0.86,-2.06],"g":0,"v0":[-3.26,6.73,2.69],"squid":false,"ok":true,"feet":1.8,"floor":{"gh":1.8,"ok":true},"vAfter":17.48,"reach":4.61,"solid":false,"ahead":"f
+   {"run":"tr-12","t":57.35,"who":"Juno","kit":"roller","move":"slam/rec","len":2.088,"kind":"slide","depthOf":0.16,"from":[0.19,1.8,-1.74],"to":[1.84,-3.01],"g":1,"v0":[-3.7,0,5.87],"squid":true,"ok":true,"feet":1.8,"floor":{"gh":1.8,"ok":true},"vAfter":8.48,"reach":2.36,"solid":false,"ahead":"floo
+   {"run":"tr-11","t":93.63,"who":"Nori","kit":"brush","move":"sweep/act","len":2.068,"kind":"push","depthOf":0.13,"from":[-2.22,1.8,-0.46],"to":[-0.53,-1.66],"g":1,"v0":[8.97,0,-0.61],"squid":true,"ok":true,"feet":1.8,"floor":{"gh":1.8,"ok":true},"vAfter":23.14,"reach":6.02,"solid":false,"ahead":"f
+   {"run":"tr-1","t":134.48,"who":"Wasabi","kit":"mitts","move":"charge/rec","len":2.056,"kind":"push","depthOf":0.19,"from":[2.39,1.54,-17.18],"to":[0.35,-16.91],"g":0,"v0":[0.31,-7.27,-0.26],"squid":false,"ok":true,"feet":1.2,"floor":{"gh":1.2,"ok":true},"vAfter":15,"reach":3.99,"solid":false,"ahe
+   {"run":"tr-10","t":90.12,"who":"Kelp","kit":"twins","move":"walk","len":2.011,"kind":"slide","depthOf":0.19,"from":[-2.71,1.2,18.18],"to":[-2.52,20.18],"g":1,"v0":[0.39,0,0.05],"squid":true,"ok":true,"feet":1.2,"floor":{"gh":1.2,"ok":true},"vAfter":15.09,"reach":4.01,"solid":false,"ahead":"floor"
+   {"run":"tr-14","t":47.13,"who":"Squiddo","kit":"bucket","move":"barrage/act","len":1.981,"kind":"slide","depthOf":0.22,"from":[-2.58,1.2,-14.74],"to":[-2.32,-12.77],"g":1,"v0":[0.63,0,0.03],"squid":true,"ok":true,"feet":1.2,"floor":{"gh":1.2,"ok":true},"vAfter":15.12,"reach":4.02,"solid":false,"a
+   {"run":"tr-12","t":128.37,"who":"Blotch","kit":"twins","move":"charge/rec","len":1.939,"kind":"slide","depthOf":0.26,"from":[-4.32,1.2,-10.04],"to":[-5.25,-8.35],"g":1,"v0":[0.19,0,0.14],"squid":true,"ok":true,"feet":1.2,"floor":{"gh":1.2,"ok":true},"vAfter":15.03,"reach":4,"solid":false,"ahead":
+   {"run":"tr-1","t":106.1,"who":"Blotch","kit":"twins","move":"charge/act","len":1.918,"kind":"push","depthOf":0.33,"from":[2.78,3.44,-2.89],"to":[0.91,-2.43],"g":0,"v0":[-1.52,1.24,0.26],"squid":false,"ok":true,"feet":1.8,"floor":{"gh":1.8,"ok":true},"vAfter":16.54,"reach":4.38,"solid":false,"ahea
+
+### done load { 6.73 7.87 10.10 } | 15:25   (logs kept in /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-48-1222-1425/t)
