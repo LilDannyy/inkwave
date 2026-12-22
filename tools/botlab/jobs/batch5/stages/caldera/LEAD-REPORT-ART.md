@@ -11,10 +11,11 @@ inside an enemy bubble** (and bubble-push.js), so the geometry, nav and picture 
 specials in it was run again at `eng2/`, except where a row says so. Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a6-1/`
 (queues `W*.sh`, `Y*.sh`, `Z*.sh` with `.out`; logs `t-*` pages, `m-*` matches, `n-*` net, `x-*` others).
 
-**Verdict:** the slot is closed on both halves; the ordered gates pass at the head, with four things said plainly: one of the three
-traced mitts runs at the head had a Mitts lava death (a leap; the class is at 773c02f4 too, "Found", 2); two of the five Dec 20
-net-lava runs had cells apart (all six at the head on Dec 22: 13/13, 0 / 0), two Carp Field checkers read FAIL exactly as they did before this round, and
-Tower Command shows bots standing up to 23.5 s on Organ L's top, as at 773c02f4 ("Found, not mine").
+**A third session (Dec 22, afternoon) took the four things the second left unclean. Code head now 50cc16b3** (768120ab the Mitts leap, 50cc16b3 the
+Tower lookout; `eng3/` = that tree). Its work and its gate are "§7" below; rows of §5 and §6 marked 24d32902 are the second session's.
+
+**Verdict:** the slot is closed on both halves and every play gate passes at 50cc16b3. The Mitts leap death and the bots standing on Organ L in Tower
+Command are traced and fixed (§7). Still reading FAIL, as before this round: bazookarp-check (#7, #16) and karp-field's `only=caldera` (§7.3 says why).
 
 ## What was ordered (LEAD-NOTES "A6.1")
 No body can be pressed into the slot between the caldera wall's segment (976 / twin 1802) and the gauge post (1684 / twin 858), on either
@@ -170,6 +171,54 @@ WATCHDOG of 900000 (3000000-5400000 for the long ones); net tests `netpage.cjs`,
 | the bubble on other stages (Turf War, DIAG=1, head) | Halyard and Bluestone: stuck over 5 s **0 / 0, console 0 / 0** |
 | the specials tests that cover the Bubble Blower (head) | sp-rules **45/45**, bot-specials `only=blower` **2/2**, net-blower-team **6/6**, net-late-special **29/29**, sub-bobber **84/84**, sub-dash **48/48**, net-sub-dash **7/7**, bubble-push **13/13** |
 
+## 7. Third session: what the second left unclean (768120ab, 50cc16b3)
+### 7.1 The Mitts leap into the lava — two writers, both fixed (`kits/mitts.js`, `botSpecials.js`)
+**Traced.** `botFlightOk` moved the body 0.23 m a step, took the first top it met for the landing, and looked 0.6 m past that top's edge. The run-3 death (Riptide,
+trial 10): the leap touches Organ A's corner for part of a frame. `update()` ends a leap only when the FRAME ends on the ground, so the kit put the 14 m/s
+back and the body skated on over the lake; the check had seen "a landing, dry floor 0.6 m on". Rebuilt as a scene in `tests/mitts-flight.js` (that start and
+launch, 624 shifts of ≤ 0.25 m and ≤ 0.05 rad, both halves): **the old check called 246 dry and 218 of those died; now it calls none dry.**
+The property scene (seeded leaps from the dry floor round the lava, LOW / rise / HIGH / fall, the game's own release check, brain off) found two more: a leap that
+slid along a face, slowed by the air's drag the check did not know, and one that ran off the deck stair at 9 m/s and came down 4 m on.
+**Fix.** The leap is flown as the body flies it (0.2 m substeps, each with its landing or ground hold, the brake, the falls after it) until it has stopped or walks, and
+also 0.12 m to each side and 0.12 m on: all must be dry. 0.9-1.3 ms an ask (median), asked at a leap's start and release only; stages with no module: as before.
+**The second writer:** the death at 773c02f4 (Nori) is the bot's OWN Howl Box, set off in the crouch (the second session's report read it as an enemy's): the special takes the weapon, the kit stops
+holding the leap's speed (12.8 → 4.6 m/s in 0.4 s) and it comes down short. By a stage module a Mitts bot now sets no special off in a leap or its crouch.
+| `mitts-flight.js` | the traced scene: dry by the check / died | seeded leaps taken / died |
+|---|---|---|
+| 24d32902 (seed 7) | 246 / **218** | 1199 / **4** (one of them stood on a sinking stone for 1.5 s first) |
+| new (seed 7; 99) | 0 / **0** | 1185 / **0**; 790 / **0** |
+| new, hz=60 (seed 2024) | 0 / **0** | 1174 / **0** |
+The bots leap as often: 147-187 a run in lava-bots mitts (142-154 before).
+### 7.2 Tower Command: bots standing on Organ L (`lava.js` _lookPlan)
+**Traced.** Not a nav fault: it is the lookout claim (the bots' planned use of the Organ at HIGH), which writes a one-node route on purpose. Two things were wrong. (a) The claim was
+refused to a rider when it was given but kept when the bot's role turned to "ride", and it never asked where the tower was: the team's rider stood up there 23 s
+with the tower 30 m away. (b) `tower-match.cjs` counts by its own hold rule, which does not know `perchUntil`; match.cjs and the issue log use the game's.
+**Fix.** In Tower Command a claimant made the rider comes down at once; one with the tower out of its reach for 2 s (and no fight) too; only a bot whose reach covers the tower
+from up there claims. Other modes: unchanged. The harness's count is not loosened: it prints the game's rule beside its own.
+**Five matches: 0 spells over 5 s in each, by the harness's old rule** (before: 6, then 3, 0, 0, 2 at 24d32902), console 0, water 0.
+### 7.3 The Carp Field checkers: why they read FAIL (nothing changed)
+- **#16** (hop and gap edges a kid must make). At HIGH 44 of the 45 "not made" have an end at y ≤ 0.2, a floor the lava covers then: the checker drives edges the field's HIGH
+  state masks. The 45th, also the only one as built and at LOW, is Organ L's base → (−7.05, 1.3, −12.5). I vetoed it in `karpVeto.js` and ran the checker: 211 of 211
+  made, but #16 still FAILs (its entrance walks read 9/10) and #7d's finds rose from 578 to 604 as built. No gain, so I took it out again.
+- **#7** (7 / 6 entrances into the Gate's ring against 2-5; carrier shortcuts, most by the swim jump). This is the judgement of the stage's Bazookarp LAYOUT (Pond, weirs, Gate,
+  rails), which the lead's note in `karp-stages/caldera-carrier-crossings.json` gives to that package's builder. It cannot be closed with the colliders frozen.
+- **karp-field `only=caldera`**: as in §6 (the test's rows, 0 nodes misread). lava-karp **10/10** at 50cc16b3.
+### 7.4 The two Dec 20 net-lava runs with cells apart
+Not reproduced. Run 5's 7 lava cells have equal inked counts on both screens (3725 / 3725): the signature of the class the lead's ruling 2
+carries to batch 6 (two teams' splats in a different order). Run 1's single other cell is inked on one screen only (49871 / 49870). That is from the end numbers; neither run logged its splats.
+### 7.5 The gate at 50cc16b3 (`V*.out`, logs `v-*`)
+| gate | result at 50cc16b3 |
+|---|---|
+| lava-bots mitts, traced (`hunt-lb.js`, `only=mitts;trials=20`) × 6 | **10/10 six times, 0 lava deaths** (720 bot-trials). "Thrown" 0, 0, 1, 1, 0, 0: Juno 0.46 m, Inky Vee 0.39 m, both airborne, both `Physics.collideBody`; no bubble |
+| lava-bots full set | **18/18 twice at 30 Hz, 18/18 at hz=60**; 0 escape deaths, 0 fight deaths, 0 Mitts deaths in all three (hz=60 too) |
+| lava-bots `only=specials,zips;trials=10` | **56/56** |
+| lava.js | **60/60 × 3** |
+| net-lava | **13/13 × 3**, 0 / 0 cells of 74098 / 346601 (load 16-351 at the start) |
+| matches, DIAG=1 | turf, zones, boss, bazookarp, two each: stuck over 5 s 0, console 0, no lava splat in turf, zones and boss (karp-match prints no causes); Tower Command (five, one on the same code before its commit): 0 / 0 |
+| Halyard, Bluestone Turf War | stuck over 5 s 0 / 0, console 0 / 0 |
+| caldera-pocket 8/8, bubble-push 13/13, bot-specials (all) 19/19, lava-karp 10/10, check-maps 1807 / 1807 / 1807 / 1869 / 1676 | pass |
+The geometry rows of §6 stand: 50cc16b3 differs from 3378ca73 only in `kits/dash.js`, `kits/mitts.js`, `botSpecials.js`, `lava.js` (the lookout claim) and tests.
+
 ## Pictures (`out/fix-a6/`, JPEG, each looked at)
 - `a6-1-pocket-day-low.jpg`, `a6-1-pocket-dusk-high.jpg`: both pockets, before (773c02f4) | after (3378ca73), from 1.7 m over the floor
   (the sweep's eye): from the horn's point by the coping (the post's roof and outer corner; after, the buttress's front face with its
@@ -183,22 +232,23 @@ WATCHDOG of 900000 (3000000-5400000 for the long ones); net tests `netpage.cjs`,
 
 ## Online / bots
 The buttress is level geometry like any other (both screens build it); nav: its footprint's nodes are gone (it is a roof), the strips'
-ends moved. The bubble's push: see §1 (no record, no new message). Bots: nothing in bots.js changed.
+ends moved. The bubble's push: see §1 (no record, no new message). Bots: nothing in bots.js changed; the leap check, the special's hold and the lookout claim
+(§7) run where the bot runs (the host), nothing new on the wire.
 
 ## Found, not mine
-1. **Tower Command: bots stand on Organ L's top at HIGH** (LEAD-NOTES A4 §8, "not looked at" since). One match at the head: 23.5, 23, 18.75, 12.5
+1. (**FIXED in the third session, §7.2**; the second's reading was:) **Tower Command: bots stand on Organ L's top at HIGH** (LEAD-NOTES A4 §8, "not looked at" since). One match at the head: 23.5, 23, 18.75, 12.5
    and 11 s at (±9.5, 4.65, ∓11.5), one of 5.25 s at (10.7, 1.2, 4.6). Four more matches each: **773c02f4 1, 4, 0, 2 spells over 5 s (longest
    20.5 s); the head 3, 0, 0, 2 (longest 22.25 s)**: not this round's. Trail (the DIAG plan lines, `x-f-m-tower.log`, Riptide, t 137-160, lava HIGH): a
    shooter, role "ride", mode "paint"; path length 1, goal = the node it stands on, noProg 0, tHold 0. So it has no route on toward the
    tower while the float is up, takes its own spot as the goal and waits for the lava to fall, and does not say it is holding. Not only the
    charger's perch, as §8 read it: shooters, twins, bow and blaster too. For a player it is a teammate idle on a rock for 20 s.
-2. **Mitts leaps still die in the lava now and then (A5.2's class).** At the head, traced run 3, trial 10, Riptide: a leap from (0.21, 1.8, −2.68) at t 65.43,
+2. (**FIXED in the third session, §7.1**; the second's reading was:) **Mitts leaps still die in the lava now and then (A5.2's class).** At the head, traced run 3, trial 10, Riptide: a leap from (0.21, 1.8, −2.68) at t 65.43,
    14 m/s, planned over the lake; at t 66.33 it grazes Organ A's top (y 2.35, block `lava:organA:1`; its fall is stopped and starts again from nothing), does not land, skates over
    it at full speed and drops into the lava at (−15.53, 0.92, −8.8), t 66.65. My reading, not traced further: `botFlightOk` took the float for the landing. At **773c02f4** the first
    session's traced set lost one too (`t-h-lb30.log`, Nori, t 60.52, a leap west off the coping at (−13.26, 1.4, 5.4) while an enemy Wail ran): so not this round's.
    Rate since the bubble fix: 1 death in 12 sets of 20 mitts trials (6 at `eng/`, 6 at the head).
 3. The Dec 20 net-lava cells (run 1: 1 other; run 5: 7 lava), on the plain relay under heavy load: the lead's ruling 2 carries this class to batch 6 for
-   injected latency; these two came without it. Logs `n-g-netlava1.log`, `n-g-netlava5.log`. Not traced.
+   injected latency; these two came without it. Logs `n-g-netlava1.log`, `n-g-netlava5.log`. Not traced (§7.4).
 4. `karp-field.js` reads a liquid stage's field in the wrong state (above): the test, not the stage.
 5. The spawn barrier moves a body parked on its rim up to 2.1 m in a frame (`Actor._padBarrier`): engine-wide, no lava near.
 
@@ -206,7 +256,8 @@ ends moved. The bubble's push: see §1 (no record, no new message). Bots: nothin
 1. That the Mac mini's Coral and A5.2's Zest were bubbles is not proven (no writer was logged then). Both the slot and the writer are closed.
 2. The two halves of "every slot like it" that press a body steered blind are listed, not closed: the island wedge by the organ stump (no linked
    line crosses it) and the squid without a hop at the Organ L / B step. For the lead.
-3. A5's bazookarp-check FAIL=7,16 was not looked into beyond "unchanged".
+3. bazookarp-check still reads FAIL=7,16: looked into (§7.3), not closed; #7 needs the stage's Bazookarp layout pass.
+4. The Dec 20 cells apart are not traced to a splat (§7.4).
 
 ## Commits
 - ae30dc49 the bubble's push bounded (specials.js, `[b5-caldera]`).
@@ -214,9 +265,12 @@ ends moved. The bubble's push: see §1 (no record, no new message). Bots: nothin
 - 3378ca73 the lightmaps re-baked (assets/lightmaps/caldera{,.bazookarp,.boss}.{png,json}).
 - b7914da6 caldera-pocket's pressed check scoped to the pocket.
 - 24d32902 the dash's half of the bubble fault (kits/dash.js, `[b5-caldera]`), tests/bubble-push.js.
+- 768120ab the Mitts leap flown in the body's steps, no special in a leap by a hazard (kits/mitts.js, botSpecials.js), tests/mitts-flight.js.
+- 50cc16b3 the lookout claim in Tower Command (lava.js _lookPlan, _lookUse), tower-match's second count.
 - (scratch) this report and `out/fix-a6/a6-1-*.jpg`.
 Shared engine files: `src/game/specials.js` (Bubble.update's enemy push, one block, tagged),
-`src/game/kits/dash.js` (pushOut, tagged). Stage-owned: `layout.js`, `coverdress.js`,
+`src/game/kits/dash.js` (pushOut, tagged), `src/game/kits/mitts.js` (botFlightOk, flyLeap), `src/game/botSpecials.js` (bodySpecialOk), `src/game/lava.js`
+(the lookout claim; not pushOk). Stage-owned: `layout.js`, `coverdress.js`,
 `assets/lightmaps/caldera*`. Tests: `caldera-art.js` (one tag added to a grant set and a list), `caldera-pocket.js`, `bubble-push.js` (new).
 
 # Highmark Foundry, fix round A5.4 (builder 4): the looks — the four small things, then the stage cards — builder report (Opus, 2026-12-20)
