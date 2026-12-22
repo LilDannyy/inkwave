@@ -1150,3 +1150,43 @@ Then the looks reviewer rechecks what moved and makes the three runs it could no
 ### Then
 Merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (the lead), the sanity set, the play half and the boss half
 of acceptance review 6 at that head, and the Mac mini's record of it (jobs from JOB-100).
+
+## Round A6, fourth part (the lead, 2026-12-23 morning): A6.9 came back, the looks recheck 2 is PASS; section A6.10
+### What came back, and what I accept
+- **A6.9 (code d1b8feac, cards c2ff4674, report 2646ad0d): accepted.** The floor slits are closed: slit-cpu 221.8 m to
+  1.8 m (Halyard 55.6), every listed joint 0; on screen 34.2 m to 0.2 m; new `src/fx/floorJoints.js`, switched on by
+  this stage's data only, no collider and no level block changed. The rust bed is red-brown in sun and oxblood in
+  shade; the Casting Floor's glaze runs without the mirror; the scoria tips stay (item 4 was optional; shortening
+  facets #1716 and #1709 is geometry and goes to batch 6). Cards 118.2 / 160.0 / 93.6.
+- **Looks recheck 2 (`out/accept6-looks/review-looks-recheck2.json`, sheets `a6s-*.jpg`): PASS, no blocker, no major.**
+  It made every run the first recheck could not (its own cards 118.3 / 160.0 / 93.6; the on-screen probe; Halyard).
+  I looked at a6s-five-views, a6s-causeways-player, a6s-northhead-crack, a6s-causeway-corner, a6s-gorge-rust and
+  a6s-cards: the floors are whole by day and at dusk.
+- Its minors that I act on (A6.10 below): two UPRIGHT see-through holes of the same kind stay open, and the
+  builder's colour search read the wrong pixels (`slit-colour.py` takes the horizontal field of view for the vertical
+  one; with the factor corrected the reviewer's result still holds: 13 day-low views before, 0 now).
+- Not measured by anyone here: the frame time of the strips' one draw call (1704 triangles). The Mac mini's final
+  record times it.
+### Ruling
+14. **An upright hole that shows sky or lava through a wall a player stands beside is closed before the badge comes
+    off, like the floor slits (ruling 13).** Two are left; both are in A6.10. Halyard's own 55.6 m of floor slits and
+    the general fix in `src/world/level.js` go to batch 6.
+### A6.10 (one builder, this worktree; `src/fx/floorJoints.js` and this stage's data only; a short round)
+1. The North Head's lake wall: coping #1400 against #1399 at (26.8, 0 to 1.1, 2.77) and its twin on the other half.
+   jointFill misses it because the two copings meet at an angle. Close it (the upright pass accepts that case, or one
+   strip of the wall's stone behind the joint). Cameras: (22.5, 2.95, 3.5) and (24.8, 1.8, 3.2) looking at
+   (26.79, 0.6, 2.77), and the reviewer's z-0 to z-5, by day at LOW and HIGH and at dusk; the twin the same.
+2. The foot of the causeway's lake corner at (-5, -0.6 to 0, -22.5) and its twin: the strip on causeway #704 / #1531
+   stops at y 0 where the Lakefront block behind it ends; carry it down to the causeway block's foot (y -1.1). Camera:
+   the player's eye across the lake (-17.5, 3, -14.5) and the reviewer's c1-organ views, at LOW.
+3. `review-tools/slit-colour.py`: the half height is tan(fov / 2) times h / w (settings.fov is horizontal at 16:9,
+   `src/game/cameraRig.js` line 186). Run it again over the four sweeps and correct the figures in the report, with
+   the other lines the recheck did not support ("CLOSED" for the upright joints; dusk-high CHANGED).
+Gates: both holes closed in same-camera pairs I can look at; slit-cpu at or under 1.8 m; joints-check in five modes;
+nothing hangs from below or from the lake; the A6.9 must-pass lines again at the final code head; the cards rendered
+once and compared with the committed ones (commit new cards only if more than moving things differ). Then a short
+looks recheck of these two places and the lines.
+### Then
+As before: merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (the lead), the sanity set, the play half and the
+boss half of acceptance review 6 at that head, and the Mac mini's record of it (jobs from JOB-100). The looks verdict
+stands for the final head if no art file changes after the A6.10 recheck.

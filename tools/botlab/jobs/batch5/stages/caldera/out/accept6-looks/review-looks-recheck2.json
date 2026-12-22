@@ -1,0 +1,37 @@
+{
+ "verdict": "pass",
+ "head": "2646ad0dc90e8cdbc785a434605632e0830e71a5",
+ "summary": "Second recheck of acceptance review 6, the looks: PASS. No blocker, no major. I would put this stage next to Halyard Marina tonight. All order items were run; swap stayed at or under 6767 MB, level 1. Not independent: the slit, seam and cover probes are the committed ones. Pictures: a6s-*.jpg in this folder.\n\nSKY SLITS. Closed in all floors. The five views are clean by day and at dusk (a6s-five-views). So are both causeways, the yard, the Rim Head, the terrace, the Moorings and the Ridge at player height; three of my yard and north-head cameras were blocked or too dark to add anything. slit-cpu: 221.8 m before, 1.8 m now, Halyard 55.6; every listed joint 0. On screen (slits.js): 34.2 m before, 0.2 now, Halyard 0; its slits are hidden and none shows in the hgap views. My own geometry search over 610 cameras, sky or lava between two level surfaces under 35 cm apart: sky pixels at LOW 176337 before, 804 now. My colour search over the four sweeps: 14 / 12 / 17 / 14 views over 250 px of sky before (day-low, dusk-low, day-high, dusk-high), 1 / 0 / 2 / 0 now, and those are real sky between the Organ pipes. Lava: no floor slit in any flagged view. Two upright holes remain in walls (minors 1 and 2).\n\nCOST OF THE FIX. Nothing hangs or floats from below, the lake or the Organs. Views moved 2 cm: no z-fight; the only rise is hairline aliasing on the Moorings' plate joints (0.007 to 0.125 % of the frame), which look far better than before. Seeded ink: identical areas and coverage, same places, and it now runs over the joints unbroken. My yard ink camera was blocked by a casting.\n\nRUST AND GLAZE. The bank is red-brown in sun, oxblood in shade, deep red at dusk; not orange, not purple. The glaze has no butterflies from above and is as good or cleaner at player height; seams 0 in the gated areas, stage 0.017.\n\nCARDS. My render: day 118.3, top third 160.0; dusk 93.6. Committed: 118.2 / 160.0 / 93.6. 0.39 % and 0.54 % of pixels differ by over 20/255 on the channels' mean, in moving things. Corners clean; the stage as it is now.\n\nNOTHING ELSE MOVED. Four sweeps, CONSOLE 0. CHANGED clusters: day-low 8, day-high 5, dusk-low 7, all from joints or glaze. Dusk-high 27: I looked at 16 of the 48 changed views, and apart from the joints it is the lava's animation phase; my run differs from the builder's own run of the same code by 0.4 to 2.7 % in the 14 views I compared. check-maps 1807 / 1869 / 1676 (zones and tower are the 1807 build); stage-audit not stale, props 0 and caldera-art 12/12 in five modes; cover2 31/31. Dark views 7 / 8 / 23 / 31; dusk views too bright 0 and 0. Ink worst 2.57 %. Halyard and Bluestone hashes identical in both trees.",
+ "issues": [
+  {
+   "severity": "minor",
+   "title": "An upright see-through crack stays open in the North Head's lake wall, on both halves",
+   "evidence": "Coping #1400 against #1399 at (26.8, 0 to 1.1, 2.77) and its twin. At LOW a line a few cm wide shows sky and lava through the wall. First seen at the edge of the committed view caldera-wall.2.2, where it was the same before this round. My geometry probe counts 593 px of lava there at HIGH. My cameras z-0 to z-5 show it from the head above and from the race floor; at dusk it is a small indigo and orange line. Sheet: a6s-northhead-crack.jpg. Minor because it is one thin wall joint in a side corner, not a floor, a causeway or the yard.",
+   "fix": "Lay a strip of the wall's stone behind the joint from y 0 to 1.1. jointFill misses it because the two copings meet at an angle; either let the upright pass accept that case or place one small dressed stone in the corner. Check with cameras (22.5, 2.95, 3.5) and (24.8, 1.8, 3.2) looking at (26.79, 0.6, 2.77)."
+  },
+  {
+   "severity": "minor",
+   "title": "The foot of the causeway's lake corner is still open below y 0, on both halves",
+   "evidence": "Corner (-5, -0.6 to 0, -22.5) and its twin, at LOW only. The strip on causeway #704 / #1531 runs from y 0 to 1.13 and the Lakefront block behind it ends at y 0, so a patch about 10 cm wide and half a metre high shows the backdrop. From a player's eye across the lake (-17.5, 3, -14.5) it is about 4 by 25 px and stone-coloured; from the Lakefront and the island it hardly shows. Before this round the whole height was open. Sheets: a6s-causeway-corner.jpg, a6s-causeway-corner-close.jpg.",
+   "fix": "Carry the upright strip down to the causeway block's foot (y -1.1) even where the neighbour ends at y 0, or put a dressed stone in the corner under the Lakefront."
+  },
+  {
+   "severity": "minor",
+   "title": "slit-colour.py looks at the wrong pixels: it takes the horizontal field of view as the vertical one",
+   "evidence": "src/game/cameraRig.js line 186: settings.fov is horizontal at 16:9. slit-colour.py uses tan(fov / 2) for the frame's half height, so its floor mask is 1.78 times too wide. The report's colour-search numbers rest on it. With the factor corrected in my copy the result holds: day-low 13 views before, 0 now; day-high 0 now; most sky in one view 78 px; lava over 250 px in 4 day views, all stripes, glowing slots or trim.",
+   "fix": "Multiply t by h/w in slit-colour.py and correct the figures in the report."
+  },
+  {
+   "severity": "minor",
+   "title": "Tips of the spatter cone's slabs still show in the Ridge wall",
+   "evidence": "Unchanged, as the report says: the larger tip stands up to 19 cm out (the builder's measure, not mine), so a cover cannot meet the 8.5 cm rule. caldera-wall.2.2: a small grey triangle seen by its shading.",
+   "fix": "Shorten facets #1716 and #1709 when the geometry is next open."
+  },
+  {
+   "severity": "minor",
+   "title": "The builder's report against my runs",
+   "evidence": "Supported: slit-cpu, slits.js, joints-check, counts, probes, cards, rust, glaze, other stages. Not fully supported: 'CLOSED' for the upright joints (the two holes above); the colour search's method (above); dusk-high CHANGED 4 against my 27, which is the lava's phase and not the stage. Ink worst 2.57 % against 2.31 %, also the phase. From above, the glaze's level flow bands still repeat every 2.2 m, as the report says. Frame time was not measured by me, as ordered.",
+   "fix": "Correct those lines in the report. Time the one new draw call on the Mac mini as planned."
+  }
+ ]
+}
