@@ -1,3 +1,81 @@
+# A6.7 — Highmark Foundry, fix round A6: the torn stone floors, the looks minors of review 6, the cards — builder report (Opus, 2026-12-22 / 23)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from de2ddf10. **Code head 394a39f2; the cards
+rendered from it are the commit after it (assets only).** BEFORE is **9ae5618b** everywhere below (its art code is f98211f1), from the reviewer's own sweeps
+(`b5-scratch/accept6-looks/head-*`, `m-head-*`, `floors-day`; its tree checked equal to de2ddf10's `src`). Every Electron run through run.sh, one at a time. Scratch:
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-7/` (`full.out` the final gates, `fa-*` the four sets, `fin-*` the extra cameras, `t-*.log`,
+`lf-*.log`, `ink/`, `cards/`; `full-06e96111.out` a first full pass one colour constant earlier, also clean).
+
+**Verdict I would give myself:** the floors are whole; items 2 to 8 done; every gate of the section ran and passed at 394a39f2.
+
+## 1. MAJOR, the torn floors — FIXED (`a6-7-floors-day-low / -day-high / -dusk-high / -dusk-low / -player.jpg`)
+- **How.** The stage's own slot list says which slots lie in the world (`surfaces.js`: `worldTop` on 70, 71, 72, `worldWall` on 71, gathered in `WORLD_LOCK`); it
+  reaches the shader as data (`LAVA.look.worldLock`), and `lavaFx.js` `worldLockGLSL` writes the few lines from it. The shared file got ONE hook: `levelMaterial.js`
+  `applyLevelExt` places an extension's `fragTuv` just before the texture library is read (one line and its comment, `[b5-caldera]`). Without a `fragTuv` nothing is
+  inserted. The relief turns with the block (the reviewer's trial maths).
+- **The Moorings' plates (slot 7)** are locked too, by their height (1.8): they read right with it (moorings.0.1 / 0.2). The bridges and the weighbridge are left alone:
+  single blocks with a direction of their own.
+- **Slopes** of the three slots are locked as well as level tops, so a mound's or ramp's stones run on into the floor.
+- **seams.js** (now `review-tools/seams.js`): island, casting-floor, ladle-road, lakefront, yard, terrace, rim-head **0 m per m²** each (gate 0.1; before 1.31 / 2.01 / 2.18 /
+  1.30 / 1.12 / 1.08 / 1.30); the stage 0.017 (before 1.055), all of it the gallery's spawn deck (0.2, chevron borders on purpose). **What this number is:** the probe counts
+  two locked faces as continuous because the shader reads both at (x, z), and only when the built material's program key says the lock is in it. It proves the
+  coverage of the lock, not the picture. The pictures are the proof of the look.
+- **No other stage changes.** The gate asked for two sweep views with 0 pixels different; whole sweep shots cannot show that: 0 of 5 Halyard and 0 of 97 Bluestone views came
+  out identical, because two boots differ (water, clouds, the sky's light; the first version of the probe below, with the sky's light left on, differed between two runs of ONE tree too). New probe `review-tools/level-frame.js`: the level mesh alone, two fixed cameras,
+  fixed light, no paint, and the compiled shader source. Halyard: fragment source ee005213, frames 25f8c43b / 83ed7e83; Bluestone: ea361e3d, d85d6e5b / 7abea1cc: **the same
+  hashes three times at 9ae5618b and twice here: 0 pixels different, the shader byte for byte the same.** The ordinary same-camera pairs are in `a6-7-other-stages.jpg`.
+  testbox `stage-mods` **36/36**, `world-build` **5/5**.
+- **Ink:** painted patches across block edges, before and after, `a6-7-paint.jpg` (the splats' outlines are drawn at random on each run, so the two sides are not the same splat; on
+  both the ink runs unbroken over the edges). Paint coordinates and the grid are untouched. Metric, 24 frames: worst **3.02 %** (K5b, aqua-cherry, HIGH, dusk, all red
+  lava) against 7.4 %; the pass before read 3.91 % on the same frame, the reviewer 2.93 %: it moves with the lava's phase.
+
+## 2 and 3. The lavafalls — FIXED (`a6-7-lips.jpg`)
+Both curtains sit out the ambient-occlusion pass (the dark band is gone). The mustard strip: the lake's colour is now one function shared by the lake and the curtain, and
+the curtain carries the lake's crust and cracks on over the lip, over its whole width; the gold starts 3 m down the pour, below the gorge's rock. Seen from
+ladle-road.0.1, its turn, the horn, the bridge and the yard's edge, at LOW and HIGH: no strip, no band, the cracks run over the edge.
+
+## 4. The gorge beds — FIXED (`a6-7-beds.jpg`)
+Each bed carried the flow's ragged edge up the bank with it. The beds now shed that within 5 m and wander over tens of metres, so each runs through the view. The rust bed is a
+red-brown: in shade a dark oxblood like the crater wall's shade, no purple; in full sun it reads orange-rust.
+
+## 5. The mound, the tips, the wall's stamp — FIXED within "colliders stay" (`a6-7-mounds.jpg`)
+Upright basalt reads its pattern by metres along the wall (round a curved wall by the angle), so no two segments repeat and the stones run across the joints. Both mounds on
+the Rim Ridge wear the Ridge's rock whole (I first coloured only the overrunning facets: half grey, half brown, worse). Each hummock slab over the Ladle Road
+stands on a dressed skirt. **Still there:** the tips' shape. From caldera-wall.2.2 and spatter-cone-facet.2.3 a small grey triangle still shows in the wall by its shading.
+
+## 6. The "lamp" on the gauge pier — FIXED, and it was no lamp (`a6-7-pier.jpg`)
+It was the low sun mirrored in the iron of the pier and in the girder's bare-metal trim. The Surge Gauge's upright iron is rougher at dusk (level shader, by place),
+the trim and corner irons are painted, and the trim stands 2 cm clear of the girder's underside, which it z-fought. The reviewer's camera: **1.19 % → 0.002 %** (HIGH), 0.003 %
+(LOW) at luma 225 or more. It is `gauge-pier-sky.0` in both committed dusk view lists now (510 views).
+
+## 7. The check
+`caldera-art` has a twelfth row: every visible transparent or non-depth-writing mesh of the stage sits out the ambient-occlusion pass (73 checked in turf, 0 drawn), the
+engine's own exempt by name; it takes one lavafall's guard off and must then name exactly that one, so it can fail.
+
+## Gates (code 394a39f2)
+- **check-maps 1807 / 1807 / 1807 / 1869 / 1676**, all ok. **stage-audit** 3/3, 3/3, 4/4, 3/3, 1/1, "lightmap applied, not stale" in five modes, no re-bake.
+- **probe-props2** totals all 0 in five modes. **probe-cover2 31/31**, floorFight 0, wallFight 0, every tag at most a third. **caldera-art 12/12** in five modes. Console errors: none.
+- **Four full sets** (509 day, 510 dusk views): CONSOLE 0 in all. Clusters CHANGED over 1 % against BEFORE = 9ae5618b: day-low 144, day-high 145, dusk-high 135, dusk-low 142 of
+  about 152: the floors are in nearly every frame. I laid out the views changed by over 2 % at 06e96111 (the same code but the rust's colour) and looked at 175 of the pairs (70 day-low, 35 of each
+  other set), not at every one; at 394a39f2 at the sheets named here. Views over 25 % under luma 20: 7 / 8 / 23 / 31 (gates 8 / 20 / 50 / 72; before 7 / 8 / 24 / 30). Dusk views over 0.5 % at 225 or more: 0 and 0.
+
+## 8. The cards — RENDERED LAST (`a6-7-cards.jpg`)
+Day mean **118.2**, top third **160.0**; dusk **93.5** / 120.2 (before 118.2 / 160.0, 93.4 / 120.2; Halyard 118.4 / 174.4, 91.0 / 133.9). All eight corners looked at: clean.
+
+## Not done / uncertain
+1. **Frame time not measured.** The wall rule adds two arc-tangents per pixel of curved basalt; the curtain's lip runs the lake's shader over its width. For the Mac mini's perf block.
+2. The tips (item 5) need the facets shortened to go for good: geometry, the lead's call.
+3. The extra cameras (`f-*`, `m-*`, `-T`, `-B`) are the reviewer's, not committed sweep cameras.
+
+## Found, not mine
+Nothing new.
+
+## Commits
+d311b183 the floors, lips, beds, hummock; the next one the pier; 06e96111 the mounds whole, the skirts, level-frame.js; 394a39f2 the rust; two card commits (the last is the one to keep);
+(scratch) the probe, the check, the dusk camera; (scratch) this report and `out/fix-a6/a6-7-*.jpg`. Shared engine file touched: `src/world/levelMaterial.js`, `applyLevelExt` only.
+
+---
+
 # A6.2 — Highmark Foundry, fix round A6 (builder 2): the gold trough, the gorge sheets, the buttress, then the cards — builder report (Opus, 2026-12-22)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`). Started from 3a7faa90 plus the uncommitted
