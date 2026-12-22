@@ -1190,3 +1190,56 @@ looks recheck of these two places and the lines.
 As before: merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (the lead), the sanity set, the play half and the
 boss half of acceptance review 6 at that head, and the Mac mini's record of it (jobs from JOB-100). The looks verdict
 stands for the final head if no art file changes after the A6.10 recheck.
+
+## Round A6, fifth part (the lead, 2026-12-23, 10:30): A6.10 came back, the looks recheck 3 is REDO on one thing; section A6.11
+### What came back, and what I accept
+- **A6.10 (code 2ec21baf, report 43f39d22): the two ordered holes are closed and accepted.** The North Head's lake
+  wall (#1400 / #1399 and the twin) reads as wall by day at LOW and HIGH and at dusk (`a6t-northhead-day-low.jpg`,
+  z-0 to z-5, I looked); the causeway's lake corner is closed to its foot on both halves. Seven more places of the same
+  kind are closed. `slit-colour.py` is corrected (floor sky over 250 px: 13 / 15 views before A6.9, 0 / 0 now). The
+  committed cards stay (118.2 / 160.0 / 93.6; the reviewer's render 118.3 / 160.0 / 93.6).
+- **Looks recheck 3 (`out/accept6-looks/review-looks-recheck3.json`, sheets `a6t-*.jpg`): REDO, one small major.** The
+  lid that 47aedcf5 lays over the groove behind a bent strip comes out through the ROUNDED edge of the lower
+  neighbour: flat chips 5 to 10 cm long, up to 0.9 cm proud on both cable drums (all 16 lids), 0.7 cm on the organ
+  stumps, 2.7 cm on the horn steps (all 6), and 8 of the 14 coping lids, largest on copings #96 / #119 at
+  (14.3, 1.09, -6.0). I looked at `a6t-lids-poke-out.jpg`: they are there, and they were not before. Small, seen
+  within about 4 m; it is still a new fault of the round, so it is mended before the badge comes off (A6.11).
+  `joints-check.mjs` did not see it because it tests sharp boxes, not the drawn mesh.
+- Every line passed at 2ec21baf in the reviewer's own runs (check-maps 1807 / 1869 / 1676 with the block hash as at
+  d1b8feac; stage-audit, props 0, caldera-art 12/12, joints-check, each in five modes; cover2 31/31; seams 25/25;
+  slit-cpu 1.8 m; Halyard and Bluestone hashes as at 394a39f2). Day-low and dusk-low sweeps: CONSOLE 0, CHANGED 0.
+- **A6.8, the bubble's size online (branch b5-caldera-eng3, final f81fc9aa, code and tests 92858c46): accepted.** Code
+  review 2 PASS; the gate JOB-86 at 92858c46 (I read the raw file): net-bubble-size 24/24 x4 plain and x2 lagged (7/24
+  on 14a02f14's src), net-bubble-roll 7/7 x4, net-lava Highmark 13/13 x3, a 180 s online Turf on Highmark 9/9,
+  bubble-push 37/37 and 57/57 at 60 and 30 Hz, sp-rules 45/45, sub-bobber 84/84. Left open, both minor and listed for
+  batch 6: a new host's end record can overtake a bubble's launch on a third screen (a ghost for up to 12 s on that
+  screen only); a late joiner in Practice does not see bubbles already out.
+- **A6.5, the boss (branch b5-caldera-boss2):** the third builder is at work; its gate at c1db6967 runs on the Mac
+  mini as JOB-70. My rulings A to D for it are in that worktree's LEAD-NOTES (5a76ebd8).
+### Ruling
+15. **No part of a joint strip (strip, lid, flap, foot) stands above or outside the DRAWN surface of the stone it
+    lies under or against.** The test is against the mesh `buildGeometry` draws (rounded arrises), not the sharp box,
+    and it is a line of `joints-check.mjs` from now on.
+### A6.11 (one builder, this worktree; `src/fx/floorJoints.js`, the probes and the report only; a short round)
+1. **The lids.** Lay a lid only where the drawn neighbour covers it: pull its outer points in by the neighbour's
+   rounding, or sink it by that rounding, or leave it out where the groove opens on nothing but the block's own stone
+   (drums, stumps, stacks, horn steps). Keep the holes closed where the lid closed one (#1400 / #573, #437 / #1264 and
+   the twins). Add ruling 15's test to `joints-check.mjs` for every strip part and make it pass in five modes.
+   Cameras (the reviewer's, in `b5-scratch/accept6-looks-recheck3/`): the sweep view caldera-wall.0.4 by day, the drum
+   from (-9.5, 5.3, -47.5), the stump from (-4, 2.9, -10.5), coping #96 from (18.2, 2.8, -9), the horn steps, each
+   with its twin, and z-0 to z-5 at the North Head again; before = 2ec21baf, and beside it d1b8feac (no chip there).
+2. **The opening at the North Head's outer corner**, copings #567 / #574 at (-21.7, 1.2, 0) and the twin at
+   (21.7, 1.2, 0): from the head, looking down from (-22.34, 4.1, 1.38), a gap a few cm wide shows lava at LOW and a
+   strip of sky colour at HIGH (`a6t-two-small-openings.jpg`). Close it with the strip pass or one small strip under
+   the two copings. If that cannot be done without a new fault, leave it, say why, and it goes to batch 6.
+3. The report: correct "no line, no z-fight" at the drums and stumps, and the size of the terrace notch.
+Not in this round (batch 6, geometry): the dark notch in the terrace floor at the parapet's foot near
+(5.8, 2.4, -28.5) and its twin (shaded stone, no hole; blocks #330 / #331 step there).
+Gates: the pairs above, looked at; joints-check with the new line in five modes; the A6.10 must-pass lines again at
+the final code head; nothing hangs from below or from the lake; the cards compared once more (commit new ones only if
+more than moving things differ). Then a short looks recheck (4): the lids against the drawn mesh by its own probe, the
+named cameras, the two A6.10 places again, the day-low and dusk-low sweeps against 2ec21baf.
+### Then
+As before: merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (the lead), the sanity set, the play half and the
+boss half of acceptance review 6 at that head, and the Mac mini's record of it (jobs from JOB-100). The looks verdict
+stands for the final head if no art file changes after the A6.11 recheck.
