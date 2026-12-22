@@ -227,7 +227,7 @@ Game code ae1314cd (`src/` is unchanged since); gated at d476b911 (JOB-82). `git
 | its owner gone, Practice | stood for 8 s more | gone 0.01-0.02 s after the leave notice |
 | its owner gone, a match | stood, and no shot changed it | the host's: shots shrink it on both screens; ends 0.00-0.02 s apart |
 
-Times are the four plain runs of JOB-82, and its one run at 14a02f14. The test sets the clocks apart by changing the bubble's remaining time on one screen; it does not slow a machine down.
+Times are the four plain runs of JOB-82, and its one run at 14a02f14; the 0.07 s (9 s up, equal clocks, 14a02f14) is JOB-81's, because JOB-82's raw file cuts that run's passing lines off. The test sets the clocks apart by changing the bubble's remaining time on one screen; it does not slow a machine down.
 
 ### 4. Old and new clients in one match
 There is a protocol number (`PROTO = 1`, transport.js:7; the relay turns another number away). This change leaves it at 1, so it does **not** keep the two apart. Read at new-stages 73e58438:
@@ -235,7 +235,10 @@ There is a protocol number (`PROTO = 1`, transport.js:7; the relay turns another
 - **New screen, old owner:** no size and no `1` arrive, so the ghost keeps its launch size and ends on its own clock, as today.
 - If an old client becomes host after a new owner leaves, it does not take the bubble over; new clients' ghosts then end up to 3 s after their 9 s.
 
-Partly run: 14a02f14 was sent all three record kinds in JOB-82 (no console error), and the new code was sent an old launch record (shown, ended by itself). **Two different builds in one match were not run:** the Mac mini's runner refused the job that needed a second build served (JOB-80, never ran), and I did not go round that.
+Run (corrected after the review; this said it never ran): the Mac mini's runner refused JOB-80, which needs a second build served on that machine; the helper session there then ran it by hand, at ae1314cd (same `src/` as d476b911), before this report was written, and I missed its result. One client on new-stages 73e58438, two on this change:
+- **Old owner:** 4/4. After the shots the three screens read 2.1, 1.5 (the owner), 2.1 m, as today; its end 0.096 s apart; no console errors.
+- **Old host, new owner:** 4/4. The old host reads 2.1 m, the owner and the other new client 1.5 m; its end 0.092 s apart; no console errors.
+- Not covered: an old host after a new owner has left. In JOB-82, 14a02f14 was also sent all three record kinds and the new code an old launch record, without errors.
 
 ### 5. The tests
 `tests/net-bubble-size.cjs` (new): three clients, A and C against B; 20 checks. Limits: plain 0.25 s a step and 0.5 s for the rest; lagged (every client receives 150 ms late plus up to 60) 0.8 s for both, which is 0.1 record spacing + 0.05 tick + 0.21 wire + at most 0.3 playback buffer + two frames.
@@ -246,7 +249,7 @@ Changed: `net-bubble-roll.cjs` keeps B's bubble full from before A's first shot 
 ### 6. Gates (all JOB-82, Mac mini, d476b911; online runs one at a time, pages two at a time)
 | gate | result |
 |---|---|
-| net-bubble-size, plain x4 | **20/20 x4**; a step reached both screens in at most 0.11-0.19 s; settled 0.02-0.10 s after the last change; 7-8 records for 13-14 changes, never closer than 0.10 s |
+| net-bubble-size, plain x4 | **20/20 x4**; a step reached both screens in at most 0.12-0.19 s; settled 0.02-0.10 s after the last change; 7-8 records for 13-14 changes, never closer than 0.10 s |
 | net-bubble-size, lagged x2 | **20/20 x2**; a step in at most 0.38 s, settled in 0.32 s, ends at most 0.32 s apart |
 | the same file on 14a02f14's `src/` | **6/20** |
 | the roll at a bubble shot down to 0.675 m, on A's screen, all six runs | through the old rim (2.48 m from the middle), held at the new one (1.06 m), 0.005 m outside it |
@@ -266,10 +269,60 @@ JOB-81 (87b113bb) was the first look: 19/20 plain and lagged. The failing line w
 - When a player leaves, their bubbles no longer stand there untouchable: in a match they can still be shot down and set off, in Practice they go.
 
 ### 8. Not proven, and left
-- Two different builds in one match (above). A real slow machine (the clocks were set apart by hand).
+- An old host after a new owner left (section 4). A real slow machine (the clocks were set apart by hand); an owner at about 12 frames a second would take 18 s over its 9, and the other screens stop waiting after 12, so the bubble would stand some 6 s longer on the owner's screen only.
 - The **host** leaving with a bubble out: the same code runs on the new host, but only a guest leaving was run.
 - A third client's shots at an adopted bubble were run for shrinking; its own team setting off an adopted bubble was not.
 - The mesh's easing was read frame by frame in one local offline page (2.1 to 1.2 m: 1.79, 1.59, 1.46, 1.37, 1.31 ...), not looked at in a picture.
 - The 180 s match had random loadouts; I did not count whether a Bubble Blower was used in it.
 - **Found, left:** a client that joins a Practice late does not see bubbles already out (at most 9 s). Not ordered; it needs a line in the join message.
 - A screen's size is the owner's rounded to 0.01 m, so up to 0.005 m off.
+
+## Part 3, after the review
+Code and tests at 92858c46, gated in JOB-86. `git diff a5283231 92858c46 -- src`: `specials.js` (`adoptBubbles`, 7 lines) and `transport.js` (the test-only lag simulator, 4 lines). The line numbers in part 3 are those of d476b911; from `adoptBubbles` on they are now 5 higher.
+
+### 1. The major issue: true, fixed
+**A bubble blown up just before its owner left a match hurt twice.** The host makes the leaver's squidkid its own (`a.remote = false`, netmatch.js:940) and then plays the leaver's records it had not played yet. A blast among them was then the host's own blast, so `shouldApplyHit` let it through, although the leaver's screen had already sent the same hits.
+
+- **Shown by a run:** `net-bubble-size` has a new last case, "e". B sets off a bubble 3.7 m from A and C, lets a second one go, has it shrunk, and hangs up in the same instant. The test reads the host's queue at the takeover to be sure the blast is still in it. At a5283231 both A and C took 78 and then 79 damage and were splatted (JOB-83; 78 and 77-78 in JOB-84 and JOB-86).
+- **The fix:** specials.js:373. While the queued records are played, the squidkid counts as somebody else's, as on every other screen; then it is the host's again. Both kids now take 78 once and live.
+- The same case covers the review's fifth point (nothing tested leaving with records still queued): the second bubble, whose launch and size are still queued, stands on both remaining screens at its owner's size, is the host's, and ends on both.
+
+### 2. Found on the way: the lag simulator could swap two messages
+JOB-84 was meant to be the last gate, at 05d208aa. All its plain runs and other tests passed, but **both lagged runs of `net-bubble-size` failed case e, 20/24**: the host had nothing queued at the takeover, as if the leave notice had come before B's last tick.
+
+`?netlag` (transport.js, used by tests only) promises to keep the order, but gave each message its own timer. Timers count whole milliseconds, so two messages due together and less than 1 ms apart could be handed over the wrong way round. It now hands them over first in, first out.
+- **Seen directly** (JOB-86, old simulator): on both remaining screens the leave notice came first and B's last tick 0.3-0.4 ms after it; case e failed.
+- **How often:** with the old simulator 4 of 11 lagged runs of case e failed (JOB-83 to 86); with the new one 0 of 9 (JOB-85 and 86). It never happened in a plain run.
+
+Without `?netlag` this code is not used, so nothing changes for players. The real relay is a WebSocket, which keeps the order.
+
+### 3. The other points
+| point | what I did |
+|---|---|
+| JOB-80 did run (by hand, by the helper session) | true, I had missed it. Sections 4 and 8 corrected, with its two 4/4 results |
+| 0.07 s credited to JOB-82; 0.11-0.19 s | true. Now credited to JOB-81; now 0.12-0.19 s |
+| the new host's word can overtake a bubble's own launch on a third screen | true by reading, **left**. The owner must leave within about 0.3 s of letting go and the bubble must be blown up in that same gap; that one screen then shows it for up to 12 s. Remembering ended bubbles by number would fix it, but a new host's numbers can repeat a leaver's, so it could swallow a real bubble. More than a few safe lines |
+| six old checks cannot fail on the old code | no change. Of the four new checks, "hurt once" also passes at 14a02f14 (that code dropped the queued blast); the other three fail there |
+| an owner at 12 frames a second | added to section 8 |
+| late joiner; old client as new host; host leaving; team-mate setting off an adopted bubble | still open, as listed in section 8 |
+
+### 4. Gates (all JOB-86, Mac mini, 92858c46)
+| gate | result |
+|---|---|
+| net-bubble-size, plain x4 | **24/24 x4**; a step reached both screens in at most 0.12-0.16 s; ends at most 0.10 s apart |
+| net-bubble-size, lagged x2 | **24/24 x2**; a step in at most 0.39 s, settled in 0.29 s, ends at most 0.30 s apart |
+| the same file on 14a02f14's `src/` | **7/24** |
+| the same file on a5283231's `src/` (the reviewed code) | **22/24**: "hurt once", and the roll after it, because A was splatted |
+| net-bubble-roll x4 | 7/7 x4 |
+| net-blower-team; net-sub-dash | 6/6; 7/7 |
+| net-lava x3, Highmark | 13/13 x3 |
+| bubble-push, Halyard and Highmark, 60 and 30 Hz | 37/37, 37/37, 57/57, 57/57 |
+| sp-rules; sub-bobber | 45/45; 84/84 |
+| online Turf War on Highmark, 180 s, 2 players + 6 bots | 9/9, console errors and warnings **0** |
+
+### 5. What players will notice
+Nothing beyond part 3, except that a player quitting as their bubble blows no longer kills somebody the blast should only have hurt.
+
+### 6. Not proven
+- Case e sets the bubble off by calling the hit directly and closes the connection in the same instant; nobody quit by hand at that moment.
+- The **host** quitting with a blast still queued runs the same code on the new host, but was not run.
