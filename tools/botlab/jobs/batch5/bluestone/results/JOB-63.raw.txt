@@ -1,0 +1,182 @@
+JOB-63 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 21:46:55
+branch botlab-b5-bluestone, ran at 306d88c7, exit code 0, wall time 2min
+(a written-up JOB-63.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-63.sh load { 6.21 12.40 23.54 } | b5-caldera-eng3 9765f040 (pinned) | 2026-12-22 21:44
+### done 21:46
+
+## last 15 lines of job.log
+### JOB-63.sh load { 6.21 12.40 23.54 } | b5-caldera-eng3 9765f040 (pinned) | 2026-12-22 21:44
+### done 21:46
+
+## rolls-1.txt
+== new-Twinfire-caldera-30 PASS Twinfire, one roll | control  r 2.1: to 4.915 r 0.9: to 5.842
+   2.1 0 ok deep 0 frame 0.088/0.715 end -2.235
+   2.1 0.5 ok deep 0 frame 0.055/0.732 end -2.235
+   2.1 1.4 ok deep 0 frame 0.046/0.762 end -2.234
+   0.9 0 ok deep 0 frame 0.087/0.715 end -1.28
+   0.9 0.5 ok deep 0 frame 0.054/0.732 end -1.28
+   0.9 1.4 ok deep 0 frame 0.046/0.762 end -1.28
+== new-Twinfire-caldera-30 PASS Twinfire, two chained rolls | control  r 2.1: to 5.903 r 0.9: to 5.903
+   2.1 0 ok deep 0 frame 0.088/0.733 end -2.234
+   2.1 0.5 ok deep 0 frame 0.055/0.75 end -2.235
+   2.1 1.4 ok deep 0 frame 0.046/0.78 end -2.235
+   0.9 0 ok deep 0 frame 0.087/0.733 end -1.28
+   0.9 0.5 ok deep 0 frame 0.054/0.75 end -1.28
+   0.9 1.4 ok deep 0 frame 0.046/0.78 end -1.28
+== new-Twinfire-caldera-60 PASS Twinfire, one roll | control  r 2.1: to 4.915 r 0.9: to 5.842
+   2.1 0 ok deep 0 frame 0.047/0.381 end -2.235
+   2.1 0.5 ok deep 0 frame 0.041/0.389 end -2.233
+   2.1 1.4 ok deep 0 frame 0.023/0.404 end -2.235
+   0.9 0 ok deep 0 frame 0.046/0.381 end -1.28
+   0.9 0.5 ok deep 0 frame 0.041/0.389 end -1.28
+   0.9 1.4 ok deep 0 frame 0.023/0.404 end -1.28
+== new-Twinfire-caldera-60 PASS Twinfire, two chained rolls | control  r 2.1: to 5.903 r 0.9: to 5.903
+   2.1 0 ok deep 0 frame 0.047/0.39 end -2.235
+   2.1 0.5 ok deep 0 frame 0.041/0.398 end -2.234
+   2.1 1.4 ok deep 0 frame 0.023/0.413 end -2.235
+   0.9 0 ok deep 0 frame 0.046/0.39 end -1.28
+   0.9 0.5 ok deep 0 frame 0.041/0.398 end -1.28
+   0.9 1.4 ok deep 0 frame 0.023/0.413 end -1.28
+== new-Twinfire-halyard-30 PASS Twinfire, one roll | control  r 2.1: to 4.915 r 0.9: to 5.87
+   2.1 0 ok deep 0 frame 0.088/0.715 end -2.235
+   2.1 0.5 ok deep 0 frame 0.055/0.732 end -2.235
+   2.1 1.4 ok deep 0 frame 0.046/0.762 end -2.235
+   0.9 0 ok deep 0 frame 0.087/0.715 end -1.28
+   0.9 0.5 ok deep 0 frame 0.054/0.732 end -1.28
+   0.9 1.4 ok deep 0 frame 0.046/0.762 end -1.28
+== new-Twinfire-halyard-30 PASS Twinfire, two chained rolls | control  r 2.1: to 6.865 r 0.9: to 7.82
+   2.1 0 ok deep 0 frame 0.088/0.733 end -2.232
+   2.1 0.5 ok deep 0 frame 0.055/0.75 end -2.235
+   2.1 1.4 ok deep 0 frame 0.046/0.78 end -2.235
+   0.9 0 ok deep 0 frame 0.087/0.733 end -1.28
+   0.9 0.5 ok deep 0 frame 0.054/0.75 end -1.28
+   0.9 1.4 ok deep 0 frame 0.046/0.78 end -1.28
+== new-Twinfire-halyard-60 PASS Twinfire, one roll | control  r 2.1: to 4.915 r 0.9: to 5.87
+   2.1 0 ok deep 0 frame 0.047/0.381 end -2.234
+   2.1 0.5 ok deep 0 frame 0.041/0.389 end -2.235
+   2.1 1.4 ok deep 0 frame 0.023/0.404 end -2.235
+   0.9 0 ok deep 0 frame 0.046/0.381 end -1.28
+   0.9 0.5 ok deep 0 frame 0.041/0.389 end -1.28
+   0.9 1.4 ok deep 0 frame 0.023/0.404 end -1.28
+== new-Twinfire-halyard-60 PASS Twinfire, two chained rolls | control  r 2.1: to 6.865 r 0.9: to 7.82
+   2.1 0 ok deep 0 frame 0.047/0.39 end -2.235
+   2.1 0.5 ok deep 0 frame 0.041/0.398 end -2.235
+   2.1 1.4 ok deep 0 frame 0.023/0.413 end -2.235
+   0.9 0 ok deep 0 frame 0.046/0.39 end -1.28
+   0.9 0.5 ok deep 0 frame 0.041/0.398 end -1.28
+   0.9 1.4 ok deep 0 frame 0.023/0.413 end -1.28
+== new-Zipline-caldera-30 PASS Zipline | control  r 2.1: to 2.249 r 0.9: to 2.44
+   2.1 0 ok deep 0 frame 0.12/1.32 end -2.234
+   2.1 0.5 ok deep 0 frame 0.071/1.337 end -2.233
+   2.1 1.4 ok deep 0 frame 0.046/1.367 end -2.235
+   0.9 0 ok deep 0 frame 0.119/1.32 end -1.28
+   0.9 0.5 ok deep 0 frame 0.07/1.337 end -1.28
+   0.9 1.4 ok deep 0 frame 0.046/1.367 end -1.28
+== new-Zipline-caldera-60 PASS Zipline | control  r 2.1: to 2.249 r 0.9: to 2.44
+   2.1 0 ok deep 0 frame 0.12/0.67 end -2.235
+   2.1 0.5 ok deep 0 frame 0.087/0.678 end -2.235
+   2.1 1.4 ok deep 0 frame 0.027/0.693 end -2.235
+   0.9 0 ok deep 0 frame 0.119/0.67 end -1.28
+   0.9 0.5 ok deep 0 frame 0.086/0.678 end -1.28
+   0.9 1.4 ok deep 0 frame 0.027/0.693 end -1.28
+== new-Zipline-halyard-30 PASS Zipline | control  r 2.1: to 2.249 r 0.9: to 2.44
+   2.1 0 ok deep 0 frame 0.12/1.32 end -2.234
+   2.1 0.5 ok deep 0 frame 0.071/1.337 end -2.233
+   2.1 1.4 ok deep 0 frame 0.046/1.367 end -2.235
+   0.9 0 ok deep 0 frame 0.119/1.32 end -1.28
+   0.9 0.5 ok deep 0 frame 0.07/1.337 end -1.28
+   0.9 1.4 ok deep 0 frame 0.046/1.367 end -1.28
+== new-Zipline-halyard-60 PASS Zipline | control  r 2.1: to 2.249 r 0.9: to 2.44
+   2.1 0 ok deep 0 frame 0.12/0.67 end -2.235
+   2.1 0.5 ok deep 0 frame 0.087/0.678 end -2.234
+   2.1 1.4 ok deep 0 frame 0.027/0.693 end -2.235
+   0.9 0 ok deep 0 frame 0.119/0.67 end -1.28
+   0.9 0.5 ok deep 0 frame 0.086/0.678 end -1.28
+   0.9 1.4 ok deep 0 frame 0.027/0.693 end -1.28
+== old-Twinfire-caldera-30 FAIL Twinfire, one roll | control  r 2.1: to 4.915 r 0.9: to 5.842
+   2.1 0 BAD deep 1.025 frame 0.295/0.715 end -2.234
+   2.1 0.5 BAD deep 1.025 frame 0.278/0.732 end -2.234
+   2.1 1.4 BAD deep 1.025 frame 0.249/0.762 end -2.234
+   0.9 0 BAD deep 0.9 frame 0.551/0.715 end 5.367
+   0.9 0.5 BAD deep 0.9 frame 0.567/0.732 end 5.744
+   0.9 1.4 BAD deep 0.9 frame 0.597/0.762 end 6.719
+== old-Twinfire-caldera-30 FAIL Twinfire, two chained rolls | control  r 2.1: to 5.903 r 0.9: to 5.903
+   2.1 0 BAD deep 1.115 frame 0.677/0.733 end 5.381
+   2.1 0.5 BAD deep 1.115 frame 0.693/0.75 end 5.711
+   2.1 1.4 BAD deep 1.113 frame 0.723/0.78 end 6.238
+   0.9 0 BAD deep 0.9 frame 0.551/0.733 end 5.9
+   0.9 0.5 BAD deep 0.9 frame 0.567/0.75 end 6.442
+   0.9 1.4 BAD deep 0.9 frame 0.597/0.78 end 7.418
+== old-Twinfire-caldera-60 FAIL Twinfire, one roll | control  r 2.1: to 4.915 r 0.9: to 5.842
+   2.1 0 BAD deep 1.059 frame 0.161/0.381 end -2.235
+   2.1 0.5 BAD deep 1.059 frame 0.153/0.389 end -2.235
+   2.1 1.4 BAD deep 1.059 frame 0.138/0.404 end -2.235
+   0.9 0 BAD deep 0.9 frame 0.28/0.381 end 5.376
+   0.9 0.5 BAD deep 0.9 frame 0.288/0.389 end 5.848
+   0.9 1.4 BAD deep 0.9 frame 0.303/0.404 end 6.59
+== old-Twinfire-caldera-60 FAIL Twinfire, two chained rolls | control  r 2.1: to 5.903 r 0.9: to 5.903
+   2.1 0 BAD deep 1.114 frame 0.343/0.39 end 5.447
+   2.1 0.5 BAD deep 1.115 frame 0.351/0.398 end 5.76
+   2.1 1.4 BAD deep 1.115 frame 0.366/0.413 end 6.392
+   0.9 0 BAD deep 0.9 frame 0.28/0.39 end 5.9
+   0.9 0.5 BAD deep 0.9 frame 0.288/0.398 end 6.446
+   0.9 1.4 BAD deep 0.9 frame 0.303/0.413 end 7.431
+== old-Twinfire-halyard-30 FAIL Twinfire, one roll | control  r 2.1: to 4.915 r 0.9: to 5.87
+   2.1 0 BAD deep 1.025 frame 0.295/0.715 end -2.235
+   2.1 0.5 BAD deep 1.025 frame 0.278/0.732 end -2.235
+   2.1 1.4 BAD deep 1.025 frame 0.249/0.762 end -2.235
+   0.9 0 BAD deep 0.9 frame 0.551/0.715 end 5.367
+   0.9 0.5 BAD deep 0.9 frame 0.567/0.732 end 5.744
+   0.9 1.4 BAD deep 0.9 frame 0.597/0.762 end 6.719
+== old-Twinfire-halyard-30 FAIL Twinfire, two chained rolls | control  r 2.1: to 6.865 r 0.9: to 7.82
+   2.1 0 BAD deep 1.114 frame 0.677/0.733 end 5.381
+   2.1 0.5 BAD deep 1.115 frame 0.693/0.75 end 5.711
+   2.1 1.4 BAD deep 1.113 frame 0.723/0.78 end 6.238
+   0.9 0 BAD deep 0.9 frame 0.551/0.733 end 7.317
+   0.9 0.5 BAD deep 0.9 frame 0.567/0.75 end 7.694
+   0.9 1.4 BAD deep 0.9 frame 0.597/0.78 end 8.669
+== old-Twinfire-halyard-60 FAIL Twinfire, one roll | control  r 2.1: to 4.915 r 0.9: to 5.87
+   2.1 0 BAD deep 1.059 frame 0.161/0.381 end -2.235
+   2.1 0.5 BAD deep 1.059 frame 0.153/0.389 end -2.235
+   2.1 1.4 BAD deep 1.059 frame 0.138/0.404 end -2.235
+   0.9 0 BAD deep 0.9 frame 0.28/0.381 end 5.376
+   0.9 0.5 BAD deep 0.9 frame 0.288/0.389 end 5.848
+   0.9 1.4 BAD deep 0.9 frame 0.303/0.404 end 6.59
+== old-Twinfire-halyard-60 FAIL Twinfire, two chained rolls | control  r 2.1: to 6.865 r 0.9: to 7.82
+   2.1 0 BAD deep 1.115 frame 0.343/0.39 end 5.448
+   2.1 0.5 BAD deep 1.114 frame 0.351/0.398 end 5.76
+   2.1 1.4 BAD deep 1.114 frame 0.366/0.413 end 6.391
+   0.9 0 BAD deep 0.9 frame 0.28/0.39 end 7.326
+   0.9 0.5 BAD deep 0.9 frame 0.288/0.398 end 7.798
+   0.9 1.4 BAD deep 0.9 frame 0.303/0.413 end 8.54
+== old-Zipline-caldera-30 FAIL Zipline | control  r 2.1: to 2.249 r 0.9: to 2.44
+   2.1 0 BAD deep 1.114 frame 1.3/1.32 end 2.249
+   2.1 0.5 BAD deep 1.115 frame 1.316/1.337 end 2.643
+   2.1 1.4 BAD deep 1.114 frame 1.346/1.367 end 3.352
+   0.9 0 BAD deep 0.9 frame 1.3/1.32 end 2.44
+## rolls-2.txt
+   0.9 0.5 BAD deep 0.9 frame 1.316/1.337 end 2.834
+   0.9 1.4 BAD deep 0.9 frame 1.346/1.367 end 3.543
+== old-Zipline-caldera-60 FAIL Zipline | control  r 2.1: to 2.249 r 0.9: to 2.44
+   2.1 0 BAD deep 1.115 frame 0.65/0.67 end 2.249
+   2.1 0.5 BAD deep 1.115 frame 0.658/0.678 end 2.646
+   2.1 1.4 BAD deep 1.115 frame 0.673/0.693 end 3.361
+   0.9 0 BAD deep 0.9 frame 0.65/0.67 end 2.44
+   0.9 0.5 BAD deep 0.9 frame 0.658/0.678 end 2.837
+   0.9 1.4 BAD deep 0.9 frame 0.673/0.693 end 3.552
+== old-Zipline-halyard-30 FAIL Zipline | control  r 2.1: to 2.249 r 0.9: to 2.44
+   2.1 0 BAD deep 1.114 frame 1.3/1.32 end 2.249
+   2.1 0.5 BAD deep 1.114 frame 1.316/1.337 end 2.643
+   2.1 1.4 BAD deep 1.115 frame 1.346/1.367 end 3.352
+   0.9 0 BAD deep 0.9 frame 1.3/1.32 end 2.44
+   0.9 0.5 BAD deep 0.9 frame 1.316/1.337 end 2.834
+   0.9 1.4 BAD deep 0.9 frame 1.346/1.367 end 3.543
+== old-Zipline-halyard-60 FAIL Zipline | control  r 2.1: to 2.249 r 0.9: to 2.44
+   2.1 0 BAD deep 1.115 frame 0.65/0.67 end 2.249
+   2.1 0.5 BAD deep 1.115 frame 0.658/0.678 end 2.646
+   2.1 1.4 BAD deep 1.115 frame 0.673/0.693 end 3.361
+   0.9 0 BAD deep 0.9 frame 0.65/0.67 end 2.44
+   0.9 0.5 BAD deep 0.9 frame 0.658/0.678 end 2.837
+   0.9 1.4 BAD deep 0.9 frame 0.673/0.693 end 3.552
