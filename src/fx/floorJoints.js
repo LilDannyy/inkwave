@@ -14,7 +14,7 @@
 // Pure (no page): tools/botlab/jobs/batch5/stages/caldera/review-tools/slit-cpu.mjs measures the level with it in Node.
 import * as THREE from 'three';
 
-export const FILL = { sink: 0.01, lap: 0.02, out: 0.1, step: 0.025, hair: 0.02, hairOut: 0.045 };
+export const FILL = { sink: 0.01, lap: 0.02, out: 0.1, step: 0.025, hair: 0.02, hairOut: 0.045, bend: 0.1, foot: [0.12, 0.07, 0.08] };
 
 // level.buildGeometry's rounding of a block (bev) and which of its edges keep it
 function bevelOf(level, b) {
@@ -131,11 +131,12 @@ export function jointFill(level, size = 4096) {
   const V = new THREE.Vector3(), into = (p, self, dir) => {   // the drawn block p lies in, its side against dir not drawn
     for (const id of level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q)) {
       const o = level.blocks[id]; if (id === self || !o.solid || o.hidden || o.grate || o.dynamic || o.axes[1].y < 0.9999 || !level.pointInBlock(o, p, 0)) continue;
-      const dx = o.axes[0].dot(dir), dz = o.axes[2].dot(dir), side = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 0) : (dz > 0 ? 5 : 4);
-      if (o.faces[side] < 0) return true;
+      const dx = o.axes[0].dot(dir), dz = o.axes[2].dot(dir);   // (a neighbour at an angle: either side that looks back at the arris)
+      if ((Math.abs(dx) > 0.5 && o.faces[dx > 0 ? 1 : 0] < 0) || (Math.abs(dz) > 0.5 && o.faces[dz > 0 ? 5 : 4] < 0)) return true;
     }
     return false;
   };
+  const drawn = (p, self) => level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q).some((id) => { const o = level.blocks[id]; return id !== self && o.solid && !o.hidden && !o.grate && !o.dynamic && level.pointInBlock(o, p, 0); });
   for (const b of level.blocks) {
     if (!b.solid || b.hidden || b.grate || b.dynamic || b.axes[1].y < 0.9999) continue;
     const bev = bevelOf(level, b); if (bev < 0.01) continue;
@@ -147,21 +148,32 @@ export function jointFill(level, size = 4096) {
       let sharp = false;
       for (let t = -1; t <= 1; t += 0.25) if (level.pointInside(at(t * h[1] * 0.98, 0.04, 0.04), 0, b.id, level._need(b))) { sharp = true; break; }
       if (sharp) continue;
-      // (how deep under face A the neighbour begins, past the arris)
-      const n = Math.max(2, Math.ceil((2 * h[1]) / FILL.step)), ds = [];
+      // (how deep under face A the neighbour begins, past the arris: ds; es: and 5 cm on, where a neighbour that stands at an
+      // angle, its face turning away from face A, begins deeper: the strip bends with it, up to FILL.bend)
+      const n = Math.max(2, Math.ceil((2 * h[1]) / FILL.step)), ds = [], es = [];
       for (let i = 0; i <= n; i++) {
         const y = -h[1] + 0.004 + (i / n) * (2 * h[1] - 0.008); let d = null;
-        for (let a = 0; a < bev; a += 0.005) if (into(V.copy(at(y, -a - 0.005, 0.015)), b.id, nB)) { d = a; break; }
-        ds.push(d != null && into(V.copy(at(y, -d - FILL.sink - 0.012, 0.05)), b.id, nB) ? d : null);
+        for (let a = 0; a < bev; a += 0.005) if (into(V.copy(at(y, -a - 0.005, 0.015)), b.id, nB) || (a < 0.01 && into(V.copy(at(y, -a - 0.005, 0.022)), b.id, nB))) { d = a; break; }   // (0.022: a neighbour up to 2 cm off, as the floor's hair)
+        let e = d; while (e != null && !into(V.copy(at(y, -e - FILL.sink - 0.012, 0.05)), b.id, nB)) { e += 0.005; if (e > d + FILL.bend) e = null; }
+        ds.push(e != null ? d : null); es.push(e);
       }
       for (let i = 0; i <= n; i++) {
         if (ds[i] == null) continue;
-        let j = i, d = ds[i]; while (j < n && ds[j + 1] != null && Math.abs(ds[j + 1] - ds[i]) < 0.012) { j++; d = Math.max(d, ds[j]); }
+        let j = i, d = ds[i], e = es[i]; while (j < n && ds[j + 1] != null && Math.abs(ds[j + 1] - ds[i]) < 0.012 && Math.abs(es[j + 1] - es[i]) < 0.012) { j++; d = Math.max(d, ds[j]); e = Math.max(e, es[j]); }
         if (j > i + 1) {
           const i0 = idx.length, y0 = -h[1] + (i / n) * 2 * h[1], y1 = Math.min(-h[1] + (j / n) * 2 * h[1], h[1] - bev * 0.5), k = d + FILL.sink;
-          const r = [y0, y1].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, -k - 0.006, 0.05), nA)]);
+          const r = [y0, y1].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, -e - FILL.sink - 0.006, 0.05), nA)]);
           for (let c = 0; c < 2; c++) { tri(r[0][c], r[1][c], r[1][c + 1], nA); tri(r[0][c], r[1][c + 1], r[0][c + 1], nA); }
-          strips.push({ block: b.id, tag: b.tag, len: y1 - y0, upright: true, tris: (idx.length - i0) / 3, a: at(y0, 0, 0).toArray(), b: at(y1, 0, 0).toArray() });
+          strips.push({ block: b.id, tag: b.tag, len: y1 - y0, upright: true, bend: e > d, tris: (idx.length - i0) / 3, a: at(y0, 0, 0).toArray(), b: at(y1, 0, 0).toArray() });
+          // (the neighbour ends above the block's foot and a third block's wall stands in the corner before face A, both
+          // arrises round, a few cm apart: under the neighbour one looks out between them. One strip from the arris into
+          // that wall, down to the foot: the causeway's corner on the lake, under the Lakefront)
+          const [fA, fB, fUp] = FILL.foot, yf = -h[1];
+          if (i > 0 && y0 - yf > 0.1 && [0.1, 0.5, 0.9].every((t) => { const y = yf + t * (y0 - yf); return drawn(V.copy(at(y, fA, fB)), b.id) && !drawn(V.copy(at(y, -k, 0.05)), b.id); })) {
+            const i1 = idx.length, r = [yf, y0 + fUp].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, fA, fB), nA)]);
+            for (let c = 0; c < 2; c++) { tri(r[0][c], r[1][c], r[1][c + 1], nA); tri(r[0][c], r[1][c + 1], r[0][c + 1], nA); }
+            strips.push({ block: b.id, tag: b.tag, len: y0 - yf, upright: true, foot: true, tris: (idx.length - i1) / 3, a: at(yf, 0, 0).toArray(), b: at(y0, 0, 0).toArray() });
+          }
         }
         i = j;
       }
