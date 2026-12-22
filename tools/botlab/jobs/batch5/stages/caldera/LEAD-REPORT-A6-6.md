@@ -157,7 +157,40 @@ carried toward water. Not guarded: a flight turned by a face on the way, and a r
 reach: holds claim and top 7 s), *A* (made the rider), *B, C* (tower out of reach, back 3 s after the release), *D* (tower out of reach past the ban).
 **`tests/mitts-special.js`** (new). *gate*: 24 leaps with a Howl Box or a Kraken ready and asked for in every frame, just before the brain's last word. *match*: a 180 s Turf War, eight Mitts bots, nothing forced.
 
-JOB-65 found a fault in each test, neither in the game: in lookout-claim the team plan made the only bot near the tower the rider in every scene (0/7), so the test now deals the role; in mitts-special at 30 Hz the landing and the special
-fell inside one step and 14 of 24 leaps read as unlanded, so it now reads the actor's landing event.
+My first cuts of both tests had faults; none was in the game. lookout-claim: the team plan made the only bot near the tower the rider in every scene (JOB-65, 0/7), so the test deals the role. mitts-special at 30 Hz: 14 of 24 leaps,
+then 1 in 24-40, read as never landed or as "in flight" (JOB-65, 66, 67). The causes were a landing and a special inside one frame, a leap called off at the release, and the actor's landing event, which is not sent under 3 m/s. It now reads the kit's own landing and cling events.
 
-@@RESULTS@@
+### Gates
+| gate | result | where |
+|---|---|---|
+| mitts-flight, seed 7, 2000 leaps: 1b44a718 / head | 2/2 / 2/2, **781 / 781 taken, 0 / 0 dead** (the same at hz=60) | JOB-65; the head again in JOB-66 |
+| seed 11, 4000 leaps: 1b44a718 / head | **1553 / 1553 taken, 0 / 0 dead** | JOB-65 |
+| extra: seed 7 in real frames of 1/30 s and 1/48 s | 781 and 779 taken, 0 dead | JOB-66 |
+| lava-bots `only=mitts;trials=20`, hz=30 / hz=60 | 9/9 / 9/9, **0 escape deaths, 0 lava deaths**, 140 / 125 leaps; thrown 1 / 2 (information, part 1's class) | JOB-65 |
+| lookout-claim, 60 and 30 Hz, 3 seeds, both teams | **7/7, 7/7** (42 scenes each) | JOB-66 |
+| mitts-special gate, 60 and 30 Hz, 3 seeds of 40 leaps each | **2/2 in all six: 240 leaps, 0 specials from crouch to touch-down, 240 set off after it, at most 0.03 s later** | JOB-68 |
+| mitts-special match, 180 s Turf War | **3, 3, 6 and 3 specials used** by the eight Mitts bots, none in a leap | JOB-65, 66, 67, 68 |
+| bot-specials (testbox) | 19/19 | JOB-66 |
+
+**With the rule undone** (a `git archive` of the head with that hunk out, in the same job):
+
+| undone | result |
+|---|---|
+| the release (role on ride; tower out 2 s) | lookout-claim **2/7**: A, B-C and D fail at LOW and HIGH, "released after null s" (never); *keep* passes |
+| the 8 s ban | **5/7**: B-C fails at LOW and HIGH, a new claim 3.1 s after the release |
+| "a new claim only with the tower in reach" | **6/7**: D fails, a new claim after 8.27 s with the tower 73 m off |
+| the special gate | mitts-special **0/2** at 60 and at 30 Hz: 24 of 24 specials set off in the first frame of the crouch |
+
+**The review's unverified 2 is answered: a bot released at HIGH finds its way down.** It plans a route of 17 nodes to the tower at the middle, or about 66 to a far one, goes Organ L, B, A, floor, and is off L's top 0.65-1.7 s after the release in
+every run whose times I read, at LOW and HIGH (the test's limit is 6 s, all 84 scenes inside it). Nobody was splatted. The claim's code needed no fix.
+
+### Found, not mine
+- **`hz=30` in mitts-flight, lava-bots and lava-spret is not a 30 fps game.** They call `debug.step(1000 / hz)`, which at 30 runs two whole frames of 1/60 s (main.js:243). What changes is how often the test looks. So their "30 Hz" and "60 Hz" lines are nearly
+  one test, my two lava-bots gates included. The game halves any frame over 1/45 s, so the match itself never steps coarser than that; the seeded leaps in real frames (above) are clean. lava-bots in real 30 fps frames: not run.
+
+### Not done, not proven
+- The matches never had a special ready during a leap (held 0 s in all four), so they show Mitts bots still use specials, not that the gate reopens. The 240 leaps show that.
+- With the gate undone the special goes off in the crouch at once, so its flight half was never seen failing by itself.
+- lava-bots and the cost table ran at 2c66e445; the head's `src/` differs from it by one comment. lookout-claim ran at f4988078; it and `src/` are unchanged since.
+- The lookout scenes have no enemy near and one kit, the charger.
+- **I broke one of the run rules once:** at about 01:20 I started a single Electron run on this Mac with 6514 MB of swap in use, over the 6000 limit; my wrapper printed the number and did not stop. The run finished normally. The wrapper now refuses.
