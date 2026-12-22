@@ -1098,18 +1098,20 @@ export class StageLava {
     // velocity, every 0.15 m, each spot measured from the floor before it (a ramp or stairs are floor all the way down; a
     // wall on the way ends the look: the body stops at it). Whether the body fits there is the boss's own question on every
     // stage (boss.js _clear)
-    if (!floor(x, z)) return false;
-    const v = Math.hypot(vx, vz), reach = PLAYER.footRadius + 0.25 * v;
+    // (one that stands on the very edge by the rim of its foot, its middle over nothing, may be brought back in: no floor is
+    // asked for within 0.3 m of where it stands, as long as there is some by then)
+    const v = Math.hypot(vx, vz), reach = PLAYER.footRadius + 0.25 * v, here = floor(x, z), rim = !here && a.grounded && v > 1e-3 && !floor(a.pos.x, a.pos.z);
+    if (!here && !rim) return false;
     if (v < 1e-3) return true;
-    let f = L.groundHeight(x, z, top, squid);
+    let f = here ? L.groundHeight(x, z, top, squid) : feet, on = here;
     for (let i = 1, n = Math.ceil(reach / 0.15); i <= n; i++) {
       const d = (reach * i) / n, px = x + (vx / v) * d, pz = z + (vz / v) * d, t = f + PLAYER.stepUp + 0.05;
       if (L.pointInside(_pk.set(px, t, pz), 0)) break;
       const g = L.groundHeight(px, pz, t, squid);
-      if (g < f - 0.5 || this.covers(px, pz, g, 0)) return false;
-      f = g;
+      if (g < f - 0.5 || this.covers(px, pz, g, 0)) { if (!on && Math.hypot(px - a.pos.x, pz - a.pos.z) < 0.3) continue; return false; }
+      f = g; on = true;
     }
-    return true;
+    return on;
   }
   // a super jump whose landing will be under the lava (or on a stone that won't be there) lands on the nearest node dry
   // at its arrival instead (≤ 12 m), else on the jumper's own pad

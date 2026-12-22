@@ -40,6 +40,8 @@ const PUSH_R2 = Math.max(...PUSH_C.map((p) => Math.abs(p.z) + p.r)) ** 2;
 const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.sin((i * Math.PI) / 48)]), PASS = [4, 2, 4, 1, 3, 2];   // (every 3.75 degrees)
 const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24);
 
+const offWay = (d, ux, uz) => { const n = d ? d.x * ux + d.z * uz : 0; if (n < 0) { d.x -= n * ux; d.z -= n * uz; } };   // the part of d against (ux, uz) taken out
+
 export class Boss {
   constructor(match, { maxHp, difficulty = 'normal', sim = true }) {
     this.match = match;
@@ -234,6 +236,9 @@ export class Boss {
     // the velocity into the boss
     const vn = v.x * ux + v.z * uz;
     if (vn < 0) { v.x -= vn * ux; v.z -= vn * uz; }
+    // (a dodge roll or a dash sets the velocity anew every frame, along its own direction: the part into the boss is taken out
+    // of that, and it runs on along the body as along a wall. A Twinfire roll at 15 m/s stood 1.1 m in it for 0.75 s)
+    const wr = a.weaponRunner; if (wr) { if (wr.dodgeT > 0) offWay(wr.dodgeDir, ux, uz); if (wr.dodge) offWay(wr._dodgeDir, ux, uz); if (wr.dashT > 0) offWay(wr.dashDir, ux, uz); }
     this._overlap(a);
     const recent = this.bt - E.bt < TURN_BACK, on = seen && (E.wx !== 0 || E.wz !== 0); let W = _w0;
     // the way it is on, while it is another way than the nearest or the nearest has swung round since; the nearest; another
