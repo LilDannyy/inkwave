@@ -476,20 +476,18 @@ const raceKerb = ([sx, sz], yaw, [x0, x1], [z0, z1], top, tag = 'race-kerb') => 
 for (const a of [165.5, 154.5]) { const lo = P(G.RN - 2.75, a), hi = P(G.RN + 0.05, a); add(R([lo[0], 2.4, lo[1]], [hi[0], 3.6, hi[1]], 3, rock({ tag: 'scree-ramp', color: K.scoria, pattern: SURF.basalt }))); }
 // [b5-caldera] fix round A6.7 (acceptance review 6: the hummock's square-ended slabs hung off the Ridge over the Ladle Road
 // with their undersides showing, and two brown tips of the spatter cone's came through the Ridge's grey face): the colliders
-// stay. A facet whose foot runs out past the Ridge's edge wears the Ridge's own rock, and so does the whole hummock (its
-// far side would else be the one brown half of a grey mound); under each that hangs over the Road a skirt of the same
-// rock closes it to the floor (coverdress.js, SKIRTS: [foot x, z, inward x, z, width, underside at the foot, its slope])
+// stay. Both mounds wear the Ridge's own rock whole (only the facets that run out past its edge: a mound half grey, half
+// brown); under each slab of the hummock that hangs over the Road a skirt of the same rock closes it to the floor (coverdress.js, SKIRTS: [foot x, z, inward x, z, width, underside at the foot, its slope])
 export const SKIRTS = [];
 for (const c of [cone(-32.0, 1.6, 1.2, 4.5, 3.2, 3.6, 'spatter-cone'), cone(-27.2, 15.0, 0.8, 4.2, 2.1, 3.6, 'hummock')]) {
   for (const b of c) {
-    const hum = /^hummock/.test(b.tag); if (hum) b.color = K.basalt;
-    if (b.kind !== 'ramp') continue;
+    b.color = K.basalt;
+    if (b.kind !== 'ramp' || !/^hummock/.test(b.tag)) continue;
     // (the slab as level.js builds it: 0.6 m on past its low end, its thickness square to the slope)
     const dx = b.high[0] - b.low[0], dz = b.high[2] - b.low[2], dy = b.high[1] - b.low[1], n = Math.hypot(dx, dz), run = Math.hypot(n, dy), cs = n / run, sn = dy / run;
     const ux = dx / n, uz = dz / n, th = Math.max(b.thickness, dy * cs + 0.35), foot = (k, s) => [b.low[0] + ux * k - uz * s, b.low[2] + uz * k + ux * s];
-    const out = [-1, 1].some((s) => !G.inPoly(G.RIDGE, ...foot(-0.6 * cs, (s * b.width) / 2))); if (!out) continue;
-    b.color = K.basalt;
-    if (hum) { const k = -0.6 * cs + sn * th, f = foot(k, 0); SKIRTS.push([f[0], f[1], ux, uz, b.width, b.low[1] - 0.6 * sn - cs * th, dy / n]); }
+    const out = [-1, 1].some((s) => !G.inPoly(G.RIDGE, ...foot(-0.6 * cs, (s * b.width) / 2))), k = -0.6 * cs + sn * th, f = foot(k, 0);
+    if (out) SKIRTS.push([f[0], f[1], ux, uz, b.width, b.low[1] - 0.6 * sn - cs * th, dy / n]);
   }
   add(c);
 }

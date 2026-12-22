@@ -580,15 +580,16 @@ export function registerCoverDress(D, H) {
         B.pop();
       }
       // [b5-caldera] fix round A6.7: the hummock's slabs that hang over the Ladle Road (2.4), closed to the floor by a skirt of
-      // the Ridge's rock (layout.js SKIRTS): its foot on the Road, its top on the slab's underside, 4 cm inside its sides
+      // the Ridge's rock (layout.js SKIRTS): its foot on the Road, its top on the slab's underside, 7 cm inside its sides
+      // (each in three short lengths in its own frame, +z inward: probe-cover2 reads a part by its box)
       for (const s of [1, -1]) for (const [x, z, ux, uz, wd, y, k] of SKIRTS) {
-        const g = new THREE.BoxGeometry(1, 1, 1), P = g.attributes.position, L = 1.3;
-        for (let i = 0; i < P.count; i++) {
-          const a = P.getX(i) * (wd - 0.08), t = 0.03 + (P.getZ(i) + 0.5) * L, up = P.getY(i) > 0;
-          P.setXYZ(i, s * (x + ux * t - uz * a), up ? y + k * t + 0.02 : 2.39, s * (z + uz * t + ux * a));
+        B.push(s * x, 2.39, s * z, Math.atan2(s * ux, s * uz));
+        for (let n = 0; n < 3; n++) {
+          const g = new THREE.BoxGeometry(wd - 0.14, 1, 0.3), P = g.attributes.position;
+          for (let i = 0; i < P.count; i++) { const t = 0.03 + n * 0.3 + P.getZ(i) + 0.15; P.setXYZ(i, P.getX(i), P.getY(i) > 0 ? y - 2.39 + k * t + 0.02 : 0, t); }
+          g.computeVertexNormals(); B.add('paint', g, '#4a4d53', 0, 0, 0, {});
         }
-        const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const q = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = q; }   // (the frame above is left-handed)
-        g.computeVertexNormals(); B.add('paint', g, '#4a4d53', 0, 0, 0, {});
+        B.pop();
       }
     },
   };
