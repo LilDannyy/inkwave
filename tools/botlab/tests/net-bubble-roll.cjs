@@ -36,6 +36,8 @@ module.exports = async ({ clients, R, wait, say, open }) => {
   const wA = await J(A, `(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); return w && { r: w.r, l: (w.pos.x - ${S.x}) * ${S.dx} + (w.pos.z - ${S.z}) * ${S.dz} }; })()`);
   R('B\'s bubble, a full one, floats on A\'s screen as a ghost', !!wA && wA.r > 1.9, wA); if (!wA) return;
   const runs = [];
+  // (the first shots after a load build their effects: one long frame, which once swallowed both presses of the first run)
+  await A.js(`(window.__act = (a, it) => { it.fire = true; }, 1)`); await wait(400); await A.js(`(window.__act = null, 1)`);
   // (A's own shots shrink the bubble on its owner's screen only — A's ghost of it stays full: not this rule. So it is kept full on
   // B's screen for the three gated runs, and a fourth run lets it shrink, for information)
   await B.js(`(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); window.__w = w; window.__r = w.r; window.__pin = true; Object.defineProperty(w, 'r', { get: () => (window.__pin ? 2.1 : window.__r), set: (v) => { if (!window.__pin) window.__r = v; } }); return 1; })()`);
@@ -47,7 +49,7 @@ module.exports = async ({ clients, R, wait, say, open }) => {
     if (at === null) break;
     await put(A, at + wA.r + 0.38 + 0.5, Math.atan2(-S.dx, -S.dz)); await wait(n ? 250 : 500);
     for (const c of [A, B]) await c.js(`(window.__s = [], window.__on = true, 1)`);
-    await A.js(`(() => { const me = __G.match.local; me.ink = 100; me.weaponRunner.rollLock = 0; me.weaponRunner.rollsUsed = 0; let t0 = null, was = 0; window.__rolls = 0; window.__act = (a, it) => { if (t0 === null) t0 = __G.time; const t = __G.time - t0, r = a.weaponRunner; if (r.dodgeT > was + 0.05) window.__rolls++; was = r.dodgeT; if (t > 0.9) return; it.move.set(${-S.dx}, 0, ${-S.dz}); it.fire = true; it.jump = (t > 0.05 && t < 0.1) || (t > 0.2 && t < 0.27); }; return 1; })()`);
+    await A.js(`(() => { const me = __G.match.local; me.ink = 100; me.weaponRunner.rollLock = 0; me.weaponRunner.rollsUsed = 0; let t0 = null, was = 0, k = 0; window.__rolls = 0; window.__act = (a, it) => { if (t0 === null) t0 = __G.time; const t = __G.time - t0, r = a.weaponRunner; if (r.dodgeT > was + 0.05) window.__rolls++; was = r.dodgeT; if (t > 0.9) return; it.move.set(${-S.dx}, 0, ${-S.dz}); it.fire = true; it.jump = t > 0.05 && window.__rolls < 2 && k++ % 4 < 2; }; return 1; })()`);
     await wait(950);
     const endA = await A.js(`window.__depth()`); await wait(400); const endB = await B.js(`window.__depth()`);
     const sA = await J(A, `(window.__on = false, window.__s)`), sB = await J(B, `(window.__on = false, window.__s)`);
@@ -56,8 +58,8 @@ module.exports = async ({ clients, R, wait, say, open }) => {
   const free = runs.length === 4 ? runs.pop() : null;
   R('information: a fourth run with the bubble left to shrink under A\'s fire: its size on A\'s / B\'s screen', true, free);
   R('A rolled twice at it, three times', runs.length === 3 && runs.every((q) => q.rolls === 2 && q.A.n > 20 && q.B.n > 20), runs);
-  R('on A\'s own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end', runs.length === 3 && runs.every((q) => q.A.max <= 0.2 && q.A.end <= 0.03 && q.A.end > -1), runs.map((q) => q.A));
-  R('on B\'s screen (150 ms late, the bubble its own) A\'s body is shown within 0.3 m of the rim, through the rolls and at their end', runs.length === 3 && runs.every((q) => q.B.max <= 0.3 && q.B.end <= 0.3 && q.B.end > -0.3 - 0.7), runs.map((q) => ({ ...q.B, r: q.r })));
+  R('on A\'s own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end', runs.length === 3 && runs.every((q) => q.A.max <= 0.2 && q.A.end <= 0.03 && q.A.end >= -0.3), runs.map((q) => q.A));
+  R('on B\'s screen (150 ms late, the bubble its own) A\'s body is shown within 0.3 m of the rim, through the rolls and at their end', runs.length === 3 && runs.every((q) => q.B.max <= 0.3 && q.B.end <= 0.3 && q.B.end >= -0.3), runs.map((q) => ({ ...q.B, r: q.r })));
   const errs = [...new Set([...A.log, ...B.log])].filter((l) => /TypeError|Cannot read|Uncaught/.test(l));
   R('no console errors', !errs.length, errs.slice(0, 4)); void say;
 };
