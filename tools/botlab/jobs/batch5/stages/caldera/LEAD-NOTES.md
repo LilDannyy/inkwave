@@ -958,3 +958,41 @@ the builders' forty clean runs that is about 1 in 50, and it is A5.1's class.
   `src/game/lava.js`, `src/game/bots.js` for (3), `tests/boss-push.js`. Builder A6.1 is working in the stage's layout
   and perhaps the collision code in the other worktree at the same time: keep out of those. The report goes in its own
   file, `LEAD-REPORT-A6-3.md` beside this one (not into LEAD-REPORT-ART.md: that would not merge).
+
+## Round A6.5, the lead's answers to the boss builders (2026-12-23, 09:00) — binding for A6.5
+(The rulings numbered 5 to 14 stand in the art worktree's copy of this file; these are lettered so the two cannot be
+mixed up. This section is committed by the lead: `git log -1 -- tools/botlab/jobs/batch5/stages/caldera/LEAD-NOTES.md`.)
+### Job numbers
+**The boss builder's numbers on `botlab-b5-bluestone` are now JOB-70 to JOB-79** (50 to 59 are used; 60 to 69 and 80 to
+89 are other builders'; 100 and up are the Mac mini helper's). **JOB-70 is queued by the lead (runner commit
+f7c57e18): your own `review-tools/gate-a6-5.sh` at c1db6967, unchanged.** If the code changes after c1db6967, queue the
+gate again under the next number at the new head: only a gate at the final code head counts.
+A note from the helper on JOB-59: block 5's `launch.txt` was empty because launch.mjs prints only when an actor rises
+over 0.45 m in one frame; the 16 logs are 0 bytes with exit 0, so it read "no launch seen in 16 runs", not "nothing ran".
+### Confirmed (the first builder's points "for the lead")
+- a. The trace's 0.5 s limit counts from when a straight way out of at most 3.9 m opens; the literal count is printed
+  beside it.
+- b. The net to-and-fro line fails on there and back within 0.25 s, not on a single turn-round.
+- c. The look-ahead uses the way the push really has left.
+- d. `src/boss/bossBrain.js`: the boss turns into its sweep at 3.5 rad/s instead of snapping. Accepted into this round;
+  the boss reviewer checks boss-check on four stages against the code before A6.4.
+- e. No net test is owed: nothing new crosses the wire.
+### Rulings
+- **A. Shaken spots are information with a ceiling, not a gate line.** With `jit=<seed>` a line may fail in at most
+  1 run in 200 and no spell may be longer than 0.65 s; print the rates. The gate is the unshaken boss-push on four
+  stages and the traced matches (every line). No limit in a test's defaults is loosened.
+- **B. The lava death in a plain Boss match on Highmark (JOB-59 mb-caldera-3; the earlier one at
+  (-20.15, -0.56, 5.72)) is yours only as far as this question: did the boss's push have a part?** You may add to
+  `tools/botlab/match.cjs`, under DIAG=1 only and print only, one line per lava death: time, place, who, what it was
+  doing, and whether the boss's push moved it within the last second. Then at most 40 Highmark Boss matches on the
+  Mac mini (one job) to catch one. If the push had a part: fix it, it is rule 1. If not, or if none is caught in 40:
+  write what you know under "found, not mine"; the play reviewer gets it as a bots matter.
+- **C. Kelpline's boss-check (4/6 once, "idle 12 s"):** the gate script runs it 10 times at c1db6967; run it 10 times
+  at the code before A6.4 too (one job). The same rate is older than the round and goes to batch 6; a worse rate is
+  yours, and the sweep's turn (d) is the first suspect.
+- **D. Out of this round, not to be traced further (batch 6):** squids launched up a face (Moxie, Marlo); Kelpline's
+  props at (19 to 21, -17 to -19.5) throwing a kid that stands up where only a squid fits (the 3 of 40 seeded
+  matches); Treehills' boss-check "home ground" line (4/6 before and after).
+### Done means
+JOB-70, or a later gate at the final code head, passes every line that A to D do not set aside; B and C are answered
+in the report with their numbers; the report's section is complete. Then stop: no further polish of the push.
