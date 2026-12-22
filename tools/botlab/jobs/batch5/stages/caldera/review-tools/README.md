@@ -5,3 +5,9 @@ counts are not comparable unless they come from these files. probe-bare.js: the 
 probe-props*.js: loose / ghost dressing on walkable floors and in lava. probe-cover.js (if present): paintable floor area
 coplanar with or covered by dressing, and paintable wall area under opaque skins. inkmetric.py + ink-pre.js: the share of
 background pixels at least as saturated as the ink, lower two thirds of the frame. tile.py: contact sheets.
+
+A6.9, the slits through the floor (from the looks recheck of review 6): slit-cpu.mjs measures them on the level mesh in Node (with the joint
+strips of src/fx/floorJoints.js; BARE=1 without, DEEP=1 also slits that show a lower surface); slits.js the same on screen, dressing included
+(page test), slits-shots-gap.json / slits-hgap.json its close cameras (Highmark, Halyard).
+joints-check.mjs: no strip stands out of the blocks or lies in a drawn top. blocks-dump.mjs + slit-colour.py: over a sweep's shots, the
+pixels of sky colour (or lava glow) inside a floor, per view (gate: no view over 250).
