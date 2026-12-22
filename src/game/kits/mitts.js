@@ -202,6 +202,7 @@ function stepFist(f, i, w, dt) {
     f.age += dt;
     f.prev.copy(f.pos);
     f.pos.addScaledVector(f.vel, dt);
+    if (G.vortex?.catchShot(f, f.prev, w.punchDamage)) dead = true;
     if (G.drainbow?.live && !f.dbw) G.drainbow.pass(f, f.prev, f.pos, f.team);   // [drainbow]
     const hr0 = w.fistSize;
     // bodies (a ghost fist bursts on them for the eye; the owner's client decides the hit)

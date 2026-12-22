@@ -3,3 +3,5 @@
 import './eras.js';    // Bluestone Junction: the era engine (LAYOUT.eras)
 import './pipes.js';   // Gulper Aquarium: the pipe engine (LAYOUT.pipes)
 import './lava.js';    // Highmark Foundry: the lava engine (LAYOUT.lava)
+import './rigLifts.js'; // Breakwater Rig: paired lifts, grated shuttle and travelling hoist
+import './continuousFloors.js'; // Match floor patterns across adjacent slabs.

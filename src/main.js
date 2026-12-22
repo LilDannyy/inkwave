@@ -28,6 +28,7 @@ import { SubSystem } from './game/subs.js';
 import { SpecialSystem } from './game/specials.js';
 import './game/sp-surf.js';   // Surf N' Turf registers itself (specials.js registerSpecial)
 import './game/assists.js';   // assists: G.assists (actor.splat asks it; the results show it)
+import './game/sp-tides.js';   // [b5-tides]
 import './game/sp-drainbow.js';   // [drainbow] the Drainbow special registers itself (specials.js registerSpecial)
 import './game/sp-barrage.js';   // [b5-sprules] the Bomb Barrages (+ Waddle / Mystery) register themselves
 import './game/sp-cheer.js';   // [b5-zipcheer] the Cheer Orb's lift, cheers and wisps (G.cheerOrb; specials.js hooks)
@@ -311,6 +312,8 @@ class Game {
           if (r && r.colliders) colliders.push(...(SW ? SW.colliders(it, r.colliders, this.props) : r.colliders));
         }
         this.props.build();
+        // Overhead scenery such as Coral Arcade's suspended train can hide Super Jump targets on the TAB map.
+        this.props.overhead = this.props.group.children.filter(mesh => mesh.userData.tag === 'overhead');
       } catch (e) { console.error('[inkwave] props failed', e); this.props = null; }
     }
     colliders.push(...podColliders(layout));   // sprout pods: the engine's planters, only when the layout asks (pods.js)
@@ -557,11 +560,11 @@ class Game {
   _bindEvents() {
     const self = this;
     let lastHitSnd = 0, lastHurtSnd = 0;
-    on('hit', ({ attacker, victim, damage, killed }) => {
+    on('hit', ({ attacker, victim, damage, killed, weaponId }) => {
       if (!this.match || this.match.attract) return;
       if (attacker?.isLocal) {
         this.hud?.hitMarker(killed ? 'kill' : 'hit');
-        if (G.time - lastHitSnd > 0.06) { lastHitSnd = G.time; G.audio?.play('hit_marker', { volume: 0.6 }); }
+        if (weaponId !== 'eel' && G.time - lastHitSnd > 0.06) { lastHitSnd = G.time; G.audio?.play('hit_marker', { volume: 0.6 }); }
       }
     });
     on('damage', ({ victim, amount, attacker, source }) => {
@@ -1469,6 +1472,7 @@ class Game {
     this.rig.setMap?.(!!(m && !m.attract && !m.paused && m.state === 'playing' && m.controller?.mapHeld && !this.menus?.current && !strikeAiming));
     this.rig.update(dt);
     this._dioFog();
+    if (this.props?.overhead?.length) for (const mesh of this.props.overhead) mesh.visible = this.rig.mapK < 0.35;
     this.diorama?.update(dt, this.rig.mapK);
     // local player camera-dependent aim must use this frame's camera
     if (m && m.controller && m.state === 'playing') m.controller.computeAim?.();

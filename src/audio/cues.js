@@ -316,7 +316,7 @@ export class Cues {
     const kind = SPECIALS[id].kind || id, rel = this.rel(a, a.team), last = this._stung.get(a);
     if (rel === 'own' || rel === 'none' || (last && last.id === id && G.time - last.t < 1)) return;
     this._stung.set(a, { id, t: G.time });
-    this.one('sting_' + kind, { at: a.pos, owner: a, kind: 'sting' });
+    this.one('sting_' + ({ eel: 'wail', mussel: 'strike', suck: 'blower' }[kind] || kind), { at: a.pos, owner: a, kind: 'sting' });
     if (kind === 'barrage' && rel === 'foe') this.one('alert_barrage', { at: a.pos, owner: a, kind: 'alert', range: 60 });
   }
   // (the audio settings' Cues slider: a taste of the cue level as you drag it)
@@ -521,6 +521,9 @@ export class Cues {
         }
         case 'barrage': this._want(a, 'drum', 'barrage_drum', { ...o, range: 36 }); break;
         case 'strike': if (own2D && s.aiming) this._want(a, 'aim', 'strike_aim', { ...o, prio: 2 }); break;
+        case 'eel': this._want(a, 'beam', s.live ? 'wail_blast' : 'wail_hold', { ...o, vol: 0.6, range: 50 }); break;
+        case 'mussel': if (own2D) this._want(a, 'aim', 'strike_aim', { ...o }); break;
+        case 'suck': if (s.live) this._want(a, 'vac', 'blower_inflate', { ...o, pitch: 0.8 + s.tank / def.capacity, range: 32 }); break;
         case 'wail': this._want(a, 'hold', 'wail_hold', { ...o, range: 30 }); break;
         case 'kraken': {
           this._want(a, 'body', 'kraken_move', { ...o, params: { speed: clamp(hv / def.speed, 0, 1) } });

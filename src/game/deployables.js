@@ -547,7 +547,7 @@ class Deployables {
   _standing(dt) {
     // (nothing standing: nothing to do — the common case, every frame)
     const W = G.specials?.world || [], clouds = G.projectiles?.clouds;
-    let any = !!clouds?.length;
+    let any = !!clouds?.length || G.actors.some(a => a.specialActive?.live && a.specialActive.deviceDamage);
     if (!any) for (const w of W) if (!w.dead && (w.kind === 'tornado' || (w.kind === 'speaker' && w.phase === 'blast') || (w.kind === 'surf' && w.phase === 'live'))) { any = true; break; }
     if (!any) return;
     // this screen's own devices (a pooled list: no garbage per frame)
@@ -559,6 +559,22 @@ class Deployables {
     for (const k in SUB_KITS) SUB_KITS[k].devices?.(_kd);
     for (const d of _kd) if (!d.ghost && d.live) n = addOwn(n, d, d.kind, d.team, d.pos, d.aim.x, d.aim.y, d.aim.z, d.r);
     _kd.length = 0;
+    // [b5-tides] The device owner judges continuous fire against the same volume as players.
+    for (const a of G.actors) {
+      const s = a.specialActive;
+      if (!s?.live || !s.deviceDamage) continue;
+      for (const it of G.subs?.items || []) {
+        if (it.ghost || it.state !== 'curtain' || it.team === a.team) continue;
+        const damage = s.deviceDamage(_c.copy(it.pos).addScaledVector(UP, it.sub.height * 0.5), 0.35);
+        if (damage) { G.subs._hurt(it, damage * dt, a); s.beamHit?.(damage === s.def.dps, it.owner); }
+      }
+      for (let i = 0; i < n; i++) {
+        const d = _own[i];
+        if (d.team === a.team) continue;
+        const damage = s.deviceDamage(d.mid, d.r);
+        if (damage > 0) { standHit(d, damage * dt, a); s.beamHit?.(damage === s.def.dps, d.obj.owner); }
+      }
+    }
     if (!n) return;
     // the Ink Tempest (weapons.js _updateClouds): under its cloud with nothing between
     const sp = SPECIALS.storm;

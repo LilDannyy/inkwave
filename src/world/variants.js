@@ -20,8 +20,16 @@ export function hasVariant(layout, dressing, mode) {
 // the layout as built in `mode` (pieces filtered; zones, bounds, spawns … shared)
 export function layoutFor(layout, mode) {
   const half = layout.half.filter((d) => inMode(d, mode));
-  if (mode === 'bazookarp' && layout.bazookarp) half.push(...karpKitPieces(layout.bazookarp, layout));   // [b5-karp] (never into layout.half itself)
-  return { ...layout, single: layout.single.filter((d) => inMode(d, mode)), half };
+  const single = layout.single.filter((d) => inMode(d, mode));
+  if (mode === 'bazookarp' && layout.bazookarp) {
+    const kit = karpKitPieces(layout.bazookarp, layout);
+    // The kit uses oriented boxes. A lateral stage keeps both sets of posts on the same side of X.
+    if (layout.lateral) for (const piece of kit) {
+      const [x, y, z] = piece.center;
+      single.push(piece, { ...piece, center: [x, y, -z], rotY: -piece.rotY });
+    } else half.push(...kit);
+  }
+  return { ...layout, single, half };
 }
 
 // world / lightmap key: '<id>' for the shared build, '<id>.<mode>' for a mode variant

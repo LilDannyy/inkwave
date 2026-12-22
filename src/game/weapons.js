@@ -1383,6 +1383,11 @@ export class Projectiles {
         if (!victim || d < victim.d) victim = { e, d };
       }
     }
+    if (G.vortex) {   // [b5-tides] cut the tracer and its paint at the intake
+      const limit = victim ? victim.d : len;
+      const cut = G.vortex.catchRay(a, m, dir, limit, dmg);
+      if (cut < limit) { len = cut; victim = null; hit.hit = false; }
+    }
     // boss mode: the beam stops on the boss (or a crablet) when that's nearer than any squidkid
     let bossHit = false;
     if (G.boss) {
@@ -1689,6 +1694,7 @@ export class Projectiles {
     let killed = false;
     const route = nm ? nm.shouldApplyHit(attacker, victim) : 'local';
     if (route === 'drop') return;
+    if (from && !nm?._applyingHit && G.vortex?.guards(victim, from)) return;   // [b5-tides]
     if (G.drainbow?.live && !nm?._applyingHit) dmg = G.drainbow.cut(attacker, victim, dmg, shot, from);   // [drainbow]
     if (route === 'send') nm.sendHit(attacker, victim, dmg, weaponId);   // the kill confirm arrives with their splat
     else killed = victim.damage(dmg, attacker, weaponId);
@@ -1730,6 +1736,7 @@ export class Projectiles {
       if (p.drag) p.vel.multiplyScalar(1 - p.drag * dt * (p.age > p.straight ? 1 : 0));
       p.pos.addScaledVector(p.vel, dt);
       let dead = false;
+      if (G.vortex?.catchShot(p, p.prev, p.damage)) return true;   // [b5-tides]
       if (G.drainbow?.live && !p.dbw) G.drainbow.pass(p, p.prev, p.pos, p.team);   // [drainbow]
       // [b5-karp] the Roe Shell stops it before the players behind it: the segment is cut at the shell
       const kh = G.objTargets ? G.objTargets.segHit(p.prev, p.pos, p.size * 0.6) : null;
@@ -1885,6 +1892,7 @@ export class Projectiles {
       b.vel.y -= 24 * dt;
       _v.copy(b.pos);
       b.pos.addScaledVector(b.vel, dt);
+      if (G.vortex?.catchShot(b, _v, SUB.bomb.damageMax)) { this.scene.remove(b.mesh); this.bombs.splice(i, 1); continue; }
       if (G.drainbow?.live && !b.dbw) G.drainbow.pass(b, _v, b.pos, b.team);   // [drainbow] (a thrown one, in flight)
       const hit = G.physics.segment(_v, b.pos, _hit);
       // boss mode: bombs glance off HULLBREAKER's shell (they'd otherwise sail through it)

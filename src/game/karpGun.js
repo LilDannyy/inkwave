@@ -207,7 +207,7 @@ export class KarpGun {
       _v2.set(e.pos.x, e.pos.y + (e.form === 'squid' ? 0.35 : 0.8), e.pos.z);
       const d = _v2.distanceTo(c);
       if (d > R + 0.3) continue;
-      if (!G.physics.los(c, _v2)) continue;
+      if (!G.physics.los(c, _v2) || G.vortex?.guards(e, c)) continue;
       let dmg = blastDamage(s.c, Math.max(0, d - 0.3));
       if (!(dmg > 0)) continue;
       if (G.drainbow?.live) dmg = G.drainbow.cut(s.owner, e, dmg, null, c);

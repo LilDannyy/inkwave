@@ -72,7 +72,7 @@ export const ZC_STATS = { zipUses: 0, zips: 0, zipHits: 0, zipSaved: 0, orbs: 0,
 const TRANSFORMS = new Set(['jetpack', 'crab', 'kraken', 'stamp', 'zipcaster', 'zooka', 'blower', 'bubbler']);
 const ENDING_CUE = 2.0;   // seconds left when it sounds
 const STAMP_SMASHES = new Set(['bomb', 'sticky', 'burst', 'seeker', 'mist', 'mine']);   // sub kinds a swing smashes
-function blast(owner, team, c, radius, dmgMax, dmgMin, weaponId, killRadius = 0) {
+export function blast(owner, team, c, radius, dmgMax, dmgMin, weaponId, killRadius = 0) {
   for (const e of G.actors) {
     if (e.team === team || !e.alive) continue;
     _v.copy(e.pos); _v.y += 0.8;
@@ -88,7 +88,7 @@ function blast(owner, team, c, radius, dmgMax, dmgMin, weaponId, killRadius = 0)
 }
 // continuous damage (tornado, sound beam): no per-frame hit events, only the splat
 // (online: each client applies it to its own players — from a ghost's tornado / speaker too, as the Ink Tempest does)
-function tickDamage(owner, e, dmg, weaponId) {
+export function tickDamage(owner, e, dmg, weaponId) {
   if (!e.alive || e.team === owner.team || e.remote) return;
   if (G.drainbow?.live) dmg = G.drainbow.cut(owner, e, dmg);   // [drainbow]
   const killed = e.damage(dmg, owner, weaponId);
@@ -259,7 +259,7 @@ export class SpecialSystem {
     }
     out.push(...this._warmBase);
     for (const k of kinds) { const f = IMPL[k]?.warm; if (f) { try { const o = f.call(this, actors); if (Array.isArray(o)) out.push(...o); } catch (e) { console.warn('[inkwave] special warm', k, e); } } }
-    const HELD = { zooka: 'sp_zooka', blower: 'sp_blower', jetpack: 'sp_jetgun', stamp: 'sp_stamp' };
+    const HELD = { eel: 'sp_eel', mussel: 'sp_mussel', suck: 'sp_suck', zooka: 'sp_zooka', blower: 'sp_blower', jetpack: 'sp_jetgun', stamp: 'sp_stamp' };
     for (const a of actors) {
       const k = HELD[kindOf(a)], ch = a?.character;
       if (k && ch?._getWeapon && !ch.weapons?.[k]) { try { const wp = ch._getWeapon(k); out.push(wp.pivot); if (wp.left) out.push(wp.left.pivot); if (wp.pivotL) out.push(wp.pivotL); } catch (e) { console.warn('[inkwave] special weapon warm', k, e); } }
@@ -281,6 +281,7 @@ export class SpecialSystem {
     this.world.length = 0;
     for (const o of this.owned) this.scene.remove(o);
     this.owned.clear();
+    G.vortex = null;   // [b5-tides] a scene reset can skip individual end hooks
     for (const [, m] of this.shieldMeshes) { this.scene.remove(m); m.material.dispose(); }
     this.shieldMeshes.clear();
     this.cheers.length = 0;
@@ -938,6 +939,7 @@ class Twister {
     this.t += dt;
     this.prev.copy(this.pos);
     this.pos.addScaledVector(this.vel, dt);
+    if (G.vortex?.catchShot(this, this.prev, d.damage)) return false;   // [b5-tides]
     // walls end it
     const hit = G.physics.segment(this.prev, this.pos, _hit, true);
     if (hit.hit) { this._burst(hit.point, hit.normal); return false; }
@@ -1225,6 +1227,7 @@ class Shell {
     this.prev.copy(this.pos);
     this.vel.y -= 20 * dt;
     this.pos.addScaledVector(this.vel, dt);
+    if (G.vortex?.catchShot(this, this.prev, SPECIALS.crab.cannonDamageMax)) return false;   // [b5-tides]
     let at = null;
     const hit = G.physics.segment(this.prev, this.pos, _hit, true);
     if (hit.hit) at = hit.point.clone().addScaledVector(hit.normal, 0.25);

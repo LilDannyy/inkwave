@@ -404,7 +404,7 @@ export class Decor {
   // ------------------------------------------------------------------ team flags (poles merged, cloth instanced)
   _buildFlags() {
     const L = this.level.layout;
-    const pts = [...L.decor.flags.map((p) => ({ p, team: 0 })), ...L.decor.flags.map(([x, y, z]) => ({ p: [-x, y, -z], team: 1 }))];
+    const pts = [...L.decor.flags.map((p) => ({ p, team: 0 })), ...L.decor.flags.map(([x, y, z]) => ({ p: [L.lateral ? x : -x, y, -z], team: 1 }))];
     if (!pts.length) return;
     const poles = [];
     const POLE = 0xe3e0d8, GOLD = 0xd9b45a, DARK = 0x3a3f48;

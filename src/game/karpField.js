@@ -60,14 +60,20 @@ function polyEdge(poly, x, z) {
   if (inPoly(poly, bx + nx * 0.02, bz + nz * 0.02)) { nx = -nx; nz = -nz; }
   return [bx, bz, nx, nz, best];
 }
-const mirP = (p) => (p.length === 3 ? [-p[0], p[1], -p[2]] : [-p[0], -p[1]]);
-const mirVol = (v) => v && { ...v, poly: v.poly.map((q) => [-q[0], -q[1]]), signs: (v.signs || []).map((s) => [-s[0], -s[1], (s[2] ?? 0) + 180]) };
+function mirrorRules(def) {
+  const mx = def.lateral ? 1 : -1;
+  const mirP = (p) => (p.length === 3 ? [mx * p[0], p[1], -p[2]] : [mx * p[0], -p[1]]);
+  const yaw = (a, t) => t ? 180 - mx * a : a;
+  const mirVol = (v) => v && { ...v, poly: v.poly.map(mirP), signs: (v.signs || []).map((s) => [mx * s[0], -s[1], yaw(s[2] ?? 0, 1)]) };
+  return { mx, mirP, yaw, mirVol };
+}
 const xyz = (p) => (p.length === 3 ? { x: p[0], y: p[1], z: p[2] } : { x: p[0], y: NaN, z: p[1] });
 
 // ---------------------------------------------------------------------------------------------- the data
 // LAYOUT.bazookarp → both teams' pieces in world space. team t's Gate / weirs are the ones t carries to (on the other
 // team's half); zones[t] are team t's OWN Carp-Free Zones (on t's half).
 export function resolveKarp(def, level) {
+  const { mx, mirP, yaw, mirVol } = mirrorRules(def);
   const floorAt = (p, hint) => {
     const y = Number.isFinite(p.y) ? level.groundHeight(p.x, p.z, p.y + 0.5) : level.groundHeight(p.x, p.z, hint);
     return Number.isFinite(y) && y > -50 ? y : Number.isFinite(p.y) ? p.y : 0;
@@ -82,17 +88,17 @@ export function resolveKarp(def, level) {
     for (const t of [0, 1]) {
       const p = xyz(t === 0 ? w.at : mirP(w.at));
       const y = floorAt(p, padY + 3);
-      weirs[t].push({ team: t, index: i, pos: new V3(p.x, y, p.z), yaw: ((w.yaw ?? (t ? 0 : 180)) + (t ? 180 : 0)) * Math.PI / 180, r: w.r || K.weirR });
+      weirs[t].push({ team: t, index: i, pos: new V3(p.x, y, p.z), yaw: yaw(w.yaw ?? (t ? 0 : 180), t) * Math.PI / 180, r: w.r || K.weirR });
     }
   });
   const gates = [0, 1].map((t) => {
     const p = xyz(t === 0 ? def.gate.at : mirP(def.gate.at));
-    return { team: t, pos: new V3(p.x, floorAt(p, padY + 3), p.z), yaw: ((def.gate.yaw ?? 0) + (t ? 180 : 0)) * Math.PI / 180 };
+    return { team: t, pos: new V3(p.x, floorAt(p, padY + 3), p.z), yaw: yaw(def.gate.yaw ?? 0, t) * Math.PI / 180 };
   });
   for (const z of def.freeZones || []) { zones[1].push({ ...z, owner: 1 }); zones[0].push({ ...mirVol(z), owner: 0 }); }
   const both = (list) => { const out = []; for (const v of list || []) { out.push(v); out.push(mirVol(v)); } return out; };
   const veto = [];
-  for (const v of def.hopVeto || []) { veto.push(v); veto.push([-v[0], v[1], -v[2], -v[3], v[4], -v[5]]); }
+  for (const v of def.hopVeto || []) { veto.push(v); veto.push([mx * v[0], v[1], -v[2], mx * v[3], v[4], -v[5]]); }
   return { def, pond, weirs, gates, zones, noRetreat: both(def.noRetreat), carrierBlock: both(def.carrierBlock), noRest: both(def.noRest), hopVeto: veto,
     placeholder: !!def.placeholder, testStates: def.testStates || null };
 }
@@ -183,6 +189,7 @@ export class KarpField {
     const states = [{ key: 0, okN: ok }];
     for (const s of opts.states || []) { const m = new Uint8Array(N); for (let i = 0; i < N; i++) m[i] = ok[i] && s.nodeOk(i) ? 1 : 0; states.push({ key: s.key, okN: m }); }
     for (const ts of R.testStates || []) {
+      const { mirVol } = mirrorRules(R.def);
       const m = new Uint8Array(N);
       for (let i = 0; i < N; i++) { const n = nav.nodes[i]; m[i] = ok[i] && !(ts.remove || []).some((v) => volNode(v, n.x, n.y, n.z) || volNode(mirVol(v), n.x, n.y, n.z)) ? 1 : 0; }
       states.push({ key: ts.key ?? states.length, okN: m });

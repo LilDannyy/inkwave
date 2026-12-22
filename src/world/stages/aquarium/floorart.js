@@ -66,6 +66,9 @@ export function levelArt({ grate = false, ends = [], night = { value: 0 } } = {}
       uAqNight: night, uAqRose: { value: new Float32Array([...ROSE, 0]) }, uAqTrail: { value: trail }, uAqTrailN: { value: TRAILS.length },
       uAqEnd: { value: end }, uAqEndN: { value: endN }, uAqPool: { value: pool }, uAqPoolN: { value: Math.min(N_POOL, POOLS.length) },
     },
+    // [b5-coast] Keep the picture under Penguin Point's feeding hours.
+    // The rock pass replaces the wall colour after the shared mural sample.
+    fragMural: 'if (mi == 1) gAqPrint = mc;',
     fragPars: GLSL_PARS, fragBase: GLSL_BASE, fragEmissive: GLSL_EMIT,
   };
 }
@@ -599,6 +602,7 @@ uniform vec4 uAqEnd[16];
 uniform int uAqEndN;
 uniform vec4 uAqPool[24];
 uniform int uAqPoolN;
+vec4 gAqPrint = vec4(0.0);
 vec3 gAqGlow = vec3(0.0);     // (fragBase → fragEmissive: the Glass Walk's under-glow)
 vec3 gAqWin = vec3(0.0);      // (fragBase → fragEmissive: the stair flanks' portholes)
 float gAqTop = 0.0;
@@ -967,6 +971,7 @@ const R5_FACES = `if (y < 2.45) {
           ${ROCKS.map((r, i) => `if (!r5 && y < ${f4(r[4] + 0.01)} && aqBladeFace(sw, nb, ${v4(r.slice(0, 4))}, t5, hl5, td5)) {
             float y0 = ${i === ROCKS.length - 1 ? `nb.x < -0.95 ? 1.2 : 0.0` : '0.0'}, ta = abs(nb.y) > 0.95 ? sw.x : sw.y;   // (along the face, unbroken across the pieces)
             base = aqRockFace(ta, y, y0, ${f4(r[4])}, sg * vec3(td5.x, 0.0, td5.y), vWNorm, ${f4(i === ROCKS.length - 1 ? 17 : 11)}, aa, r5r);
+            base = mix(base, gAqPrint.rgb, 0.94 * gAqPrint.a);
             gBaseRough = r5r; gTexORM.b = 0.0; r5 = true;
           }`).join('\n          ')}
         }

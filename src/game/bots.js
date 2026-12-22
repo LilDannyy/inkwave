@@ -48,16 +48,23 @@ export const CLIMB_STATS = { tries: 0, done: 0, stalled: 0, dry: 0, long: 0 };
 export const STRAND_STATS = { jumps: 0, log: [], pinned: 0 };   // [b5-beta1] stranded bots' super jumps out (tests / probes; log: the last 20; pinned: checks that found a bot pinned)
 const INK_STEP_R = [0.55, 0.95, 1.45, 2.05], INK_STEP_R_FAR = [0.55, 0.95, 1.45, 2.05, 2.75, 3.5];   // [b5-beta1] (_inkStep)
 // [b5-beta1, review 1] the nav's dead ends: nodes from which no route, by any edge the graph has (walk, hop, drop, climb,
-// whatever era or gate masks them), reaches either spawn deck — Gulper Aquarium's Great Tank: its 108 nodes, the rim's
+// whatever era or gate masks them), reaches either spawn deck or the public recovery point — Gulper Aquarium's Great Tank: its 108 nodes, the rim's
 // with the sand bed's, have no edge out. Per nav (a reverse search from the spawn decks' nodes), built on first ask.
 const _navOut = new WeakMap();
-function navCanLeave(nav) {
+export function navCanLeave(nav) {
   let c = _navOut.get(nav);
   if (c && c.n === nav.nodes.length) return c.ok;
   const N = nav.nodes.length, rev = Array.from({ length: N }, () => []), ok = new Uint8Array(N), q = [];
   for (let i = 0; i < N; i++) for (const e of nav.nodes[i].nb || []) if (e.to >= 0 && e.to < N) rev[e.to].push(i);
   for (const pad of G.level?.spawnPads || []) { const s = pad ? nav.nearest(pad, 1.5, true) : -1; if (s >= 0 && !ok[s]) { ok[s] = 1; q.push(s); } }
-  if (!q.length) ok.fill(1);   // (no spawn deck on the graph: nothing is judged a dead end)
+  // [b5-coast] A one-way spawn drop has no route back to a pad. Also seed
+  // the public floor so the reverse search still rejects genuine pits.
+  const anchor = nav.level?.layout?.recoveryPoint;
+  if (anchor) {
+    const id = nav.nearest(anchor, 0.5, true);
+    if (id >= 0 && !ok[id]) { ok[id] = 1; q.push(id); }
+  }
+  if (!q.length) ok.fill(1);   // No starting point on the graph.
   while (q.length) { const v = q.pop(); for (const u of rev[v]) if (!ok[u]) { ok[u] = 1; q.push(u); } }
   _navOut.set(nav, c = { n: N, ok });
   return ok;
@@ -731,7 +738,14 @@ export class BotBrain {
     // or below (Gulper Aquarium's Great Tank sand bed, inside its glass: its nodes have no edge out, so a route began at a
     // rim node 0.6–1 m up and walked on, no hop — bots pressed into the rim 4–9.25 s, JOB-5; mid-bed, no route at all) —
     // for 1.5 s → super jump out, to the nearest teammate (or the spawn), as a player would. (Checked every 0.5 s.)
-    if ((this._strandChk = (this._strandChk || 0) - dt) <= 0) {
+    // [b5-coast] Lift riders cross a gap in the static graph. Resume
+    // recovery checks on disembarking, without counting time spent aboard.
+    if (G.match?.rigLifts && a.grounded && G.level.blocks[a.ground?.block]?.tag === 'elevator') {
+      this._stranded = false;
+      this._strandSeen = this._pinSeen = undefined;
+      if (this._pinH) this._pinH.length = 0;
+      this._strandChk = 0;
+    } else if ((this._strandChk = (this._strandChk || 0) - dt) <= 0) {
       this._strandChk = 0.5;
       const nav = G.nav;
       // (judged at the floor under it, hops and all: a stranded bot hops — the unstick's — and a check mid-hop reset it)
@@ -1849,6 +1863,9 @@ export class BotBrain {
         case 'bubbler': return dist < 12 && (a.lastDamage < 0.6 || r < 0.02);
         case 'sonar': return r < 0.02;
         case 'strike': return dist > 14 && r < 0.01;
+        case 'eel': return vis && dist > 6;
+        case 'mussel': return vis && dist > 5;
+        case 'suck': return vis && dist < 14;
         case 'zooka': return vis && dist > 7 && dist < 36;
         case 'wail': return vis && dist > 5 && dist < 40;
         case 'kraken': return dist < 10;
@@ -1926,6 +1943,18 @@ export class BotBrain {
       case 'barrage':
         this.barrageCd = (this.barrageCd || 0) - dt;
         if (this.barrageCd <= 0 && (!fighting || dist < 16)) { it.sub = true; this._bombAim = true; this.barrageCd = 0.35 + Math.random() * 0.3; }
+        break;
+      case 'eel':
+        it.squid = false;
+        it.fire = vis || (s.held > 0 && this.seeTimer > 0);
+        break;
+      case 'mussel':
+        it.squid = false;
+        it.fire = s.locks?.length > 0 && s.t > 0.8;
+        break;
+      case 'suck':
+        it.squid = false;
+        it.fire = s.phase !== 'ready' || s.t - s.readyAt < (vis ? 0.35 : 1.8);
         break;
       case 'zooka':
         it.fire = fighting ? vis && dist < 42 : Math.random() < 0.06;
@@ -3627,7 +3656,11 @@ export class BotBrain {
     // [b5-stagehooks] a stage module's own edge type (a pipe ride): its module steers it
     const SM = G.match?.stage;
     if (SM && SM.edgeTypes.size && this.pi > 0) { const pe = nav.edge(this.path[this.pi - 1], this.path[this.pi]); if (pe && SM.edgeTypes.has(pe.type)) { const r = SM.botSteer(this, pe, out); if (r) return r; } }
-    if (a.grounded && cur.y - a.pos.y > 0.9 && hd < 1.2 && !['jump', 'climb'].includes(nav.edgeType(this.path[Math.max(0, this.pi - 1)], this.path[this.pi])) && !(SM && SM.edgeTypes.has(nav.edgeType(this.path[Math.max(0, this.pi - 1)], this.path[this.pi])))) {
+    // [b5-coast] Knocked off Coral Arcade's bridge onto its sunken lawn:
+    // a stale walking target can be several metres away beyond the abutment.
+    // Waiting to get within 1.2 m of it pins the bot under the bridge.
+    const belowBridge = nav.level?.layout?.id === 'coral' && a.pos.y < 0 && cur.y > 3;
+    if (a.grounded && cur.y - a.pos.y > 0.9 && (hd < 1.2 || belowBridge) && !['jump', 'climb'].includes(nav.edgeType(this.path[Math.max(0, this.pi - 1)], this.path[this.pi])) && !(SM && SM.edgeTypes.has(nav.edgeType(this.path[Math.max(0, this.pi - 1)], this.path[this.pi])))) {
       this.path = null; this.repath = 0; this.goalTimer = 0;
       // the replan keeps landing on the same unreachable ledge: shake loose instead of re-planning every frame
       if (this.t - (this._ledgeT ?? -9) > 2) this._ledgeN = 0;
@@ -3779,7 +3812,8 @@ export class BotBrain {
       } else if ((w.kind === 'charger' || w.kind === 'splatling' || w.kind === 'spinner' || w.kind === 'bow') && a.weaponRunner.charging && T.los) it.fire = true;   // hold a charge through a blink
       // specials: slam from under its claws, the storm cloud onto it
       if (a.specialReady() && !th.level && !T.crab) {
-        if (w.special === 'slam' && dist < 5.5) it.special = true;
+        if (['eel', 'mussel', 'suck'].includes(a.specialId) && T.los) it.special = true;
+        else if (w.special === 'slam' && dist < 5.5) it.special = true;
         if (w.special === 'storm' && dist < 13 && T.los) it.special = true;
       }
     }
@@ -3797,6 +3831,7 @@ export class BotBrain {
       it.squid = a.groundTeam === 1 || this._pathRemaining() > 2;
       if (a.groundTeam !== 1 && this._pathRemaining() < 1.5 && inkFrac > 0.03) { it.squid = false; it.fire = true; wantPitch = -1.0; }
     }
+    if (['eel', 'mussel', 'suck'].includes(a.specialActive?.kind)) this._specialCtl(dt, it, move, T?.dist, !!T?.los);
     // ---- dodges: hop the shockwave, dive under the sweep, swim when travelling through own ink
     if (th.ringIn >= 0 && th.ringIn < 0.2 && a.grounded && this.jumpCd <= 0 && !this.hopMiss) { it.jump = true; this.jumpCd = 0.5; }
     if (dive) { it.squid = true; it.fire = false; }

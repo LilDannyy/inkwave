@@ -305,6 +305,7 @@ function tick(dt) {
   if (!list.length && !drops.length) return;
   for (let i = list.length - 1; i >= 0; i--) {
     const t = list[i];
+    if (live(t) && G.vortex?.catchShot(t, t.pos, t.sub.damageMax)) fizzle(t);
     if (live(t)) {
       t.age += dt; t.t += dt;
       const n = Math.max(1, Math.ceil(dt / (1 / 60) - 1e-6)), h = dt / n;
@@ -503,7 +504,7 @@ function burst(t, full) {
     if (d > s.radius) continue;
     if (d > 0 && !G.physics.los(_v.copy(c).addScaledVector(t.hitN || UP, 0.25), _v3)) continue;
     const dmg = d <= s.coreRadius ? s.damageMax : lerp(s.damageMax, s.damageMin, (d - s.coreRadius) / (s.radius - s.coreRadius));
-    G.projectiles.applyHit(t.owner, e, dmg, 'torpedo');
+    G.projectiles.applyHit(t.owner, e, dmg, 'torpedo', null, c);
   }
   G.subs?.damageArea(c, s.radius, 60, t.team, t.owner);   // enemy curtains / devices / bubbles; sets off enemy locked torpedoes ([b5-deploy] by)
   G.boss?.splash(t.owner, c, s.radius, s.damageMax, s.damageMin, 'torpedo');   // Boss Battle
@@ -574,6 +575,7 @@ function dropStep(d, dt) {
     d.prev.copy(d.pos);
     d.vel.y -= 21 * dt;
     d.pos.addScaledVector(d.vel, dt);
+    if (G.vortex?.catchShot(d, d.prev, d.dmg)) return true;
     let dead = d.age > 2.4 || d.pos.y < PLAYER.waterY - 1;
     if (!dead) for (const e of G.actors) {
       if (e.team === d.team || !e.alive) continue;

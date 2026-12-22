@@ -38,6 +38,7 @@ import { envCause } from '../core/envCauses.js';   // [b5-stagehooks] stage modu
 import { SFX } from '../audio/audio.js';
 import { BossHud } from './hud-boss.js';
 import { LeadHud } from './hud-lead.js';
+import { tidesHud } from './hud-tides.js';   // [b5-tides]
 import { BarrageHud } from './hud-barrage.js';   // [b5-sprules] the Mystery Bomb Barrage's NEXT card
 import { CheerHud } from './hud-cheer.js';   // [b5-zipcheer] the Cheer Orb's cheer prompt + gauge wisps
 import { JumpHud } from './hud-jumps.js';   // [b5-jumpui] super-jump alerts + landing / return tags
@@ -419,6 +420,7 @@ export class HUD {
     this._updZones(f.zones, dt);
     this._updTower(f.tower, dt);
     this.lead.update(dt, f);
+    tidesHud(this, me);
     this.barrage.update(dt, f);   // [b5-sprules]
     this.cheer.update(dt, f);   // [b5-zipcheer]
     this.jumps.update(dt, f);   // [b5-jumpui]

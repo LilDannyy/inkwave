@@ -34,6 +34,7 @@
 // spheres), beams (geysers + immediate light pillars), motes. Peak geometry ≈ 2 tris per sprite/droplet + 320/shell +
 // 336/beam — a heavy moment (bomb + slam + 8 players fighting) stays ≈ 10–16k triangles.
 import * as THREE from 'three';
+import { G } from '../core/ctx.js';
 import { QUALITY, PLAYER } from '../config.js';
 import { INK_ONE, INK_ONE_PARS } from '../world/inkOne.js';
 
@@ -663,6 +664,10 @@ const OP_RING = 1, OP_CROWN = 2, OP_DUSTRING = 3;
 // ---------------------------------------------------------------------------------------------------------------
 // FX
 // ---------------------------------------------------------------------------------------------------------------
+function particlePass(renderer, scene, camera, geometry) {
+  geometry.drawRange.count = scene.overrideMaterial ? 0 : Infinity;
+}
+
 export class FX {
   constructor(scene, opts = {}) {
     this.scene = scene;
@@ -705,6 +710,9 @@ export class FX {
     this._initShells(32);
     this._initBeams(10);
     this._initMotes(Math.round(300 * this.q));
+    // [b5-coast] Only the particle shaders position these instances.
+    // A depth override would draw the untransformed quads on the Coral Arcade lawn.
+    for (const mesh of this.root.children) mesh.onBeforeRender = particlePass;
     // scheduler: [t, op, px, py, pz, nx, ny, nz, r, g, b, a0, a1, a2]
     this._sq = new Float32Array(96 * 14); this._sqN = 0;
   }
@@ -827,6 +835,9 @@ export class FX {
       const nx = ox + Vv[i3] * dt, ny = oy + Vv[i3 + 1] * dt, nz = oz + Vv[i3 + 2] * dt;
       P[i3] = nx; P[i3 + 1] = ny; P[i3 + 2] = nz;
       const flags = A[i8 + 7];
+      if (G.vortex && (flags & F_PAINT) && G.vortex.drop(_to.set(nx, ny, nz), this.dC, i3, A[i8])) {
+        this._killDrop(i); i--; continue;
+      }
       if (!(flags & F_NOCOL) && col && this._checks < this.maxChecks) {
         this._checks++;
         _from.set(K[i3], K[i3 + 1], K[i3 + 2]);

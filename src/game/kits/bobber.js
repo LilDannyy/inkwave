@@ -720,6 +720,7 @@ function blowLevel(g, k) {
 }
 // a victim this screen owns caught by a chain: its damage, its hit (the owner's marker), the triggering teammate's assist
 function hitVictim(g, e, dmg, c) {
+  if (G.vortex?.guards(e, c)) return;
   if (g.by && g.by !== g.owner && g.by.team === g.team) G.assists?.noteDamage(e, g.by);
   const d2 = G.drainbow?.live ? G.drainbow.cut(g.owner, e, dmg, null, c) : dmg;   // [drainbow] (from: the bobber)
   const killed = e.damage(d2, g.owner, KIND);

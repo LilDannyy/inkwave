@@ -256,6 +256,7 @@ function stepArrow(p, i, dt) {
   const sp = p.vel.length();
   p.dist += sp * dt;
   if (sp > 0.01) p.dir.copy(p.vel).multiplyScalar(1 / sp);
+  if (G.vortex?.catchShot(p, p.prev, p.dmg)) { kill(i); return; }
   if (G.drainbow?.live && !p.dbw && !p.noHit) G.drainbow.pass(p, p.prev, p.pos, p.team);   // [drainbow]
   // actors (a victim takes the direct hit; a lodging arrow then drops and sticks into the floor at their feet)
   if (!p.noHit) {

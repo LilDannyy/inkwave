@@ -16,7 +16,7 @@ import {
   GAME_TITLE, GAME_SUBTITLE, VERSION, WEAPONS, WEAPON_ORDER, SPECIALS, SPECIAL_ORDER, SUB, SUB_ORDER, MAPS, DIFFICULTY, MATCH, QUALITY,
   DEFAULT_SETTINGS, TEAM_PALETTES, COLORBLIND_PALETTE, PROGRESSION, BOT_NAMES, TEAM_NAMES, ZONES, TOWER,
   mapNoBots, mapBossOk, bossFallbackMap, noBotsStartBlock, roomTime, roomBotPlan,
-  mapListed,   // [b5-stages]
+  listedMaps,   // [b5-stages]
   BAZOOKARP, modeListed,   // [b5-karp]
 } from '../config.js';
 import * as LOOK from '../game/character-style.js';
@@ -660,7 +660,7 @@ export class Menus {
   _sub() { const id = this._loadout().sub, all = this.api.subs || SUB; return (id && all[id]) || this.api.sub || SUB.bomb; }
   _special() { const lo = this._loadout(), all = this._specials(); return (lo.special && all[lo.special]) || all[(this._weapons()[lo.weapon] || {}).special] || Object.values(all)[0]; }
   _maps() { return this.api.maps || MAPS; }
-  _pickMaps() { return this._maps().filter((m) => mapListed(m.id)); }   // [b5-stages] the stages a player may pick (config wip)
+  _pickMaps() { return listedMaps(this._maps()); }   // [b5-stages] the stages a player may pick (config wip)
   _diffs() { return this.api.difficulties || DIFFICULTY; }
   _version() { return this.api.version || VERSION; }
 

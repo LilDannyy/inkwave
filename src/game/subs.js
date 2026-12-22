@@ -335,7 +335,10 @@ export class SubSystem {
       it.age += dt; it.t += dt;
       const gm = it.ghost && nm;   // (a ghost's splats are its owner's to send; its hits are dropped as a remote's)
       if (gm) nm.mute++;
-      try { this._step(it, dt); } finally { if (gm) nm.mute--; }
+      try {
+        if (G.vortex && ['stuck', 'run', 'prime', 'mine'].includes(it.state) && G.vortex.catchShot(it, it.pos, it.sub.damageMax)) { it.endWhy = 3; it.state = 'dead'; }
+        else this._step(it, dt);
+      } finally { if (gm) nm.mute--; }
       if (it.state === 'dead') {
         if (!it.ghost && it.gid) netRec(it.owner, 'subs', it.endWhy ? [2, it.gid, it.endWhy] : [2, it.gid]);   // [b5-deploy] endWhy 1 shot down, 2 crushed
         this._dispose(it); items.splice(i, 1);
@@ -377,6 +380,7 @@ export class SubSystem {
     if (op === 2) {
       const it = this.items.find((x) => x.ghost && x.gid === gid && x.state !== 'dead');
       if (!it) return;
+      if (d[2] === 3) { it.state = 'dead'; return; }   // [b5-tides] absorbed, no explosion
       if (d[2] === 1 || d[2] === 2) DEPLOY.endLook(it, d[2]);   // [b5-deploy] shot down (a Skitter pops: no blast) / crushed by the tower
       else if (it.kind === 'mine') this._mineBlast(it);
       else if (it.state === 'stuck' || it.state === 'run' || it.state === 'prime') this._blast(it, _v.copy(it.pos).setY(it.pos.y + 0.2), it.sub.radius, it.sub.damageMax, it.sub.damageMin, it.sub.paintRadius, it.normal || UP);
@@ -423,6 +427,7 @@ export class SubSystem {
     it.vel.y -= GRAV * dt;
     _v.copy(it.pos);
     it.pos.addScaledVector(it.vel, dt);
+    if (G.vortex?.catchShot(it, _v, s.damageMax || s.directDamage)) { it.endWhy = 3; it.state = 'dead'; return; }   // [b5-tides]
     if (G.drainbow?.live && !it.dbw) G.drainbow.pass(it, _v, it.pos, it.team);   // [drainbow] (thrown through one: its blast is halved)
     // direct hits on enemies (pellet pops on them, murk bomb poisons them for the whole mist)
     if (it.kind === 'burst' || it.kind === 'mist') {

@@ -156,6 +156,14 @@ export function specialDangers() {
   for (const w of G.specials?.world || []) {
     if (w.dead) continue;
     switch (w.kind) {
+      case 'mussel': case 'suck': {   // [b5-tides] visible landing rings
+        if (w.kind === 'suck' && !w.landed) break;
+        const p = w.to, d = D(w, w.kind, w.team, w.owner);
+        disc(d, p.x, p.y, p.z, w.radius + 0.25, w.radius * 0.65);
+        d.tIn = Math.max(0, (w.kind === 'suck' ? SPECIALS.suck.fuse : SPECIALS.mussel.flight) - w.t);
+        d.tOut = d.tIn + 0.1; d.los = true; d.losY = 0.3; d.vis = 'map'; see(d, p.x, p.y, p.z);
+        break;
+      }
       case 'missile': case 'tornado': {
         const S = SPECIALS.strike, p = w.kind === 'missile' ? w.to : w.pos, d = D(w, 'strike', w.team, w.owner);
         disc(d, p.x, p.y, p.z, S.radius + 0.6, S.radius + 0.6);
@@ -359,6 +367,15 @@ export function specialDangers() {
     }
     if (!s) continue;
     switch (s.kind || s.id) {
+      case 'eel': case 'suck': {
+        if (!s.live) break;
+        const p = s.origin, u = s.dir, d = D(s, s.kind, e.team, e);
+        const r = s.kind === 'eel' ? s.radius + 0.55 : s.def.mouth + s.def.spread * s.length * 0.65;
+        line(d, p.x, p.y, p.z, u.x, u.z, s.length * Math.hypot(u.x, u.z), r);
+        d.d3 = true; d.ux = u.x; d.uy = u.y; d.uz = u.z; d.yLo = -1e9; d.yHi = 1e9;
+        d.tOut = 0.5; d.vis = 'big'; d.hear = 9; d.actor = e; see(d, p.x, p.y, p.z);
+        break;
+      }
       case 'slam': {
         // the leap: it lands under the jumper (drifting a little while it rises) at the landing beat
         const S = SPECIALS.slam, d = D(keyOf(s, 0), 'slam', e.team, e);

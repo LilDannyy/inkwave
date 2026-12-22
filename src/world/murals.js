@@ -1,5 +1,5 @@
 // Procedural wall murals / signage, drawn into one canvas atlas that the level shader samples underneath the ink
-// layer. Rows 0-3 are the original tileable 2048x256 strips (ids 0-3, unchanged pixels); below them sit face-fitted
+// layer. Rows 0-3 are the original tileable 2048x256 strips (ids 0-3, idle strips can hold local prints); below them sit face-fitted
 // decals for the loaded stage (ids 4…11, redrawn by texture.userData.setStage(id): Halyard Marina's ferry car-deck
 // markings + cabin livery here, every other stage's from src/world/stages/<id>/murals.js). The placement table
 // travels on texture.userData.murals (indexed by mural id) and is read by levelMaterial.js:
@@ -8,6 +8,7 @@
 //                              -xLen face heights (the original rows), yLen <= 0 = full face height
 //   fx    [weather, chip]      how much the surface's paint mottling shows through / its chips + peeling cut the mural
 import * as THREE from 'three';
+import { drawWallArt, loadWallArt } from './printArt.js';   // [b5-coast]
 import { STAGES } from './stages/index.js';
 
 const W = 2048, RH = 256, ROWS = 4, H = 2048;
@@ -44,8 +45,6 @@ export async function createMuralTexture(stageId = 'halyard') {
   const font = (px) => `${px}px "Titan One", "Arial Black", sans-serif`;
   const fontB = (px) => `800 ${px}px Rubik, "Arial Black", sans-serif`;
   drawBanner(g, 0, font);
-  drawChevrons(g, RH, font);
-  drawShop(g, RH * 2, font);
   drawShipping(g, RH * 3, font);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -55,7 +54,14 @@ export async function createMuralTexture(stageId = 'halyard') {
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   const rect = (r) => [r.x / W, r.w / W, 1 - (r.y + r.h) / H, r.h / H];
   const kit = { font, fontB, NAVY, CORAL, TEAL, MUSTARD, CREAM, SKY, squid, blob };
-  let cur = null;
+  let cur = null, art;
+  // Load in parallel without holding up a match. If stages change during decode,
+  // only refresh the current stage. Its placement table is ready synchronously.
+  loadWallArt().then((sheets) => {
+    art = sheets;
+    drawWallArt(g, cur, art, tex.userData.murals, rect);
+    tex.needsUpdate = true;
+  });
   // (re)draw the stage region for `id` and rebuild the placement table; call before building the level material
   tex.userData.setStage = (id) => {
     if (id === cur) return;
@@ -63,6 +69,11 @@ export async function createMuralTexture(stageId = 'halyard') {
     tex.userData.stage = id;   // (which stage the region holds: a check for tests)
     g.clearRect(STAGE_R.x, STAGE_R.y, STAGE_R.w, STAGE_R.h);
     const murals = [0, 1, 2, 3].map((k) => ({ rect: [0, 1, 1 - (k + 1) * RH / H, RH / H], place: [0, -8, 0, 0], fx: [0, 0] }));
+    // Restore both shared strips first. Coral Arcade uses shop signs, Switchback Alley uses chevrons.
+    g.clearRect(0, RH, W, RH * 2);
+    drawChevrons(g, RH, font);
+    drawShop(g, RH * 2, font);
+    drawWallArt(g, id, art, murals, rect);
     let list = [];
     try {
       g.save(); g.beginPath(); g.rect(STAGE_R.x, STAGE_R.y, STAGE_R.w, STAGE_R.h); g.clip();

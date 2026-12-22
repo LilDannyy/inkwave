@@ -482,7 +482,7 @@ function blast(it, radius, dmgMax, dmgMin, paintR, big) {
     const d = chest(e, _v3).distanceTo(c);
     if (d > radius || !G.physics.los(c, _v3)) continue;
     const k = 1 - clamp((d - 0.8) / (radius - 0.8), 0, 1);
-    G.projectiles.applyHit(it.owner, e, lerp(dmgMin, dmgMax, k * k), KIND);
+    G.projectiles.applyHit(it.owner, e, lerp(dmgMin, dmgMax, k * k), KIND, null, c);
   }
   G.subs?.damageArea(c, radius, big ? 60 : 35, it.team, it.owner);   // [b5-deploy] (by)
   G.objTargets?.splash(it.owner, c, radius, dmgMax, dmgMin, KIND, { special: !!it.sp });   // [b5-karp] the Roe Shell (no boss hook here: SPEC §2.2's grep missed it)

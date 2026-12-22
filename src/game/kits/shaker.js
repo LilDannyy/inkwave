@@ -422,6 +422,7 @@ function update(it, dt) {
   it.vel.y -= GRAV * dt;
   _v.copy(it.pos);
   it.pos.addScaledVector(it.vel, dt);
+  if (G.vortex?.catchShot(it, _v, it.sub.damageMax)) { it.state = 'dead'; return; }
   let floor = false;
   const h = G.physics.segment(_v, it.pos, _hit);
   if (h.hit) {
@@ -538,7 +539,7 @@ function blast(it) {
     const d = _v.distanceTo(c);
     if (d > s.radius || !G.physics.los(_v2, _v)) continue;
     const k = 1 - clamp((d - 0.8) / (s.radius - 0.8), 0, 1);
-    G.projectiles.applyHit(a, e, lerp(s.damageMin, s.damageMax, k * k), 'shaker');
+    G.projectiles.applyHit(a, e, lerp(s.damageMin, s.damageMax, k * k), 'shaker', null, c);
   }
   G.subs?.damageArea(c, s.radius, 40, team, a);   // [b5-deploy] (by)
   G.boss?.splash(a, c, s.radius, s.damageMax, s.damageMin, 'shaker');   // Boss Battle

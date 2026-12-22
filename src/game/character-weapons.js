@@ -1286,11 +1286,55 @@ function buildStamp() {
   };
 }
 
+// [b5-tides] Same shoulder stock and two-hand grip, three different business ends.
+function buildTideTool(kind) {
+  const P = new Parts(), I = new Parts(), y = 0.116;
+  const ring = (r, z, tube = 0.009) => at(torus(r, tube, 6, 24), 0, y, z);
+  const barrel = (r, z0, z1) => at(latheZ([[0,z0], [r*0.93,z0], [r,z0+0.012], [r,z1-0.012], [r*0.93,z1], [0,z1]], 24), 0, y, 0);
+  pistolGrip(P);
+  P.add(barrel(0.075, -0.27, 0.34), C.dark, M.satin);
+  P.add(at(rbox(0.11, 0.06, 0.33), 0, 0.056, 0.12), C.cream, M.gloss);
+  P.add(at(rbox(0.035, 0.092, 0.04), 0, 0.008, 0.262), C.rubber, M.rubber);
+  I.add(barrel(0.078, -0.245, 0.13));
+  for (const z of [-0.24, -0.15, 0.12, 0.31]) P.add(ring(0.078,z), C.cream, M.gloss);
+  for (let k = 0; k < 4; k++) P.add(ring(0.076, 0.17 + k * 0.034, 0.005), C.metal, M.metal);
+  if (kind === 'eel') {
+    // Ribbed copper coils and a luminous focusing lens.
+    P.add(barrel(0.052, 0.315, 0.69), C.metal, M.metal);
+    for (let k = 0; k < 7; k++) I.add(ring(0.095 - 0.005 * k, 0.35 + k * 0.05, 0.014));
+    P.add(ring(0.052, 0.687), C.cream, M.gloss);
+    I.add(at(superEllipsoid(0.046,0.046,0.025,1,1,16,10),0,y,0.69));
+    for (const side of [-1,1]) P.add(at(rbox(0.012,0.026,0.36),side*0.082,y,0.47), C.hazard, M.print);
+  } else if (kind === 'mussel') {
+    // Five launch tubes in a fan, each with a loaded ink nose and a collar.
+    P.add(at(rbox(0.36,0.25,0.18),0,y+0.05,0.36), C.dark, M.satin);
+    for (let k = 0; k < 5; k++) {
+      const phi = k * Math.PI * 0.4, x = Math.sin(phi)*0.125, dy = Math.cos(phi)*0.125+0.06;
+      P.add(barrel(0.063,0.15,0.62).translate(x,dy,0), C.cream, M.gloss);
+      P.add(ring(0.06,0.595).translate(x,dy,0), C.dark, M.rubber);
+      I.add(ring(0.065,0.5).translate(x,dy,0));
+      I.add(at(latheZ([[0.05,0.62],[0.047,0.65],[0.026,0.69],[0,0.704]],16),x,y+dy,0));
+    }
+  } else {
+    // Wide flared intake with rubber lip, strainer and a ribbed collection tank.
+    P.add(at(latheZ([[0.074,0.31],[0.10,0.46],[0.24,0.62],[0.24,0.66],[0.21,0.66],[0.08,0.47],[0,0.45]],32),0,y,0), C.cream, M.gloss);
+    P.add(ring(0.23,0.658,0.023), C.rubber, M.rubber);
+    I.add(ring(0.21,0.66));
+    for (let k = 0; k < 4; k++) P.add(at(rbox(0.35,0.009,0.016).rotateZ(k*Math.PI/4),0,y,0.6),C.dark,M.satin);
+    I.add(barrel(0.112,-0.3,0).translate(0,0.10,0));
+    for (const z of [-0.27,-0.19,-0.11,-0.03]) P.add(ring(0.11,z).translate(0,0.10,0),C.dark,M.gloss);
+  }
+  return { kind: 'sp_' + kind, body: P.build(), ink: I.build(), muzzle: new V3(0,y,0.71),
+    gripR: GRIP_PISTOL, gripL: { pos: new V3(0,0.008,0.262), handZ: new V3(0,1,-0.12), handY: new V3(0.45,-0.05,-1) },
+    twirl: new V3(0,0.03,0.03) };
+}
+
 const _cache = new Map();
 const BUILDERS = {
   shooter: buildShooter, roller: buildRoller, charger: buildCharger, blaster: buildBlaster,
   dualies: buildDualies, slosher: buildSlosher, splatling: buildSplatling,
   bucket: buildBucket, spinner: buildSpinner, twins: buildTwins, brush: buildBrush,
+  sp_eel: () => buildTideTool('eel'), sp_mussel: () => buildTideTool('mussel'), sp_suck: () => buildTideTool('suck'),
   sp_zooka: buildZooka, sp_blower: buildBlower, sp_jetgun: buildJetgun, sp_stamp: buildStamp,
 };
 /** Main (selectable) weapons; the special-only held models are `SPECIAL_WEAPON_KINDS` (prefixed sp_). */

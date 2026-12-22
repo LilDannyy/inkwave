@@ -950,6 +950,23 @@ def('hit_marker', {
     v.tone({ type: 'triangle', f: 3300 * q, a: 0.0005, d: 0.025, peak: 0.16 * lift });
   },
 });
+// Eel Beam contact. A short bright tick for the core, a lower bubble for the outer wave.
+// These use the combat SFX bus so the special cue boost doesn't amplify a stream of hits.
+def('eel_hit_core', {
+  gain: 0.19, max: 2, jitter: 0.025, reverb: 0, minGap: 0.045,
+  build(v, p) {
+    v.tone({ f: 2100 * p, f1: 1470 * p, sw: 0.016, a: 0.0008, d: 0.038, peak: 0.78 });
+    v.tone({ type: 'triangle', f: 3120 * p, a: 0.0006, d: 0.014, peak: 0.22 });
+    v.nz({ f: 3900 * p, q: 2, a: 0.0006, d: 0.011, peak: 0.28 });
+  },
+});
+def('eel_hit_wave', {
+  gain: 0.19, max: 2, jitter: 0.03, reverb: 0, minGap: 0.045,
+  build(v, p) {
+    v.bub(v.t, 570 * p, 0.78, 0.053, 1.55);
+    v.nz({ f: 1800 * p, f1: 860 * p, sw: 0.025, q: 2, a: 0.002, d: 0.035, peak: 0.28 });
+  },
+});
 // Ink smacking a body — diegetic, 3D at the victim (weapons.js), under the UI tick. pitch < 1 = a heavy hit.
 def('ink_hit_body', {
   gain: 0.5, max: 5, jitter: 0.07, reverb: 0.06, minGap: 0.03,
@@ -2692,7 +2709,7 @@ export const SFX_GROUPS = {
   Ink: ['splat_small', 'splat_big', 'ink_hit_wall', 'bomb_throw', 'bomb_beep', 'bomb_explode'],
   Squid: ['squid_in', 'squid_out', 'swim', 'swim_splash', 'jump', 'land', 'climb', 'step_dry', 'step_ink', 'step_enemy', 'ink_drip'],
   World: ['gull', 'harbor_ambience', 'ferry_horn', 'halyard_clink'],
-  Combat: ['hit_marker', 'ink_hit_body', 'hurt', 'splat_enemy', 'splatted_self', 'ally_splatted', 'enemy_ink_sizzle'],
+  Combat: ['hit_marker', 'eel_hit_core', 'eel_hit_wave', 'ink_hit_body', 'hurt', 'splat_enemy', 'splatted_self', 'ally_splatted', 'enemy_ink_sizzle'],
   Status: ['low_ink', 'empty_click', 'refill_full', 'special_ready', 'special_activate', 'special_slam', 'storm_rain', 'storm_thunder', 'respawn', 'super_jump'],
   Specials: ['special_ending', 
     'special_end', 'shield_up', 'shield_hit', 'shield_pop', 'sonar_ping', 'sonar_mark', 'strike_launch', 'strike_whistle', 'strike_impact',

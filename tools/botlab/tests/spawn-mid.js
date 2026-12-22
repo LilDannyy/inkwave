@@ -1,5 +1,5 @@
-// Spawn-to-mid distance: the nav path from each team's spawn pads to mid (the point halfway between the two spawns'
-// centres), as metres and as seconds of swimming in your own ink (config swimSpeed). Any stage:
+// Spawn-to-mid distance: the nav path from each team's spawn pads to mid (the central recovery point on a lateral
+// layout, otherwise halfway between the spawn centres), as metres and as seconds of swimming in your own ink (config swimSpeed). Any stage:
 //   MAP=<id> PAGE=tools/botlab/tests/spawn-mid.js tools/botlab/run.sh tools/botlab/page.cjs
 (async () => {
   const out = []; const R = (name, ok, info) => out.push({ name, ok: !!ok, info });
@@ -9,7 +9,7 @@
   const pads = L.spawnPads, half = pads.length / 2;
   const cen = (list) => list.reduce((a, p) => ({ x: a.x + p.x / list.length, y: a.y + p.y / list.length, z: a.z + p.z / list.length }), { x: 0, y: 0, z: 0 });
   const s0 = cen(pads.slice(0, half)), s1 = cen(pads.slice(half));
-  const mid = { x: (s0.x + s1.x) / 2, z: (s0.z + s1.z) / 2 };
+  const mid = L.layout.lateral ? L.layout.recoveryPoint : { x: (s0.x + s1.x) / 2, z: (s0.z + s1.z) / 2 };
   // the lowest walkable nav node near mid (not inside a tower or on a roof)
   let goal = -1;
   for (const r of [2, 3, 4, 6, 8]) {

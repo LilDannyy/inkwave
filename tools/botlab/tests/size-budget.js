@@ -16,6 +16,9 @@
     const a = nav.nearest(own, 0.8, true);
     // walk from the far pad toward mid until a node outside every spawn zone
     let g = -1;
+    // Breakwater Rig's forks are protected beyond the spawn barrier. Probe the
+    // opposing public apron below the drop, before the tower goal.
+    if (L.layout.id === 'breakwater') g = nav.nearest({ x: -46, y: 0, z: Math.sign(far.z) * 22 });
     for (let k = 0.15; k < 0.6 && g < 0; k += 0.03) {
       const p = { x: far.x + (own.x - far.x) * k, y: far.y + 5, z: far.z + (own.z - far.z) * k };
       let bd = Infinity;

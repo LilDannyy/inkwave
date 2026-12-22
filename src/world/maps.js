@@ -3,6 +3,7 @@
 // The building kit (PATTERN ids, B/R/O/OCT/ARC helpers) lives in mapkit.js; every stage except Halyard Marina lives in
 // its own folder under stages/<id>/ (layout, prop pack + placements, surfaces, murals).
 import { PATTERN, C, B, R, O, OCT, ARC, OCTRAMP, R_ } from './mapkit.js';
+import { withPrints } from './stagePrints.js';   // [b5-coast]
 import { STAGES } from './stages/index.js';
 import { ZONE_DEFS } from './zones-data.js';
 import { TOWER_DEFS } from './tower-data.js';
@@ -238,6 +239,7 @@ export const HALYARD = {
 
 export const MAP_LAYOUTS = { halyard: HALYARD };
 for (const [id, s] of Object.entries(STAGES)) if (s.LAYOUT) MAP_LAYOUTS[id] = s.LAYOUT;
+for (const id of Object.keys(MAP_LAYOUTS)) MAP_LAYOUTS[id] = withPrints(id, MAP_LAYOUTS[id]);   // [b5-coast]
 // Zone Control zones (zones-data.js) — a layout can also carry its own `zones`
 for (const [id, z] of Object.entries(ZONE_DEFS)) if (MAP_LAYOUTS[id] && !MAP_LAYOUTS[id].zones) MAP_LAYOUTS[id].zones = z;
 // Tower Command paths (tower-data.js) — likewise
@@ -245,4 +247,4 @@ for (const [id, t] of Object.entries(TOWER_DEFS)) if (MAP_LAYOUTS[id] && !MAP_LA
 // [b5-karp] Bazookarp layouts (bazookarp-data.js) — likewise (data only: the kit's pieces come from variants.js layoutFor)
 for (const [id, k] of Object.entries(BAZOOKARP_DEFS)) if (MAP_LAYOUTS[id] && !MAP_LAYOUTS[id].bazookarp) MAP_LAYOUTS[id].bazookarp = k;
 // stage-select order
-for (const id of ['tidewater', 'kelpline', 'halyard', 'saltpan', 'crossmarket', 'lockgate', 'terraces', 'nantai', 'craters', 'calamari', 'spirhalite', 'treehills', 'bluestone', 'aquarium', 'caldera', 'cargo']) { const L = MAP_LAYOUTS[id]; if (L) { delete MAP_LAYOUTS[id]; MAP_LAYOUTS[id] = L; } }
+for (const id of ['tidewater', 'kelpline', 'halyard', 'saltpan', 'crossmarket', 'lockgate', 'terraces', 'nantai', 'craters', 'calamari', 'spirhalite', 'treehills', 'bluestone', 'aquarium', 'caldera', 'cargo', 'breakwater', 'coral', 'switchback']) { const L = MAP_LAYOUTS[id]; if (L) { delete MAP_LAYOUTS[id]; MAP_LAYOUTS[id] = L; } }

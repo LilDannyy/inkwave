@@ -500,6 +500,7 @@ export class PaintSystem {
   }
 
   clear() {
+    this.erased = new Set();   // [b5-tides]
     const r = this.renderer;
     const prev = r.getRenderTarget();
     const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha();
@@ -842,6 +843,7 @@ export class PaintSystem {
     if (wipe) { this.texture.generateMipmaps = true; this._wipeStep(dt); }
     else this.wipeFx.n = 0;
     if (this._held.length) this._releaseHeld();
+    if (this.erased.size) this._eraseAtlas();
   }
 
   // ------------------------------------------------------------ region floods (Zone Control)
@@ -1361,6 +1363,30 @@ export class PaintSystem {
     }
     this.version++;
   }
+  // [b5-tides] Clear only the selected grid cells. Redraw their bare texels
+  // after spreading ink, until no older splat can grow back across the cut.
+  eraseCells(ids) {
+    if (!ids.length) return;
+    this.eraseUntil = this.clock + 0.55;
+    this.clearCells(ids);
+    for (const id of ids) this.erased.add(id);
+  }
+  _eraseAtlas() {
+    const pos = [], index = [], S = this.size;
+    for (const k of this.erased) {
+      if (this.grid[k]) { this.erased.delete(k); continue; }
+      const f = this._faceOfCell(k), a = f.atlas, i = (k - f.grid) % f.nu, j = (k - f.grid - i) / f.nu;
+      const x = a.x + a.pad + i * f.cu * a.ppm, y = a.y + a.pad + j * f.cv * a.ppm;
+      const x0 = 2 * (i ? x : a.x) / S - 1, y0 = 2 * (j ? y : a.y) / S - 1;
+      const x1 = 2 * (i + 1 < f.nu ? x + f.cu * a.ppm : a.x + a.w) / S - 1;
+      const y1 = 2 * (j + 1 < f.nv ? y + f.cv * a.ppm : a.y + a.h) / S - 1;
+      const b = pos.length / 3;
+      pos.push(x0,y0,0, x1,y0,0, x1,y1,0, x0,y1,0);
+      index.push(b,b+1,b+2, b,b+2,b+3);
+    }
+    this._clearRects(pos, index);
+    if (!this.growing.length || this.clock >= this.eraseUntil) this.erased.clear();
+  }
   // these faces' cells to zero and their whole atlas rects (padding included) to bare
   clearFaces(faceIds) {
     const S = this.size, pos = [], index = [];
@@ -1374,6 +1400,9 @@ export class PaintSystem {
       index.push(b, b + 1, b + 2, b, b + 2, b + 3);
     }
     this.version++;
+    this._clearRects(pos, index);
+  }
+  _clearRects(pos, index) {
     if (!index.length) return;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

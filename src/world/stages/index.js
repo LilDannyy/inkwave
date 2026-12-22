@@ -62,6 +62,16 @@ import * as calderaProps from './caldera/props.js';
 import * as calderaSurfaces from './caldera/surfaces.js';
 import * as calderaMurals from './caldera/murals.js';
 
+import * as breakwaterLayout from './breakwater/layout.js';
+import * as breakwaterProps from './breakwater/props.js';
+import * as breakwaterSurfaces from './breakwater/surfaces.js';
+import * as coralLayout from './coral/layout.js';
+import * as coralProps from './coral/props.js';
+import * as coralSurfaces from './coral/surfaces.js';
+import * as switchbackLayout from './switchback/layout.js';
+import * as switchbackProps from './switchback/props.js';
+import * as switchbackSurfaces from './switchback/surfaces.js';
+
 // STAGES[id] = { LAYOUT, register, PLACEMENTS, SURF, SURFACES, drawMurals } (missing pieces are simply absent)
 export const STAGES = {
   tidewater: { ...tidewaterLayout, ...tidewaterProps, ...tidewaterSurfaces, ...tidewaterMurals },
@@ -79,5 +89,8 @@ export const STAGES = {
   bluestone: { ...bluestoneLayout, ...bluestoneProps, ...bluestoneSurfaces, ...bluestoneMurals },
   aquarium: { ...aquariumLayout, ...aquariumProps, ...aquariumSurfaces, ...aquariumMurals },
   caldera: { ...calderaLayout, ...calderaProps, ...calderaSurfaces, ...calderaMurals },
+  breakwater: { ...breakwaterLayout, ...breakwaterProps, ...breakwaterSurfaces },
+  coral: { ...coralLayout, ...coralProps, ...coralSurfaces },
+  switchback: { ...switchbackLayout, ...switchbackProps, ...switchbackSurfaces },
 };
 export const STAGE_IDS = Object.keys(STAGES);

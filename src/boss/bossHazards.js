@@ -144,7 +144,7 @@ export class BossHazards {
           case 'barrage':
             p.b.forEach((b, i) => {
               const land = b[3] + HZ.barrelFlight;
-              if (u0 < land && u1 >= land && hDist(a.pos, b[0], b[2]) < HZ.barrelR + 0.35 && Math.abs(a.pos.y - b[1]) < 2.2) once('barrel', i, HZ.barrelDmg);
+              if (u0 < land && u1 >= land && hDist(a.pos, b[0], b[2]) < HZ.barrelR + 0.35 && Math.abs(a.pos.y - b[1]) < 2.2 && !G.vortex?.guards(a, _v.set(b[0], b[1], b[2]))) once('barrel', i, HZ.barrelDmg);
             });
             break;
           case 'sweep': {
@@ -189,7 +189,7 @@ export class BossHazards {
   crabBurst(x, y, z, id) {
     for (const a of G.actors) {
       if (a.remote || !a.alive || a.team === 1 || this.boss.nav.inPad(a.pos.x, a.pos.z, SAFE_PAD)) continue;
-      if (Math.hypot(a.pos.x - x, a.pos.z - z) < HZ.crabR && Math.abs(a.pos.y - y) < 1.6) this._damage(a, HZ.crabDmg * this.boss.dmgMul);
+      if (Math.hypot(a.pos.x - x, a.pos.z - z) < HZ.crabR && Math.abs(a.pos.y - y) < 1.6 && !G.vortex?.guards(a, _v.set(x,y,z))) this._damage(a, HZ.crabDmg * this.boss.dmgMul);
     }
   }
   _damage(a, dmg) { if (dmg > 0) a.damage(dmg, this.boss.attacker, 'boss'); }

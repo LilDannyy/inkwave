@@ -418,6 +418,10 @@ function stepOnce(it) {
   const s = it.sub, h = s.step || 1 / 60, p = it.p;
   _b.set(p.x, p.y + MID, p.z);
   const b = slideStep(it, h, it.ctx);
+  if (G.vortex?.catchShot(it, _b, s.damageMax, _c.set(p.x, p.y + MID, p.z))) {
+    if (!it.ghost) netRec(it.owner, KIND, [2, it.gid, 0]);
+    quietEnd(it, 'vac'); return;
+  }
   if (G.drainbow?.live && !it.dbw) G.drainbow.pass(it, _b, _c.set(p.x, p.y + MID, p.z), it.team);   // [drainbow] (its blast is halved)
   // the trail: a splat every trailEvery m on the floor (a ghost's are muted: its owner's arrive)
   if (!it.air) {

@@ -284,8 +284,8 @@ export class TowerPath {
     if (!Number.isFinite(y0)) y0 = 0;
     this.holes = [];                   // (x, z) where a run found no floor at all (a stage to fix)
     const a = buildSide(raw, this.yaw, R, y0, this.holes);
-    // the mirror (180° about the vertical through the origin), built on its own floors (dressing may differ)
-    const b = buildSide(raw.map((p) => new V3(-p.x, p.y, -p.z)), this.yaw, R, y0, this.holes);
+    // the mirror (rotate 180°, or reflect in Z on lateral stages), built on its own floors (dressing may differ)
+    const b = buildSide(raw.map((p) => new V3(def.lateral ? p.x : -p.x, p.y, -p.z)), this.yaw, R, y0, this.holes);
     this.sides = [new Side(a), new Side(b)];   // [toward Alpha's goal (s > 0), toward Bravo's goal (s < 0)]
     this.len = [this.sides[0].len, this.sides[1].len];
   }

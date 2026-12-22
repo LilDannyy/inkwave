@@ -115,6 +115,7 @@ export class Actor {
     this.onEnemy = false;
     this._evSub = false; this._evEnemy = false; this._evClimb = false; this._evForm = 'kid';
     if (this.status) { this.status.track = 0; this.status.poison = 0; this.status.reveal = 0; this.status.shield = 0; }
+    this._vacSlow = 0;   // [b5-tides]
     this._jumpBeacon = null;
     this.carry = null;   // [b5-karp] carrying the Bazookarp: { since, sp, gun, kick, j } (set and cleared by bazookarp.js)
     this.weaponRunner?.reset();
@@ -409,7 +410,8 @@ export class Actor {
     // a weapon's ink recovery delay (the Tideline Bow's 0.33 s): that long after a shot the tank doesn't refill at all,
     // in any form (swimming too); then the usual rules (the kid's idle delay still counts from the shot).
     // poisoned: no idle refill at all and half-speed refill while swimming, so the drain is felt
-    if (this.lastFire < (this.weapon?.inkRecoveryDelay || 0)) { /* the tank waits */ }
+    if (this._vacSlow > 0) this._vacSlow = Math.max(0, this._vacSlow - dt);   // [b5-tides] no refill in the vortex
+    else if (this.lastFire < (this.weapon?.inkRecoveryDelay || 0)) { /* the tank waits */ }
     else if (this.submerged || this.climbing) this.ink = Math.min(P.inkMax, this.ink + P.inkRefillSwim * (st.poison > 0 ? 0.5 : 1) * dt);
     else if (st.poison > 0) { /* drain only */ }
     else if (!isSquid && this.lastFire > P.inkRefillDelay && !this.weaponRunner.busy()) this.ink = Math.min(P.inkMax, this.ink + P.inkRefillKid * dt);
@@ -524,6 +526,7 @@ export class Actor {
     if (spx && spx.speed != null) { vt = spx.speed; if (spx.accel) { A = spx.accel; aIn = 1; D = Math.max(D, spx.accel); } }
     if (this.carry && isSquid) vt *= BAZOOKARP.speedMul;   // [b5-karp] swimming / squid on dry ground × 0.8
     if (onEnemy) { vt = Math.min(vt, P.enemyInkSpeed * (this.carry ? BAZOOKARP.speedMul : 1)); A = Math.min(A, P.enemyInkAccel); D = Math.max(P.enemyInkDecel, 0); }
+    if (this._vacSlow > 0) vt *= SPECIALS.suck.slow;
     if (this.status.poison > 0) vt *= SUBS.mist.slow;
     if (this.status.reveal > 0) vt *= SPECIALS.sonar.slow;
     if (mh < 0.01) {
@@ -1255,7 +1258,7 @@ export class Actor {
       if (d > sp.radius) continue;
       const dmg = d < sp.killRadius ? sp.damageMax : sp.damageMin + (sp.damageMax - sp.damageMin) * 0.3 * (1 - (d - sp.killRadius) / (sp.radius - sp.killRadius));
       _v.copy(a.pos); _v.y += 0.8;
-      if (G.physics.los(_v2.copy(c).setY(c.y + 0.8), _v)) G.projectiles.applyHit(this, a, dmg, 'slam');
+      if (G.physics.los(_v2.copy(c).setY(c.y + 0.8), _v)) G.projectiles.applyHit(this, a, dmg, 'slam', null, c);
     }
     G.subs?.damageArea(_v.copy(c).setY(c.y + 0.5), sp.radius, 60, this.team, this);   // [b5-deploy] enemy devices (and special objects) in the slam
     G.objTargets?.splash(this, _v.copy(c).setY(c.y + 0.5), sp.radius, sp.damageMax, sp.damageMin, 'slam');   // [b5-karp] the Roe Shell (a special: × 0.5)

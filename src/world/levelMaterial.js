@@ -805,6 +805,8 @@ function applyLevelExt(sh, EXT) {
   v = put(v, 'varying vec3 vWNorm;', cat('vertPars'));
   v = put(v, 'vWNorm = normalize(mat3(modelMatrix) * objectNormal);', cat('vertMain'));
   f = put(f, 'float gWake = 0.0;', cat('fragPars'));
+  // [b5-stagehooks] Allow a material to align its surface before sampling, independently of the paint atlas.
+  f = put(f, '    TexlibSample ts = texlibSample(', cat('fragTuv'), true);
   f = put(f, '  // ---- wet ink (src/world/inkShading.js) ----', cat('fragBase'), true);
   f = put(f, '    vec4 mc = texture2D(uMural, muv);', cat('fragMural'));
   f = put(f, INK_EMISSIVE, cat('fragEmissive'));

@@ -11,7 +11,7 @@
   if (nav && m.mode !== 'boss') {
     const pads = L.spawnPads, half = pads.length / 2;
     const cen = (list) => list.reduce((a, p) => ({ x: a.x + p.x / list.length, y: a.y + p.y / list.length, z: a.z + p.z / list.length }), { x: 0, y: 0, z: 0 });
-    const s0 = cen(pads.slice(0, half)), s1 = cen(pads.slice(half)), mid = { x: (s0.x + s1.x) / 2, z: (s0.z + s1.z) / 2 };
+    const s0 = cen(pads.slice(0, half)), s1 = cen(pads.slice(half)), mid = L.layout.lateral ? L.layout.recoveryPoint : { x: (s0.x + s1.x) / 2, z: (s0.z + s1.z) / 2 };
     let goal = -1;
     for (const r of [2, 3, 4, 6, 8]) { let by = Infinity; nav.nodes.forEach((n, i) => { if (!nav.valid[i] || Math.hypot(n.x - mid.x, n.z - mid.z) > r) return; if (n.y < by) { by = n.y; goal = i; } }); if (goal >= 0) break; }
     const secs = [];

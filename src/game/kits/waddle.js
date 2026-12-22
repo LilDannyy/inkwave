@@ -641,7 +641,7 @@ function blast(it) {
     const d = _v.distanceTo(c);
     if (d > s.radius || !G.physics.los(_v2, _v)) continue;
     const k = 1 - clamp((d - 0.8) / (s.radius - 0.8), 0, 1);
-    G.projectiles.applyHit(a, e, lerp(s.damageMin, s.damageMax, k * k), 'waddle');
+    G.projectiles.applyHit(a, e, lerp(s.damageMin, s.damageMax, k * k), 'waddle', null, c);
   }
   G.subs?.damageArea(c, s.radius, 60, team, a);   // [b5-deploy] (by)
   G.boss?.splash(a, c, s.radius, s.damageMax, s.damageMin, 'waddle');   // Boss Battle
@@ -748,6 +748,7 @@ SUB_KITS.waddle = {
       const it = items[i];
       it.age += dt; it.t += dt;
       ghostMute(it, () => {
+        if (G.vortex?.catchShot(it, it.pos, it.sub.damageMax)) { it.state = 'dead'; return; }
         switch (it.state) {
           case 'fly': fly(it, dt); break;
           case 'sense': sense(it, dt); break;

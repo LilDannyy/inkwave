@@ -643,10 +643,18 @@ export const SPECIALS = {
     // the drained player's own screen and ears (src/fx/drainbowFx.js): the wave out from where they crossed, the grey,
     // the muffle (master low-pass to dampCut Hz and dampGain of the level at full)
     waveTime: 1.1, waveReach: 70, mono: 0.97, dampCut: 950, dampGain: 0.6 },
+  // [b5-tides] Damage rates are per second, dimensions in metres.
+  eel: { id: 'eel', name: 'Eel Beam', blurb: 'Spot distant foes through walls. Hold fire to bore through cover. Keep firing for wider shockwaves, release to turn quickly.',
+    duration: 9, delay: 0.7, range: 140, scanMin: 6, turn: 0.52, radius: 0.24, wave: 1.35, widen: 1.5, dps: 108 },
+  mussel: { id: 'mussel', name: 'Mussel Launcher', blurb: 'Sweep the sight over up to five opponents or objectives. Fire homing missiles. Fewer locks send more missiles at each target.',
+    duration: 10, locks: 5, sight: 0.29, flight: 1.65, interval: 0.15, commit: 0.48, radius: 2.15, damage: 110 },
+  suck: { id: 'suck', name: 'The Super Suck', blurb: 'Hold fire to absorb enemy ink and shield allies ahead of you. When ready, aim and release to fire. More ink means a bigger blast.',
+    duration: 11, suction: 8, ready: 3, capacity: 1500, intake: 90, drain: 22, slow: 0.5, objectDps: 120,
+    range: 10, mouth: 0.85, spread: 0.32, groundCharge: 14, speed: 34, fuse: 0.65, minR: 3.4, maxR: 7.5, direct: 120, damage: 180 },
 };
 // (append-only: online records carry the index — keep new specials at the end)
 export const SPECIAL_ORDER = ['slam', 'storm', 'barrage', 'barrage_sticky', 'barrage_burst', 'barrage_seeker', 'barrage_mist', 'bubbler', 'sonar', 'strike', 'zooka', 'wail', 'kraken', 'blower', 'jetpack', 'stamp', 'booyah', 'zipcaster', 'crab', 'surf', 'drainbow',
-  'barrage_waddle', 'barrage_mystery'];   // [b5-sprules]
+  'barrage_waddle', 'barrage_mystery', 'eel', 'mussel', 'suck'];   // [b5-sprules]
 
 // ---- Match ----
 export const MATCH = {
@@ -816,6 +824,9 @@ export const MAPS = [
   { id: 'caldera', name: 'Highmark Foundry', blurb: 'A foundry inside a breathing volcano. Every surge drowns the low floors, floats the Pumice Race and heaves the Organ Pipes up. Mind the high mark.', theme: 'day', times: { day: 'day', dusk: 'sunset' }, beta: true },
   // (src/world/stages/cargo, ported from PR #8's rebuilt Kelpline) — online only, humans only, never a Boss Battle
   { id: 'cargo', name: 'Cargo Terminal', blurb: 'A container terminal at shift change: a gantry crane straddles the pier between two moored box ships.', theme: 'day', times: { day: 'day', dusk: 'sunset' }, onlineOnly: true, noBots: true, noBoss: true },
+  { id: 'breakwater', name: 'Breakwater Rig', blurb: 'Climb from the pump basin to the rotary, then take a lift or a ramp up to the cargo deck.', theme: 'day', times: { day: 'day', dusk: 'sunset' }, beta: true },
+  { id: 'coral', name: 'Coral Arcade', blurb: 'Take the stone bridge straight through the shopping district or slip under it through the sunken garden.', theme: 'golden', times: { day: 'golden', dusk: 'sunset' }, beta: true },
+  { id: 'switchback', name: 'Switchback Alley', blurb: 'Three ramps lead up to each end of the old footbridge. Cut behind the dividers or ink a sponge to reach the rooftops.', theme: 'day', times: { day: 'day', dusk: 'sunset' }, beta: true },
 ];
 // Stage rules (a MAPS entry's flags), enforced by the lobby host (net/session.js, net/mock.js), the menus and main.js:
 //   onlineOnly  only in the online lobby's stage picker — never the offline Play flow (Turf War or Boss Battle)
@@ -837,7 +848,18 @@ export const OFFLINE_MAPS = MAPS.filter((m) => !m.onlineOnly);
 // [b5-stages] wip stages: shown to players only with ?wipstages; mapListed / listedMaps() are what every stage list uses
 export const SHOW_WIP = typeof location !== 'undefined' && new URLSearchParams(location.search).has('wipstages');
 export const mapListed = (id) => !!mapById(id) && (!mapById(id).wip || SHOW_WIP);
-export const listedMaps = () => MAPS.filter((m) => mapListed(m.id));
+// [b5-coast] Group neighbouring destinations in the picker only. The
+// canonical MAPS order is append-only because peers exchange numeric indices.
+export function listedMaps(maps = MAPS) {
+  const list = maps.filter(m => mapListed(m.id));
+  for (const [id, neighbour] of [['breakwater', 'halyard'], ['coral', 'crossmarket'], ['switchback', 'bluestone']]) {
+    const i = list.findIndex(m => m.id === id);
+    if (i < 0 || !list.some(m => m.id === neighbour)) continue;
+    const [stage] = list.splice(i, 1);
+    list.splice(list.findIndex(m => m.id === neighbour) + 1, 0, stage);
+  }
+  return list;
+}
 // a boss-eligible stage to fall back to (the preferred one if it qualifies)
 export const bossFallbackMap = (prefer) => (mapBossOk(prefer) && mapListed(prefer) ? prefer : (MAPS.find((m) => !m.noBoss && !m.onlineOnly && mapListed(m.id)) || MAPS[0]).id);
 // Why a humans-only room can't start yet (null when it can, or when the stage allows bots): lobby = { map, players }

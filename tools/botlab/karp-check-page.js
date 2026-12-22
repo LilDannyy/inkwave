@@ -23,7 +23,7 @@ const d3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 // the checks' numbers (SPEC §4.4 / §9.1)
 export const CK = {
   L: [55, 85], Ldiff: 0.02, weirPct: [0.40, 0.55], weirCountDiff: 2, weirApart: 12, weirOther: 4, weirGate: { pct: 0.45, m: 25 },
-  route2: 1.6, disjoint: 2.5, endFree: 6, walk: 4.8, swim: 9.44, walkT: [11.5, 18],
+  route2: 1.6, disjoint: 2.5, endFree: 6, walk: 4.8, swimSpeed: 9.44, walkT: [11.5, 18],
   ring: 15, entGroup: 3, ents: [2, 5], climbSave: 0.2, ringDrop: 2.5, gain: 10, modeledGain: 20,
   padGate: [12, 20], padUp: 0.2, cone: 40, plateauUp: 1.4, plateauR: 3, kidV: 6, kidClimb: 7.5, signR: 2, wideEnt: 8, nrGap: 3,
   dip: 6, deckWays: 3, apron: 2, apronH: 1.2, apronR: 4, pondRing: [4.5, 10], pondCover: 0.7, pondSeen: 6, weirRoom: 3.0, weirSeen: 3,
@@ -652,8 +652,8 @@ export async function runChecks(o = {}) {
     const rows = [];
     for (const t of [0, 1]) {
       const pg = legs.find((l) => l.team === t && l.kind === 'pg')?.rt, Lt = Kp.L[t];
-      const via = weirs[t].map((_, i) => { const a = legs.find((l) => l.team === t && l.kind === 'pw' && l.i === i)?.rt, b = legs.find((l) => l.team === t && l.kind === 'wg' && l.i === i)?.rt; return a?.r1 && b?.r1 ? { i, walk: r1((a.l1 + b.l1) / CK.walk), swim: r1((a.l1 + b.l1) / CK.swim), legs: [r1(a.l1 / CK.walk), r1(b.l1 / CK.walk)] } : null; });
-      rows.push({ team: t, shortest: r1(pg?.l1), field: r1(Lt), walk: r1(Lt / CK.walk), swim: r1(Lt / CK.swim), via });
+      const via = weirs[t].map((_, i) => { const a = legs.find((l) => l.team === t && l.kind === 'pw' && l.i === i)?.rt, b = legs.find((l) => l.team === t && l.kind === 'wg' && l.i === i)?.rt; return a?.r1 && b?.r1 ? { i, walk: r1((a.l1 + b.l1) / CK.walk), swim: r1((a.l1 + b.l1) / CK.swimSpeed), legs: [r1(a.l1 / CK.walk), r1(b.l1 / CK.walk)] } : null; });
+      rows.push({ team: t, shortest: r1(pg?.l1), field: r1(Lt), walk: r1(Lt / CK.walk), swim: r1(Lt / CK.swimSpeed), via });
     }
     const ok = rows.every((r) => r.walk >= CK.walkT[0] && r.walk <= CK.walkT[1]);
     // ([fix2] a carry time out of the band is flagged at the middle of that team's shortest Pond → Gate route)

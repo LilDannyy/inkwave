@@ -17,6 +17,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { registerMarinaVessels } from './props-marina-vessels.js';
 import { registerMarinaDock } from './props-marina-dock.js';
 import { registerPods } from './props-pods.js';
+import { drawFlyers, loadFlyers } from './printArt.js';   // [b5-coast]
 import { STAGES } from './stages/index.js';
 
 const PI = Math.PI, TAU = PI * 2, HP = PI / 2;
@@ -3253,7 +3254,11 @@ export class PropKit {
     atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 8;
     const redraw = () => { drawAtlas(cv.getContext('2d')); atlas.needsUpdate = true; };
     redraw();
-    loadFonts().then(() => { if (!this._disposed) redraw(); });
+    Promise.all([loadFonts(), loadFlyers()]).then(([, sheet]) => {
+      if (this._disposed) return;
+      redraw();
+      drawFlyers(cv.getContext('2d'), REG, sheet);
+    });
     this.atlas = atlas;
     this.chain = canvasTex(128, 128, (x, w, h) => {
       x.clearRect(0, 0, w, h); x.strokeStyle = '#fff'; x.lineWidth = 7; x.lineCap = 'round';

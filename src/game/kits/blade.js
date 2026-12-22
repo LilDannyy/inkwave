@@ -327,6 +327,7 @@ function stepWave(W, i, dt) {
     // enemies inside the crescent's sweep (a tall, narrow slab moving along dir); each is hit once
     const hx = W.dir.x, hz = W.dir.z, hl = Math.hypot(hx, hz) || 1, ux = hx / hl, uz = hz / hl;
     const dmg = lerp(w.waveDamage, w.waveDamageFar, clamp(W.dist / w.waveRange, 0, 1));
+    if (G.vortex?.catchShot(W, W.prev, dmg)) { BladeFX.freeWave(W.fx); WAVES.splice(i, 1); return; }
     for (const e of G.actors) {
       if (e.team === W.team || !e.alive || W.hits.has(e)) continue;
       const hr = e.hitR || PLAYER.radius, h = e.hitH || (e.form === 'squid' ? PLAYER.squidHeight : PLAYER.height);

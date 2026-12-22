@@ -72,7 +72,7 @@ const _v = new V3(), _v2 = new V3(), _v3 = new V3(), _sc = new V3(), _e = new V3
 const _plans = new WeakMap();
 const MELEE = new Set(['roller', 'brush', 'blade', 'mitts']);
 const EDGE8 = [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]];
-const SHELL_SP = new Set(['barrage', 'booyah', 'strike']);   // bomb-type specials breakers throw at the shell (§8.6)
+const SHELL_SP = new Set(['barrage', 'booyah', 'strike', 'mussel']);   // bomb-type specials breakers throw at the shell (§8.6)
 const hd = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
 const DF = (b) => KARP_AI.diff[b && b.diff && b.diff.id] || KARP_AI.diff.normal;
 const isBot = (a) => !!(a.bot && !a.bot.human);
