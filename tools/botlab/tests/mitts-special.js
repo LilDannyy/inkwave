@@ -7,6 +7,7 @@
 //      first frame to the touch-down, the leap flown to its end, and the same special set off within 0.5 s of it;
 //   2. match — (only=match, its own run) one 180 s Turf War, every bot on the Mitts, nothing forced: specials used by them > 0,
 //      and the longest a ready special was held by the gate at a time (a crouch and a leap: never over 6 s).
+//      (touch-down: the floor, or a wall the leap clings to)
 //   MAP=caldera MODE=turf PAGE=tools/botlab/tests/mitts-special.js WATCHDOG=900000 tools/botlab/run.sh tools/botlab/page.cjs
 //   PAGE_ARGS: hz=60 (default) or 30, n=<leaps> (default 24), only=<gate|match> (default gate), seed=<s>
 (async () => {
@@ -41,7 +42,7 @@
   const put = (a, p) => { if (a.specialActive) { __G.specials?.end?.(a, 'splat'); a.specialActive = null; } a.weaponRunner?.reset?.(); if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); calm(a); a.pos.copy(p); a.grounded = false; a._lavaFoot = null; a.invuln = 1e6; a.ink = 100; a.special = 0; a.form = 'kid'; };
   for (const a of m.actors) if (a.bot) a.bot.update = () => calm(a);
   X.setWeapon('mitts');
-  let used = null, want = false; on('special:use', (e) => { if (e.actor === X) { const k = kit(X); used ||= { id: e.id, crouch: !!k?.charging, leap: !!k?.leaping, landed, left: left >= 0, i: step }; } });
+  let used = null, want = false; on('special:use', (e) => { if (e.actor === X) { const k = kit(X); used ||= { id: e.id, crouch: !!k?.charging, leap: !!k?.leaping, landed: landed || !!k?.cling, left: left >= 0, i: step }; } });
   // (the touch-down is the actor's own landing event: a 33 ms frame runs the match twice, and the landing and the special can both be in one)
   let landed = false; on('actor:land', (e) => { if (e.actor === X && left >= 0) landed = true; });
   let step = 0, left = -1; on('mitts:leap', (e) => { if (e.actor === X) left = step; });
@@ -70,6 +71,7 @@
         if (q.land === null && busy) { q.frames++; if (kk.charging) q.crouch++; if (bodySpecialOk(b)) q.open++; else q.refused++; }
         frame();
         const k2 = kit(X), after = !!k2 && (k2.charging || k2.leaping);
+        if (left >= 0 && k2?.cling && q.land === null) landed = q.cling = true;   // (a leap can also end on a wall it met: a touch-down like the floor)
         if (q.land === null && landed) { q.land = step + 1; q.d = r2(Math.hypot(X.pos.x - p0.x, X.pos.z - p0.z)); }
         if (used && !was) { q.used = used.crouch ? 'crouch' : used.leap || !used.landed ? 'leap' : 'after'; q.usedS = r2(q.land === null ? -1 : (step + 1 - q.land) / HZ); break; }
         if (q.land === null && busy && !after) { q.lost = left >= 0; break; }   // (called off in the crouch; or a leap that ended without a landing)
@@ -82,6 +84,6 @@
   } finally { Math.random = rnd0; b.sp.act = act; }
   const inLeap = L.filter((q) => q.used === 'crouch' || q.used === 'leap' || q.open > 0), after = L.filter((q) => q.used === 'after' && q.usedS >= 0 && q.usedS <= 0.5);
   R('gate: ' + N + ' leaps with a ready, wanted special (' + HZ + ' Hz): none set off from the crouch to the touch-down', L.length === N && !inLeap.length, { leaps: L.length, tries, calledOff: off, framesRefused: L.reduce((s, q) => s + q.refused, 0), framesOpen: L.reduce((s, q) => s + q.open, 0), bad: inLeap.length, inCrouch: L.filter((q) => q.used === 'crouch').length, inFlight: L.filter((q) => q.used === 'leap').length, first: inLeap.slice(0, 3) });
-  R('gate: the same special is set off within 0.5 s of the touch-down', L.length === N && after.length === L.length, { ok: after.length, of: L.length, latest: Math.max(...after.map((q) => q.usedS)), late: L.filter((q) => !after.includes(q)).slice(0, 4), sample: L.slice(0, 2) });
+  R('gate: the same special is set off within 0.5 s of the touch-down', L.length === N && after.length === L.length, { ok: after.length, of: L.length, latest: Math.max(...after.map((q) => q.usedS)), onAWall: L.filter((q) => q.cling).length, late: L.filter((q) => !after.includes(q)).slice(0, 4), sample: L.slice(0, 2) });
   return out;
 })()
