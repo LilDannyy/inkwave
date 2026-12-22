@@ -241,7 +241,7 @@ export class Boss {
     if (on && (E.k === 2 || ux * E.wx + uz * E.wz < 0.25) && this._tryWay(a, S, E.wx, E.wz, s, c, dt, W)) {
       k = 2;
       // (still a long way on it: now and then a look whether a much quicker one has opened since)
-      if (W.t > 0.15 && this.bt - E.look > 0.06) {
+      if (W.t > 0.15 && this.bt - E.look > 0.09) {
         E.look = this.bt; const t = W.t * 0.6;
         if (!back && this._tryWay(a, S, ux, uz, s, c, dt, _w1) && _w1.t < t) { k = 1; W = _w1; } else if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, t)) W = _w1;
       }
@@ -272,19 +272,21 @@ export class Boss {
     }
     a.pos.x = tx; a.pos.z = tz; E.k = k;
     if (S) {
-      // the velocity it keeps never leads off its floor: asked together with the rest of its way; refused, the part toward the
-      // missing floor is taken away, and if that is not enough all of it (the way itself has been asked)
-      if (!S.pushOk(a, tx, tz, v.x + rx, v.z + rz)) {
-        const m = PLAYER.footRadius + 0.25 * Math.hypot(v.x + rx, v.z + rz); let ex = 0, ez = 0;
+      // the velocity it keeps never leads off its floor, by itself or with the rest of its way: where it would, the part toward
+      // the missing floor is taken away, and if that is not enough all of it (the way itself has been asked)
+      const moving = v.x * v.x + v.z * v.z > 1e-4;
+      if (moving && !this._keeps(a, S, tx, tz, rx, rz)) {
+        const m = PLAYER.footRadius + 0.25 * Math.max(Math.hypot(v.x, v.z), Math.hypot(v.x + rx, v.z + rz)); let ex = 0, ez = 0;
         for (const [qx, qz] of _RING) if (!S.pushOk(a, tx + qx * m, tz + qz * m) || !S.pushOk(a, tx + qx * m * 0.5, tz + qz * m * 0.5)) { ex += qx; ez += qz; }
         const el = Math.hypot(ex, ez), ve = el > 1e-3 ? (v.x * ex + v.z * ez) / el : 0;
         if (ve > 0) { v.x -= (ve * ex) / el; v.z -= (ve * ez) / el; }
-        if (!S.pushOk(a, tx, tz, v.x + rx, v.z + rz)) { v.x = 0; v.z = 0; }
+        if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
       }
       const P = (a._bossPush ||= { x: 0, z: 0, bt: -9 });   // for the squad bots' edge guard (pushV): this frame's move as a velocity
       P.x = (tx - x0) * idt; P.z = (tz - z0) * idt; P.bt = this.bt;
     }
   }
+  _keeps(a, S, x, z, rx, rz) { const v = a.vel; return S.pushOk(a, x, z, v.x, v.z) && ((!rx && !rz) || S.pushOk(a, x, z, v.x + rx, v.z + rz)); }
   // may the push take the body out along (kx, kz)? → W: this frame's step, the length out, and the way still to go in the next
   // 0.25 s (to the outline, or as far as the boss comes on that way). The whole way is asked: a way that ends at a wall or at
   // the lava before the body is out is no way out

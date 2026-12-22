@@ -84,7 +84,8 @@
   const solidAt = (x, y, z) => L.pointInside(_pi.set(x, y, z), 0);
   const second = (a, x0, z0, y0, x, z, q) => {   // the second look at the spot a move ends on → what is wrong with it, or null
     if (!Lv) return null;
-    const sq = a.form === 'squid', feet = a.grounded ? y0 : Math.min(y0, L.groundHeight(x0, z0, y0 + 0.05, sq)), top = feet + PLAYER.stepUp + 0.05;
+    const sq = a.form === 'squid', g0 = L.groundHeight(x0, z0, y0 + 0.05, sq), lip = a.grounded && g0 < y0 - 0.5 && g0 > y0 - 1 && !Lv.covers(x0, z0, g0, 0);   // (on a step's lip by the rim of its foot, its middle already over the dry floor below: measured from there, as pushOk does)
+    const feet = lip ? g0 : a.grounded ? y0 : Math.min(y0, g0), top = feet + PLAYER.stepUp + 0.05;
     const fl = (px, pz) => { const gh = L.groundHeight(px, pz, top, sq); return gh >= feet - 0.5 && !Lv.covers(px, pz, gh, 0); };
     if (!fl(x, z)) return 'no floor';
     if (solidAt(x, top, z) || solidAt(x, feet + 0.3, z)) return 'solid';
