@@ -2,10 +2,10 @@
 # kind: tests
 # timeout: 1
 # [b5-bluestone] JOB-66 (A6.6, part 2): lookout-claim.js as corrected (JOB-65 ran it with the team plan dealing the ride to its claimant), at
-# b5-caldera-eng3 d5a8ad8b (the game's code is 2c66e445's but for one comment), 60 and 30 Hz, and with each half of its rule undone in a scratch copy (must FAIL);
+# b5-caldera-eng3 f4988078 (the game's code is 2c66e445's but for one comment), 60 and 30 Hz, and with each half of its rule undone in a scratch copy (must FAIL);
 # bot-specials on testbox (the gate's line was touched). mitts-special at 60 and 30 Hz and with the gate undone;
 # the seeded leaps at the head, and flown in real frames of 1/30 and 1/48 s (scratch copy of the test, information). About 25 minutes.
-H=d5a8ad8b; B=1b44a718
+H=f4988078; B=1b44a718
 set -u
 J="$JOB_OUT"; RP="$PWD"; mkdir -p "$J/t"
 R=tools/botlab/run.sh; TS=tools/botlab/tests; RT=tools/botlab/jobs/batch5/stages/caldera/review-tools
