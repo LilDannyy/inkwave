@@ -1052,3 +1052,44 @@ I merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (and new-stages' r
 set, and order acceptance review 6 with THREE reviewers (the looks; play: lava, bots, specials, Mitts, Tower, the Carp
 Field by ruling 11; Boss Battle on four stages, online, and regressions outside the stage) while the Mac mini records
 the final head (JOB-70 on).
+
+## Acceptance review 6, the looks (2026-12-22 night) — head 9ae5618b: REDO on one major; fix round A6.7
+`out/accept6-looks/review-looks.json` (its sheets beside it) is binding. This round's own work passes (the trough, the
+gorges, the buttress, the smoke, the cards, every probe and count). The major is older than the round and no review had
+named it; I looked at `a6-floor-tears-1.jpg` and `a6-floors-vs-halyard.jpg` and agree with it.
+
+### A6.7 (one builder, the art worktree; shader and dressing only, no collider, level face or paint flag moves)
+1. **MAJOR: the stone floors are torn.** `src/world/levelMaterial.js` starts the floor pattern afresh at each block's
+   corner (`vec2 tuv = fu * tl.y`), and this stage's floors are hundreds of thin blocks, so the flagstone joints break
+   and jump at every block edge: the island at mid, the Casting Floor, the Ladle Road, the Lakefront, the terrace, the
+   yard, the Rim Head. The reviewer's measure (`out/accept6-looks/seams.js`): 1.06 m of tear per m² of floor here,
+   Halyard 0.012, Bluestone 0.057. Sample the TOPS of this stage's stone slots (70, 71, 72; the Moorings' plates, slot 7,
+   if they read right with it) in world space, the normal map turned with the block (the reviewer's trial line is in
+   the review and its scratch copy `inkwave-upstream/.botlab/b5-scratch/accept6-looks/trial/`). Do it as a per-slot
+   flag in the slot's own definition or through the level-shader hook `lavaFx.js` already uses, NOT as slot numbers in
+   the shared shader: no other stage may change by a pixel (prove it: one Halyard and one Bluestone view, same camera,
+   before and after, 0 pixels different). Gate: the reviewer's views (island.1.6, socket-collar.1.2, organ-stump.2.0 and
+   2.2, island.0.3 and 2.6, lakefront.0.0, spillway-bridge.0.0 and 0.1, ladle-stand.1.1, caldera-wall.2.0,
+   lower-surge-steps.0.1) before and after in the four sets; seams.js taught to read a world-locked slot as continuous
+   and committed as a probe in review-tools/, with island, casting-floor, ladle-road, lakefront, yard, terrace and
+   rim-head at or under 0.1 m per m²; ink still the loudest colour (the metric's worst frame under 7.4 %); ink on those
+   floors still sits where the paint grid says (a painted patch across a block edge, before and after).
+2. Minor: the two lavafall curtains (`lavaFx.js` `_cascades`) are still drawn by the ambient-occlusion pass and lay a
+   dark band over the lava along both Spillway lips: keep them out of it as the lava surface is.
+3. Minor: the old lavafall's lip is left as a mustard strip between the lake and the gorge's rock (ladle-road.0.1, the
+   horn at HIGH): end the curtain at the gorge's banks, or give its top rows the lake's crust and cracks.
+4. Minor: from yard.0.0 and partly caldera-wall.0.2 by day single risers of the gorge's beds read as patches: let each
+   coloured bed run the length of the view (taper it out instead of ending square) and bring the rust riser toward the
+   crater wall's red-brown so its shaded side is not purple.
+5. Minor: the Ladle Road mound's ramp slabs hang off the ridge with their undersides showing, brown tips of scoria
+   slabs come through the grey wall's face, and that wall repeats one stamp on every segment (hummock-facet.0.0 / 0.1,
+   caldera-wall.2.2, rim-ridge.2.2, race-bollard.0.0, spatter-cone-facet.2.3). The colliders stay: give the overhanging
+   parts and the tips the wall's own stone and colour (or a dressed skirt under the slabs), and run the wall's pattern
+   by world distance along the wall so neighbouring segments differ.
+6. Minor: at dusk a lamp blows out on a gauge pier's top seen from mid looking up to the west (camera (0, 4, 0) →
+   (−80, 25, 45), 1.19 % of the frame at luma 225 or more): lower it or move it off the face; add that camera to the
+   dusk check.
+7. The report names the BEFORE commit beside every "changed" count; a check like the reviewer's `ao-list.js` goes into
+   caldera-art so a new transparent mesh cannot bring the dark squares back.
+8. LAST: the four cards rendered again (the floors show at card distance), with their numbers and corners.
+The looks reviewer then rechecks only what moved: the floor views, the probe, the minors' cameras, the cards.
