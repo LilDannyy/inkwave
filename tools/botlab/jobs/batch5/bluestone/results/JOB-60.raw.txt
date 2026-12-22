@@ -1,0 +1,34 @@
+JOB-60 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 19:40:50
+branch botlab-b5-bluestone, ran at ae916893, exit code 0, wall time 3min
+(a written-up JOB-60.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-60.sh load { 5.87 7.07 9.67 } | b5-caldera-eng3 7ba9bc31 (pinned) | 2026-12-22 19:36
+== bp-new-halyard-60: RESULT 34/34  0 FAIL
+== bp-new-halyard-30: RESULT 34/34  0 FAIL
+== bp-new-caldera-60: RESULT 53/53  0 FAIL
+== bp-new-caldera-30: RESULT 53/53  0 FAIL
+== bp-old-halyard-60: RESULT 16/34  18 FAIL
+== bp-old-halyard-30: RESULT 16/34  18 FAIL
+== bp-old-caldera-60: RESULT 30/53  23 FAIL
+== bp-old-caldera-30: RESULT 30/53  23 FAIL
+== nbr-1: RESULT 0/1  1 FAIL
+== nbr-2: RESULT 0/1  1 FAIL
+### done 19:40
+
+## last 15 lines of job.log
+   FAIL mover 30 Hz: the boss's knock (9 m/s, 7 up): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.32 r 0.9: to 3.276","rows":[[2.1,0,"ok","deep 0.069","frame 0.138/0.517","end -2.479"],[2.1,0.5,"ok","deep 0.1","frame 0.187/0.534","en
+   FAIL dash 30 Hz: from inside a bubble let go over it (0.8 m off its middle, 0 / 0.2 / 0.5 / 1.0 rad off it and straight away): out by any side, no farther than its own dash  {"free":4.25,"ins":[[0,{"deep":1.016,"worst":0.32,"dash":1.435,"out":0.2,"end":[-2.235,0]}],[0.2,{"deep":1.019,"worst":0.78
+   FAIL climb 30 Hz: a squid climbing its own ink stops at a bubble's rim (never over 0.2 m past it)  [{"r":0,"climbed":true,"top":4.021,"deep":-9,"worst":0.25},{"r":2.1,"climbed":true,"top":4.021,"deep":2.06,"worst":0.253},{"r":0.9,"climbed":true,"top":4.021,"deep":0.86,"worst":0.253}]
+   FAIL edges 30 Hz: a bubble let go over a body 0.05 m from the step (its middle 0.3 m inland, drift 0): out sideways along the edge, on the floor, never down the step  {"outAt":null,"worst":0,"cap":0.22,"low":0,"end":[0,-4.95]}
+   FAIL edges 30 Hz: a bubble let go over a body 0.05 m from the step (its middle 0.3 m inland, drift 0.5): out sideways along the edge, on the floor, never down the step  {"outAt":0.933,"worst":0.216,"cap":0.237,"low":0,"end":[0,-2.877]}
+   FAIL edges 30 Hz: a bubble let go over a body 0.3 m from the step (its middle 0.3 m inland, drift 0): out sideways along the edge, on the floor, never down the step  {"outAt":null,"worst":0.2,"cap":0.22,"low":0,"end":[0,-4.9]}
+   FAIL edges 30 Hz: a bubble let go over a body 0.3 m from the step (its middle 0.3 m inland, drift 0.5): out sideways along the edge, on the floor, never down the step  {"outAt":1.367,"worst":0.216,"cap":0.237,"low":0,"end":[0,-2.84]}
+   FAIL edges 30 Hz: a dash along the edge 0.05 m off it, 0.15 m inside a bubble's rim: its middle never past the floor  [{"sx":1,"bub":false,"dashed":true,"past":-0.06,"end":[3.399,0,-4.95]},{"sx":1,"bub":true,"dashed":true,"past":0.084,"end":[3.41,0,-5.094]},{"sx":-1,"bub":false,"dashed":true,"pas
+
+======== 2. net-bubble-roll x2 at the head   [load 11.42] 19:39
+== nbr-1: RESULT 0/1  1 FAIL
+   FAIL a flat open lane  null
+== nbr-2: RESULT 0/1  1 FAIL
+   FAIL a flat open lane  null
+### done 19:40
