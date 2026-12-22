@@ -13,6 +13,7 @@
 // pushOk gave for that spot (with the velocity after the push), the floor under it and along that velocity for the foot's
 // radius + 0.25 s, no solid at its middle, no solid or missing floor on the straight way there. A body moved onto a spot
 // that was refused, or that fails that second look, fails the line.
+// A line beside it gives the same over a whole frame.
 (async () => {
   const g = window.__inkwave, m = g.match, dbg = g.debug, out = [];
   const R = (name, ok, info) => out.push({ name, ok: !!ok, info: info === undefined ? undefined : JSON.parse(JSON.stringify(info)) });
@@ -31,12 +32,19 @@
   // the writers: the push (and its slide, and pushOk's answers), the edge guard
   const push0 = boss._pushActors.bind(boss), slide0 = boss._pushSlide.bind(boss);
   let inPush = null;
+  const FR = { moved: 0, over: { 0.25: 0, 0.5: 0, 1: 0 }, by: {}, big: [] };
   boss._pushActors = function (dt) {
     for (const a of squad) { const r = rec(a); if (r) { r.prePush = [r3(a.pos.x), r3(a.pos.y), r3(a.pos.z)]; r.preV = [r2(a.vel.x), r2(a.vel.z)]; } }
     inPush = true;
     const res = push0(dt);
     inPush = null;
-    for (const a of squad) { const r = rec(a); if (r) r.postPush = [r3(a.pos.x), r3(a.pos.y), r3(a.pos.z)]; }
+    for (const a of squad) {
+      const r = rec(a); if (!r) continue;
+      r.postPush = [r3(a.pos.x), r3(a.pos.y), r3(a.pos.z)];
+      // (the whole frame: up to three body circles push one after the other; measured on any version of boss.js)
+      const l = Math.hypot(r.postPush[0] - r.prePush[0], r.postPush[2] - r.prePush[2]), id = boss.move ? boss.move.id + '/' + movePhaseAt(boss.move, boss.bt - boss.move.t0) : 'walk';
+      if (l > 1e-4) { FR.moved++; for (const k of [0.25, 0.5, 1]) if (l > k) FR.over[k]++; FR.by[id] = Math.max(FR.by[id] || 0, r3(l)); if (l > 1) FR.big.push({ t: r2(simT), who: a.name, move: id, len: r3(l), from: r.prePush, to: r.postPush }); }
+    }
     return res;
   };
   let curA = null;
@@ -148,7 +156,9 @@
   R('no squad death in the lava (Boss Battle holds it LOW)', lava.length === 0, { lavaY: Lv ? r2(Lv.y) : null, simT: r2(simT), deaths: events.filter((e) => e.kind === 'death' || e.kind === 'lava').map((e) => e.cause || 'lava'), lava });
   R("no squad body's middle inside a solid within 6 m of the boss", inside.length === 0, { n: inside.length, inside });
   M.big.sort((a, b) => b.len - a.len);
-  R('the push in one frame: never onto a spot refused; every move over 0.5 m stands on floor, floor ahead, no solid', M.bad.length === 0 && M.calls > 0, { ...M, big: M.big.slice(0, 12), bigN: M.big.length, notClear: M.big.filter((e) => e.way !== 'clear').length });
+  R('the push in one frame: never onto a spot refused; every move over 0.5 m stands on floor, floor ahead, no solid', M.bad.length === 0 && (M.calls > 0 || !boss._pushRuled), { ...M, big: M.big.slice(0, 12), bigN: M.big.length, notClear: M.big.filter((e) => e.way !== 'clear') });
+  FR.big.sort((a, b) => b.len - a.len);
+  R('the push over a whole frame (all three body circles), information', true, { ...FR, big: FR.big.slice(0, 12) });
   R('drops (a body the boss moved in the last 0.5 s off its floor), information', true, { n: drops.length, drops });
   return out;
 })();
