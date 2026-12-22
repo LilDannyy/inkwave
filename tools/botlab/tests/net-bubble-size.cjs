@@ -134,7 +134,7 @@ module.exports = async ({ clients, R, wait, say, open, close, args }) => {
   gid = await blow();
   await shoot(A, gid, 16, 40, 70); await wait(LAG ? 1500 : 900);
   const small = await sizes(gid);
-  R('b shot down with 640 damage it stands on every screen at the smallest size (0.675 m): enemy fire never ends one', small.every((x) => x === 0.675), small);
+  R('b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one', small.every((x) => x !== null && Math.abs(x - 0.675) <= 0.0051), small);
   // (the test puts it at the body's height at one spot on every screen: shrunk, it floats over a kid's head)
   at = await lane(gid);
   const pin = `(() => { const w = window.__w(${gid}); if (!w) return 0; w.pos.set(${S.x} + ${S.dx} * ${at}, ${S.y} + 0.8, ${S.z} + ${S.dz} * ${at}); w.vel.set(0, 0, 0); w.life = 9; return 1; })()`;
