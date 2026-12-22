@@ -1,0 +1,510 @@
+JOB-86 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 09:13:43
+branch botlab-b5-bluestone, ran at 57efb427, exit code 0, wall time 46min
+(a written-up JOB-86.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-86.sh load { 3.59 5.24 8.30 } | b5-caldera-eng3 92858c46 (pinned) | 2026-12-23 08:27
+== size-1: RESULT 24/24  0 FAIL
+== size-2: RESULT 24/24  0 FAIL
+== size-3: RESULT 24/24  0 FAIL
+== size-4: RESULT 24/24  0 FAIL
+== size-lag-1: RESULT 24/24  0 FAIL
+== size-lag-2: RESULT 24/24  0 FAIL
+== size-at-14a02f14: RESULT 7/24  17 FAIL
+FAIL a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[2.1,1.484,2.1],"A":{"stepMs":"never","settledMs":"never"},"C":{"stepMs":"never","settledMs":"never"}}
+FAIL a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":"never","settledMs":"never"},"C":{"stepMs":"never","settledMs":"never"}}
+FAIL a its size is sent only when it changes, 10 times a second at most  {"records":0,"ownerSteps":14,"minGapMs":null,"whileStill":0}
+FAIL d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[2.1,1.484,2.1],"after":[null,1.484,2.1],"madeOne":true}
+FAIL d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [2.1,null,null,null,null,null]
+FAIL b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [2.1,0.675,2.1]
+FAIL b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":7.65},"at":5.17,"A":{"max":-1.425,"end":-1.425,"n":106}}
+FAIL b …and the owner's screen shows A within 0.3 m of that rim  {"max":-1.331,"end":-1.427,"n":53}
+FAIL c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":1471,"roll":{"rolls":2,"min":-0.27},"at":3.63}
+FAIL c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":1979,"roll":{"rolls":2,"min":0.81},"at":4.27}
+FAIL c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":6029,"roll":{"rolls":2,"min":-1.27},"at":3.94}
+FAIL c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":49,"afterLeaveMs":8071,"roll":{"rolls":2,"min":-1.46},"at":3.91}
+FAIL c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":false,"sizes":[2.1,"left",2.1]}
+FAIL c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":2720,"roll":{"rolls":2,"min":-0.96},"at":3.94}
+FAIL e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[null,104],"arrivedAtA":[["its last tick",143228.5],["the leave notice",143237.6]],"atC":[["its last tick",132212.6],["the leave notice",132220.7]]}
+FAIL e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[null,"left",1.99],"hostHasIt":false}
+FAIL c the one let go as its owner left, then its time is up (the host's clock ahead): not on both screens to begin with  [null,"left",1.99]
+== size-at-a5283231: RESULT 22/24  2 FAIL
+FAIL e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2,77.1],"alive":false},"C":{"blasts":[78.2,77],"alive":false}}
+FAIL c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":63,"roll":{"rolls":0,"min":99},"at":3.83}
+== old-simulator-1: RESULT 6/6  0 FAIL
+== old-simulator-2: RESULT 2/6  4 FAIL
+FAIL e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+FAIL e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[null,null],"arrivedAtA":[["the leave notice",42619.8],["its last tick",42620.2]],"atC":[["the leave notice",31828.4],["its last tick",31828.7]]}
+FAIL e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[null,"left",null],"hostHasIt":false}
+FAIL c the one let go as its owner left, then its time is up (the host's clock ahead): not on both screens to begin with  [null,"left",null]
+== roll-1: RESULT 7/7  0 FAIL
+== roll-2: RESULT 7/7  0 FAIL
+== roll-3: RESULT 7/7  0 FAIL
+== roll-4: RESULT 7/7  0 FAIL
+== blower-team: RESULT 6/6  0 FAIL
+== sub-dash: RESULT 7/7  0 FAIL
+== lava-1: RESULT 13/13  0 FAIL
+== lava-2: RESULT 13/13  0 FAIL
+== lava-3: RESULT 13/13  0 FAIL
+== turf-highmark-180: RESULT 9/9  0 FAIL
+== push-halyard-60: RESULT 37/37  0 FAIL
+== push-halyard-30: RESULT 37/37  0 FAIL
+== push-caldera-60: RESULT 57/57  0 FAIL
+== push-caldera-30: RESULT 57/57  0 FAIL
+== sp-rules: RESULT 45/45  0 FAIL
+== sub-bobber: RESULT 84/84  0 FAIL
+### done 09:13
+
+## last 15 lines of job.log
+== lava-3: RESULT 13/13  0 FAIL
+== turf-highmark-180: RESULT 9/9  0 FAIL
+console of the 180 s match:
+c0 console: none
+c1 console: none
+c2 console: none
+
+======== 3. pages   [load 5.48] 09:11
+== push-halyard-60: RESULT 37/37  0 FAIL
+== push-halyard-30: RESULT 37/37  0 FAIL
+== push-caldera-60: RESULT 57/57  0 FAIL
+== push-caldera-30: RESULT 57/57  0 FAIL
+== sp-rules: RESULT 45/45  0 FAIL
+== sub-bobber: RESULT 84/84  0 FAIL
+### done 09:13
+
+## net-net-blower-team.txt
+== blower-team: RESULT 6/6  0 FAIL
+PASS two players on one team (online Practice, no bots)  {"teams":[0,0]}
+PASS a flat spot for it  {"x":-16.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS the host's bubble, let go, floats on; the guest's screen shows its ghost  {"own":{"gid":1,"held":false,"charge":0,"r":2.1,"x":-16.55889132904859,"y":1.9090207857657375,"z":2.9887380998365116},"ghost":{"gid":1,"x":-16.56,"y":1.8663744118515373,"z":2.9449220276864727,"r":2.1}}
+PASS the guest's team shots on its screen set the host's bubble off on the host's screen (its charge reaches popDamage)  {"gone":true,"charge":null,"ms":703}
+PASS …and the guest's ghost of it goes with it  {"ghostGone":true}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+
+## net-net-bubble-roll.txt
+== roll-1: RESULT 7/7  0 FAIL
+PASS a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS B's bubble, a full one, floats on A's screen as a ghost  {"r":2.1,"l":4.527175567154656}
+PASS information: a fourth run with the bubble left to shrink under A's fire: its size on A's / B's screen  {"r":[1.38,1.38],"rolls":2,"A":{"max":0,"end":-0.005,"n":81},"B":{"max":-0.146,"end":-0.809,"n":40}}
+PASS A rolled twice at it, three times  [{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.005,"n":81},"B":{"max":-0.153,"end":-0.193,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.001,"n":81},"B":{"max":-0.121,"end":-0.225,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.004,"n":81},"B":{"max":-0.275,"end":-0.275,"n":40}}]
+PASS on A's own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end  [{"max":0,"end":-0.005,"n":81},{"max":0,"end":-0.001,"n":81},{"max":0,"end":-0.004,"n":81}]
+PASS on B's screen (150 ms late, the bubble its own) A's body is shown within 0.3 m of the rim, through the rolls and at their end  [{"max":-0.153,"end":-0.193,"n":41,"r":[2.1,2.1]},{"max":-0.121,"end":-0.225,"n":41,"r":[2.1,2.1]},{"max":-0.275,"end":-0.275,"n":40,"r":[2.1,2.1]}]
+PASS no console errors  []
+c0 console: none
+c1 console: none
+== roll-2: RESULT 7/7  0 FAIL
+PASS a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS B's bubble, a full one, floats on A's screen as a ghost  {"r":2.1,"l":4.537909487145847}
+PASS information: a fourth run with the bubble left to shrink under A's fire: its size on A's / B's screen  {"r":[1.98,1.98],"rolls":2,"A":{"max":0,"end":-0.266,"n":81},"B":{"max":0,"end":-0.294,"n":40}}
+PASS A rolled twice at it, three times  [{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.107,"n":81},"B":{"max":0,"end":-0.131,"n":40}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.096,"n":82},"B":{"max":0,"end":-0.106,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.182,"n":82},"B":{"max":0,"end":-0.137,"n":41}}]
+PASS on A's own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end  [{"max":0,"end":-0.107,"n":81},{"max":0,"end":-0.096,"n":82},{"max":0,"end":-0.182,"n":82}]
+PASS on B's screen (150 ms late, the bubble its own) A's body is shown within 0.3 m of the rim, through the rolls and at their end  [{"max":0,"end":-0.131,"n":40,"r":[2.1,2.1]},{"max":0,"end":-0.106,"n":41,"r":[2.1,2.1]},{"max":0,"end":-0.137,"n":41,"r":[2.1,2.1]}]
+PASS no console errors  []
+c0 console: none
+c1 console: none
+== roll-3: RESULT 7/7  0 FAIL
+PASS a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS B's bubble, a full one, floats on A's screen as a ghost  {"r":2.1,"l":4.537845572554661}
+PASS information: a fourth run with the bubble left to shrink under A's fire: its size on A's / B's screen  {"r":[1.62,1.62],"rolls":2,"A":{"max":0,"end":-0.022,"n":81},"B":{"max":0,"end":-0.345,"n":41}}
+PASS A rolled twice at it, three times  [{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.006,"n":81},"B":{"max":0,"end":0,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.002,"n":81},"B":{"max":0,"end":0,"n":40}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.006,"n":81},"B":{"max":0,"end":0,"n":41}}]
+PASS on A's own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end  [{"max":0,"end":-0.006,"n":81},{"max":0,"end":-0.002,"n":81},{"max":0,"end":-0.006,"n":81}]
+PASS on B's screen (150 ms late, the bubble its own) A's body is shown within 0.3 m of the rim, through the rolls and at their end  [{"max":0,"end":0,"n":41,"r":[2.1,2.1]},{"max":0,"end":0,"n":40,"r":[2.1,2.1]},{"max":0,"end":0,"n":41,"r":[2.1,2.1]}]
+PASS no console errors  []
+c0 console: none
+c1 console: none
+== roll-4: RESULT 7/7  0 FAIL
+PASS a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS B's bubble, a full one, floats on A's screen as a ghost  {"r":2.1,"l":4.537909342895721}
+PASS information: a fourth run with the bubble left to shrink under A's fire: its size on A's / B's screen  {"r":[1.98,1.98],"rolls":2,"A":{"max":0,"end":-0.134,"n":81},"B":{"max":0,"end":-0.03,"n":40}}
+PASS A rolled twice at it, three times  [{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.036,"n":82},"B":{"max":0.092,"end":0,"n":40}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.006,"n":81},"B":{"max":0,"end":0,"n":41}},{"r":[2.1,2.1],"rolls":2,"A":{"max":0,"end":-0.023,"n":81},"B":{"max":0.004,"end":0,"n":41}}]
+PASS on A's own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end  [{"max":0,"end":-0.036,"n":82},{"max":0,"end":-0.006,"n":81},{"max":0,"end":-0.023,"n":81}]
+PASS on B's screen (150 ms late, the bubble its own) A's body is shown within 0.3 m of the rim, through the rolls and at their end  [{"max":0.092,"end":0,"n":40,"r":[2.1,2.1]},{"max":0,"end":0,"n":41,"r":[2.1,2.1]},{"max":0.004,"end":0,"n":41,"r":[2.1,2.1]}]
+PASS no console errors  []
+c0 console: none
+c1 console: none
+
+## net-net-bubble-size.txt
+== size-1: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":135,"settledMs":83},"C":{"stepMs":114,"settledMs":77}}
+PASS a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":135,"settledMs":83},"C":{"stepMs":114,"settledMs":77}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":7,"ownerSteps":14,"minGapMs":100,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.23},"at":5.17,"A":{"max":-0.005,"end":-0.005,"n":105}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":0,"end":-0.001,"n":53}
+PASS c blown up by its own team: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":81,"roll":{"rolls":2,"min":0.52},"at":3.92}
+PASS c its 9 s are up: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":0.38},"at":3.79}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":82,"roll":{"rolls":2,"min":0.19},"at":3.65}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":1.15},"at":4.52}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":-1.41},"at":3.94}
+PASS c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":14,"afterLeaveMs":19,"roll":{"rolls":2,"min":-1.44},"at":3.92}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":47,"roll":{"rolls":2,"min":-1.08},"at":3.95}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+PASS e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[9,72],"arrivedAtA":[["its last tick",126140.4],["the leave notice",126141.6]],"atC":[["its last tick",115413.5],["the leave notice",115413.7]]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[1.59,"left",1.59],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":-1.04},"at":3.8}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== size-2: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":109,"settledMs":40},"C":{"stepMs":117,"settledMs":50}}
+PASS a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":109,"settledMs":40},"C":{"stepMs":117,"settledMs":50}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":8,"ownerSteps":14,"minGapMs":100,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.24},"at":5.18,"A":{"max":-0.005,"end":-0.005,"n":105}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":0,"end":-0.007,"n":52}
+PASS c blown up by its own team: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":0.53},"at":3.95}
+PASS c its 9 s are up: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":86,"roll":{"rolls":2,"min":0.4},"at":3.8}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":84,"roll":{"rolls":2,"min":0.26},"at":3.69}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":84,"roll":{"rolls":2,"min":0.12},"at":3.52}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":77,"roll":{"rolls":2,"min":-1.55},"at":3.72}
+PASS c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":9,"afterLeaveMs":24,"roll":{"rolls":2,"min":-1.36},"at":3.94}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":60,"roll":{"rolls":2,"min":-1.14},"at":3.92}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+PASS e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[14,63],"arrivedAtA":[["its last tick",125352.3],["the leave notice",125352.5]],"atC":[["its last tick",114610.4],["the leave notice",114610.5]]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[1.59,"left",1.59],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":45,"roll":{"rolls":2,"min":-1.02},"at":3.82}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== size-3: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":118,"settledMs":52},"C":{"stepMs":122,"settledMs":56}}
+PASS a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":118,"settledMs":52},"C":{"stepMs":122,"settledMs":56}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":8,"ownerSteps":14,"minGapMs":99,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.22},"at":5.16,"A":{"max":-0.005,"end":-0.005,"n":106}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":-0.003,"end":-0.003,"n":53}
+PASS c blown up by its own team: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":86,"roll":{"rolls":2,"min":0.43},"at":3.92}
+PASS c its 9 s are up: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":89,"roll":{"rolls":2,"min":0.22},"at":3.7}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":89,"roll":{"rolls":2,"min":0.28},"at":3.74}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":85,"roll":{"rolls":2,"min":0.12},"at":3.54}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[2.01,2.015,2.01]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":84,"roll":{"rolls":2,"min":-1.57},"at":3.72}
+PASS c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":4,"afterLeaveMs":11,"roll":{"rolls":2,"min":-1.42},"at":3.94}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":39,"roll":{"rolls":2,"min":-1.01},"at":3.92}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+PASS e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[15,66],"arrivedAtA":[["its last tick",125253.4],["the leave notice",125253.5]],"atC":[["its last tick",114740.5],["the leave notice",114740.6]]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[1.59,"left",1.59],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":57,"roll":{"rolls":2,"min":-1.07},"at":3.84}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== size-4: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 500 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":148,"settledMs":83},"C":{"stepMs":157,"settledMs":92}}
+PASS a each step of it reached every screen (to 0.05 m) within 250 ms  {"ownerSteps":14,"A":{"stepMs":148,"settledMs":83},"C":{"stepMs":157,"settledMs":92}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":7,"ownerSteps":14,"minGapMs":100,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.23},"at":5.17,"A":{"max":-0.005,"end":-0.005,"n":105}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":0,"end":-0.001,"n":53}
+PASS c blown up by its own team: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":80,"roll":{"rolls":2,"min":0.41},"at":3.92}
+PASS c its 9 s are up: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":98,"roll":{"rolls":2,"min":0.25},"at":3.67}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":81,"roll":{"rolls":2,"min":-0.09},"at":3.53}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":99,"roll":{"rolls":2,"min":0.9},"at":4.32}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":83,"roll":{"rolls":2,"min":-1.44},"at":3.94}
+PASS c its owner gone from a Practice: gone from every screen within 500 ms, and A rolls across the place  {"apartMs":9,"afterLeaveMs":17,"roll":{"rolls":2,"min":-1.33},"at":3.94}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":46,"roll":{"rolls":2,"min":-1.01},"at":3.92}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+PASS e …and it is gone from both screens within 500 ms of the leave notice  {"afterLeaveMs":[8,100],"arrivedAtA":[["its last tick",125374],["the leave notice",125374.7]],"atC":[["its last tick",114585.3],["the leave notice",114585.3]]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.592,"sizes":[1.59,"left",1.59],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 500 ms, and A rolls across the place  {"apartMs":45,"roll":{"rolls":2,"min":-1.03},"at":3.81}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== size-lag-1: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 800 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":382,"settledMs":252},"C":{"stepMs":358,"settledMs":259}}
+PASS a each step of it reached every screen (to 0.05 m) within 800 ms  {"ownerSteps":13,"A":{"stepMs":382,"settledMs":252},"C":{"stepMs":358,"settledMs":259}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":8,"ownerSteps":13,"minGapMs":97,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.45},"at":5.39,"A":{"max":-0.005,"end":-0.005,"n":135}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":-0.008,"end":-0.008,"n":67}
+PASS c blown up by its own team: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":290,"roll":{"rolls":2,"min":0.56},"at":3.91}
+PASS c its 9 s are up: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":291,"roll":{"rolls":2,"min":0.55},"at":4.01}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":298,"roll":{"rolls":2,"min":0.54},"at":3.92}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":284,"roll":{"rolls":2,"min":0.49},"at":3.91}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.99,1.992,1.99]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":283,"roll":{"rolls":2,"min":-1.42},"at":3.88}
+PASS c its owner gone from a Practice: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":5,"afterLeaveMs":14,"roll":{"rolls":2,"min":-1.34},"at":3.93}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":243,"roll":{"rolls":2,"min":-0.98},"at":3.92}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true}}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[2,65],"arrivedAtA":[["its last tick",139074.6],["the leave notice",139078.6]],"atC":[["its last tick",128274],["the leave notice",128276.2]]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":259,"roll":{"rolls":2,"min":-0.92},"at":4.38}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== size-lag-2: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 800 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":386,"settledMs":286},"C":{"stepMs":380,"settledMs":283}}
+PASS a each step of it reached every screen (to 0.05 m) within 800 ms  {"ownerSteps":12,"A":{"stepMs":386,"settledMs":286},"C":{"stepMs":380,"settledMs":283}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":7,"ownerSteps":12,"minGapMs":100,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.42},"at":5.36,"A":{"max":-0.005,"end":-0.005,"n":134}}
+
+## net-net-lava.txt
+== lava-1: RESULT 13/13  0 FAIL
+PASS a room on Highmark Foundry (Turf War 1:30, 4 bots)  {"map":"caldera","duration":90,"mode":"turf"}
+PASS both screens run the lava on the same schedule (turf:90)  {"a":{"t":0.032,"y":-0.6,"phase":"low","stones":"00000000000000","host":true,"key":"turf:90"},"b":{"t":0.033,"y":-0.6,"phase":"low","stones":"00000000000000","host":false,"key":"turf:90"}}
+PASS the guest plants a Lurk Mine and a Hop Beacon on the shelf before the rise; the host sees them (ghosts)  {"dev":{"t":0.63,"mine":[300001],"beacon":[300002]},"ghosts0":[300001,300002]}
+PASS the level agrees on both screens every 0.5 s through a rise and a fall (± 0.1 m)  {"n":140,"worst":{"d":0.013500000000000012,"at":[35.365,0.1766,35.301,0.1631]}}
+PASS the guest left standing on the shelf splats by lava (its own screen judges it); the host's feed shows cause lava, at the rise's deadly moment (30 + 3.8 s ± 0.6)  {"lavaB":[3,"lava",33.92],"deaths":[[1,"blade",27.6],[2,"blade",32.93],[3,"lava",33.92],[4,"charger",46.85],[1,"brolly",67.01]]}
+PASS …its devices the lava covered are gone on both screens (the owner's sweep and its end records)  {"devAfter":{"host":[200001],"guest":[]}}
+PASS at the results screen the lava cells and the other cells are identical on the two screens (0 differ of either: splats across the waterline through a rise and a fall, the painter's stage time, field 15)  {"lava":{"n":74098,"differ":0,"ratio":1,"inked":[1254,1254]},"other":{"n":346601,"differ":0,"ratio":1,"inked":[40704,40704]},"painted":165,"diffWhere":{"n":0,"minY":null,"maxY":null,"atWaterli
+PASS time-up at LOW (the final ebb); the same result on both screens  {"res":[1,1],"fin":{"y":-0.6,"phase":"low"}}
+PASS Practice runs its own loop (practice: rise at 20) between the stage's own levels  {"t":0.117,"y":-0.6,"phase":"low","stones":"00000000000000","host":true,"key":"practice"}
+PASS a late joiner at HIGH: its level and its stones agree with the host's (± 0.1 m) once its clock settles  {"host":{"t":42.773,"y":0.8,"phase":"high","stones":"11111111111111","host":true,"key":"practice"},"joiner":{"t":42.73,"y":0.8,"phase":"high","stones":"11111111111111","host":false,"key":"practice"},"skew":[0]}
+PASS …and its paint (the imported grid) equals the host's, lava cells and all; the live guest's lava cells equal the host's too (the host painted the island's lake face across the waterline at LOW — burned by the rise — and at HIGH), and its other cells agree to a ratio ≥ 0.999  {"lavaCells":{"joiner":{"n":74098,"differ":0,"inked":[73,73]},"guest":{"n":74098,"differ":0,"inked":[73,73]}},"g
+PASS a timed match: the host leaves mid-rise (35 s) — the new host's fall starts at 55 ± 0.4 s on its screen, and the stones turn deadly (the ledges dry) at 61.2 ± 0.4 s on both remaining screens  {"before":{"t":35.059,"y":0.1123,"phase":"rise","stones":"11111111111111","host":false,"key":"turf:90"},"fall":{"B":55.02,"C":55.01},"stonesDeadly":{"B":61.22,"C":61.22},"after":{"B":{"t":63.317,"y":
+PASS …and both remaining screens show the same result at time-up  {"res3":[1,1]}
+c0 console: none
+c1 console: none
+c2 console: none
+== lava-2: RESULT 13/13  0 FAIL
+PASS a room on Highmark Foundry (Turf War 1:30, 4 bots)  {"map":"caldera","duration":90,"mode":"turf"}
+PASS both screens run the lava on the same schedule (turf:90)  {"a":{"t":0.032,"y":-0.6,"phase":"low","stones":"00000000000000","host":true,"key":"turf:90"},"b":{"t":0.033,"y":-0.6,"phase":"low","stones":"00000000000000","host":false,"key":"turf:90"}}
+PASS the guest plants a Lurk Mine and a Hop Beacon on the shelf before the rise; the host sees them (ghosts)  {"dev":{"t":0.63,"mine":[300001],"beacon":[300002]},"ghosts0":[300001,300002]}
+PASS the level agrees on both screens every 0.5 s through a rise and a fall (± 0.1 m)  {"n":140,"worst":{"d":0.0039000000000000146,"at":[59.623,0.1791,59.641,0.1752]}}
+PASS the guest left standing on the shelf splats by lava (its own screen judges it); the host's feed shows cause lava, at the rise's deadly moment (30 + 3.8 s ± 0.6)  {"lavaB":[3,"lava",33.87],"deaths":[[2,"blast",25.53],[3,"lava",33.87],[4,"brush",36.92],[2,"shot",41.68],[1,"blast",57.42],[4,"blast",57.52]]}
+PASS …its devices the lava covered are gone on both screens (the owner's sweep and its end records)  {"devAfter":{"host":[],"guest":[]}}
+PASS at the results screen the lava cells and the other cells are identical on the two screens (0 differ of either: splats across the waterline through a rise and a fall, the painter's stage time, field 15)  {"lava":{"n":74098,"differ":0,"ratio":1,"inked":[1901,1901]},"other":{"n":346601,"differ":0,"ratio":1,"inked":[41616,41616]},"painted":165,"diffWhere":{"n":0,"minY":null,"maxY":null,"atWaterli
+PASS time-up at LOW (the final ebb); the same result on both screens  {"res":[1,1],"fin":{"y":-0.6,"phase":"low"}}
+PASS Practice runs its own loop (practice: rise at 20) between the stage's own levels  {"t":0.25,"y":-0.6,"phase":"low","stones":"00000000000000","host":true,"key":"practice"}
+PASS a late joiner at HIGH: its level and its stones agree with the host's (± 0.1 m) once its clock settles  {"host":{"t":42.823,"y":0.8,"phase":"high","stones":"11111111111111","host":true,"key":"practice"},"joiner":{"t":42.758,"y":0.8,"phase":"high","stones":"11111111111111","host":false,"key":"practice"},"skew":[0]}
+PASS …and its paint (the imported grid) equals the host's, lava cells and all; the live guest's lava cells equal the host's too (the host painted the island's lake face across the waterline at LOW — burned by the rise — and at HIGH), and its other cells agree to a ratio ≥ 0.999  {"lavaCells":{"joiner":{"n":74098,"differ":0,"inked":[68,68]},"guest":{"n":74098,"differ":0,"inked":[68,68]}},"g
+PASS a timed match: the host leaves mid-rise (35 s) — the new host's fall starts at 55 ± 0.4 s on its screen, and the stones turn deadly (the ledges dry) at 61.2 ± 0.4 s on both remaining screens  {"before":{"t":35.136,"y":0.1286,"phase":"rise","stones":"11111111111111","host":false,"key":"turf:90"},"fall":{"B":55.01,"C":55.01},"stonesDeadly":{"B":61.23,"C":61.22},"after":{"B":{"t":63.012,"y":
+PASS …and both remaining screens show the same result at time-up  {"res3":[0,0]}
+c0 console: none
+c1 console: none
+c2 console: none
+== lava-3: RESULT 13/13  0 FAIL
+PASS a room on Highmark Foundry (Turf War 1:30, 4 bots)  {"map":"caldera","duration":90,"mode":"turf"}
+PASS both screens run the lava on the same schedule (turf:90)  {"a":{"t":0.192,"y":-0.6,"phase":"low","stones":"00000000000000","host":true,"key":"turf:90"},"b":{"t":0.208,"y":-0.6,"phase":"low","stones":"00000000000000","host":false,"key":"turf:90"}}
+PASS the guest plants a Lurk Mine and a Hop Beacon on the shelf before the rise; the host sees them (ghosts)  {"dev":{"t":0.83,"mine":[300001],"beacon":[300002]},"ghosts0":[300001,300002]}
+PASS the level agrees on both screens every 0.5 s through a rise and a fall (± 0.1 m)  {"n":140,"worst":{"d":0.010699999999999987,"at":[59.373,0.2311,59.321,0.2418]}}
+PASS the guest left standing on the shelf splats by lava (its own screen judges it); the host's feed shows cause lava, at the rise's deadly moment (30 + 3.8 s ± 0.6)  {"lavaB":[3,"lava",33.87],"deaths":[[2,"blade",27.82],[3,"lava",33.87],[5,"shot",46.97],[1,"shot",50.62],[2,"shot",53.64],[4,"shot",62.11],[5,"shot",64.19]]}
+PASS …its devices the lava covered are gone on both screens (the owner's sweep and its end records)  {"devAfter":{"host":[],"guest":[]}}
+PASS at the results screen the lava cells and the other cells are identical on the two screens (0 differ of either: splats across the waterline through a rise and a fall, the painter's stage time, field 15)  {"lava":{"n":74098,"differ":0,"ratio":1,"inked":[2411,2411]},"other":{"n":346601,"differ":0,"ratio":1,"inked":[56214,56214]},"painted":165,"diffWhere":{"n":0,"minY":null,"maxY":null,"atWaterli
+PASS time-up at LOW (the final ebb); the same result on both screens  {"res":[1,1],"fin":{"y":-0.6,"phase":"low"}}
+PASS Practice runs its own loop (practice: rise at 20) between the stage's own levels  {"t":0.083,"y":-0.6,"phase":"low","stones":"00000000000000","host":true,"key":"practice"}
+PASS a late joiner at HIGH: its level and its stones agree with the host's (± 0.1 m) once its clock settles  {"host":{"t":43.315,"y":0.8,"phase":"high","stones":"11111111111111","host":true,"key":"practice"},"joiner":{"t":43.277,"y":0.8,"phase":"high","stones":"11111111111111","host":false,"key":"practice"},"skew":[0]}
+PASS …and its paint (the imported grid) equals the host's, lava cells and all; the live guest's lava cells equal the host's too (the host painted the island's lake face across the waterline at LOW — burned by the rise — and at HIGH), and its other cells agree to a ratio ≥ 0.999  {"lavaCells":{"joiner":{"n":74098,"differ":0,"inked":[71,71]},"guest":{"n":74098,"differ":0,"inked":[71,71]}},"g
+PASS a timed match: the host leaves mid-rise (35 s) — the new host's fall starts at 55 ± 0.4 s on its screen, and the stones turn deadly (the ledges dry) at 61.2 ± 0.4 s on both remaining screens  {"before":{"t":35.048,"y":0.1101,"phase":"rise","stones":"11111111111111","host":false,"key":"turf:90"},"fall":{"B":55.01,"C":55},"stonesDeadly":{"B":61.22,"C":61.23},"after":{"B":{"t":63.306,"y":-0.
+PASS …and both remaining screens show the same result at time-up  {"res3":[0,0]}
+c0 console: none
+c1 console: none
+c2 console: none
+
+## net-net-sub-dash.txt
+== sub-dash: RESULT 7/7  0 FAIL
+PASS A and B are on different teams  {"a":0,"b":2,"ta":0,"tb":1}
+PASS a flat open spot to stage it  [-11.5,0,-57.5]
+PASS the guest sees the pop at the host's take-off point (≤ 0.3 m: its remote sub:dash and its blast look) and the roll clip on the host's proxy  {"take":[-11.4,0,-57.5],"atB":[-11.4,0,-57.5],"boomB":[-11.4,0,-57.5],"roll":{"dur":0.22,"dir":[1,0]}}
+PASS B, just behind the take-off point, takes the blast once: A's screen judges one hit (25–50, from where it shows B), B's screen applies that same amount once  {"hitsA":[{"att":0,"vic":2,"d":47.89}],"dmgB":[{"vic":2,"d":47.89}],"hpB":33.4,"note":"B also stands in A's fresh ink (its ink damage)"}
+PASS a host dash ending against a 0.25 m wall never shows the host's proxy past it on the guest's screen (every frame, 6 dashes, 150 ms late with jitter)  {"runs":[{"samples":84,"maxPastFace":0,"farSide":false,"endA":0},{"samples":84,"maxPastFace":0,"farSide":false,"endA":0},{"samples":86,"maxPastFace":0,"farSide":false,"endA":0},{"samples":84,"maxPastFace":0,"farSide":false,"endA":0},{"samples":8
+PASS the tick flags are distinct powers of two; F.dash is bit 23 (8388608), apart from the stage modules' F.stage (bit 22)  {"alive":1,"squid":2,"sub":4,"climb":8,"grounded":16,"gt1":32,"gt2":64,"charging":128,"rolling":256,"streaming":512,"dodge":1024,"subAim":2048,"firing":4096,"special":8192,"sjCharge":16384,"sjFlight":32768,"flick":65536,"slosh":131072,"invuln":262144,"enemy":524288,"tracked":
+PASS no console errors on either screen  []
+c0 console: none
+c1 console: none
+
+## net-net-turf.txt
+== turf-highmark-180: RESULT 9/9  0 FAIL
+PASS bot plan: 6 bots, split to even the teams  {"total":6,"team":[3,3],"free":6}
+PASS a match still waits for everyone to ready up
+PASS the match has the 2 players + the bots asked for, teams even  {"byTeam":[4,4],"bots":6}
+PASS a timed match (not practice) on the same stage and look for both  {"actors":[[0,false],[0,true],[0,true],[0,true],[1,false],[1,true],[1,true],[1,true]],"practice":false,"time":179.9834,"theme":"sunset","map":"caldera"}
+PASS the relay room is locked during a match
+PASS …a late joiner is turned away: Match in progress  {"err":"Match in progress"}
+PASS results on both screens, the same winner  {"res":[1,1]}
+PASS …then both back in the lobby, the settings kept  [{"cur":"lobby","n":2,"bc":6},{"cur":"lobby","n":2}]
+PASS the relay room is open again
+c0 console: none
+c1 console: none
+c2 console: none
+
+## pages.txt
+== push-halyard-60: RESULT 37/37  0 FAIL
+PASS A6.6: a real bubble to build the others from
+PASS A6.6: an open flat spot  {"x":0.5,"y":0,"z":-29.5,"dx":0,"dz":-1,"room":[5,5,3]}
+PASS mover 60 Hz: kid, running: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 3.951 r 0.9: to 4.907","rows":[[2.1,0,"ok","deep 0","frame
+PASS mover 60 Hz: squid on dry floor: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.7 r 0.9: to 1.655","rows":[[2.1,0,"ok","deep 0","f
+PASS mover 60 Hz: squid in its own ink: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 7.557 r 0.9: to 7.77","rows":[[2.1,0,"ok","deep 0"
+PASS mover 60 Hz: kid, hopping: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 3.951 r 0.9: to 4.907","rows":[[2.1,0,"ok","deep 0.001","f
+PASS mover 60 Hz: swim jump: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 6.383 r 0.9: to 6.023","rows":[[2.1,0,"ok","deep 0.002","fram
+PASS mover 60 Hz: Twinfire, one roll: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.915 r 0.9: to 5.87","rows":[[2.1,0,"ok","deep 0","
+PASS mover 60 Hz: Twinfire, two chained rolls: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 6.865 r 0.9: to 7.82","rows":[[2.1,0,"ok","
+PASS mover 60 Hz: Dualies roll (off the roster): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 1.434 r 0.9: to 2.389","rows":[[2.1,0,"ok
+PASS mover 60 Hz: Dash Pellet, ground: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 7.277 r 0.9: to 8.232","rows":[[2.1,0,"ok","deep 0"
+PASS mover 60 Hz: Dash Pellet, air: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.938 r 0.9: to 6.894","rows":[[2.1,0,"ok","deep 0.001
+PASS mover 60 Hz: Mitts leap: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 11.306 r 0.9: to 12.261","rows":[[2.1,0,"ok","deep 0.002","f
+PASS mover 60 Hz: Mitts leap, low charge: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.136 r 0.9: to 5.092","rows":[[2.1,0,"ok","deep
+PASS mover 60 Hz: Cutlass charged cut and lunge: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 10.391 r 0.9: to 11.346","rows":[[2.1,0,"
+PASS mover 60 Hz: Kraken, hops and dives: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 9.041 r 0.9: to 9.996","rows":[[2.1,0,"ok","deep
+PASS mover 60 Hz: Crab Rig, rolling: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 7.375 r 0.9: to 8.33","rows":[[2.1,0,"ok","deep 0","f
+PASS mover 60 Hz: Mega Stamp, charging: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.277 r 0.9: to 6.232","rows":[[2.1,0,"ok","deep 0
+PASS mover 60 Hz: Ink Jet: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.973 r 0.9: to 7.176","rows":[[2.1,0,"ok","deep 0","frame 0.09
+PASS mover 60 Hz: Zipline: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.249 r 0.9: to 2.44","rows":[[2.1,0,"ok","deep 0","frame 0.12/
+PASS mover 60 Hz: Tidal slam, from the rim: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.425 r 0.9: to 3.381","rows":[[2.1,0,"ok","de
+PASS mover 60 Hz: Tidal slam, falling on it: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.787 r 0.9: to 2.787","rows":[[2.1,0,"ok","d
+PASS mover 60 Hz: a kid falling on it: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.041 r 0.9: to 5.041","rows":[[2.1,0,"ok","deep -0
+PASS mover 60 Hz: Cheer Orb, held up: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to -2.355 r 0.9: to -1.399","rows":[[2.1,0,"ok","deep 0
+PASS mover 60 Hz: a knock (Bubble Guard, Kraken: 10 m/s): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.781 r 0.9: to 1.736","rows":[[
+PASS mover 60 Hz: the boss's knock (9 m/s, 7 up): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.32 r 0.9: to 3.276","rows":[[2.1,0,"ok
+PASS mover 60 Hz: a carrier, kicked by its Carp Shot: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.534 r 0.9: to 5.49","rows":[[2.1,0
+PASS mover 60 Hz: carried by a floor (2 m/s: the tower's write): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.845 r 0.9: to 1.801","r
+PASS mover 60 Hz: pushed by another body (5.5 m/s, written after its own frame: the soft push, a boss's side): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"
+PASS own 60 Hz: the bubble's own team passes through a full bubble exactly as with none there (end and longest frame within 0.02 m)  [["kid, running",3.951,3.951,0.1,0.1,true],["squid in its own ink",
+PASS dash 60 Hz: from outside (head on, off centre, along the surface, two bubbles overlapping) it never goes into a bubble  {"free":{"deep":-9,"worst":0.476,"dash":4.461,"out":0.017,"end":[2.729,0]},
+PASS dash 60 Hz: from inside a bubble let go over it (0.8 m off its middle, 0 / 0.2 / 0.5 / 1.0 rad off it and straight away): out by any side, no farther than its own dash  {"free":4.461,"ins":[[0,{"
+PASS land 60 Hz: a super jump into a bubble: eased out within 0.6 s, never over (run + drift) dt + 0.02 m in a frame  {"landed":true,"outAt":0.3,"worst":0.1,"cap":0.12}
+PASS land 60 Hz: a respawn into a bubble: eased out within 0.6 s, never over (run + drift) dt + 0.02 m in a frame  {"landed":true,"outAt":0.317,"worst":0.1,"cap":0.12}
+PASS land 60 Hz: a real respawn over a bubble on its pad: held up on it (never over 0.2 m in), on the floor outside it within 2 s, never over (run + drift) dt + 0.02 m in a frame  {"back":true,"outAt"
+PASS climb: a wall 3.8 m high to climb  [-21.327,0,-68.9]
+PASS climb 60 Hz: a squid climbing its own ink stops at a bubble's rim (never over 0.2 m past it)  [{"r":0,"climbed":true,"top":4.304,"deep":-9,"worst":0.125},{"r":2.1,"climbed":true,"top":1.325,"deep
+console errors: none
+== push-halyard-30: RESULT 37/37  0 FAIL
+PASS A6.6: a real bubble to build the others from
+PASS A6.6: an open flat spot  {"x":0.5,"y":0,"z":-29.5,"dx":0,"dz":-1,"room":[5,5,3]}
+PASS mover 30 Hz: kid, running: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 3.951 r 0.9: to 4.907","rows":[[2.1,0,"ok","deep 0","frame
+PASS mover 30 Hz: squid on dry floor: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.7 r 0.9: to 1.655","rows":[[2.1,0,"ok","deep 0","f
+PASS mover 30 Hz: squid in its own ink: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 7.557 r 0.9: to 7.77","rows":[[2.1,0,"ok","deep 0"
+PASS mover 30 Hz: kid, hopping: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 3.951 r 0.9: to 4.907","rows":[[2.1,0,"ok","deep 0.005","f
+PASS mover 30 Hz: swim jump: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 6.15 r 0.9: to 7.106","rows":[[2.1,0,"ok","deep 0.006","frame
+PASS mover 30 Hz: Twinfire, one roll: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.915 r 0.9: to 5.87","rows":[[2.1,0,"ok","deep 0","
+PASS mover 30 Hz: Twinfire, two chained rolls: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 6.865 r 0.9: to 7.82","rows":[[2.1,0,"ok","
+PASS mover 30 Hz: Dualies roll (off the roster): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 1.434 r 0.9: to 2.389","rows":[[2.1,0,"ok
+PASS mover 30 Hz: Dash Pellet, ground: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 7.179 r 0.9: to 8.134","rows":[[2.1,0,"ok","deep 0"
+PASS mover 30 Hz: Dash Pellet, air: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 6.018 r 0.9: to 6.973","rows":[[2.1,0,"ok","deep 0.003
+PASS mover 30 Hz: Mitts leap: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 10.882 r 0.9: to 11.837","rows":[[2.1,0,"ok","deep 0.008","f
+PASS mover 30 Hz: Mitts leap, low charge: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.136 r 0.9: to 5.092","rows":[[2.1,0,"ok","deep
+PASS mover 30 Hz: Cutlass charged cut and lunge: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 10.391 r 0.9: to 11.346","rows":[[2.1,0,"
+PASS mover 30 Hz: Kraken, hops and dives: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 9.059 r 0.9: to 10.015","rows":[[2.1,0,"ok","dee
+PASS mover 30 Hz: Crab Rig, rolling: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 7.375 r 0.9: to 8.33","rows":[[2.1,0,"ok","deep 0","f
+PASS mover 30 Hz: Mega Stamp, charging: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.277 r 0.9: to 6.232","rows":[[2.1,0,"ok","deep 0
+PASS mover 30 Hz: Ink Jet: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.973 r 0.9: to 7.176","rows":[[2.1,0,"ok","deep 0.001","frame 
+PASS mover 30 Hz: Zipline: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.249 r 0.9: to 2.44","rows":[[2.1,0,"ok","deep 0","frame 0.12/
+PASS mover 30 Hz: Tidal slam, from the rim: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.425 r 0.9: to 3.381","rows":[[2.1,0,"ok","de
+PASS mover 30 Hz: Tidal slam, falling on it: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.787 r 0.9: to 2.787","rows":[[2.1,0,"ok","d
+PASS mover 30 Hz: a kid falling on it: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.041 r 0.9: to 5.041","rows":[[2.1,0,"ok","deep -0
+PASS mover 30 Hz: Cheer Orb, held up: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to -2.355 r 0.9: to -1.399","rows":[[2.1,0,"ok","deep 0
+PASS mover 30 Hz: a knock (Bubble Guard, Kraken: 10 m/s): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.781 r 0.9: to 1.736","rows":[[
+PASS mover 30 Hz: the boss's knock (9 m/s, 7 up): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.32 r 0.9: to 3.276","rows":[[2.1,0,"ok
+PASS mover 30 Hz: a carrier, kicked by its Carp Shot: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.528 r 0.9: to 5.483","rows":[[2.1,
+PASS mover 30 Hz: carried by a floor (2 m/s: the tower's write): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.845 r 0.9: to 1.801","r
+PASS mover 30 Hz: pushed by another body (5.5 m/s, written after its own frame: the soft push, a boss's side): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"
+PASS own 30 Hz: the bubble's own team passes through a full bubble exactly as with none there (end and longest frame within 0.02 m)  [["kid, running",3.951,3.951,0.2,0.2,true],["squid in its own ink",
+PASS dash 30 Hz: from outside (head on, off centre, along the surface, two bubbles overlapping) it never goes into a bubble  {"free":{"deep":-9,"worst":0.93,"dash":4.25,"out":0.033,"end":[2.729,0]},"b
+PASS dash 30 Hz: from inside a bubble let go over it (0.8 m off its middle, 0 / 0.2 / 0.5 / 1.0 rad off it and straight away): out by any side, no farther than its own dash  {"free":4.25,"ins":[[0,{"d
+PASS land 30 Hz: a super jump into a bubble: eased out within 0.6 s, never over (run + drift) dt + 0.02 m in a frame  {"landed":true,"outAt":0.3,"worst":0.2,"cap":0.22}
+PASS land 30 Hz: a respawn into a bubble: eased out within 0.6 s, never over (run + drift) dt + 0.02 m in a frame  {"landed":true,"outAt":0.333,"worst":0.2,"cap":0.22}
+PASS land 30 Hz: a real respawn over a bubble on its pad: held up on it (never over 0.2 m in), on the floor outside it within 2 s, never over (run + drift) dt + 0.02 m in a frame  {"back":true,"outAt"
+PASS climb: a wall 3.8 m high to climb  [-21.327,0,-68.9]
+PASS climb 30 Hz: a squid climbing its own ink stops at a bubble's rim (never over 0.2 m past it)  [{"r":0,"climbed":true,"top":4.304,"deep":-9,"worst":0.25},{"r":2.1,"climbed":true,"top":1.325,"deep"
+console errors: none
+== push-caldera-60: RESULT 57/57  0 FAIL
+PASS A6.6: a real bubble to build the others from
+PASS A6.6: an open flat spot  {"x":1.5,"y":1.2,"z":-23.5,"dx":0.707,"dz":-0.707,"room":[4.2,4.2,2.6]}
+PASS mover 60 Hz: kid, running: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 3.951 r 0.9: to 4.907","rows":[[2.1,0,"ok","deep 0","frame
+PASS mover 60 Hz: squid on dry floor: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.7 r 0.9: to 1.655","rows":[[2.1,0,"ok","deep 0","f
+PASS mover 60 Hz: squid in its own ink: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.902 r 0.9: to 5.902","rows":[[2.1,0,"ok","deep 0
+PASS mover 60 Hz: kid, hopping: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 3.951 r 0.9: to 4.907","rows":[[2.1,0,"ok","deep 0.001","f
+PASS mover 60 Hz: swim jump: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.882 r 0.9: to 5.867","rows":[[2.1,0,"ok","deep 0.002","fram
+PASS mover 60 Hz: Twinfire, one roll: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.915 r 0.9: to 5.842","rows":[[2.1,0,"ok","deep 0",
+PASS mover 60 Hz: Twinfire, two chained rolls: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.903 r 0.9: to 5.903","rows":[[2.1,0,"ok",
+PASS mover 60 Hz: Dualies roll (off the roster): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 1.434 r 0.9: to 2.389","rows":[[2.1,0,"ok
+PASS mover 60 Hz: Dash Pellet, ground: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.903 r 0.9: to 5.903","rows":[[2.1,0,"ok","deep 0"
+PASS mover 60 Hz: Dash Pellet, air: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.848 r 0.9: to 5.901","rows":[[2.1,0,"ok","deep 0.001
+PASS mover 60 Hz: Mitts leap: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 10.719 r 0.9: to 12.125","rows":[[2.1,0,"ok","deep 0.002","f
+PASS mover 60 Hz: Mitts leap, low charge: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.136 r 0.9: to 5.092","rows":[[2.1,0,"ok","deep
+PASS mover 60 Hz: Cutlass charged cut and lunge: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.903 r 0.9: to 5.903","rows":[[2.1,0,"ok
+PASS mover 60 Hz: Kraken, hops and dives: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 6.003 r 0.9: to 5.943","rows":[[2.1,0,"ok","deep
+PASS mover 60 Hz: Crab Rig, rolling: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.902 r 0.9: to 5.903","rows":[[2.1,0,"ok","deep 0","
+PASS mover 60 Hz: Mega Stamp, charging: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.277 r 0.9: to 5.895","rows":[[2.1,0,"ok","deep 0
+PASS mover 60 Hz: Ink Jet: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.973 r 0.9: to 7.176","rows":[[2.1,0,"ok","deep 0","frame 0.09
+PASS mover 60 Hz: Zipline: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.249 r 0.9: to 2.44","rows":[[2.1,0,"ok","deep 0","frame 0.12/
+PASS mover 60 Hz: Tidal slam, from the rim: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.449 r 0.9: to 3.381","rows":[[2.1,0,"ok","de
+PASS mover 60 Hz: Tidal slam, falling on it: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.787 r 0.9: to 2.787","rows":[[2.1,0,"ok","d
+PASS mover 60 Hz: a kid falling on it: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.041 r 0.9: to 5.041","rows":[[2.1,0,"ok","deep -0
+PASS mover 60 Hz: Cheer Orb, held up: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to -2.355 r 0.9: to -1.399","rows":[[2.1,0,"ok","deep 0
+PASS mover 60 Hz: a knock (Bubble Guard, Kraken: 10 m/s): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.781 r 0.9: to 1.736","rows":[[
+PASS mover 60 Hz: the boss's knock (9 m/s, 7 up): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 2.32 r 0.9: to 3.276","rows":[[2.1,0,"ok
+PASS mover 60 Hz: a carrier, kicked by its Carp Shot: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.534 r 0.9: to 5.49","rows":[[2.1,0
+PASS mover 60 Hz: carried by a floor (2 m/s: the tower's write): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.845 r 0.9: to 1.801","r
+PASS mover 60 Hz: pushed by another body (5.5 m/s, written after its own frame: the soft push, a boss's side): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"
+PASS own 60 Hz: the bubble's own team passes through a full bubble exactly as with none there (end and longest frame within 0.02 m)  [["kid, running",3.951,3.951,0.1,0.1,true],["squid in its own ink",
+PASS dash 60 Hz: from outside (head on, off centre, along the surface, two bubbles overlapping) it never goes into a bubble  {"free":{"deep":-9,"worst":0.476,"dash":4.461,"out":0.017,"end":[2.729,0]},
+PASS dash 60 Hz: from inside a bubble let go over it (0.8 m off its middle, 0 / 0.2 / 0.5 / 1.0 rad off it and straight away): out by any side, no farther than its own dash  {"free":4.461,"ins":[[0,{"
+PASS land 60 Hz: a super jump into a bubble: eased out within 0.6 s, never over (run + drift) dt + 0.02 m in a frame  {"landed":true,"outAt":0.3,"worst":0.1,"cap":0.12}
+PASS land 60 Hz: a respawn into a bubble: eased out within 0.6 s, never over (run + drift) dt + 0.02 m in a frame  {"landed":true,"outAt":0.317,"worst":0.1,"cap":0.12}
+PASS land 60 Hz: a real respawn over a bubble on its pad: held up on it (never over 0.2 m in), on the floor outside it within 2 s, never over (run + drift) dt + 0.02 m in a frame  {"back":true,"outAt"
+PASS climb: a wall 3.8 m high to climb  [-4.086,3.6,-61]
+PASS climb 60 Hz: a squid climbing its own ink stops at a bubble's rim (never over 0.2 m past it)  [{"r":0,"climbed":true,"top":4.021,"deep":-9,"worst":0.125},{"r":2.1,"climbed":true,"top":1.325,"deep
+PASS edges 60 Hz: the Pour Floor's step  [1.8,-5]
+PASS edges 60 Hz: a bubble let go over a body 0.05 m from the step (its middle 0.3 m inland, drift 0): out sideways along the edge, on the floor, never down the step  {"outAt":0.4,"worst":0.1,"cap":0.
+PASS edges 60 Hz: a bubble let go over a body 0.05 m from the step (its middle 0.3 m inland, drift 0.5): out sideways along the edge, on the floor, never down the step  {"outAt":0.367,"worst":0.108,"c
+PASS edges 60 Hz: a bubble let go over a body 0.3 m from the step (its middle 0.3 m inland, drift 0): out sideways along the edge, on the floor, never down the step  {"outAt":0.433,"worst":0.1,"cap":0
+PASS edges 60 Hz: a bubble let go over a body 0.3 m from the step (its middle 0.3 m inland, drift 0.5): out sideways along the edge, on the floor, never down the step  {"outAt":0.4,"worst":0.108,"cap"
+PASS edges 60 Hz: a dash along the edge 0.05 m off it, 0.15 m inside a bubble's rim: its middle never past the floor  [{"sx":1,"bub":false,"dashed":true,"past":-0.06,"end":[3.399,0,-4.95]},{"sx":1,"bu
+PASS edges 60 Hz: a dash along the island's own edge (lava or a drop past it), 0.05 m off it, 0.15 m inside a bubble's rim: its middle never past the floor (11 straight stretches where the dash alone 
+PASS a bubble blown by the Bubble Blower  {"r":2.1}
+PASS flat: the bubble was there, over the body  {"dead":false,"listed":true,"y":2.6,"after":[0,3.585,-1.7],"r":2.1,"deadAfter":false,"death":null}
+PASS flat: pushed out of the bubble within 0.6 s (the bubble still walls an enemy off)  {"dead":false,"worst":0.1,"over":0.1,"deep":1.835,"end":2.234,"outAt":0.3333333333333333,"at":[0,1.8,-3.934],"dr
+PASS flat: never more than (runSpeed + drift) / 60 + 0.02 m in a frame (0.143)  {"worst":0.1,"cap":0.143}
+PASS wall: a kid steered into the bubble never gets through it (its centre stays the body's far side, never over 0.6 m in)  {"dead":false,"worst":0.1,"over":0,"deep":0,"end":2.234,"outAt":0.0166666666
+PASS wall: a squid steered into the bubble never gets through it (its centre stays the body's far side, never over 0.6 m in)  {"dead":false,"worst":0.048,"over":0,"deep":0,"end":2.235,"outAt":0.016666
+PASS wall: a dash steered into the bubble never gets through it (its centre stays the body's far side, never over 0.6 m in)  {"dead":false,"worst":0.476,"over":0,"deep":0,"end":2.233,"outAt":0.0166666
+PASS dash: a body inside the bubble dashing out of it never moves over its own speed + a walk + the drift + one dash substep (0.2 m, the rim) + 0.02 m in a frame  {"over":0.1,"cap":0.343,"trail":[[0,0
+PASS dash: a body inside the bubble dashing deeper into it never moves over its own speed + a walk + the drift + one dash substep (0.2 m, the rim) + 0.02 m in a frame  {"over":0.1,"cap":0.343,"trail":
+PASS edge: the island's last dry spot on the bearing (0.686, 0.728)  [8.404,1.4,8.918]
+PASS edge: the bubble was there, over the body  {"dead":false,"listed":true,"y":2.2,"after":[8.026,3.185,8.518],"r":2.1,"deadAfter":false,"death":null}
+PASS edge: the push pointing at the lava never puts the body in it (alive after 1.5 s, on floor the stage takes)  {"dead":false,"worst":0.115,"over":0.115,"deep":1.835,"end":2.14,"outAt":null,"at":[8.
+PASS edge: never more than (runSpeed + drift) / 60 + 0.02 m in a frame  {"worst":0.115,"cap":0.143}
+console errors: none
+== push-caldera-30: RESULT 57/57  0 FAIL
+PASS A6.6: a real bubble to build the others from
+PASS A6.6: an open flat spot  {"x":1.5,"y":1.2,"z":-23.5,"dx":0.707,"dz":-0.707,"room":[4.2,4.2,2.6]}
+PASS mover 30 Hz: kid, running: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 3.951 r 0.9: to 4.907","rows":[[2.1,0,"ok","deep 0","frame
+PASS mover 30 Hz: squid on dry floor: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 0.7 r 0.9: to 1.655","rows":[[2.1,0,"ok","deep 0","f
+PASS mover 30 Hz: squid in its own ink: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.902 r 0.9: to 5.902","rows":[[2.1,0,"ok","deep 0
+PASS mover 30 Hz: kid, hopping: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 3.951 r 0.9: to 4.907","rows":[[2.1,0,"ok","deep 0.005","f
+PASS mover 30 Hz: swim jump: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.888 r 0.9: to 5.902","rows":[[2.1,0,"ok","deep 0.006","fram
+PASS mover 30 Hz: Twinfire, one roll: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 4.915 r 0.9: to 5.842","rows":[[2.1,0,"ok","deep 0",
+PASS mover 30 Hz: Twinfire, two chained rolls: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.903 r 0.9: to 5.903","rows":[[2.1,0,"ok",
+PASS mover 30 Hz: Dualies roll (off the roster): never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 1.434 r 0.9: to 2.389","rows":[[2.1,0,"ok
+PASS mover 30 Hz: Dash Pellet, ground: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.903 r 0.9: to 5.903","rows":[[2.1,0,"ok","deep 0"
+PASS mover 30 Hz: Dash Pellet, air: never over 0.2 m past the rim of a full or a 0.9 m bubble, standing or drifting at it  {"control":" r 2.1: to 5.857 r 0.9: to 5.902","rows":[[2.1,0,"ok","deep 0.003
