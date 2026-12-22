@@ -124,3 +124,40 @@ twice: 0 rolls): it now presses until both rolls have started. I also tightened 
 - The boss's real body pressing somebody into a bubble (above), and a bubble against the pushes of moving set pieces (railcars, pods): not run; read only.
 - `(run + drift) x dt` is asserted against the move's own longest frame plus that bound for the movers, and directly for bodies that stand still (let go over, landings, edges).
 - Bots with a bubble in the way: no bot code changed, as ordered.
+
+## Part 2. The Mitts flight check's cost; tests for the lookout claim and the special gate (code 2c66e445; tests to d5a8ad8b)
+Runs: JOB-65 (2c66e445 against 1b44a718) and JOB-66 (d5a8ad8b, whose game code differs from 2c66e445 in one comment), Mac mini, 2 sims at a time (the cost runs one at a time).
+
+### 1. The flight check (`src/game/kits/mitts.js`)
+- **No hazard floor, no check:** `botFlightOk` answers true at once where no stage module has a `wet` hook (`SM.h.wet`, stageMods.js). Only the lava has one: Bluestone's eras and the pipes have a module without it, Halyard has no module.
+- **Once a leap:** `botRelease` asks only in the frame `update()` will use the answer (the charge after this frame has reached what the bot wants, or the crouch timed out).
+- **One thing beyond the order:** the brain asked with the charge of the frame before; it now asks with the charge the leap leaves with (4 % of a full charge more at 60 fps).
+- **The special gate follows the same line** (`botSpecials.js`): it no longer holds a special on a stage without a `wet` hook. Issue 4's text names this; the order did not. Bluestone and the pipes now behave as Halyard there.
+- Human leaps: no line of `jump`, `releaseLeap`, `leapVelocity`, `predictLeap` or `update` changed.
+
+**Cost** (JOB-65, `lava-bots only=mitts;trials=8`, both trees with the same timer round `botFlightOk`):
+
+| stage | tree | asks | crouches | leaps | asks per leap | of them in the crouch, per crouch | ms per ask, median / p95 / max | ms per crouch |
+|---|---|---|---|---|---|---|---|---|
+| Highmark | before | 560 | 73 | 59 | 9.5 | 6.7 | 1.3 / 3.3 / 6.1 | 11.9 |
+| Highmark | after | 127 | 73 | 53 | **2.4** | **0.7** | 1.1 / 3.0 / 4.3 | **2.3** |
+| Bluestone | before | 327 | 38 | 32 | 10.2 | 7.6 | 0.4 / 0.8 / 1.9 | 3.6 |
+| Bluestone | after | 48 | 28 | 20 | 2.4 | 0.7 | 0 / 0 / 0 | **0** |
+| Halyard | before | 179 | 22 | 17 | 10.5 | 7.1 | 0 / 0 / 0.1 | 0 |
+| Halyard | after | 57 | 31 | 26 | 2.2 | 0.8 | 0 / 0 / 0 | 0 |
+
+The review's 27 is a full 0.45 s charge; bots mostly charge less, and ask only in frames where their fight code runs. What is left is one ask at the plan and one at the release (0.7: some crouches are called off). The
+timer steps in 0.1 ms, so 0 means under 0.05. The leap counts are of random fights and small (Halyard, where the check never ran in either tree, moved 17 → 26): they say nothing about the rate. The seeded leaps do.
+
+**Halyard's sea** (read, not changed): a leap planned into the sea is refused by `landingOk` (it wants solid ground with a nav node within 1.3 m), at the plan and at the release; after the landing the brain's `_edgeGuard` brakes a body
+carried toward water. Not guarded: a flight turned by a face on the way, and a run-out over an edge faster than the brake. Nobody was splatted in the 8 trials of either tree on Halyard or Bluestone.
+
+### 2. The tests
+**`tests/lookout-claim.js`** (new; Tower Command on Highmark, both teams' lookouts, LOW from the rise warning and HIGH). The claimant is a charger with its own brain; the test holds the tower and deals the role. Scenes: *keep* (tower in
+reach: holds claim and top 7 s), *A* (made the rider), *B, C* (tower out of reach, back 3 s after the release), *D* (tower out of reach past the ban).
+**`tests/mitts-special.js`** (new). *gate*: 24 leaps with a Howl Box or a Kraken ready and asked for in every frame, just before the brain's last word. *match*: a 180 s Turf War, eight Mitts bots, nothing forced.
+
+JOB-65 found a fault in each test, neither in the game: in lookout-claim the team plan made the only bot near the tower the rider in every scene (0/7), so the test now deals the role; in mitts-special at 30 Hz the landing and the special
+fell inside one step and 14 of 24 leaps read as unlanded, so it now reads the actor's landing event.
+
+@@RESULTS@@
