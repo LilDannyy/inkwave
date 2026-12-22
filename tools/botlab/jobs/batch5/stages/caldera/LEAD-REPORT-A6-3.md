@@ -1,0 +1,157 @@
+# Highmark Foundry, fix round A6.3: the boss's push still walked a body off an edge — builder report (Opus, 2026-12-20)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-boss2`, branch `b5-caldera-boss2` (cut from b5-caldera-art at acadd191).
+**Game code head: 61d637fb.** Two later commits (f3bc555d, ecd65737) change only `tools/botlab/tests/bosslava-trace.js`; `git diff
+61d637fb ecd65737 -- src` is empty. The builder of 61d637fb was cut off on 2026-12-20; a second one finished the gate and this report on
+2026-12-22 (its queues: qA, qB, qC, qD). Only section A6.3 was done. Every run on this Mac under the SLOTS=3 lock, from `git archive` copies:
+`eng0/` = acadd191 (before), `engH/` = 61d637fb (the gates), `engT/`, `engT2/` = `engH/` with the later bosslava-trace,
+`engO/` = `eng0/` with it, `engC/` = `engH/` plus acadd191's `bots.js` under another name (the guard comparison). Scratch: `/private/tmp/claude-501/s/495123352376/scratchpad/caldera-a6-3/`
+(queues `q*.sh` / `q*.out`, page logs `t-*.log`, match logs `m-*.log`). Load 70-850 all session (the other builder held two or
+three slots most of the time; my runs waited for them); the stepped tests do not feel it.
+
+## What was ordered (LEAD-NOTES "A6.3")
+The Mac mini's bosslava run 10 at 7a271ff2: Inky Vee carried over the 1.2 m floor at 3.7-5.7 m/s (own speed 1-2.3) with the
+boss 2.25 m off, then into the lava at (4.62, −0.48, 3.52). The sharpened rule: the boss's body (push, slide, ram) never leaves a
+body where it then goes off its floor — (1) a spot is fine only with floor under it and under the ground the body covers next
+(foot radius + 0.25 s at the velocity after the push), (2) refused or within that margin of an edge: the velocity component off
+the floor taken away, (3) a squad bot's edge guard counts the push within push radius + 0.5 m; a stage query answered by the lava
+module, other stages untouched. Trace first (a logging bosslava, name the writer). Gate: boss-push 'mac' scene and a 400-placement
+property scene with a control; bosslava ×20 with 0 squad lava deaths; boss-push's old scenes 8/8 with the push working
+mid-causeway; probe-bosscamp ×10 7/7; boss-check caldera ×5 6/6; calamari / treehills / kelpline the same lines; three Boss
+matches with DIAG=1.
+
+## The trace (before, acadd191)
+- **Where the body went.** (4.62, 3.52) is not open lava: it is inside the **Pour Floor's block** (iron plinth, x and z within ±5,
+  y 1.2-1.8, block 123), which stands on the island (blocks 41-46, y −1.1-1.2) — `blocks.js` lists the blocks there, `geo2.js`
+  maps the tiers. The trail's last grounded spots (5.04, 4.45) → (4.89, 4.34) → (4.71, 4.18) → (4.53, 3.96) "on y 1.2" are the body
+  0.04-0.47 m **inside the block** by its NE corner, at the 1.2 m floor; it then fell from inside the block (y 0.27 at (4.62, 3.76))
+  down into the lava. So it did not go over a lava edge: it was pressed into a solid and lost its floor there.
+- **The writer, with a per-frame trail.** `tools/botlab/tests/bosslava-trace.js` (new, the logging copy) records each frame, for every
+  squad body within 6 m of the boss: the boss's position, yaw and move; the body's position at the frame's start, after its own
+  update, before and after the boss's push, the slide and every `pushOk` answer, its velocity, intent and the edge guard's move;
+  it dumps the trail at a lava death, a drop under the boss's floor after a push, and a body's middle inside a solid. 2 full runs
+  at acadd191 under this load (`t-trA1.log`, `t-trB1.log`; I stopped the rest of the 24 queued: 8-18 min a run). Run B1 shows the
+  class at the block's **north** face, the Mac mini's twin (Tako, brush bot, t 126.97-127.08, `t-trB1.log` event 'inside'):
+  | t | start z | after own update (collision) | after the push (`_pushActors`, plain branch, `pushOk` = 1) |
+  |---|---|---|---|
+  | 126.983 | 5.366 | 5.357 (−0.009) | 5.309 (−0.048) |
+  | 127.000 | 5.309 | 5.357 (+0.048) | 5.250 (−0.107) |
+  | 127.017 | 5.250 | 5.359 (+0.109) | 5.191 (−0.168) |
+  | 127.033 | 5.191 | 5.373 (+0.182) | 5.133 (−0.240) |
+  | 127.050 | 5.133 | 5.397 (+0.264) | 5.075 (−0.322) |
+  | 127.067 | 5.075 | 5.522 (+0.447) | 5.018 (−0.504) |
+  | 127.083 | 5.018 | 5.061 (+0.043) | **4.958: its middle inside the block** |
+  The boss 2.25-2.51 m off, walking about 1.2 m/s and turning 1.44 rad/s. **The writer is `boss.js _pushActors`** (the plain push,
+  not the slide): the collision (own update) pushes the body out of the block into the boss's body, the push puts it back out of
+  the boss's body into the block, a little deeper every frame (0.05 → 0.50 m a frame each way: 3-30 m/s of "ground speed" with the
+  body's own speed near 0 — the Mac mini's 3.7-5.7 m/s with own speed 1-2.3). Every spot passed `pushOk`, because
+  `L.groundHeight(x, z, feet + stepUp + 0.05)` under a top more than a step up reads the floor the block stands on (1.2: "floor within
+  0.5 m"). Picture: `out/fix-a6/a6-3-pinch-trail.jpg` (top-down, 1:1; blue the collision's move, red the push's, the magenta dot the
+  middle inside the block; looked at: it shows the alternating moves stepping into the face).
+- **The lead's reading** (the slide carrying the body along the rim to a lava edge) is not what the trail shows: no slide was taken
+  (every answer was yes); the rim speed is the tug between the push and the collision. The rule's three parts were built anyway (they
+  are the rule), and the spot check that closes the fault is "the body there does not reach into a solid".
+- **Reproduced in a scene** (`boss-push.js` 'mac', at acadd191, `t-mac-before.log`): 96 pairs (body on / control) at the Pour
+  Floor's east face by the NE corner and the north face, the boss walking at the body or turning beside it: **8 runs with the body's
+  middle inside the block 6-9 frames, 0 in their controls** (all a squid bot swimming along the face).
+- **Not reproduced:** the fall from inside the block through the island. A kid set inside the block at four spots is lifted onto its
+  top (`scene4.js`, `t-scene4.log`); the Mac mini's body fell, Tako (in B1) did not. Under "found, not mine".
+
+## What was changed (61d637fb; all `[b5-caldera]`, small)
+- `src/game/lava.js pushOk(a, x, z, vx, vz)`: with the velocity given (only the boss's own push gives it), the spot is refused when
+  the body there reaches into a solid by more than a quarter of its radius (its middle and a ring at 0.75 r, over a step), and when
+  there is no floor (as before: within 0.5 m under the feet, not lava) every 0.15 m along the velocity for footRadius + 0.25 s × |v|
+  (a wall on the way ends the look). Without it (the soft push in `match.js`, the ram's `knockScale`) the answer is exactly as before.
+- `src/game/stageMods.js`: the `pushOk` forwarder passes `vx, vz` (and says so).
+- `src/boss/boss.js`: `_pushActors(dt)`: on a stage whose modules answer `pushOk` (Highmark only: `S.h.pushOk.length`) each push goes
+  through `_pushRuled`; every other stage runs the old lines unchanged. `_pushRuled`: (1) the pushed spot and each slide spot asked with
+  the velocity after it (own velocity with the part into the body taken off, plus the push's move this frame as a velocity, capped at
+  15 m/s: a first contact deep in the body moves up to 2.25 m in a frame, no speed a body keeps); refused → the slide (unchanged
+  choice) → else stay put; (2) a ring of 8 directions at the margin (and half of it) round where the body is left, asked floor-only:
+  the velocity component toward the missing floor is taken away; refused with no edge in the ring: the component along the refused
+  push; (3) the push this frame is kept on the actor (`a._bossPush`, capped 15 m/s). `pushV(a, pad)`: the push the body gives `a`
+  while within push radius + pad — last frame's push, or the body circles' approach along their normal (`_bodyV`), null elsewhere.
+- `src/game/bots.js _edgeGuard`: the momentum look counts `G.match.boss.pushV(a, 0.5)` (null on every stage but Highmark, and outside
+  Boss Battle: the guard as before, byte for byte).
+- `tools/botlab/tests/boss-push.js`: 'mac' (default on) and 'prop' (only on request) — below. `tools/botlab/tests/bosslava-trace.js`.
+- Not changed: `physics.js`, the stage's layout, `bossHazards.js` (the ram's `knockScale` already judges its landing band with the
+  floor query; its 3-argument call is unchanged).
+
+## Gates (at 61d637fb, `engH/`)
+| gate | command | result |
+|---|---|---|
+| boss-push old scenes + 'mac' | `MAP=caldera MODE=boss PAGE=tools/botlab/tests/boss-push.js PAGE_ARGS=only=east,south,shore,mid,ram,collar,hook,mac` page.cjs | **9/9** (`t-bp-old.log`): east 42/0 bad, south 42/0, shore 36/0, **mid 6/0: the push still works mid-causeway** (moved 2.2-10.4 m, never deeper than 0.05 m), ram 12/0 + mid bowled, hook, collar; **mac 96 pairs: 0 inside the block (before: 8), 0 lava, 90 pushed**. Two squid-bot rows end on the dry 0 m floor 11-15 m west (lower, not lava: the 'lower' list) |
+| prop, 400 seeded placements | `… PAGE_ARGS=only=prop,seed=6303,from=F,n=100` for F = 0, 100, 200, 300 | **400/400 ran, 0 lava deaths with the body, 0 in the control** (`t-prop1…4.log`, seed 6303, 230 edge cells); the boss's body pushed the actor in 70 + 75 + 68 + 73 = 286 of them |
+| bosslava ×20, 0 squad lava deaths | `MAP=caldera MODE=boss PAGE=tools/botlab/jobs/batch5/stages/caldera/review-tools/bosslava.js` page.cjs, WATCHDOG=1800000 | **20 plain runs + 16 traced runs: 0 squad lava deaths in 36.** Plain: `t-bosslava1…20.log`, 2/2 each (run 11 ended at 168.7 s, run 13 at 130.8 s, the others at about 180 s). Traced (`PAGE=tools/botlab/tests/bosslava-trace.js`): `t-trN1…12.log` 5/5 each, `t-trF1…4.log` 6/6 each: 0 lava, **0 'inside'**, 10 'drop' events, below |
+| probe-bosscamp ×10 7/7 | `… PAGE=…/review-tools/probe-bosscamp.js` | **7/7 in 11 of 11** (`t-bosscamp1`, `6…10`, `t-bosscampb1…b5.log`; the queue of run 1 was stopped by its builder just as it ended, its log is whole); the longest spell of neither fighting nor being hit 5 s (gate 10) |
+| boss-check caldera ×5 6/6 | `… PAGE=tools/botlab/jobs/stretch/boss-check.js` | **6/6 in 5 of 5 completed runs** (`t-bosscheck4`, `5`, `b2`, `b3`, `c1.log`). One more, `b1`, printed no result at all: its log ends at a macOS GPU error ("Impacting Interactivity") before the first check; not counted, `c1` run in its place |
+| boss-check calamari / treehills / kelpline | same, MAP=… | calamari **6/6**, treehills **4/6** (home ground, roams), kelpline **5/6** (roams): the scores the notes give (`t-bosscheckb-calamari`, `-treehills`, `-kelpline.log`; one run each) |
+| Boss matches ×3, DIAG=1 | `MAP=caldera MODE=boss SECS=180 DIAG=1` match.cjs | `m-boss2`, `m-boss3`, `m-bossb1.log`: 3, 2 and 5 squad downs, **all by the boss, 0 lava**; 0 stuck episodes over 5 s; console 0. The boss ended on 4 % HP, sunk (138 s), 22 % HP |
+| `_edgeGuard` outside Boss Battle: old = new | `guardcmp.js` (scratch, `engC/`): a stepped 180 s Turf War, on every call acadd191's guard and the new one on the same input, compared with `===` | Highmark 62 327 calls (the guard acted in 1 240), Halyard 69 805 (2 063): **0 differences**; `pushV` never answered (`t-guard-*.log`) |
+| Turf War ×1 on Highmark and Halyard, DIAG=1 | `MAP=… MODE=turf SECS=180 DIAG=1` match.cjs | 0 stuck episodes of 2 s or more on both, console 0 (`m-turf-caldera`, `m-turf-halyard.log`) |
+| lava-bots edges, faces, 30 Hz | `MODE=turf PAGE=tools/botlab/tests/lava-bots.js PAGE_ARGS='only=edges,faces;hz=30'` | **7/7**: 240 bot-trials, 0 escape deaths, 0 fight deaths (`t-lavabots-ef.log`) |
+
+**The trace tool had a fault, now mended.** At 61d637fb its wrapper round `pushOk` passed on (x, z) and dropped the velocity, so a traced
+run would have been answered by the rule from before A6.3. No traced run at 61d637fb had been made with it; all 16 above have the mend.
+(The 'before' traces are not touched by it: that code asks without a velocity.) 'inside' is now a line of its own that can fail.
+**The control for it:** the same tool on acadd191, four runs (`t-trO1…4.log`): 2 'inside' events in run 1, one of them (Fizz, t 103.92,
+(4.96, 1.2, 2.66)) at the Pour Floor's **east** face, the Mac mini's place. New code: 0 in 16.
+
+**The 10 'drops'** (a body pushed within the last 0.5 s, later more than 0.5 m under its floor): none ended in the lava. In every one the
+bot left the floor along its own velocity, with its own intent the same way; the push's moves in the 0.25 s before the foot left add up to
+0 in seven, 0.002, 0.03 and 0.18 m in the others, none within the last 12 frames before it. They are bots stepping down by themselves.
+
+## How far the push moves a body in one frame (the Mac mini's 1.86 m)
+From the traced runs at the new code. `trN1…12` count each body circle's push by itself (47 763 calls, 45 538 moves):
+**the longest is 2.12 m**; 63 moves over 1 m, 99 over 0.5 m. The longest by the boss's move: sweep 2.12 (act), slam 2.04 (tele), walking 1.98,
+barrage 1.78 (act), charge 1.78 (rec), crablets 1.68 (tele), frenzy 0.24. Over a whole frame, all three circles together (`trF1…4`): 2.02 m walking.
+- **Never onto a spot refused.** Every move, of any length, ended on a spot whose last `pushOk` answer, asked with the velocity after the push,
+  was yes (16 runs, 0 exceptions). Every move over 0.5 m was looked at a second time by the test itself, from the level: floor under the
+  spot, floor along the velocity for the foot's radius + 0.25 s (or a wall that ends the look), no solid at the body's middle: 0 failures.
+- The straight way from the old spot to the new was clear in all but one of the moves over 0.5 m (`trN3`; the tool only counted it then, so which one
+  it was, and whether a solid or a gap, is not known; it now lists them: none in `trF1…4`). The rule does not ask about the way.
+- **They come more often than before, and that is this fix's doing.** Four whole-frame runs each, the same tool: moves over 1 m
+  **29 at the new code** (0, 7, 10, 12) **against 3 at acadd191** (0, 2, 1, 0; longest 1.68 m). The long moves start with the body deep in the boss's
+  body (0.1-0.5 m from a circle's middle). My reading, not separately traced: the look ahead refuses more pushes, a refused body stays put, the
+  boss walks on over it, and the first spot answered yes is then far away. Safe by the rule, but a kid can be seen to jump up to
+  2 m in a frame (P1's body did, `trF3`, t 51.13).
+
+The property scene (`boss-push.js` 'prop'): 230 edge cells (floor of the 1.2 / 1.8 tiers with the lava below within 0.5 m, within
+4.5 m of the boss's plan, one per metre); placement i takes its own mulberry32 stream from (seed, i): an edge cell, the actor 0.25-3 m
+inside it, the boss's move by turn (walk, turn, charge, sweep, slam, barrage, frenzy; phase 2 or 3; walk and turn scripted at the
+brain's speed and turn rate with the nav's pose check, the others the real brain's `_start` at the actor with no second move), the
+boss 2.3-5 m off (a charge 5-10 m), the actor a bot or the kid, kid or squid, standing / along the edge / at the edge (the bot as
+far as its own edge guard lets it, the kid as far as a 0.6 m look ahead), 3 s; then the same with the boss's body off (no push, no
+ram: `_pushActors` and the hazards' `_hurtLocal` stubbed). **Run before the fix too** (acadd191, placements 0-199,
+`t-prop-before1.log`): 0 lava deaths with the body or without. So the property scene holds at both heads and **does not by itself
+catch this fault** (a 1-in-50-matches pinch against one block); the 'mac' scene is the one that fails without the change (8 → 0).
+
+## Online
+The push stays each actor's owner's (`_pushActors` skips `a.remote`); `pushOk`, `pushV` and the ring read only the owner's level,
+the boss's replicated pose and the stage clock. Nothing new crosses the wire; no net test (as for A5.1).
+
+## Found, not mine
+- **A body whose middle is pressed into a block on the island can fall through the island into the lava** (the Mac mini's Inky Vee:
+  inside the Pour Floor's block at y 1.2, then y 0.27 at (4.62, 3.76) under the island's top, then the lava). I could not make the
+  fall happen by itself: a kid set inside the block at four spots is lifted onto its top within a frame (`t-scene4.log`), and Tako
+  (pressed 0.04 m in) did not fall. The push no longer presses a body into a solid, so this path is closed from the boss's side; how
+  the collision lets a body that is deep inside a block drop through the floor under it is `physics.js` (not mine; A6.1's file).
+- bosslava-trace B1, Bubbles (blade bot, t 69.32, (−1.73, 1.2, 28.9)): the same pinch at another solid by the north causeway's end
+  (push +0.29-0.36 m a frame, collision −0.32-0.38 back), the boss's charge in recovery 4.4 m off (its front circle); middle inside
+  for a frame, no death. The same writer, closed by the same check (the 'inside' event, `t-trB1.log`).
+
+## Not done / uncertain
+- **For the lead to rule: the long one-frame moves above** (about 7 a match over 1 m, before about 1). The order was to list them when the
+  spot is fine, so nothing was changed. A cap on the length of one frame's push, the rest carried over the next frames, would smooth
+  them, but a body would then stand inside the boss for some frames, which boss-push 'mid' (never deeper than 0.05 m) forbids today.
+  The counts vary a lot from run to run: four runs a side show the direction, not the exact ratio.
+- The fault was about 1 in 50 matches in the lava. 36 clean runs here do not exclude that rate by themselves; what stands for the fix is the
+  'mac' scene (8 → 0) and 'inside' (0 in 16 traced runs). The Mac mini's forty are still to come.
+- The property scene passes at acadd191 too, so it guards the rule but does not show this fix.
+- The fall through the island from inside a block was never reproduced ("Found, not mine").
+- calamari, treehills and kelpline ran once each at this head.
+
+## Commits
+- 61d637fb Highmark Foundry fix round A6: the rule (code + tests).
+- f3bc555d, ecd65737: bosslava-trace only (the velocity passed on; 'inside' as its own line; the one-frame moves).
+- (scratch) this report and `out/fix-a6/a6-3-pinch-trail.jpg`.
