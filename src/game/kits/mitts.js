@@ -729,61 +729,85 @@ function landingOk(a, P) {
 //   · the run-out after it — the landing's horizontal speed shed at the ground's brake down to the landing walk, + 0.6 m —
 //     crosses such a floor, or leaves the top it landed on (a coping it cannot stop on) for one (what lies beyond it).
 // No stage module (every stage without one): nothing to read, the plan as before.
-const _fp = new THREE.Vector3(), _fc = makeContacts(), _fg = new GroundHit();
+// [b5-caldera] fix round A6.1: flown in the body's own steps (actor.js _fastSteps: substeps of 0.2 m, each with its landing
+// or ground hold), from the release to where it has stopped, or walks. The version before moved 0.23 m at a time, took the
+// first top it met for the landing, and looked 0.6 m past that top's edge; lava-bots mitts and tests/mitts-flight.js had
+// leaps die that it called dry: one that touched Organ A's corner for part of a frame, never landed and skated on over the
+// lake (update() ends a leap only when the FRAME ends on the ground); one slid along a face, slower than reckoned (the air's
+// drag, once the kit has let go of the speed); one that ran off the deck stair at 9 m/s and came down 4 m on. A corner is
+// touched or missed by a hair, so the flight is also flown 0.12 m to each side and 0.12 m on: all must be dry.
+const _fp = new THREE.Vector3(), _fc = makeContacts(), _fg = new GroundHit(), _FOFF = [[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12]];
 export const MITTS_BOT = { checked: 0, ok: 0, refUnder: 0, refLand: 0, refRun: 0, refSlide: 0, refNone: 0, relRef: 0, taken: 0 };   // (counts: lava-bots mitts)
 function botFlightOk(a, k, c, count = true) {
   const SM = G.match?.stage;
   if (!SM) return true;
   if (count) MITTS_BOT.checked++;
-  const P = PLAYER, ph = G.physics, L = G.level, w = W(), cc = _fc, gh = _fg, p = _fp.copy(a.pos), want = k.botWant;
+  const want = k.botWant;
   k.botWant = Math.max(0, c);   // (leapVelocity reads the bot's yaw / pitch while botWant ≥ 0)
   const v0 = leapVelocity(a, k, c, _bv);
   k.botWant = want;
-  const hx = v0.x, hz = v0.z, wallPlan = k.botKind === 'wall';
-  let vx = hx, vy = v0.y, vz = hz, slid = false;
-  const fail = (why) => { if (count) MITTS_BOT[why]++; return false; };
-  for (let t = PRED_DT; t <= 3 + 1e-6; t += PRED_DT) {
-    let g = P.gravity; if (vy < 0) g *= P.fallGravityMul; if (Math.abs(vy) < P.apexBand) g *= P.apexGravityMul;
-    vy = Math.max(-P.maxFall, vy - g * PRED_DT);
-    const y0 = p.y;
-    p.x += vx * PRED_DT; p.y += vy * PRED_DT; p.z += vz * PRED_DT;
-    ph.collideBody(p, P.radius, P.stepUp, P.height, cc, false, false);
-    if (cc.ceiling && vy > 0) vy = 0;
-    if (cc.wall) {
-      const n = cc.wallNormal, vn = vx * n.x + vz * n.z;
-      // (update(): a leap into a face it can stick to clings — a wall leap's plan, judged by wallOverHazard there)
-      if (!slid && t > 0.03 && -(hx * n.x + hz * n.z) > 1.5 && clingableAt(p, n, cc.wallBlock)) return wallPlan ? true : !wallOverHazard(p) || fail('refSlide');
-      if (vn < 0) { vx -= n.x * vn; vz -= n.z * vn; }
-      slid = true;
+  const hx = v0.x, hy = v0.y, hz = v0.z, h = Math.hypot(hx, hz) || 1;
+  for (const [side, on] of _FOFF) {
+    // (once a face has turned it: with the air's drag, as the body flies it with the stick let go, and without)
+    for (const drag of [true, false]) {
+      const why = flyLeap(SM, a.pos.x + (hx * on - hz * side) / h, a.pos.y, a.pos.z + (hz * on + hx * side) / h, hx, hy, hz, drag, k.botKind === 'wall');
+      if (typeof why === 'string') { if (count) MITTS_BOT[why]++; return false; }
+      if (!why) break;   // (it met no face: the drag changes nothing)
     }
-    if (!slid) { vx = hx; vz = hz; }
-    if (SM.wet(p.x, p.z, p.y, t)) return fail('refUnder');
-    if (vy <= 0.5) {
-      ph.groundProbe(p.x, p.y, p.z, Math.max(y0, p.y) - p.y + P.ledgeAssist, 0.02, P.footRadius, gh, false);
-      if (gh.hit && gh.y >= p.y - 0.02 && vy <= 0) {
-        const tl = t + 1.5, why = slid ? 'refSlide' : 'refLand';
-        if (SM.wet(p.x, p.z, gh.y, tl)) return fail(why);
-        // the run-out: over speed sheds at the ground's brake (actor.js _horizontal) to the landing walk (moveSpeed)
-        let s = Math.hypot(vx, vz), d = 0.6;
-        const vt = w.moveSpeedCharging * 2, ux = s > 0.05 ? vx / s : 0, uz = s > 0.05 ? vz / s : 0;
-        for (let i = 0; i < 120 && s > vt; i++) { s = Math.max(vt, s - P.runDecel * (P.runDecelMin + (1 - P.runDecelMin) * smoothstep(0, P.runDecelKnee, s - vt)) / 60); d += s / 60; }
-        if (!ux && !uz) return true;
-        for (let e = 0.25; e <= d + 1e-6; e += 0.25) {
-          const x = p.x + ux * e, z = p.z + uz * e;
-          if (L.pointInside(_v.set(x, gh.y + P.stepUp + 0.1, z), 0)) break;   // (a face: the body stops against it)
-          const gy = L.groundHeight(x, z, gh.y + P.stepUp + 0.05);
-          if (gy >= gh.y - 0.6) { if (SM.wet(x, z, gy, tl)) return fail(slid ? 'refSlide' : 'refRun'); continue; }
-          // off the top it came down on, at speed: it lands in what lies beyond
-          const gb = L.groundHeight(x + ux * 0.6, z + uz * 0.6, gh.y);
-          if (!(gb > -Infinity) || SM.wet(x + ux * 0.6, z + uz * 0.6, gb, tl + 0.5)) return fail(slid ? 'refSlide' : 'refRun');
-          break;
-        }
-        return true;
-      }
-    }
-    if (p.y < P.waterY) return fail('refNone');
   }
-  return fail('refNone');
+  return true;
+}
+// one flight: why it is refused, or (dry) whether a face turned it on the way
+function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan) {
+  const P = PLAYER, ph = G.physics, w = W(), cc = _fc, gh = _fg, p = _fp.set(x0, y0, z0), F = PRED_DT, walk = w.moveSpeedCharging * 2;
+  let vx = hx, vy = hy, vz = hz, slid = false, leaping = true, ground = false, tLand = -1, slow = 0;
+  for (let t = F; t <= 4 + 1e-6; t += F) {
+    const s = Math.hypot(vx, vz);
+    if (ground) {   // the brake, down to the landing walk (actor.js _horizontal, over speed)
+      const ns = s > walk ? Math.max(walk, s - P.runDecel * (P.runDecelMin + (1 - P.runDecelMin) * smoothstep(0, P.runDecelKnee, s - walk)) * F) : s, m = s > 1e-4 ? ns / s : 0;
+      vx *= m; vz *= m;
+    } else if (!leaping || (slid && drag)) { const m = s > 1e-4 ? Math.max(0, s - P.airDecel * F) / s : 0; vx *= m; vz *= m; }
+    const n = leaping ? Math.max(1, Math.ceil((Math.hypot(vx, vz) * F) / 0.2)) : 1, dt = F / n;
+    for (let i = 0; i < n; i++) {
+      const stick = ground, prevY = p.y;
+      if (stick) vy = -(vx * gh.normal.x + vz * gh.normal.z) / Math.max(0.35, gh.normal.y);
+      else {
+        let g = P.gravity; if (vy < 0) g *= P.fallGravityMul; if (Math.abs(vy) < P.apexBand) g *= P.apexGravityMul;
+        vy = Math.max(-P.maxFall, vy - g * dt);
+      }
+      p.x += vx * dt; p.y += vy * dt; p.z += vz * dt;
+      ph.collideBody(p, P.radius, P.stepUp, P.height, cc, stick, false, 3, prevY);
+      if (cc.ceiling && vy > 0) vy = 0;
+      if (cc.wall) { const q = cc.wallNormal, vn = vx * q.x + vz * q.z; if (vn < 0) { vx -= q.x * vn; vz -= q.z * vn; } }
+      ground = false;
+      if (stick) { ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, gh, false); ground = gh.hit; }
+      else if (vy <= 0.5) {
+        ph.groundProbe(p.x, p.y, p.z, Math.max(prevY, p.y) - p.y + P.ledgeAssist, 0.02, P.footRadius, gh, false);
+        ground = gh.hit && gh.y >= p.y - 0.02 && (vy <= 0 || gh.y - p.y < 0.02);
+      }
+      if (ground) { p.y = gh.y; vy = 0; }
+    }
+    if (SM.wet(p.x, p.z, p.y, t)) return slid ? 'refSlide' : tLand < 0 ? 'refUnder' : 'refRun';
+    if (ground) {
+      tLand = t;
+      // (the floor under it, as it will be 1.5 s on: the bots' _landAhead)
+      if (SM.wet(p.x, p.z, p.y, t + 1.5)) return slid ? 'refSlide' : leaping ? 'refLand' : 'refRun';
+      leaping = false;
+      // it walks: 0.6 m more on, then the brain has it
+      if (Math.hypot(vx, vz) <= walk + 1e-3 && (slow += Math.hypot(vx, vz) * F) >= (Math.hypot(vx, vz) > 0.3 ? 0.6 : 0)) return slid;
+    } else if (leaping) {
+      // (update(), at the frame's end: a face it can stick to clings — a wall leap's plan, judged by wallOverHazard there;
+      // any other lets go of the launch's speed; else the kit holds it)
+      if (!slid && cc.wall && t > 0.03) {
+        if (-(hx * cc.wallNormal.x + hz * cc.wallNormal.z) > 1.5 && clingableAt(p, cc.wallNormal, cc.wallBlock)) return wallPlan || !wallOverHazard(p) ? slid : 'refSlide';
+        slid = true;
+      }
+      if (!slid && Math.hypot(vx - hx, vz - hz) > 2.2) slid = true;
+      if (!slid) { vx = hx; vz = hz; }
+    }
+    if (p.y < P.waterY) return 'refNone';
+  }
+  return 'refNone';
 }
 // a planned leap (botPlan's prediction in _bp) a bot may take: landingOk, and its flight as the body flies it
 function botGo(r, k, c, yaw, pitch, kind = 'ground') {

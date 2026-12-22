@@ -79,6 +79,10 @@ export const SPECIAL_STATS = { noticed: 0, missed: 0, escapes: 0, evaded: 0, cau
 export const BODY_SPECIALS = { jetpack: true, zipcaster: true, surf: true, kraken: true, stamp: true, crab: true, booyah: true };
 export function bodySpecialOk(b) {
   const a = b.a, id = SPECIALS[a.specialId]?.kind || a.specialId, SM = G.match?.stage;
+  // [b5-caldera] fix round A6.1: none set off in a Mitts leap or its crouch by a stage hazard: a special that takes the weapon
+  // stops the kit, which holds the leap's speed, and the leap comes down short of the floor it was planned for (lava-bots
+  // mitts: a Howl Box at the release, 12.8 → 4.6 m/s in 0.4 s, down in the lake). It waits for the landing
+  const k = SM && a.weaponRunner?.kit; if (k && k.mitts && (k.charging || k.leaping)) return false;
   if (!BODY_SPECIALS[id] || !SM || !SM.botSpecial) return true;
   if (SM.botSpecial(b, id) !== false) return true;
   SPECIAL_STATS.lavaHeld = (SPECIAL_STATS.lavaHeld || 0) + 1;
