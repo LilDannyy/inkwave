@@ -1093,3 +1093,60 @@ named it; I looked at `a6-floor-tears-1.jpg` and `a6-floors-vs-halyard.jpg` and 
    caldera-art so a new transparent mesh cannot bring the dark squares back.
 8. LAST: the four cards rendered again (the floors show at card distance), with their numbers and corners.
 The looks reviewer then rechecks only what moved: the floor views, the probe, the minors' cameras, the cards.
+
+## Round A6, third part (the lead, 2026-12-23 early morning): A6.6 and A6.7 came back; ruling 12 changed; sections A6.8 and A6.9
+### What came back, and what I accept
+- **A6.6, the bubble wall (branch b5-caldera-eng3, head 14a02f14; report `LEAD-REPORT-A6-6.md` there): accepted.** I read
+  the Mac mini's raw files JOB-61, 62, 64, 66, 67, 68 against the report: bubble-push 37/37 on Halyard and 57/57 on
+  Highmark at 60 and 30 Hz at the head, 19/37 and 33/57 at 50cc16b3; net-bubble-roll 7/7 in 4 of 4 runs at 266ffa03;
+  lookout-claim 7/7 at both rates (2/7, 6/7, 5/7 with each of its three rules undone); mitts-special 2/2 on three seeds
+  at both rates (0/2 with the gate undone); lava-bots mitts 9/9. The Mitts flight check is asked once a leap now, and
+  not at all on a stage with no `wet` hook. Not proven, and left so: the climb case on 7 of 15 stages (the test finds
+  no wall there), a boss or a railcar pressing a body into a bubble (read, not run).
+- **A6.7, the floors and the looks minors (this branch, head 73185ae7; code 394a39f2, cards 91148fa0): accepted, and the
+  looks reviewer's recheck is PASS** (`out/accept6-looks/review-looks-recheck.json`, sheets `a6r-*.jpg`). I looked at
+  `a6-7-floors-day-low.jpg`, `a6-7-floors-player.jpg`, `a6-7-lips.jpg`, `a6r-floors-day.jpg` and `a6r-sky-slits.jpg`.
+  The flagstones run on. Three of the recheck's runs were not made (its own render of the cards, its on-screen slit
+  probe with the player-height views, one Halyard comparison): my swap limit stopped them, see ruling 12.
+### Rulings
+12. **(changed) One sim at a time on the lead's Mac stays. The line "no local run above 6000 MB of swap" is replaced.**
+    After hours of work about 6.6 GB of swap stays used by apps paged out long ago; it is not pressure (free memory
+    65 %, load 3, the kernel's level normal) and it stopped every local run for an hour. From now: before a local run
+    read `sysctl -n vm.swapusage` and `sysctl -n kern.memorystatus_vm_pressure_level`; start only if swap used is at or
+    under 9500 MB AND the level is 1; otherwise look again every few minutes. The governor
+    (`inkwave-upstream/.botlab/b5-scratch/governor2.sh`) holds the same line for everybody. A reviewer who refuses a
+    loosened safety limit that reaches it by an unsigned file is right; that is why the new limit stands here.
+13. **The sky slits are due before the badge comes off.** The recheck found a sky-blue line through the floor joints of
+    both causeways and the yard (`a6r-sky-slits.jpg`: island.1.5, island.1.1, causeway.0.6, mooring-bollard.0.2,
+    casting-bed.0.2; 11 of 509 day-low views; older than this round). The reviewer called it minor and left the weight
+    to me: every player crosses those causeways looking at the floor they ink, and the line is the brightest thing in
+    the frame. It is fixed in A6.9, on this stage only.
+### A6.8 (the third worktree, branch b5-caldera-eng3) The bubble's size online
+Found by A6.6: online an enemy's shots shrink a bubble on its owner's screen only (`specials.js` `_bubbleHit`), so
+shooting a bubble down does not open the way for the shooter, whose own copy is the wall that holds it. Ordered: the
+owner's size and the bubble's end on every screen, only its owner's word counts, an old and a new client in one match
+do not break each other; tests that fail at 14a02f14; a read-only code review after. Mac mini jobs JOB-80 to 89.
+### A6.9 (one builder, this worktree; dressing and colour only, no collider moves, no paint flag changes)
+1. **The sky slits.** Close every slit a player can see through the floor on this stage, the two causeways and the yard
+   first (the recheck's list: the yard floor (y 3.6) at x = ±10.6 and ±11.2, 14 to 15 m each; the causeway ends at
+   z = ±11.5 and ±22.5, about 10 m each; its measure `b5-scratch/accept6-looks-recheck/slit-cpu.mjs` reads 221.8 m on
+   this stage, Halyard 55.6). On this stage only: a thin strip of the floor's own stone 1 to 2 cm under the floor along
+   each joint and wider than the bevel, or the bevel taken off the covered block ends where the open edges do not lose
+   their rounding. `src/world/level.js` is not to change (other stages' meshes and bakes hang on it). Gate: the five
+   views before and after in day-low and dusk-low; the colour search over the four full sweeps finds no view with more
+   than 250 px of sky or lava glow through a floor; slit-cpu.mjs for this stage at or under Halyard's 55.6 m with the
+   listed joints at 0; check-maps counts unchanged; if any level face changed, a re-bake and stage-audit "not stale" in
+   five modes.
+2. The gorge's rust bed is orange in full sun (m-gorge-mouth.0, m-gorge-rim.0, m-gorge-horn.0, ladle-road.0.1 by day):
+   move RUST in `backdrop.js` toward the crater wall's red and a little darker; the shaded bank stays oxblood, not
+   purple.
+3. From above the Casting Floor shows mirrored repeats every 2.2 m (o-ladle, 20 m up): try the glaze slot without the
+   mirror or at a larger scale; keep the change only if it is better from above AND as good at player height
+   (lakefront.0.0, island.1.6), otherwise leave it and say so.
+4. The two scoria tips in the Ridge wall (caldera-wall.2.2, spatter-cone-facet.2.3): cover each with a dressed stone
+   of the wall's rock if that can be done within the 8.5 cm rule; the facets' geometry stays.
+5. LAST: the four cards, with their numbers and corners.
+Then the looks reviewer rechecks what moved and makes the three runs it could not make.
+### Then
+Merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (the lead), the sanity set, the play half and the boss half
+of acceptance review 6 at that head, and the Mac mini's record of it (jobs from JOB-100).
