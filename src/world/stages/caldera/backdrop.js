@@ -694,6 +694,11 @@ export function buildBackdrop(kit, data = {}) {
         let m = mats.get(key);
         if (!m) { m = new THREE.SpriteMaterial({ map: tex, color: col, transparent: true, opacity: op, depthWrite: false, fog: true }); mats.set(key, m); }
         const sp = new THREE.Sprite(m); sp.position.set(x, y, z); sp.scale.set(s, s * (0.8 + rnd() * 0.3), 1); sp.material.rotation = rnd() * 6.28;
+        // [b5-caldera] fix round A6.2: kept out of the ambient-occlusion depth / normal pass (as src/fx/lavaFx.js's surface is):
+        // a billboard drawn there as a solid square left a dark square in the sky round each puff (b-point.1 by day and at
+        // dusk). The geometry is every sprite's own shared one: put back at once
+        sp.onBeforeRender = (r, s1, c1, gg) => { if (s1.overrideMaterial) gg.drawRange.count = 0; };
+        sp.onAfterRender = (r, s1, c1, gg) => { gg.drawRange.count = Infinity; };
         smoke.add(sp);
       };
       for (let p = 0; p < 44; p++) {
