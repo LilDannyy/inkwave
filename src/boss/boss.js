@@ -256,7 +256,11 @@ export class Boss {
     // (none found: from then on one pass of the looks every 0.02 s)
     if (!k && this.bt >= E.wait) {
       const p = E.k === 0 && seen ? (E.pass = (E.pass + 1) % 6) : -1;
-      if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, W, Infinity, p)) { k = 2; E.look = this.bt; } else E.wait = this.bt + 0.018;
+      if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, W, Infinity, p)) {
+        k = 2; E.look = this.bt;
+        // (a long one: is one between those directions quicker?)
+        if (W.t > 0.3 && this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, W.t * 0.9, 1)) W = _w1;
+      } else E.wait = this.bt + 0.018;
     }
     let tx = x0, tz = z0, rx = 0, rz = 0;
     if (k) {
