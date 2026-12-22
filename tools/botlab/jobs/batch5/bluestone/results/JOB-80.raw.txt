@@ -1,0 +1,3 @@
+JOB-80 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 03:24:17
+branch botlab-b5-bluestone, ran at 5ee078be, exit code -, wall time 0s, NOT RUN: the script mentions a denied pattern (selfhost); ask the helper session
+(a written-up JOB-80.txt may follow when a helper session is awake)
