@@ -72,7 +72,36 @@ const EMIS = /* glsl */`
 // the weight of HIGH's proximity field (lava.js _buildProx) at level y: HIGH's once the lowest drowning floor is under
 export const proxMix = (y, floorY) => { const s = Math.max(0, Math.min(1, (y - (floorY - 0.02)) / 0.1)); return s * s * (3 - 2 * s); };
 export function lavaLevelExt(W) {
-  return { key: 'lava', uniforms: W.uniforms, defines: { LAVA: 1 }, fragPars: PARS, fragBase: BASE, fragEmissive: EMIS };
+  const lock = worldLockGLSL(W.def?.look?.worldLock);
+  return { key: lock ? 'lava-wl' : 'lava', uniforms: W.uniforms, defines: { LAVA: 1 }, fragPars: PARS, fragTuv: lock, fragBase: BASE, fragEmissive: EMIS };
+}
+// [b5-caldera] fix round A6.7: the stage's flagged slots (its surfaces.js WORLD_LOCK) read their pattern in the world, so it
+// runs on from block to block. tops: (x, z). walls: height, and metres along the wall — round a curved wall (short faces
+// square to the arena's middle) the angle times one radius for all of it, else the distance along the face's own line.
+// tA / tD (the pattern's axes in the face's frame) turn the relief with it. '' without a lock: the program is unchanged
+export function worldLockGLSL(lock) {
+  if (!lock) return '';
+  const any = (list) => (list || []).map((s) => `(pid == ${s.slot}${s.y != null ? ` && abs(vWPos.y - ${s.y.toFixed(3)}) < 0.06` : ''})`).join(' || ') || 'false';
+  return /* glsl */`
+    if (vWNorm.y > 0.5 ? (${any(lock.tops)}) : (vertical && (${any(lock.walls)}))) {
+      vec3 wN = normalize(vWNorm), wT = normalize(vFaceTan - wN * dot(vFaceTan, wN)), wB = cross(wN, wT);
+      if (vWNorm.y > 0.5) { tuv = vWPos.xz * tl.y; tA = vec2(wT.x, wB.x); tD = vec2(wT.z, wB.z); }
+      else {
+        vec2 wH = vFaceTan.xz; float wL = length(wH);
+        if (wL > 0.3) {
+          wH /= wL;
+          vec2 wC = vWPos.xz - wH * (fu.x - 0.5 * fsz.x);   // (the face's middle)
+          float wR = length(wC), wS = 1.0, wU = dot(vWPos.xz, wH);
+          if (wL > 0.99 && fsz.x < 4.0 && wR > 12.0 && abs(dot(wC, wH)) < 0.45 * wR) {
+            wS = sign(wC.x * wH.y - wC.y * wH.x);
+            wU = (atan(wC.y, wC.x) + atan(wC.x * vWPos.z - wC.y * vWPos.x, dot(wC, vWPos.xz))) * 6.0 * floor(wR / 6.0 + 0.5);
+          }
+          tuv = vec2(wU, vWPos.y) * tl.y;
+          vec3 wA = vec3(wH.x, 0.0, wH.y) * wS;
+          tA = vec2(dot(wT, wA), dot(wB, wA)); tD = vec2(wT.y, wB.y);
+        }
+      }
+    }`;
 }
 // the same darkening and rind on the prop kit's materials (props below the mark in the region: bollards, drums …)
 export function patchStain(mat, U) {
@@ -103,13 +132,11 @@ varying vec3 vW;
 void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`;
-const SURF_FS = /* glsl */`
+// the lava's own colour at a point of its surface (p: metres along it, t: its clock): the lake, and [b5-caldera] (fix round
+// A6.7) the lavafalls' lips, which carry the same crust and the same cracks on over the edge
+const LAVA_COL = /* glsl */`
 uniform float uTime; uniform vec4 uS;   // x: move (−1 fall … 1 rise), y: warn (0 … 1), z: no orange band, w: rest at HIGH
 uniform vec3 uCrA, uCrB, uS0, uS1, uS2, uS3;
-uniform sampler2D uLavaMap; uniform vec4 uLavaBox;   // (the region mask: the grid's cells are clipped to the region's own edge)
-varying vec3 vW;
-#include <common>
-#include <fog_pars_fragment>
 float lh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec2 lh2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
 float lvn(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
@@ -125,10 +152,7 @@ vec2 plates(vec2 x, float t) {
   }
   return vec2(sqrt(F1), sqrt(F2));
 }
-void main() {
-  vec2 p = vW.xz; float t = uTime;
-  // (cut along the region's edge, not the 0.5 m grid's: over a Spillway lip the cells' corners stood out as a sawtooth)
-  if (texture2D(uLavaMap, (p - uLavaBox.xy) * uLavaBox.zw).r < 0.5) discard;
+vec3 lavaCol(vec2 p, float t) {
   float rise = max(uS.x, 0.0), fall = max(-uS.x, 0.0);
   vec2 warp = vec2(lvn(p * 0.21 + t * 0.01), lvn(p * 0.21 - 5.3 - t * 0.008)) * 2.4 + vec2(lvn(p * 0.7 + 3.1), lvn(p * 0.7 - 1.7)) * 0.5;
   vec2 c1 = plates(p * 0.62 + warp + vec2(t * 0.025, -t * 0.018) * (1.0 + 2.0 * rise), t * (1.0 + 3.0 * rise));
@@ -155,33 +179,49 @@ void main() {
   // warning bubbles: sparse bright pops
   float bub = step(0.985 - 0.02 * uS.y - 0.015 * rise, lh(floor(p * 1.5) + floor(t * 2.0))) * (0.5 + 0.5 * sin(t * 9.0 + lh(floor(p * 1.5)) * 6.28));
   col += uS1 * bub * 1.2 * (uS.y + rise);
-  gl_FragColor = vec4(col, 1.0);
+  return col;
+}`;
+const SURF_FS = /* glsl */`
+uniform sampler2D uLavaMap; uniform vec4 uLavaBox;   // (the region mask: the grid's cells are clipped to the region's own edge)
+varying vec3 vW;
+#include <common>
+#include <fog_pars_fragment>
+${LAVA_COL}
+void main() {
+  vec2 p = vW.xz;
+  // (cut along the region's edge, not the 0.5 m grid's: over a Spillway lip the cells' corners stood out as a sawtooth)
+  if (texture2D(uLavaMap, (p - uLavaBox.xy) * uLavaBox.zw).r < 0.5) discard;
+  gl_FragColor = vec4(lavaCol(p, uTime), 1.0);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>
 }`;
 const FALL_FS = /* glsl */`
-uniform float uTime; uniform float uK; uniform vec3 uA, uB; varying vec2 vUv;
+uniform float uK; uniform vec3 uA, uB; varying vec2 vUv; varying vec3 vLip;
 #include <common>
 #include <fog_pars_fragment>
-float lh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float lvn(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f); return mix(mix(lh(i), lh(i + vec2(1.0, 0.0)), u.x), mix(lh(i + vec2(0.0, 1.0)), lh(i + vec2(1.0, 1.0)), u.x), u.y); }
+${LAVA_COL}
 void main() {
   float s = lvn(vec2(vUv.x * 9.0, vUv.y * 3.0 + uTime * 1.8)) * 0.6 + lvn(vec2(vUv.x * 23.0, vUv.y * 7.0 + uTime * 3.1)) * 0.4;
   vec3 col = mix(uA, uB, smoothstep(0.35, 0.8, s)) * (1.6 + 0.8 * s);
   float edge = smoothstep(0.0, 0.08, vUv.x) * (1.0 - smoothstep(0.92, 1.0, vUv.x));
   float top = smoothstep(0.0, 0.03, vUv.y);
   float a = clamp((0.45 + 0.55 * uK) * edge * top * (0.7 + 0.5 * s) * (1.0 - smoothstep(0.75, 1.0, vUv.y)), 0.0, 1.0);
+  // [b5-caldera] fix round A6.7 (acceptance review 6: the lip was left as a mustard strip between the lake and the gorge's
+  // rock) the lake's own crust and cracks run on over the lip, the whole width of it, and the gold starts 3 m down the pour
+  float gold = smoothstep(3.0, 6.5, vLip.z);
+  if (gold < 1.0) { col = mix(lavaCol(vLip.xy, uTime), col, gold); a = mix(top, a, gold); }
   gl_FragColor = vec4(col, a);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 #include <fog_fragment>
 }`;
 const FALL_VS = /* glsl */`
+attribute vec3 aLip; varying vec3 vLip;   // the point unrolled from the lip onto the lake's plane (x, z), metres past the lip
 varying vec2 vUv;
 #include <common>
 #include <fog_pars_vertex>
-void main() { vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
+void main() { vUv = uv; vLip = aLip; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;
 #include <fog_vertex>
 }`;
 const PT_VS = /* glsl */`
@@ -471,14 +511,15 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
   // ---- the lavafalls over the Spillway lips (the only full orange-gold)
   _cascades() {
     this.falls = [];
-    const fm = (this.fallMat = new THREE.ShaderMaterial({ uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uTime: { value: 0 }, uK: { value: 0 }, uA: { value: lin(LOOK.fall[0]) }, uB: { value: lin(LOOK.fall[1]) } },
+    const fm = (this.fallMat = new THREE.ShaderMaterial({ uniforms: { ...this.mat.uniforms, ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), uK: { value: 0 }, uA: { value: lin(LOOK.fall[0]) }, uB: { value: lin(LOOK.fall[1]) } },
       vertexShader: FALL_VS, fragmentShader: FALL_FS, transparent: true, depthWrite: true, side: THREE.DoubleSide, fog: true }));   // (fix round 5: depthWrite, below)
     // a lip is a polyline (the stage's lip line) or a pair of points; each segment's curtain pours to the side that is not
     // lava (tested 0.6 m off each side), out 1.7 m and down `drop`
     for (const c of this.W.cascades) {
-      const L = c.lip, pos = [], uv = [], idx = [];
+      const L = c.lip, pos = [], uv = [], lip = [], idx = [];
       // (the first row reaches 0.4 m back over the lava: it covers the surface grid's cells that overhang the lip)
       const rows = [[-0.4, 0.03, 0], [0, 0.02, 0.02], [0.45, -0.22, 0.12], [0.95, -1.1, 0.32], [1.35, -c.drop * 0.5, 0.65], [1.7, -c.drop, 1]];
+      const arc = [rows[0][0], 0]; for (let i = 2; i < rows.length; i++) arc.push(arc[i - 1] + Math.hypot(rows[i][0] - rows[i - 1][0], rows[i][1] - rows[i - 1][1]));   // (metres along the pour)
       let run = 0, total = 0; for (let i = 0; i + 1 < L.length; i++) total += Math.hypot(L[i + 1][0] - L[i][0], L[i + 1][1] - L[i][1]);
       // each segment's pour side, then (fix round 4, review 4: on the curved lip each panel poured square to its own
       // segment and the panels splayed apart — slits of sky between them in eng-lavafall-*) the pour direction at a
@@ -499,13 +540,13 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
         const cols = Math.max(1, Math.ceil(len / 1.5)), base = pos.length / 3;
         for (let ri = 0; ri < rows.length; ri++) for (let ci = 0; ci <= cols; ci++) {
           const u = ci / cols, [o, y, v] = rows[ri], ux = nA[0] + (nB[0] - nA[0]) * u, uz = nA[1] + (nB[1] - nA[1]) * u, ul = Math.hypot(ux, uz) || 1;
-          pos.push(a[0] + dx * u + (ux / ul) * o, y, a[1] + dz * u + (uz / ul) * o); uv.push((run + len * u) / Math.max(1, total) * Math.max(1, total / 6), v);
+          pos.push(a[0] + dx * u + (ux / ul) * o, y, a[1] + dz * u + (uz / ul) * o); lip.push(a[0] + dx * u + (ux / ul) * arc[ri], a[1] + dz * u + (uz / ul) * arc[ri], arc[ri]); uv.push((run + len * u) / Math.max(1, total) * Math.max(1, total / 6), v);
         }
         for (let ri = 0; ri + 1 < rows.length; ri++) for (let ci = 0; ci < cols; ci++) { const k2 = base + ri * (cols + 1) + ci, k3 = k2 + cols + 1; idx.push(k2, k3, k2 + 1, k2 + 1, k3, k3 + 1); }
         run += len;
       }
       if (!idx.length) continue;
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('aLip', new THREE.Float32BufferAttribute(lip, 3)); geo.setIndex(idx);
       this.falls.push({ geo, y: c.y });
     }
     // (their lips sit at one height, so one group moves with the surface)
@@ -518,6 +559,7 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
       const grp = new THREE.Group(); grp.name = 'lava:falls';
       this.fallParts = this.falls.map((f, i) => {
         const m = new THREE.Mesh(f.geo.toNonIndexed(), fm); m.frustumCulled = false; m.renderOrder = 1; m.name = 'lava:fall' + i;
+        m.onBeforeRender = (r, s, c, gg) => { gg.drawRange.count = s.overrideMaterial ? 0 : Infinity; };   // [b5-caldera] fix round A6.7: out of the ambient-occlusion pass, as the surface (it laid a dark band over the lava along the lip)
         f.geo.computeBoundingSphere(); m.userData.c = f.geo.boundingSphere.center.clone();
         grp.add(m); return m;
       });
@@ -619,7 +661,6 @@ totalEmissiveRadiance += vec3(1.0, 0.13, 0.02) * gCr * uCrack * 1.5;`);
     else if (st.phase === 'high') { bc = LOOK.beaconRed; bk = 1; }
     if (bc) this.beaconMat.color.set(bc).multiplyScalar(0.15 + bk * 1.1); else this.beaconMat.color.set('#1a0a08');
     // the lavafalls: thin at LOW, full while the surface is high over the lip
-    this.fallMat.uniforms.uTime.value = this.t;
     if (this.fallMesh) {
       const k = Math.max(0, Math.min(1, (st.y - this.fallY) / Math.max(0.3, W.high - this.fallY))); this.fallMesh.position.y = Math.max(st.y, this.fallY) + 0.02; this.fallMat.uniforms.uK.value = k;
       // (the nearer curtain first: depth-tested, the farther one is hidden where the nearer stands in front of it)

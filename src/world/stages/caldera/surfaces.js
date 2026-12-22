@@ -105,7 +105,17 @@ const glaze = {
 };
 
 export const SURFACES = [
-  { slot: 70, name: 'tarmac_tuff', mat: tuff, onWall: 71 },
-  { slot: 71, name: 'basalt', mat: basalt },
-  { slot: 72, name: 'glaze', mat: glaze },
+  { slot: 70, name: 'tarmac_tuff', mat: tuff, onWall: 71, worldTop: true },
+  { slot: 71, name: 'basalt', mat: basalt, worldTop: true, worldWall: true },
+  { slot: 72, name: 'glaze', mat: glaze, worldTop: true },
 ];
+// [b5-caldera] fix round A6.7 (acceptance review 6, major: the floors are hundreds of thin blocks and the level shader
+// starts a face's pattern at its corner, so the flagstones broke off at every block edge) the slots whose pattern lies in
+// the world instead: worldTop, on the faces that look up (x, z); worldWall, on the upright ones (metres along the wall,
+// height). And of the shared kit's plates (slot 7) only the Moorings', by their height: the bridges and the Pour Floor are
+// single blocks with their own direction. Read by the lava's level-shader extension (lavaFx.js worldLockGLSL, through
+// LAVA.look.worldLock): this stage's program alone has it
+export const WORLD_LOCK = {
+  tops: [...SURFACES.filter((s) => s.worldTop).map((s) => ({ slot: s.slot })), { slot: 7, y: 1.8 }],
+  walls: SURFACES.filter((s) => s.worldWall).map((s) => ({ slot: s.slot })),
+};

@@ -342,25 +342,30 @@ export function buildBackdrop(kit, data = {}) {
     // number, −1 a tread
     const RISE = [1.3, 1.9, 1.0, 1.9, 1.2, 1.5];
     const edgeAt = (sd, d) => FLOW.w(d) + (fbm(d * 0.42 + 11, sd * 5.3 + 7, 2) - 0.5) * 3.6 * sm(3, 9, d);
+    // [b5-caldera] fix round A6.7 (acceptance review 6: from yard.0.0 and caldera-wall.0.2 by day single risers read as patches)
+    // the flow's edge is ragged, and every bed carried its raggedness on up the bank, with widths of its own that changed
+    // every few metres: a bed showed as short square-ended pieces between its neighbours' bulges. The beds now wander
+    // slowly, over tens of metres, and shed the edge's raggedness within 5 m of it, so each runs on through the view
+    const shed = (sd, d, b) => (FLOW.w(d) - 1.6 * Math.sin(d * 0.31) * sm(6, 14, d) - edgeAt(sd, d)) * sm(0.4, 5.5, b);
     const section = (sd, d, room) => {
       const out0 = sm(5, 26, d), k0 = Math.min(1, room / 21), rows = [[-9, -1.3, -1], [-2, -1.1, -1], [-0.05, -0.35, -1], [0.12, 0.3, 0]];
       let b = 0.9 + 0.9 * fbm(d * 0.35, sd * 3 + 1, 2), h = 0.4;
       for (let k = 0; k < RISE.length; k++) {
-        const run = 0.35 + 0.5 * fbm(d * 0.5 + k * 7, sd + 2, 2), tread = 0.9 + 3.0 * fbm(d * 0.16 + k * 5.7, sd * 2 + 4, 2);
-        const rise = 0.85 * RISE[k] * (0.7 + 0.6 * fbm(d * 0.2 + k * 9.1, sd * 4 + 3, 2)) * out0;
+        const run = 0.35 + 0.5 * fbm(d * 0.09 + k * 7, sd + 2, 2), tread = 0.9 + 3.0 * fbm(d * 0.05 + k * 5.7, sd * 2 + 4, 2);
+        const rise = 0.85 * RISE[k] * (0.7 + 0.6 * fbm(d * 0.07 + k * 9.1, sd * 4 + 3, 2)) * out0;
         rows.push([b, h, -1]); b += run; h += rise; rows.push([b, h, k + 1]);
-        rows.push([b + tread * 0.5, h + (0.1 + 0.5 * (fbm(d * 0.6 + k * 3.3, sd + 9, 2) - 0.4)) * out0, -1]);
+        rows.push([b + tread * 0.5, h + (0.1 + 0.3 * (fbm(d * 0.2 + k * 3.3, sd + 9, 2) - 0.4)) * out0, -1]);
         b += tread; h += 0.12 * out0;
       }
       for (let k = 0; k < 5; k++) { const e = k / 4; rows.push([b + (Math.max(b + 1, 21) - b) * 0.35 * e + 40 * e * e, h + 2.4 * (fbm(d * 0.13 + 5, sd * 6 + k * 1.7, 3) - 0.45) * out0, -1]); }
       return rows.map(([bb, hh, bed]) => {
-        const b1 = bb > 0 ? Math.min(room, bb * k0) : bb, y0 = FLOW.y(d);
+        const b1 = bb > 0 ? Math.min(room, bb * k0 + shed(sd, d, bb * k0)) : bb, y0 = FLOW.y(d);
         // (at the mouth the rock stays under the arena's foot, as the old sheet did: 0.2 at the inner edge to −1.2 at 4 m)
         return [b1, y0 + hh + (bb > 0 ? (1 - out0) * sm(0, 3, bb) * (d < 0 ? 1.0 : 0.8 * (1 - d / 27)) : 0), bed];
       });
     };
     // the colour of a face of the gorge's rock: its bed's (their edges wandering), and by the flow, lit by it
-    const RUST = K.basaltDk.clone().lerp(K.scoriaStrata, 0.5), TUFF = K.basalt.clone().lerp(K.tuffStrata, 0.6), EMBER = C('#54241a');
+    const RUST = C('#6b3425'), TUFF = K.basalt.clone().lerp(K.tuffStrata, 0.6), EMBER = C('#54241a');
     const BED = 1.9, BEDS = [K.basaltBase, K.basaltDk, TUFF, K.basalt, RUST, K.basaltDk, K.basalt, TUFF];
     const RISERS = [K.basaltDk, K.basaltDk, TUFF, K.basaltDk, RUST, TUFF, K.basalt], SCREE = K.basaltDk.clone().lerp(K.scree, 0.5);
     const bedCol = (u, v, h) => {   // (h: over the bottom bed's foot)
@@ -410,7 +415,7 @@ export function buildBackdrop(kit, data = {}) {
         }
         out.plain.push(faceted(gPos, gIdx, (ix, y, f) => {
           const q = f >> 1, u = q % (NC - 1), di = Math.floor(q / (NC - 1)), bed = gBed[u + 1];   // (the quad's: its outer column's)
-          const c = (bed >= 0 ? RISERS[bed] : u > NC - 6 ? BEDS[Math.max(0, Math.floor((y - FLOW.y(DS[di]) + fbm(di * 0.3, u, 2)) / 1.1)) % BEDS.length] : SCREE).clone().multiplyScalar((bed >= 0 ? 0.72 : 0.62) + 0.34 * fbm(di * 0.9 + u * 3.1, sd * 2 + u * 1.7, 2));
+          const c = (bed >= 0 ? RISERS[bed] : u > NC - 6 ? BEDS[Math.max(0, Math.floor((y - FLOW.y(DS[di]) + fbm(di * 0.3, u, 2)) / 1.1)) % BEDS.length] : SCREE).clone().multiplyScalar(bed >= 0 ? 0.8 + 0.18 * fbm(di * 0.25 + u * 3.1, sd * 2 + u * 1.7, 2) : 0.62 + 0.34 * fbm(di * 0.9 + u * 3.1, sd * 2 + u * 1.7, 2));
           return ix.map((i) => c.clone().lerp(EMBER, 0.85 * (1 - sm(0, 2.6, Math.max(0, gB[i])))));
         }));
       }

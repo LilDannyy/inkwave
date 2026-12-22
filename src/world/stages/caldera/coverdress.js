@@ -16,7 +16,7 @@
 // paintable face (relief stands ≥ 6 mm proud); horizontal bands sit between probe-cover2's 0.3 m sample rows, so a band
 // hides the ink only where it really lies, and each face stays two thirds or more open to ink (the paint:false mould
 // stack excepted). o.boss: Boss Battle's copy, which skips the blocks layout.js does not build there (noBoss).
-import { LAYOUT } from './layout.js';
+import { LAYOUT, SKIRTS } from './layout.js';
 import { makeKit } from '../bluestone/kit.js';
 
 export function registerCoverDress(D, H) {
@@ -578,6 +578,17 @@ export function registerCoverDress(D, H) {
         B.push(cx, y0, cz, ry);
         kit(B, w, d, h, blk);
         B.pop();
+      }
+      // [b5-caldera] fix round A6.7: the hummock's slabs that hang over the Ladle Road (2.4), closed to the floor by a skirt of
+      // the Ridge's rock (layout.js SKIRTS): its foot on the Road, its top on the slab's underside, 4 cm inside its sides
+      for (const s of [1, -1]) for (const [x, z, ux, uz, wd, y, k] of SKIRTS) {
+        const g = new THREE.BoxGeometry(1, 1, 1), P = g.attributes.position, L = 1.3;
+        for (let i = 0; i < P.count; i++) {
+          const a = P.getX(i) * (wd - 0.08), t = 0.03 + (P.getZ(i) + 0.5) * L, up = P.getY(i) > 0;
+          P.setXYZ(i, s * (x + ux * t - uz * a), up ? y + k * t + 0.02 : 2.39, s * (z + uz * t + ux * a));
+        }
+        const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const q = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = q; }   // (the frame above is left-handed)
+        g.computeVertexNormals(); B.add('paint', g, '#5a5d63', 0, 0, 0, {});
       }
     },
   };

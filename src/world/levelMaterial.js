@@ -794,7 +794,8 @@ outgoingLight = min(outgoingLight, vec3(5.0));
 }
 
 // [b5-stagehooks] a stage module's chunks into the level shader, each at a fixed slot (docs/STAGE-MODS.md): vertPars /
-// vertMain (vertex: after our varyings / after the world position), fragPars (after our fragment declarations), fragBase
+// vertMain (vertex: after our varyings / after the world position), fragPars (after our fragment declarations), fragTuv
+// ([b5-caldera] before the texture library is read: the pattern coordinates `tuv` and their axes `tA`, `tD` of slot `pid`), fragBase
 // (before the wet ink: the bare surface `base`), fragMural (after the mural texel `mc` of mural `mi` is read), fragEmissive
 // (after the ink's emissive), fragFinal (before the clear-ink wave: outgoingLight), aoSample (an expression replacing the
 // baked AO read). Only ever called with extensions: without them the program is today's, byte for byte.
@@ -805,6 +806,7 @@ function applyLevelExt(sh, EXT) {
   v = put(v, 'varying vec3 vWNorm;', cat('vertPars'));
   v = put(v, 'vWNorm = normalize(mat3(modelMatrix) * objectNormal);', cat('vertMain'));
   f = put(f, 'float gWake = 0.0;', cat('fragPars'));
+  f = put(f, '    TexlibSample ts = texlibSample(', cat('fragTuv'), true);   // [b5-caldera] (nothing without a fragTuv)
   f = put(f, '  // ---- wet ink (src/world/inkShading.js) ----', cat('fragBase'), true);
   f = put(f, '    vec4 mc = texture2D(uMural, muv);', cat('fragMural'));
   f = put(f, INK_EMISSIVE, cat('fragEmissive'));
