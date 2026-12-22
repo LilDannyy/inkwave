@@ -365,7 +365,7 @@ export function buildBackdrop(kit, data = {}) {
       });
     };
     // the colour of a face of the gorge's rock: its bed's (their edges wandering), and by the flow, lit by it
-    const RUST = C('#5a2b22'), TUFF = K.basalt.clone().lerp(K.tuffStrata, 0.6), EMBER = C('#54241a');
+    const RUST = C('#642c16'), TUFF = K.basalt.clone().lerp(K.tuffStrata, 0.6), EMBER = C('#54241a');
     const BED = 1.9, BEDS = [K.basaltBase, K.basaltDk, TUFF, K.basalt, RUST, K.basaltDk, K.basalt, TUFF];
     const RISERS = [K.basaltDk, K.basaltDk, TUFF, K.basaltDk, RUST, TUFF, K.basalt], SCREE = K.basaltDk.clone().lerp(K.scree, 0.5);
     const bedCol = (u, v, h) => {   // (h: over the bottom bed's foot)
