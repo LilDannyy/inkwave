@@ -175,6 +175,10 @@ export function jointFill(level, size = 4096) {
           for (const q2 of [r, r2]) { tri(q2[0][0], q2[1][0], q2[1][1], nA); tri(q2[0][0], q2[1][1], q2[0][1], nA); }
           // (the neighbour ends lower than the block: from above one looks into the groove behind the strip; a lid, a centimetre under the neighbour's top)
           if (g && j < n) { const l = [[-FILL.sink, -bev - FILL.lap], [-k, 0], [-tip, 0.05], [-bev - 0.03, 0.02], [-bev - 0.03, -bev]].map(([a, c]) => vert(f, at(y1 - FILL.sink, a, c), up)); for (let c = 1; c < 4; c++) tri(l[0], l[c], l[c + 1], up); }
+          // (and where the block stands on a floor whose edge stops a few cm short of the arris, the lava shows at the strip's foot: a flap, a centimetre under that floor)
+          if (g && i === 0 && [0.05, 0.08].some((a) => drawn(V.copy(at(y0 - 0.02, a, 0)), b.id)) && !drawn(V.copy(at(y0 + 0.02, 0.05, 0)), b.id)) {
+            const l = [[-FILL.sink - 0.03, -0.06], [0.05, -0.06], [0.05, 0.06], [-tip - 0.02, 0.06]].map(([a, c]) => vert(f, at(y0 - FILL.sink, a, c), up)); tri(l[0], l[1], l[2], up); tri(l[0], l[2], l[3], up);
+          }
           strips.push({ block: b.id, tag: b.tag, len: y1 - y0, upright: true, bend: e > d, tris: (idx.length - i0) / 3, a: at(y0, 0, 0).toArray(), b: at(y1, 0, 0).toArray() });
           // (the neighbour ends above the block's foot and a third block's wall stands in the corner before face A, both
           // arrises round, a few cm apart: under the neighbour one looks out between them. One strip from the arris into
