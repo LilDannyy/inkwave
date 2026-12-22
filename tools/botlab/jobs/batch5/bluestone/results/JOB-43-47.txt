@@ -1,0 +1,118 @@
+JOB-43..47: the lead's BEHAVIOUR record at b5-caldera-art 7a271ff2 (pinned, git archive), Mac mini, 2026-12-20
+(raw: JOB-43..47.raw.txt beside this file; per-run logs kept on the Mac mini under .botlab/b5runner/runs/)
+Written 2026-12-22: this helper session hit its usage limit at 19:54 on the 20th, mid-record. The runner went on alone.
+
+A. BOSS BATTLE ON CALDERA (JOB-43, 3 sims at a time; 16 GB: it swapped)
+- bosslava x10: 9 of 10 pass (2/2); run 10 FAILS (1/2): one squad lava death.
+  Squad deaths by the boss per run: 9, 10, 7, 10, 14, 7, 3, 7, 11, 3.
+  Run 10: Inky Vee (blade, mode boss, last attacker HULLBREAKER) fell into the lava at (4.62, -0.48, 3.52), simT ~116.4,
+  from the dry 1.2 m floor. Slid ~3.6 m/s along the boss's rim after the slam ended, the boss at 2.25 m all through.
+  Full trail sent at once; in LEAD-NOTES at acadd191 (round A6.3).
+- boss-push x3: 8/8 each (east, south, shore, mid, ram, hook, collar).
+- boss-wedge x2: no result. Here both hit my 20-minute watchdog under swap; JOB-47 below has the rest.
+- probe-bosscamp x40: 40 of 40 at 7/7.
+  Worst idle 7 s (bc-6). Worst "neither" 5 s (bc-34).
+  Longest south-end spell 30 s (bc-6, 1 s of it "neither"). Longest spell anywhere 54 s (bc-19).
+- boss-check:
+  - caldera: 10 of 10 at 6/6.
+  - calamari: 6/6, 6/6, 5/6. The 5/6 (run 3) fails "it roams": 49 m walked, 8 cells.
+    So 1 run in 3 here, against 0 of 1 in the smoke run.
+  - treehills: 4/6 x3 (home ground 115 m2; it roams 11-17 m).
+  - kelpline: 5/6 x3 (it roams 8-25 m).
+  Same lines as before.
+- match.cjs MODE=boss SECS=180 DIAG=1:
+  - caldera x5: boss sunk once; 6 / 33 / 33 / 39 % HP left in the others. Squad downs 4, 4, 10, 8, 12, all by the boss.
+  - calamari: sunk; 7 by the boss, 2 water.
+  - treehills: 45 % left; 4 by the boss.
+  - kelpline: 49 % left; 9 by the boss.
+  - All eight: lava deaths 0, stuck episodes over 5 s 0, issue-log stuck rows 0, CONSOLE 0.
+  - Information: super jumps out STRANDED/PINNED: calamari 4, kelpline 8 (7 in mode boss); caldera 0.
+    Kelpline has two stuck episodes, 4.75 s and 3 s (Blotch, refill); caldera-1 one of 2.5 s.
+
+B. BOTS BY THE LAVA (JOB-44, stepped, 2 sims at a time, watchdogs generous: none hit)
+- lava-bots only=ledges,stones,edges,shelf,swim,faces,mitts, 840 bot-trials a run:
+            RESULT  escape/fight (allowed 3)  swim max  Mitts leaps taken, refused of checked  thrown
+  lb30-1    18/18   0 / 0                     7 m/s     156, 11 of 207                          2
+  lb30-2    18/18   0 / 1                     7 m/s     160, 11 of 208                         13
+  lb30-3    18/18   0 / 0                     7 m/s     138, 12 of 181                          1
+  lb30-4    18/18   0 / 0                     7 m/s     157, 29 of 219                          7
+  lb30-5    18/18   0 / 0                     7 m/s     147, 15 of 203                          5
+  lb60-1    18/18   0 / 0                     7 m/s     154, 12 of 204                          0
+  lb60-2    18/18   0 / 0                     7 m/s     146, 13 of 196                          1
+  Escape deaths: 0 in 5880 bot-trials. Fight deaths: 1.
+  The one fight death: lb30-2, faces trial 5, Bubbles (charger, mode fight). Gliding slowly on the socket collar (1.4 m).
+  Left the ground at t 33.97 from (13.22, 1.39, 10.16); lava at t 34.32, (13.27, -0.53, 10.16).
+  8.47 s on dry floor before; trail top 2.26 m/s.
+  Largest "thrown": lb30-2 Tako 1.62 m in one frame at own speed 1.99, grounded, noPush false (t 67.5).
+  Bubbles 1.08 m at 9.27 m/s (t 72.93). The rest 0.44-0.79 m.
+- only=specials (23 x 20 trials, 30 Hz, three sp= groups): 120 set-offs each, lava deaths 0 for every special
+  (2760 bot-trials).
+  Jetpack: 120 landings, 0 wet or > 12 m, max 2.04 m from the launch, 80 markers moved, 0 >= 3 m off.
+  Zipcaster: 120 landings, 0 wet or > 12 m, max 1.59 m, 80 markers moved, 0 >= 3 m off.
+- only=zips (120 bot-trials a run), 7/7 each, deaths 0:
+            zips taken  refused at the tether  let-gos held
+  30 Hz #1  42          11                     4
+  30 Hz #2  33          12                     7
+  30 Hz #3  42          27                     1
+  hz=60     34          12                     0
+  Zipline starts ~729 a run, held by the lava 0.
+  only=spown x1: 5/5, deaths 0. Set off on floor the rise covers 0, on dry floor 73, in the air 15.
+- lava-spret x3: 10/10, 10/10, 10/10 (hz=60).
+- lava.js x3: 60/60 each.
+- lava-audit, all parts pass:
+  - rules 14,21,22,25,38,42,45,46: 9/9.
+  - rule 44 LOW 23/23, HIGH 25/25.
+  - rule 47: a,c,d,e and b at low+high, r30+r60, r90, f50: all pass.
+- lava-karp 10/10; lava-match turf 7/7, zones 7/7.
+
+C. ONLINE, LOCAL RELAY ONLY (JOB-45, one at a time, nothing else running)
+- net-lava x10: 13/13 every run. Every run settled in 1 s with empty queues.
+  - Cells: lava 0 / 74098 differing and other 0 / 346797 differing, in all ten.
+  - Inked counts equal on both screens every run.
+  - Schedule start skew <= 0.017 s.
+  - Late joiner at HIGH: y 0.8 on both, stones equal, clock skew 0. The joiner's sample is 0.03-0.08 s behind the host's.
+  - Host leaves at 35 s: the new host's fall starts at 55.00-55.02 s, and the stones turn deadly at 61.22-61.23 s
+    on both remaining screens, in all ten.
+- net-spret x3: 6/6 each. Return markers moved at 26.60-26.65 s on both screens.
+  Marker and landing 0 m apart between the screens for Ink Jet and Zipline, in all three.
+- Information, netlag=150 netjitter=50 x5: 13/13 each; cells apart lava 0, other 0 in all five.
+  Inked counts equal on both screens in all five.
+  Settle 1 s, except lag-2 15 s (its queues drained by then).
+  Host-leave 55.00-55.01 / 61.22-61.23. Late joiner 0.02-0.09 s behind.
+
+D. MATCHES, DIAG=1, 180 s (JOB-46, 2 at a time)
+  caldera turf x3      50.6/22.7, 35.0/25.7, 45.4/25.5
+  caldera zones x3     Alpha 27-71 (time); Alpha comeback 59-59, OT 10.2 s; Bravo 82-55 (time)
+  caldera tower x3     Alpha knockout 0-100; Bravo time 100-34; Alpha retake 49-83, OT 9.9 s
+  caldera bazookarp    A, stopped, 42-60 (OT held 6.8 s)
+  halyard turf         33.3/43.5
+  bluestone turf       21.6/35.6
+  All ten: lava deaths 0, stuck episodes over 5 s 0, issue-log stuck-bot rows 0, CONSOLE 0.
+  Stuck 0-0.5 %, except tower-1 at 2.8 %. Tower side: 0 s stuck there.
+
+JOB-47 (boss-wedge x2 again, 90-minute watchdog): NO RESULT. Both ended at 322 / 327 s with not one line, not a watchdog.
+  The probe's two runs died the same way 3 minutes later, and then its driver got a SIGTERM. Cause not found:
+  the runner's timeouts weren't due and I wasn't running.
+  Rerun by hand at 7a271ff2 on 2026-12-22, quiet machine: see WEDGE below.
+
+The bosspush probe at 7a271ff2 (the side task): dropped. It died with the wedges.
+  What exists is three runs with the first log and one with the top-10 fields. No lava death.
+  The largest pushed-frame move there was 1.86 m by a plain push during barrage.
+  A6.3's bosslava-trace now measures the same thing at 2d595598 (JOB-48).
+
+WEDGE: boss-wedge x2 at 7a271ff2, rerun by hand ALONE, 2026-12-22 18:37-19:37: NO RESULT. Both hit my 60-minute watchdog.
+  This is the first of the two further attempts the lead allowed. (The 16:01 start, killed at 16:51 under swap beside JOB-49,
+  is not counted.) The runner held while it ran: 2 sims, nothing else of the botlab's.
+  - Each log is 3 lines, in full: "INKWAVE issue log: .../wedge-7a/bo<k>/ud-slot1/issues.log", Electron's
+    'console-message' deprecation note, and "WATCHDOG". Wall 3601 s each; the wrapper's rc is 0.
+  - Machine: load 8 at 18:53; 42 at 19:11 with free memory 35 %, swap 7.0 GB (left from 16:12-16:51).
+    At 19:11 (34 min in), both renderers were at 92-100 % CPU: busy, not waiting.
+  - Size: 2 sides x 3 x 3 spots x 8 headings = 144 states x 20 s, plus 8 s = 2888 sim-seconds, about 173,000 steps of 1/60 s.
+    JOB-49's boss matches ran 180 sim-seconds in 65-82 s of wall, which puts the whole probe at about 20-25 min.
+    So it ran at under a third of match pace, or one state never returned.
+  - page.cjs prints nothing until the page returns, so no log says how far it got.
+  History of this probe at 7a271ff2:
+  - JOB-43: 20-min watchdog, under swap.
+  - JOB-47: silent at 322 / 327 s, with a 90-min watchdog.
+  - This rerun: 60-min watchdog, alone.
+  None has produced a RESULT.
