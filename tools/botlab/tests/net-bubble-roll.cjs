@@ -24,10 +24,10 @@ module.exports = async ({ clients, R, wait, say, open }) => {
     g._frame = (...q) => { const o = f(...q); if (window.__on) { const d = window.__depth(); if (d !== null) window.__s.push(+d.toFixed(3)); } return o; }; return 1; })()`);
   await A.js(`__G.match.local.setWeapon('twins'); 1`);
   const S = await J(A, `(() => { const L = __G.level; for (const n of [...__G.nav.nodes].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, dx = Math.cos(an), dz = Math.sin(an); let ok = true;
-    for (let l = -1; l <= 13 && ok; l += 0.7) for (let h = -2.8; h <= 2.8 && ok; h += 0.7) ok = Math.abs(L.groundHeight(n.x + dx * l - dz * h, n.z + dz * l + dx * h, n.y + 5) - n.y) < 0.05; if (ok) return { x: n.x, y: n.y, z: n.z, dx, dz }; } return null; })()`);
+    for (let l = -0.5; l <= 10 && ok; l += 0.7) for (let h = -2.4; h <= 2.4 && ok; h += 0.6) ok = Math.abs(L.groundHeight(n.x + dx * l - dz * h, n.z + dz * l + dx * h, n.y + 5) - n.y) < 0.08; if (ok) return { x: n.x, y: n.y, z: n.z, dx, dz }; } return null; })()`);
   R('a flat open lane', !!S, S); if (!S) return;
   const put = (c, l, yaw) => c.js(`(() => { const me = __G.match.local; me.pos.set(${S.x} + ${S.dx} * ${l}, ${S.y} + 0.02, ${S.z} + ${S.dz} * ${l}); me.vel.set(0, 0, 0); me.yaw = me.aimYaw = ${yaw}; me.aimPitch = 0; if (me.bot) { me.bot.aimYaw = ${yaw}; me.bot.aimPitch = 0; } me.netTp = (me.netTp || 0) + 1; return 1; })()`);
-  await put(B, 0, Math.atan2(S.dx, S.dz)); await put(A, 12, Math.atan2(-S.dx, -S.dz)); await wait(1200);
+  await put(B, 0, Math.atan2(S.dx, S.dz)); await put(A, 9.5, Math.atan2(-S.dx, -S.dz)); await wait(1200);
   await B.js(`(() => { const me = __G.match.local; me.specialId = 'blower'; me.special = me.specialCost(); me._startSpecial(); window.__act = (a, it) => { it.fire = true; }; return 1; })()`);
   await wait(1350); await B.js(`(window.__act = null, 1)`); await wait(300);
   await B.js(`(() => { const me = __G.match.local; if (me.specialActive) __G.specials.end(me, 'time'); return 1; })()`);

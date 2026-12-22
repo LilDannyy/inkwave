@@ -13,7 +13,7 @@
 //   MAP=caldera MODE=turf PAGE=tools/botlab/tests/bubble-push.js WATCHDOG=1800000 tools/botlab/run.sh tools/botlab/page.cjs
 // fix round A6.6 (the lead's ruling: a bubble is a WALL to every enemy move, on every stage, and it never throws anybody;
 // src/game/bubbleHold.js). On ANY stage (MAP=halyard too), each at 60 and at 30 frames a second (PAGE_ARGS hz=60 or 30: one
-// only; only=movers,dash,climb,land,edges: those parts):
+// only; only=movers,own,dash,climb,land,edges: those parts):
 //   movers — every move that writes a body's velocity or position or is faster than a run, from outside at a full (2.1 m) and
 //            a 0.9 m bubble that stands, drifts at 0.5 or at 1.4 m/s against it: never deeper past the rim than one substep
 //            (0.2 m; read between the frames too), so never out of the far side, and no frame longer than the move's own
@@ -21,8 +21,9 @@
 //   dash   — from outside head on, off centre and along the surface, and into two overlapping bubbles: never in; from inside
 //            (0.8 m off the middle, 0.2 / 0.5 / 1.0 rad off it): out by any side, no farther than its own dash
 //   climb  — a squid climbing its own ink into a bubble at the wall;  land — a super jump and a respawn into a bubble: eased out
+//   own    — the bubble's own team: through it as if it were not there
 //   edges  — (caldera) a bubble let go over a body at the Pour Floor's 0.6 m step: out sideways, never down it; a dash along
-//            that edge 0.15 m inside a rim: its middle never past the floor
+//            that edge 0.15 m inside a rim: its middle never past the floor; the same along the island's own edge
 (async () => {
   const g = window.__inkwave, out = [], R = (n, ok, i) => out.push({ name: n, ok: !!ok, info: i === undefined ? undefined : JSON.parse(JSON.stringify(i)) });
   const { PLAYER, SPECIALS } = await import('./src/config.js');
@@ -51,7 +52,7 @@
     me0.intent.fire = false; dbg.step(100); if (me0.specialActive) me0.specialActive.done = true; dbg.step(1000);
     R('A6.6: a real bubble to build the others from', !!first); if (!first) return;
     const Bub = first.constructor, clear = () => { for (const w of __G.specials.world) if (w.kind === 'bubble') w.dead = true; };
-    const mk = (x, y, z, r) => { const w = new Bub(__G.specials, me0); Object.defineProperty(w, 'r', { get: () => r, set() {} });   /* (enemy fire and a dash's blast shrink it: not here) */ w.life = 60; w.pos.set(x, y, z); w.release(new V3(1, 0, 0)); w.vel.set(0, 0, 0); __G.specials.world.push(w); return w; };
+    const mk = (x, y, z, r, by = me0) => { const w = new Bub(__G.specials, by); Object.defineProperty(w, 'r', { get: () => r, set() {} });   /* (enemy fire and a dash's blast shrink it: not here) */ w.life = 60; w.pos.set(x, y, z); w.release(new V3(1, 0, 0)); w.vel.set(0, 0, 0); __G.specials.world.push(w); return w; };
     clear();
     const w0 = V.weaponId, sub0 = V.subId;
     // an open flat spot: a corridor along D, `half` m to each side, the bubble's middle at its middle
@@ -117,6 +118,7 @@
       'the boss\'s knock (9 m/s, 7 up)': { act(i) { if (i === 2) { V.vel.x += DX * 9; V.vel.z += DZ * 9; V.vel.y = 7; V.grounded = false; } } },
       'a carrier, kicked by its Carp Shot': { init() { V.carry = { since: 0, sp: 0, gun: null, kick: new V3(), j: {} }; }, act(i) { go(); if (i === 2 && V.carry) V.carry.kick.set(DX * 6, 0, DZ * 6); } },
       'carried by a floor (2 m/s: the tower\'s write)': { secs: 1.6, act() { V.pos.x += DX * 2 * DT; V.pos.z += DZ * 2 * DT; } },
+      'pushed by another body (5.5 m/s, written after its own frame: the soft push, a boss\'s side)': { secs: 1.6, act() {}, post() { V.pos.x += DX * 5.5 * DT; V.pos.z += DZ * 5.5 * DT; } },
     };
     const only1 = opt.move ? decodeURIComponent(opt.move) : null;
     const drive = (M, r, drift, bubble, off = 0) => {
@@ -127,14 +129,14 @@
       if (M.ink) for (let l = -4; l <= 4; l += 0.7) for (let h = -1; h <= 1; h += 1) __G.paint.splat(new V3(cx + DX * l - DZ * h, gy + 0.1, cz + DZ * l + DX * h), 1.1, V.team, { seed: 0.5 });
       if (!M.up) { for (let i = 0; i < 6; i++) tick(); }
       V.pos.set(cx + DX * s0 - DZ * off, gy + (M.up || 0) + 0.002, cz + DZ * s0 + DX * off); V.vel.set(0, 0, 0); if (M.up) V.grounded = false;
-      const w = bubble ? mk(cx, gy + by, cz, r) : null;
+      const w = bubble ? mk(cx, gy + by, cz, r, bubble === 'own' ? V : me0) : null;
       if (M.init) M.init();
       let rolls = 0; const wr = V.weaponRunner; let dz = 0;
       let deep = -9, at = null, worst = 0, far = -9, sEnd = 0; const n = Math.round((M.secs || 1.1) / DT), q = new V3(), c = new V3(), pp = V.pos.clone(), pc = w ? w.pos.clone() : new V3();
       for (let i = 0; i < n; i++) {
         stop(); pp.copy(V.pos); if (w) { pc.copy(w.pos); w.vel.set(-DX * drift, 0, -DZ * drift); w.life = 60; w.charge = 0; }
         script = null; M.act(i, i * DT);
-        tick();
+        tick(); if (M.post) M.post(i);
         if (wr.dodgeT > dz + 0.05) rolls++; dz = wr.dodgeT;
         if (!V.alive) return { dead: true, i };
         worst = Math.max(worst, Math.hypot(V.pos.x - pp.x, V.pos.z - pp.z));
@@ -164,6 +166,15 @@
       }
     }
     V.carry = null;
+    // ---- the bubble's own team goes through it as if it were not there
+    if (want('own')) for (const hz of HZS) {
+      DT = 1 / hz; const rows = [];
+      for (const name of ['kid, running', 'squid in its own ink', 'kid, hopping', 'Twinfire, two chained rolls', 'Dash Pellet, ground', 'Kraken, hops and dives', 'Zipline', 'a kid falling on it']) {
+        const M = MOVES[name], C = drive(M, 2.1, 0, false), q = drive(M, 2.1, 0, 'own');
+        rows.push([name, C.end, q.end, C.worst, q.worst, !C.dead && !q.dead && Math.abs(C.end - q.end) <= 0.02 && Math.abs(C.worst - q.worst) <= 0.02]);
+      }
+      R(`own ${hz} Hz: the bubble's own team passes through a full bubble exactly as with none there (end and longest frame within 0.02 m)`, rows.every((q) => q[5]), rows);
+    }
     // ---- the dash, from outside and from inside
     if (want('dash')) for (const hz of HZS) {
       DT = 1 / hz; if (V.subId !== 'dash') V.setSub('dash');
@@ -219,6 +230,14 @@
         R(`land ${hz} Hz: a ${what} into a bubble: eased out within 0.6 s, never over (run + drift) dt + 0.02 m in a frame`, landed && outAt !== null && outAt <= 0.6 && worst <= PLAYER.runSpeed * DT + 0.02, { landed, outAt, worst: r2(worst), cap: r2(PLAYER.runSpeed * DT + 0.02) });
       }
     }
+    // a real respawn (it drops 4.5 m onto its own pad) with a bubble standing on the spot
+    if (want('land')) for (const hz of HZS) {
+      DT = 1 / hz; clear(); put(cx, gy + 0.02, cz); V.respawn(); const px = V.pos.x, py = V.pos.y - 4.5, pz = V.pos.z;
+      const w = mk(px + 0.3, py + 1.785, pz, 2.1); V.alive = false; V.respawnTimer = 0.05; let t = 0, worst = 0, outAt = null, deep = -9, back = false; const pp = V.pos.clone();
+      for (let i = 0; i < 4 / DT && t < 2.5; i++) { stop(); w.vel.set(0, 0, 0); w.pos.set(px + 0.3, py + 1.785, pz); w.life = 60; pp.copy(V.pos); const was = V.alive; tick(); if (!was) { back = V.alive; continue; } t += DT; worst = Math.max(worst, Math.hypot(V.pos.x - pp.x, V.pos.z - pp.z)); deep = Math.max(deep, depth(w, V.pos)); if (outAt === null && V.grounded && depth(w, V.pos) <= 0.02) outAt = r2(t); }
+      w.dead = true; V.invuln = 1e6;
+      R(`land ${hz} Hz: a real respawn over a bubble on its pad: on the floor outside it within 2 s, never over (run + drift) dt + 0.02 m in a frame`, back && V.alive && outAt !== null && outAt <= 2 && worst <= PLAYER.runSpeed * DT + 0.02, { back, outAt, worst: r2(worst), cap: r2(PLAYER.runSpeed * DT + 0.02), deep: r2(deep) });
+    }
     // ---- a squid climbing its own ink into a bubble at the wall
     if (want('climb')) {
       const H = new (await import('./src/game/physics.js')).Hit(); let W = null;
@@ -264,6 +283,26 @@
         if (w) w.dead = true; rows.push({ sx, bub, dashed, past: r2(past), end: [r2(V.pos.x), r2(V.pos.y - y0), r2(V.pos.z)] });
       }
       R(`edges ${hz} Hz: a dash along the edge 0.05 m off it, 0.15 m inside a bubble's rim: its middle never past the floor`, rows.every((q) => q.dashed && q.past <= 0.001), rows);
+    }
+    // the same dash along the island's own edge (where pushOk ends: lava, or a drop over 0.5 m): straight stretches of it, by bearing
+    if (want('edges') && Lv) for (const hz of HZS) {
+      DT = 1 / hz; if (V.subId !== 'dash') V.setSub('dash');
+      const at = (x, z, y) => { const k = V.pos.clone(), g0 = V.grounded; V.pos.set(x, y, z); V.grounded = true; const v = S.pushOk(V, x, z); V.pos.copy(k); V.grounded = g0; return v; };
+      const last = (an, down) => { const dx = Math.sin(an), dz = Math.cos(an); let y = lvl.groundHeight(dx * 4, dz * 4, 3), d0 = null, y0 = y; for (let d = 4; d < 18; d += 0.02) { const gy1 = lvl.groundHeight(dx * d, dz * d, y + 0.5); if (!(gy1 > y - (down ? 0.75 : 0.5)) || !at(dx * d, dz * d, gy1)) break; y = gy1; d0 = d; y0 = gy1; } if (d0 === null) return null; const gb = lvl.groundHeight(dx * (d0 + 0.4), dz * (d0 + 0.4), y0 + 0.05); return { x: dx * d0, z: dz * d0, y: y0, past: !(gb > -50) ? 'no floor' : S.wet(dx * (d0 + 0.4), dz * (d0 + 0.4), gb, 0) ? 'lava' : 'floor ' + r2(gb - y0) }; };
+      const rows = [], per = {}, no = { none: 0, step: 0, long: 0, alone: 0 }; let tried = 0;
+      for (let kk = 0; kk < 144; kk++) {   // (its first edge out from the middle, then the last one, past the Pour Floor's step)
+        const k = kk % 72, down = kk >= 72, an = k * Math.PI / 36, p = last(an, down), o = last(an + 0.12, down); if (!p || !o) { no.none++; continue; } if (Math.abs(p.y - o.y) > 0.05) { no.step++; continue; }
+        let tx = o.x - p.x, tz = o.z - p.z; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; if (l > 2.2) { no.long++; continue; }
+        const inx = -p.x * 1, inz = -p.z * 1; let nx = -tz, nz = tx; if (nx * inx + nz * inz < 0) { nx = -nx; nz = -nz; }   // (inland)
+        if ((per[p.past] || 0) >= 3) continue; const run2 = (bub) => { const x = p.x + nx * 0.05, z = p.z + nz * 0.05, RR = Math.sqrt(2.1 * 2.1 - (0.8 - 1.785) ** 2) + RAD;
+          clear(); put(x + nx, p.y + 0.02, z + nz); for (let i = 0; i < 6; i++) tick(); V.pos.set(x, p.y + 0.002, z); V.vel.set(0, 0, 0); V.grounded = true;
+          const w = bub ? mk(x + nx * (RR - 0.15), p.y + 1.785, z + nz * (RR - 0.15), 2.1) : null; let off = 0, dashed = false;
+          for (let i = 0; i < 0.22 / DT; i++) { stop(); if (i === 0) { it.move.set(tx, 0, tz); it.sub = true; } if (w) { w.vel.set(0, 0, 0); w.life = 60; } tick(); dashed = dashed || V.weaponRunner.dashT > 0; if (!V.alive) { off = 99; break; } if (!at(V.pos.x, V.pos.z, V.grounded ? V.pos.y : p.y)) off++; }
+          if (w) w.dead = true; return { off, dashed, end: [r2(V.pos.x), r2(V.pos.y - p.y), r2(V.pos.z)] }; };
+        const C = run2(false); tried++; if (C.off || !C.dashed) { no.alone++; continue; }   // (the dash alone leaves the floor there: no straight edge)
+        per[p.past] = (per[p.past] || 0) + 1; rows.push({ deg: k * 5, past: p.past, at: [r2(p.x), r2(p.y), r2(p.z)], ...run2(true), alone: C.end });
+      }
+      R(`edges ${hz} Hz: a dash along the island's own edge (lava or a drop past it), 0.05 m off it, 0.15 m inside a bubble's rim: its middle never past the floor (${rows.length} straight stretches where the dash alone stays on)`, rows.length >= 1 && rows.every((q) => q.dashed && !q.off), { tried, no, rows });
     }
     clear(); put(cx, gy + 0.05, cz); V.setWeapon(w0); V.setSub(sub0); script = null; DT = 1 / 60; stop();
     V.bot.update = () => { V.intent.move.set(0, 0, 0); };
