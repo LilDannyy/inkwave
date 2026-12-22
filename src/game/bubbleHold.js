@@ -20,11 +20,14 @@ const RIM = 0.2, STEP = 0.2, JUMP = 3, EPS = 1e-6, SLACK = 0.03, SLIDE = 0.1, WA
 const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _raw = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
 const walls = (w, team) => w.kind === 'bubble' && !w.dead && !w.held && w.team !== team;
 
-// the bubble as a wall for a body: its sphere met by the body's waist, widened by the body's radius all round. How far the
-// waist is from its centre in that shape (under w.r: inside); never changes by more than the body moves
+// the bubble as a wall for a body: its sphere, widened by the body's radius all round, met by the body between its waist and
+// its feet (whichever is nearer the middle's height: a kid coming over it must clear its top with its feet). rise: how far
+// that is over (> 0) or under the bubble's middle; dist: how far it is from the middle in that shape (under w.r: inside);
+// neither changes by more than the body moves
+const rise = (w, y) => { const f = y - w.pos.y; return f > 0 ? f : Math.min(0, f + WAIST); };
 function dist(w, p) {
   const h = Math.max(0, Math.hypot(p.x - w.pos.x, p.z - w.pos.z) - PLAYER.radius);
-  return Math.hypot(h, p.y + WAIST - w.pos.y);
+  return Math.hypot(h, rise(w, p.y));
 }
 
 // the start of a body's own frame (Actor.update)
@@ -42,7 +45,7 @@ function holdPiece(a, w, p, q, m, slack) {
   const d0 = dist(w, p), rho = Math.min(w.r, d0), lim = Math.min(w.r - slack, d0) - EPS;
   if (dist(w, q) >= lim) return 0;
   if (a.climbing) return 2;
-  const v = a.vel, x1 = q.x, z1 = q.z, rim = () => { const dy = q.y + WAIST - w.pos.y; return Math.sqrt(Math.max(0, rho * rho - dy * dy)) + PLAYER.radius; };
+  const v = a.vel, x1 = q.x, z1 = q.z, rim = () => { const dy = rise(w, q.y); return Math.sqrt(Math.max(0, rho * rho - dy * dy)) + PLAYER.radius; };
   let nx = p.x - w.pos.x, nz = p.z - w.pos.z, dh = Math.hypot(nx, nz);
   if (dh > 1e-4) { nx /= dh; nz /= dh; } else { nx = 1; nz = 0; }
   q.x = p.x; q.z = p.z;
@@ -52,8 +55,8 @@ function holdPiece(a, w, p, q, m, slack) {
     // (on a ramp: aside, the feet stay on it)
     const out = rim() - dh, left = a.grounded ? Infinity : SLIDE - m.slid;
     if (out > left) {
-      const h = Math.max(0, dh - PLAYER.radius), up = p.y + WAIST >= w.pos.y ? 1 : -1;
-      q.y = w.pos.y + up * Math.sqrt(Math.max(0, rho * rho - h * h)) - WAIST;
+      const h = Math.max(0, dh - PLAYER.radius), up = q.y < p.y ? 1 : -1;
+      q.y = w.pos.y + up * Math.sqrt(Math.max(0, rho * rho - h * h)) - (up < 0 ? WAIST : 0);
       if (up > 0 ? q.y > p.y : q.y < p.y) q.y = p.y;
       if (v.y * up < 0) v.y = 0;
     }
@@ -124,10 +127,10 @@ export function letGo(w) {
 // rule (b): bubble w's own push (Bubble.update, once a frame, after everyone moved)
 const TURN = [0, Math.PI / 4, Math.PI / 2];
 export function easeOut(w, e, dt) {
-  const deep = w.r - dist(w, e.pos) > RIM;
-  if (!deep) w.over.delete(e); else if (e._bub?.placed > 0) w.over.add(e);
+  const d = w.r - dist(w, e.pos), dash = e.weaponRunner?.dashT > 0, deep = d > (dash ? 0 : RIM);   // (a dash: until it is right out)
+  if (!deep) w.over.delete(e); else if (d > RIM && e._bub?.placed > 0) w.over.add(e);
   if (e._bub) e._bub.done = true;
-  const dy = e.pos.y + WAIST - w.pos.y, S = G.match?.stage;
+  const dy = rise(w, e.pos.y), S = G.match?.stage;
   if (Math.abs(dy) >= w.r || e.superJumpState?.phase === 'flight' || (S && S.noShove(e))) return;
   const R = Math.sqrt(w.r * w.r - dy * dy) + PLAYER.radius;
   let nx = e.pos.x - w.pos.x, nz = e.pos.z - w.pos.z;
@@ -135,7 +138,7 @@ export function easeOut(w, e, dt) {
   if (dh >= R) return;
   if (dh > 1e-3) { nx /= dh; nz /= dh; } else { nx = 1; nz = 0; dh = 0; }
   // a dash that started inside goes its own way out, by any side, and no farther than its own dash (the ruling)
-  if (e.weaponRunner?.dashT > 0 && (w.over.has(e) || e.vel.x * nx + e.vel.z * nz > 0)) return;
+  if (dash && w.over.has(e)) return;
   const m = e.remote ? null : e._bub;
   const cap = (PLAYER.runSpeed + Math.hypot(w.vel.x, w.vel.z)) * dt - (m ? m.eased : 0);   // (all its bubbles together, and what it slid off one)
   if (cap <= 0) return;

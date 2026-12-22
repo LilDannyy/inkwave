@@ -70,8 +70,8 @@
     })();
     R('A6.6: an open flat spot', !!spot, spot && Object.fromEntries(Object.entries(spot).map(([k, v]) => [k, Array.isArray(v) ? v : r2(v)]))); if (!spot) return;
     const { x: cx, y: gy, z: cz, dx: DX, dz: DZ } = spot, it = V.intent;
-    // how deep past the rim (the bubble's sphere met by the body's waist, the body's radius all round): > 0 inside
-    const depth = (w, p) => w.r - Math.hypot(Math.max(0, Math.hypot(p.x - w.pos.x, p.z - w.pos.z) - RAD), p.y + 0.8 - w.pos.y);
+    // how deep past the rim (the bubble's sphere, the body's radius all round, met by the body between its waist and its feet: over its top only clear of it): > 0 inside
+    const depth = (w, p) => { const f = p.y - w.pos.y; return w.r - Math.hypot(Math.max(0, Math.hypot(p.x - w.pos.x, p.z - w.pos.z) - RAD), f > 0 ? f : Math.min(0, f + 0.8)); };
     const stop = () => { it.move.set(0, 0, 0); it.fire = it.squid = it.sub = it.jump = it.special = false; };
     let script = null; V.bot.update = () => { if (script) script(); };
     const put = (x, y, z) => {

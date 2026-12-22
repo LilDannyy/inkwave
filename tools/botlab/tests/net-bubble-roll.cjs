@@ -20,7 +20,7 @@ module.exports = async ({ clients, R, wait, say, open }) => {
   for (const c of [A, B]) await c.js(`(async () => { const { PLAYER } = await import('./src/config.js'); const me = __G.match.local; window.__act = null; me.invuln = 1e6;
     if (me.bot) me.bot.update = () => { const it = me.intent; it.move.set(0, 0, 0); it.fire = it.squid = it.sub = it.special = it.jump = false; me.invuln = 1e6; window.__act?.(me, it); };
     window.__on = false; window.__s = []; const a = __G.match.actors.find((x) => x.nid === ${nidA}), g = window.__inkwave, f = g._frame.bind(g);
-    window.__depth = () => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead && !x.held); return w ? w.r - Math.hypot(Math.max(0, Math.hypot(a.pos.x - w.pos.x, a.pos.z - w.pos.z) - PLAYER.radius), a.pos.y + 0.8 - w.pos.y) : null; };
+    window.__depth = () => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead && !x.held); return w ? w.r - Math.hypot(Math.max(0, Math.hypot(a.pos.x - w.pos.x, a.pos.z - w.pos.z) - PLAYER.radius), Math.min(0, a.pos.y + 0.8 - w.pos.y)) : null; };
     g._frame = (...q) => { const o = f(...q); if (window.__on) { const d = window.__depth(); if (d !== null) window.__s.push(+d.toFixed(3)); } return o; }; return 1; })()`);
   await A.js(`__G.match.local.setWeapon('twins'); 1`);
   const S = await J(A, `(() => { const L = __G.level; for (const n of [...__G.nav.nodes].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, dx = Math.cos(an), dz = Math.sin(an); let ok = true;
