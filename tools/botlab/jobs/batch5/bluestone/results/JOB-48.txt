@@ -1,0 +1,42 @@
+JOB-48: Highmark fix round A6.3 interim at b5-caldera-boss2 2d595598 (pinned), Mac mini, 2026-12-22 14:25-15:25
+(the lead pushed the job while this helper was offline; the runner ran it. Raw: JOB-48.raw.txt. Logs: JOB-48-logs/)
+The machine was quiet: load 5 before, two sims at a time.
+
+GATES: all pass.
+- bosslava x40 (20 plain, 20 traced): 0 squad lava deaths in all 40.
+- Traced: 0 'inside' events in all 20.
+- boss-push once: 9/9 (east, south, shore, mid, ram, hook, collar, mac). 'mac': 89 of 96 pairs pushed, 0 inside, 0 bad.
+
+INFORMATION
+- Plain x20: 2/2 each. Traced x20: 6/6 in 15, 5/6 in 5 (tr-2, 5, 7, 10, 18).
+  The line the five fail is the trace's own: "the push in one frame: never onto a spot refused; every move over 0.5 m
+  stands on floor, floor ahead, no solid". It is not a gate here.
+  One 'bad' move in each, all "the second look": the spot has floor and is clear, but there is NO FLOOR ahead of it
+  along the velocity the push leaves.
+    tr-2   t 106.38 Coral (shooter)  sweep/rec    push   0.58 m, then 15.0 m/s; no floor 1.5 m ahead
+    tr-5   t 67.42  Suki (brolly)    barrage/act  slide  0.53 m, then 20.2 m/s; no floor 0.1 m ahead, way blocked at 0.3
+    tr-7   t 63.98  Squiddo (brolly) walk         push   1.73 m, then 15.0 m/s; no floor 1.1 m ahead
+    tr-10  t 60.87  Kelp (twins)     walk         push   1.46 m, then 15.0 m/s; no floor 0.5 m ahead
+    tr-18  t 50.57  P1 (bucket)      walk         push   1.13 m, then 15.0 m/s, airborne; no floor 2.6 m ahead
+  tr-5 also lists one move whose straight way is not clear: P1 (blaster) at t 88.7, 0.95 m, no floor at 0.8 m.
+  None of the five bodies died in the lava.
+- The push in one frame, 20 traced runs: 82131 calls, 3671 refused.
+  Per body circle: 207 moves over 0.5 m, 131 over 1 m. Over the whole frame: 157 over 0.5 m, 95 over 1 m.
+  Per run (over 0.5 / over 1, whole frame):
+    tr-1 13/7, tr-2 7/4, tr-3 3/2, tr-4 7/1, tr-5 2/0, tr-6 0/0, tr-7 9/7, tr-8 12/6, tr-9 16/14, tr-10 5/3,
+    tr-11 10/9, tr-12 17/12, tr-13 2/0, tr-14 4/4, tr-15 4/2, tr-16 3/1, tr-17 11/5, tr-18 16/9, tr-19 4/2, tr-20 12/7.
+  Longest by the boss's move: walk 2.14, slam/rec 2.09, sweep/act 2.07, charge/rec 2.06, barrage/act 1.98,
+  charge/act 1.92 m.
+- The ten largest one-frame moves: all onto floor, the way clear, floor ahead.
+  Seven by the slide, three by the plain push; 1.92-2.14 m; the body's speed after the push 8.1-23.1 m/s.
+  The boss's moves at those frames: walk x4, charge/rec x2, slam/rec, sweep/act, barrage/act, charge/act.
+  Each with its frame in JOB-48.raw.txt.
+- Drops (a body the boss moved in the last 0.5 s goes off its floor): 9, in tr-8, 9, 10, 11, 12 (2), 13 and 18 (2).
+  None died in the lava.
+  All nine went off a 1.2 / 1.4 m edge at |x| 5.3-7.2 (z -20.9 .. +18.8).
+  In the 0.5 s before each left the ground, no push frame moved the body more than 0.20 m:
+  tr-13 0.195, tr-8 0.163, tr-10 0.112, the rest 0.08 m or less.
+  Each body's own speed at its last grounded frame was 3.5-11.8 m/s.
+  The slide was asked in 6 of the 9 (1-24 frames each). Boss at that moment:
+    tr-12b sweep/tele, tr-13 charge/tele, tr-18a slam/tele, tr-12a sweep/act; the other five between moves.
+  Full trails (90 frames) are in the logs.
