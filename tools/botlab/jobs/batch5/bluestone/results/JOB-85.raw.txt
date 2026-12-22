@@ -1,0 +1,190 @@
+JOB-85 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 06:28:56
+branch botlab-b5-bluestone, ran at 0672d2d9, exit code 0, wall time 15min
+(a written-up JOB-85.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-85.sh load { 5.25 6.20 6.22 } | b5-caldera-eng3 705f77e3 (pinned) | 2026-12-23 06:12
+== before-1: RESULT 3/6  3 FAIL
+FAIL e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[13,null]}
+FAIL e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",null],"hostHasIt":true}
+FAIL c the one let go as its owner left, then its time is up (the host's clock ahead): not on both screens to begin with  [1.69,"left",null]
+== after-1: RESULT 6/6  0 FAIL
+== before-2: RESULT 6/6  0 FAIL
+== after-2: RESULT 6/6  0 FAIL
+== before-3: RESULT 6/6  0 FAIL
+== after-3: RESULT 6/6  0 FAIL
+== before-4: RESULT 6/6  0 FAIL
+== after-4: RESULT 6/6  0 FAIL
+== before-5: RESULT 6/6  0 FAIL
+== after-5: RESULT 6/6  0 FAIL
+== before-6: RESULT 6/6  0 FAIL
+== after-6: RESULT 6/6  0 FAIL
+== whole-lag: RESULT 24/24  0 FAIL
+### done 06:28
+
+## last 15 lines of job.log
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":280,"roll":{"rolls":2,"min":0.37},"at":3.77}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.81,1.81,1.81]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":280,"roll":{"rolls":2,"min":-1.45},"at":3.75}
+PASS c its owner gone from a Practice: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":30,"afterLeaveMs":30,"roll":{"rolls":2,"min":-1.39},"at":3.91}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":249,"roll":{"rolls":2,"min":-1.15},"at":3.91}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its la
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[9,88]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":263,"roll":{"rolls":2,"min":-0.81},"at":4.42}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+### done 06:28
+
+## net.txt
+== before-1: RESULT 3/6  3 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",43288.1],["the leave notice",43288.4]]}
+FAIL e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[13,null]}
+FAIL e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",null],"hostHasIt":true}
+FAIL c the one let go as its owner left, then its time is up (the host's clock ahead): not on both screens to begin with  [1.69,"left",null]
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== after-1: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",43648.7],["the leave notice",43648.8]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[4,92]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":258,"roll":{"rolls":2,"min":-0.82},"at":4.39}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== before-2: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",43192.7],["the leave notice",43192.8]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[6,92]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.695,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":243,"roll":{"rolls":2,"min":-0.73},"at":4.39}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== after-2: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",41909],["the leave notice",41909]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[10,107]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":269,"roll":{"rolls":2,"min":-0.78},"at":4.39}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== before-3: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",43453.9],["the leave notice",43454]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[14,104]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":252,"roll":{"rolls":2,"min":-0.71},"at":4.37}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== after-3: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",42889.2],["the leave notice",42889.3]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[14,69]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":246,"roll":{"rolls":2,"min":-0.79},"at":4.39}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== before-4: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",42612.4],["the leave notice",42612.7]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[7,131]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":257,"roll":{"rolls":2,"min":-0.79},"at":4.38}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== after-4: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",43525.2],["the leave notice",43525.3]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[12,104]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.695,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":245,"roll":{"rolls":2,"min":-0.78},"at":4.39}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== before-5: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",42007.5],["the leave notice",42007.5]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[11,93]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":258,"roll":{"rolls":2,"min":-0.86},"at":4.39}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== after-5: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",42844.9],["the leave notice",42863]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[5,77]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":269,"roll":{"rolls":2,"min":-0.82},"at":4.39}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== before-6: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",42441.8],["the leave notice",42441.8]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[13,91]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":241,"roll":{"rolls":2,"min":-0.82},"at":4.41}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== after-6: RESULT 6/6  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",42392],["the leave notice",42393.8]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[10,93]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":264,"roll":{"rolls":2,"min":-0.82},"at":4.39}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
+== whole-lag: RESULT 24/24  0 FAIL
+PASS three players, A and C against B, a flat open lane  {"x":15.5,"y":0,"z":-0.5,"dx":6.123233995736766e-17,"dz":1}
+PASS a after 14 enemy shots every screen has the owner's size to 0.05 m within 800 ms of its last change  {"sizes":[1.48,1.484,1.48],"A":{"stepMs":347,"settledMs":314},"C":{"stepMs":341,"settledMs":309}}
+PASS a each step of it reached every screen (to 0.05 m) within 800 ms  {"ownerSteps":13,"A":{"stepMs":347,"settledMs":314},"C":{"stepMs":341,"settledMs":309}}
+PASS a its size is sent only when it changes, 10 times a second at most  {"records":7,"ownerSteps":13,"minGapMs":99,"whileStill":0}
+PASS d a third client's records about it (a size, an end, a blast, a new bubble, under the owner's name and its own) change nothing on A's and B's screens  {"before":[1.48,1.484,1.48],"after":[1.48,1.484,1.48],"madeOne":false}
+PASS d the owner's own records: 5 m does nothing, 1.2 holds against a later 1.4, 0.1 is the smallest size (0.675), 2.1 does not grow it back  [1.48,1.48,1.2,1.2,0.675,0.675]
+PASS d an older client's bubble (no word of its end will come) is shown and ends on this screen's own clock  {"size":2}
+PASS b shot down with 640 damage it stands on every screen at the smallest size (0.675 m; the record is rounded to 0.01): enemy fire never ends one  [0.68,0.675,0.68]
+PASS b A rolls through the old rim (2.48 m from the middle) and is held at the new one (1.06 m) on its own screen: ≤ 0.2 m past it, ends within 0.3 m outside it  {"roll":{"rolls":2,"min":6.43},"at":5.37,"A":{"max":-0.005,"end":-0.005,"n":134}}
+PASS b …and the owner's screen shows A within 0.3 m of that rim  {"max":-0.005,"end":-0.005,"n":68}
+PASS c blown up by its own team: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":283,"roll":{"rolls":2,"min":0.54},"at":3.92}
+PASS c its 9 s are up: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":279,"roll":{"rolls":2,"min":0.52},"at":3.88}
+PASS c its time is up, the owner's clock 1.5 s behind: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":280,"roll":{"rolls":2,"min":0.44},"at":3.83}
+PASS c its time is up, the owner's clock 2 s ahead: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":280,"roll":{"rolls":2,"min":0.37},"at":3.77}
+PASS c its owner splatted: the bubble stands on every screen, and the one being blown is let go on every screen  {"dead":true,"out":[2.1,2.1,2.1],"letGo":[1.81,1.81,1.81]}
+PASS c its owner splatted, then its time is up (the owner's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":280,"roll":{"rolls":2,"min":-1.45},"at":3.75}
+PASS c its owner gone from a Practice: gone from every screen within 800 ms, and A rolls across the place  {"apartMs":30,"afterLeaveMs":30,"roll":{"rolls":2,"min":-1.39},"at":3.91}
+PASS c its owner gone from a Turf War: the bubble is the host's now, C's shots shrink it on both screens alike  {"hostHasIt":true,"sizes":[1.3,"left",1.3]}
+PASS c its owner gone from a Turf War, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":249,"roll":{"rolls":2,"min":-1.15},"at":3.91}
+PASS e its owner gone as it blew (the blast still queued on the host's screen): each of the two enemies beside it is hurt once, and lives  {"queued":[[3,200001,"x"],[1,"time"],[2,"bu",200002],[3,200002,"r"]],"A":{"blasts":[78.2],"alive":true},"C":{"blasts":[78.2],"alive":true},"arrivedAtA":[["its last tick",139656.6],["the leave notice",139656.6]]}
+PASS e …and it is gone from both screens within 800 ms of the leave notice  {"afterLeaveMs":[9,88]}
+PASS e the one let go and shrunk in that moment (its launch still queued) stands on both screens at that size, the host's now  {"owner":1.688,"sizes":[1.69,"left",1.69],"hostHasIt":true}
+PASS c the one let go as its owner left, then its time is up (the host's clock ahead): gone from every screen within 800 ms, and A rolls across the place  {"apartMs":263,"roll":{"rolls":2,"min":-0.81},"at":4.42}
+PASS no console errors  []
+c0 console: none
+c1 console: none
+c2 console: none
