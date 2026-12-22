@@ -1086,29 +1086,28 @@ export class StageLava {
     const L = G.level;
     if (!L) return undefined;
     const squid = a.form === 'squid';
-    const feet = a.grounded ? a.pos.y : Math.min(a.pos.y, L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid));
+    let feet = a.grounded ? a.pos.y : Math.min(a.pos.y, L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid));
+    // ([b5-caldera] fix round A6.5: standing on a step's lip by the rim of its foot, its middle already over the dry floor below
+    // (the Pour Floor's block, 0.6 m): it is measured from there, or every spot was refused, its own too)
+    if (a.grounded) { const g = L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid); if (g < feet - 0.5 && g > feet - 1 && !this.covers(a.pos.x, a.pos.z, g, 0)) feet = g; }
     if (!Number.isFinite(feet)) return false;
     const top = feet + PLAYER.stepUp + 0.05, floor = (px, pz) => { const g = L.groundHeight(px, pz, top, squid); return g >= feet - 0.5 && !this.covers(px, pz, g, 0); };
     if (vx === undefined) return floor(x, z);
-    // [b5-caldera] fix round A6.3 (the boss's push asks with the velocity the body has after it: boss.js _pushRuled): the
-    // body there does not reach into a solid by more than a quarter of its radius (its middle and a ring at 3/4 of its
-    // radius, over a step: bosslava-trace, Tako by the Pour Floor's north face — the collision pushed the body 0.1-0.45 m
-    // out of the block each frame, the push put it back 0.1-0.5 m and a little deeper, every spot "floor within 0.5 m"
-    // (groundHeight under a top more than a step up reads the floor the block stands on), until its middle was inside;
-    // the Mac mini's run 10 the same at the block's east face, then down through the island into the lava), and there is
-    // floor under the ground the body covers next: the foot's radius plus 0.25 s at that velocity, every 0.15 m (a wall on
-    // the way ends the look: the body stops at it)
+    // [b5-caldera] fix rounds A6.3, A6.5 (the boss's push asks with a velocity: the one the body keeps plus the rest of its way
+    // out, boss.js _pushOne): there is floor under the ground the body covers next too, the foot's radius plus 0.25 s at that
+    // velocity, every 0.15 m, each spot measured from the floor before it (a ramp or stairs are floor all the way down; a
+    // wall on the way ends the look: the body stops at it). Whether the body fits there is the boss's own question on every
+    // stage (boss.js _clear)
     if (!floor(x, z)) return false;
-    for (let k = -1; k < 8; k++) {
-      const rr = k < 0 ? 0 : PLAYER.radius * 0.75, t = (k * Math.PI) / 4;
-      if (L.pointInside(_pk.set(x + Math.cos(t) * rr, top, z + Math.sin(t) * rr), 0)) return false;
-    }
     const v = Math.hypot(vx, vz), reach = PLAYER.footRadius + 0.25 * v;
     if (v < 1e-3) return true;
+    let f = L.groundHeight(x, z, top, squid);
     for (let i = 1, n = Math.ceil(reach / 0.15); i <= n; i++) {
-      const d = (reach * i) / n, px = x + (vx / v) * d, pz = z + (vz / v) * d;
-      if (L.pointInside(_pk.set(px, top, pz), 0)) break;
-      if (!floor(px, pz)) return false;
+      const d = (reach * i) / n, px = x + (vx / v) * d, pz = z + (vz / v) * d, t = f + PLAYER.stepUp + 0.05;
+      if (L.pointInside(_pk.set(px, t, pz), 0)) break;
+      const g = L.groundHeight(px, pz, t, squid);
+      if (g < f - 0.5 || this.covers(px, pz, g, 0)) return false;
+      f = g;
     }
     return true;
   }
