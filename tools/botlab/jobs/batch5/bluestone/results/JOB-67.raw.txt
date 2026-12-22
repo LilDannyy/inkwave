@@ -1,0 +1,66 @@
+JOB-67 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 01:42:51
+branch botlab-b5-bluestone, ran at 3f6f0cb0, exit code 0, wall time 1min
+(a written-up JOB-67.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-67.sh load { 4.67 5.93 6.63 } | b5-caldera-eng3 c51dd9e8 (pinned) | 2026-12-23 01:40
+== gate60-5: RESULT 2/2  0 FAIL
+== gate60-9: RESULT 2/2  0 FAIL
+== gate30-5: RESULT 2/2  0 FAIL
+== gate30-9: RESULT 0/2  2 FAIL
+FAIL gate: 40 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":40,"tries":144,"calledOff":10,"framesRefused":1361,"framesOpen":0,"bad":1,"inCrouch":0,"inFlight":1,"first":[{"id":"kraken","c":0.31,"refused":18,"open":0,"frames":18,"crouch":5,"land":
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":39,"of":40,"latest":0.03,"onAWall":0,"late":[{"id":"kraken","c":0.31,"refused":18,"open":0,"frames":18,"crouch":5,"land":null,"used":"leap","d":null,"plan":7.21,"usedS":-1}],"sample":[{"id":"wail","c":0.36,"refused":30,"ope
+== noG60: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":93,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.42,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"onAWall":0,"late":[{"id":"wail","c":0.42,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":7.44,"usedS":-1},{"id":"kraken","c":0.63,"refused":0,"open":1,"frames"
+== noG30: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":78,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.53,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"onAWall":0,"late":[{"id":"wail","c":0.53,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":10.22,"usedS":-1},{"id":"kraken","c":0.57,"refused":0,"open":1,"frames
+== gmatch: RESULT 1/1  0 FAIL
+### done 01:42
+
+## last 15 lines of job.log
+### JOB-67.sh load { 4.67 5.93 6.63 } | b5-caldera-eng3 c51dd9e8 (pinned) | 2026-12-23 01:40
+== gate60-5: RESULT 2/2  0 FAIL
+== gate60-9: RESULT 2/2  0 FAIL
+== gate30-5: RESULT 2/2  0 FAIL
+== gate30-9: RESULT 0/2  2 FAIL
+FAIL gate: 40 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":40,"tries":144,"calledOff":10,"framesRefused":1361,"framesOpen":0,"bad":1,"inCrouch":0,"inFlight":1,"first":[{"id":"kraken","c":0.31,"refused":18,"open":0,"frames":18,"crouch":5,"land":
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":39,"of":40,"latest":0.03,"onAWall":0,"late":[{"id":"kraken","c":0.31,"refused":18,"open":0,"frames":18,"crouch":5,"land":null,"used":"leap","d":null,"plan":7.21,"usedS":-1}],"sample":[{"id":"wail","c":0.36,"refused":30,"ope
+== noG60: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":93,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.42,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"onAWall":0,"late":[{"id":"wail","c":0.42,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":7.44,"usedS":-1},{"id":"kraken","c":0.63,"refused":0,"open":1,"frames"
+== noG30: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":78,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.53,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"onAWall":0,"late":[{"id":"wail","c":0.53,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":10.22,"usedS":-1},{"id":"kraken","c":0.57,"refused":0,"open":1,"frames
+== gmatch: RESULT 1/1  0 FAIL
+### done 01:42
+
+## gate.txt
+== gate60-5: RESULT 2/2  0 FAIL
+PASS gate: 40 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":40,"tries":161,"calledOff":10,"framesRefused":2568,"framesOpen":0,"bad":0,"inCrouch":0,"inFlight":0,"first":[]}
+PASS gate: the same special is set off within 0.5 s of the touch-down  {"ok":40,"of":40,"latest":0.33,"onAWall":0,"late":[],"sample":[{"id":"wail","c":0.76,"refused":73,"open":0,"frames":73,"crouch":21,"land":73,"used":"after","d":11.4,"plan":11.1,"usedS":0.02},{"id":"kraken","c":0.5,"refused":60,"open":0,"frames":60,"crouch":14,"land":60,"used":"after","d":9.03,"plan":8.92,"usedS":0.02}]}
+console errors: none
+== gate60-9: RESULT 2/2  0 FAIL
+PASS gate: 40 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":40,"tries":164,"calledOff":5,"framesRefused":2651,"framesOpen":0,"bad":0,"inCrouch":0,"inFlight":0,"first":[]}
+PASS gate: the same special is set off within 0.5 s of the touch-down  {"ok":40,"of":40,"latest":0.02,"onAWall":2,"late":[],"sample":[{"id":"wail","c":0.82,"refused":75,"open":0,"frames":75,"crouch":22,"land":75,"used":"after","d":11.78,"plan":11.56,"usedS":0.02},{"id":"kraken","c":0.86,"refused":55,"open":0,"frames":55,"crouch":24,"land":55,"used":"after","d":7.07,"plan":11.31,"cling":true,"usedS
+console errors: none
+== gate30-5: RESULT 2/2  0 FAIL
+PASS gate: 40 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":40,"tries":201,"calledOff":11,"framesRefused":1294,"framesOpen":0,"bad":0,"inCrouch":0,"inFlight":0,"first":[]}
+PASS gate: the same special is set off within 0.5 s of the touch-down  {"ok":40,"of":40,"latest":0.03,"onAWall":0,"late":[],"sample":[{"id":"wail","c":0.66,"refused":33,"open":0,"frames":33,"crouch":9,"land":33,"used":"after","d":9.88,"plan":10.4,"usedS":0},{"id":"kraken","c":0.53,"refused":33,"open":0,"frames":33,"crouch":8,"land":33,"used":"after","d":10,"plan":9.82,"usedS":0}]}
+console errors: none
+== gate30-9: RESULT 0/2  2 FAIL
+FAIL gate: 40 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":40,"tries":144,"calledOff":10,"framesRefused":1361,"framesOpen":0,"bad":1,"inCrouch":0,"inFlight":1,"first":[{"id":"kraken","c":0.31,"refused":18,"open":0,"frames":18,"crouch":5,"land":null,"used":"leap","d":null,"plan":7.21,"usedS":-1}]}
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":39,"of":40,"latest":0.03,"onAWall":0,"late":[{"id":"kraken","c":0.31,"refused":18,"open":0,"frames":18,"crouch":5,"land":null,"used":"leap","d":null,"plan":7.21,"usedS":-1}],"sample":[{"id":"wail","c":0.36,"refused":30,"open":0,"frames":30,"crouch":5,"land":30,"used":"after","d":1.58,"plan":7.99,"usedS":0.03},{"id":"krake
+console errors: none
+== noG60: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":93,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.42,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":7.44,"usedS":-1},{"id":"kraken","c":0.63,"refused":0,"open":1,"frames
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"onAWall":0,"late":[{"id":"wail","c":0.42,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":7.44,"usedS":-1},{"id":"kraken","c":0.63,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":10.47,"usedS":-1},{"id":"wail","c":0.82,"r
+console errors: none
+== noG30: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":78,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.53,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":10.22,"usedS":-1},{"id":"kraken","c":0.57,"refused":0,"open":1,"frame
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"onAWall":0,"late":[{"id":"wail","c":0.53,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":10.22,"usedS":-1},{"id":"kraken","c":0.57,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":9.02,"usedS":-1},{"id":"wail","c":0.74,"r
+console errors: none
+== gmatch: RESULT 1/1  0 FAIL
+PASS match: a 180 s Turf War, 8 Mitts bots: they use their specials, none in a leap, the gate always opens again (held 6 s at most)  {"simS":179.93,"uses":6,"inLeap":0,"by":{"strike":1,"barrage_waddle":1,"zipcaster":1,"zooka":2,"bubbler":1},"readyS":9.9,"heldS":0,"heldMax":0,"leaps":18,"perBot":{"Riptide":1,"Bubbles":1,"P1":1,"Drip":1,"Coral":1,"Zest":1}}
+console errors: none
