@@ -1,0 +1,151 @@
+JOB-50 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 21:25:11
+branch botlab-b5-bluestone, ran at 85927cfd, exit code 0, wall time 37min
+(a written-up JOB-50.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-50 (A6.5) load { 6.05 7.91 8.67 } | b5-caldera-boss2 094fe188 (pinned) | 2026-12-22 20:48
+== old-ease-caldera: RESULT 1/9  
+FAIL ease (open, 60 Hz): a 828 {'grew': 1, 'sinks': 21} move 0.37 deep 0.23 noway 0
+FAIL ease (edge, 60 Hz): a 828 {'solid': 1, 'grew': 1, 'sinks': 50, 'held': 100, 'spell': 71} move 0.38 deep 1.8 noway 0
+FAIL ease (edge2, 60 Hz):  588 {'solid': 45, 'sinks': 52, 'held': 121, 'spell': 63} move 0.35 deep 1.8 noway 1
+FAIL ease (edge3, 60 Hz):  588 {'solid': 12, 'grew': 2, 'sinks': 20, 'held': 32, 'spell': 10} move 0.37 deep 1.8 noway 0
+FAIL ease (edge4, 60 Hz):  593 {'sinks': 29, 'held': 133, 'spell': 68} move 0.35 deep 1.8 noway 5
+FAIL ease (block, 60 Hz):  1040 {'netFro': 1, 'solid': 308, 'sinks': 22, 'held': 38, 'spell': 23} move 0.38 deep 1.4 noway 0
+FAIL ease (block2, 60 Hz): 780 {'solid': 229, 'sinks': 11, 'held': 30, 'spell': 14} move 0.37 deep 1.4 noway 1
+FAIL ease (block3, 60 Hz): 785 {'solid': 11, 'sinks': 77, 'late': 3, 'held': 159, 'spell': 107} move 0.36 deep 1.8 noway 12
+== old-ease-calamari: RESULT 2/6  
+FAIL ease (open, 60 Hz): a 828 {'solid': 25, 'sinks': 6} move 0.37 deep 0.23 noway 0
+FAIL ease (block, 60 Hz):  780 {'netFro': 1, 'solid': 379, 'grew': 4, 'late': 2, 'spell': 19} move 0.37 deep 1.8 noway 0
+FAIL ease (block2, 60 Hz): 805 {'solid': 298, 'grew': 12, 'sinks': 1, 'late': 9, 'spell': 47} move 0.38 deep 1.8 noway 0
+FAIL ease (block3, 60 Hz): 805 {'solid': 298, 'sinks': 3, 'spell': 18} move 0.37 deep 1.8 noway 0
+== old-ease-treehills: RESULT 2/6  
+FAIL ease (open, 60 Hz): a 828 {'solid': 77, 'grew': 3, 'sinks': 5, 'held': 2} move 0.37 deep 0.35 noway 0
+FAIL ease (block, 60 Hz):  365 {'solid': 95, 'spell': 2} move 0.19 deep 1.8 noway 0
+FAIL ease (block2, 60 Hz): 805 {'solid': 56, 'spell': 2} move 0.37 deep 1.4 noway 0
+FAIL ease (block3, 60 Hz): 800 {'netFro': 1, 'solid': 388, 'grew': 1, 'spell': 23} move 0.38 deep 1.8 noway 4
+== old-ease-kelpline: RESULT 2/6  
+FAIL ease (open, 60 Hz): a 828 {'solid': 34, 'grew': 2} move 0.37 deep 0.23 noway 0
+FAIL ease (block, 60 Hz):  780 {'solid': 243, 'grew': 7, 'late': 7, 'spell': 20} move 0.35 deep 1.8 noway 0
+FAIL ease (block2, 60 Hz): 615 {'solid': 141} move 0.21 deep 0.43 noway 0
+FAIL ease (block3, 60 Hz): 425 {'solid': 84} move 0.21 deep 0.52 noway 0
+== old-tr-caldera-1: RESULT 10/12  
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 22}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== old-tr-caldera-2: RESULT 10/12  
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 8}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== old-tr-caldera-3: RESULT 9/12  
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 21}
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 4, 'seams': 6, 'widestSeam': 0.14}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 3}
+== old-tr-caldera-4: RESULT 10/12  
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 54}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 2}
+== old-tr-calamari-1: RESULT 9/11  
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 665}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 3}
+== old-tr-calamari-2: RESULT 9/11  
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 343}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== n-caldera-8: RESULT 11/12  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== n-caldera-13: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 2, 'seams': 0, 'widestSeam': 0}
+== n-caldera-17: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 2, 'seams': 0, 'widestSeam': 0}
+== n-caldera-18: RESULT 11/12  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== n-caldera-19: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 2}
+== n-caldera-26: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== n-caldera-32: RESULT 10/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 4, 'seams': 0, 'widestSeam': 0}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 9}
+== n-caldera-38: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 2, 'seams': 2, 'widestSeam': 0.14}
+== n-caldera-42: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== n-caldera-46: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+== n-caldera-50: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+== n-caldera-53: RESULT 10/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== n-calamari-1: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== n-calamari-2: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== n-calamari-4: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 3}
+== n-calamari-6: RESULT 9/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== n-calamari-7: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 2}
+== n-calamari-8: RESULT 9/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 2, 'own': 3}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 3}
+== n-calamari-10: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 2}
+== n-treehills-8: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== n-kelpline-1: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 2}
+== n-kelpline-2: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== n-kelpline-3: RESULT 8/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 2, 'own': 19}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 2}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== n-kelpline-5: RESULT 8/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 1, 'own': 14}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 1}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 2}
+== n-kelpline-6: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== n-kelpline-7: RESULT 9/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+== n-kelpline-10: RESULT 9/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 1, 'own': 1}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 2}
+== n-kelpline-11: RESULT 8/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 3, 'own': 19}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 5}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== n-kelpline-12: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== push: RESULT 9/9  console errors: none
+== ease-caldera: RESULT 10/10  console errors: none
+== ease-calamari: RESULT 7/7  console errors: none
+== ease-treehills: RESULT 7/7  console errors: none
+== ease-kelpline: RESULT 7/7  console errors: none
+== tr-1: RESULT 11/12  console errors: none
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 2, 'seams': 0, 'widestSeam': 0}
+== tr-2: RESULT 11/12  console errors: none
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+== tr-3: RESULT 12/12  console errors: none
+== tr-4: RESULT 12/12  console errors: none
+== tr-calamari: RESULT 11/11  console errors: none
+== tr-treehills: RESULT 11/11  console errors: none
+== tr-kelpline: RESULT 11/11  console errors: none
+### done load { 10.54 59.92 55.65 } | 21:25
+
+## last 15 lines of job.log
+PASS drops (a body the boss moved in the last 0.5 s off its floor), information {'n': 0}
+== tr-treehills: RESULT 11/11  console errors: none
+PASS no squad death in the lava (Boss Battle holds it LOW) {'simT': 179.83}
+PASS no squad body's middle inside a solid by the push within 6 m of the boss {'n': 0, 'own': 1}
+PASS nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 0}
+PASS inside the boss (over 0.3 m deep in its push circles), information {'over05s': 0, 'spells': 0, 'over02s': 0}
+PASS drops (a body the boss moved in the last 0.5 s off its floor), information {'n': 25}
+== tr-kelpline: RESULT 11/11  console errors: none
+PASS no squad death in the lava (Boss Battle holds it LOW) {'simT': 179.85}
+PASS no squad body's middle inside a solid by the push within 6 m of the boss {'n': 0, 'own': 4}
+PASS nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 0}
+PASS inside the boss (over 0.3 m deep in its push circles), information {'over05s': 0, 'spells': 4, 'over02s': 2}
+PASS drops (a body the boss moved in the last 0.5 s off its floor), information {'n': 16}
+
+### done load { 10.54 59.92 55.65 } | 21:25
