@@ -326,7 +326,8 @@ export class NetMatch {
       if (buf.length > 40) buf.splice(0, buf.length - 40);
     }
     // events → the sender's queue (played on its timeline)
-    if (d.e) for (const e of d.e) p.events.push(e);
+    // ([b5-caldera] own: a special's record from the client that owns its squidkid now, on arrival — it may leave before it plays)
+    if (d.e) for (const e of d.e) { if (e[1] === 'k' && e[3] === 'sp') e.own = this.byNid.get(e[2])?.owner === from; p.events.push(e); }
     if (d.c && from === this.s.hostId) this._hostClock(d.c);
     if (d.kh && this.isHost && this.match?.karp) this.match.karp.netHits(d.kh);   // [b5-karp] a guest's shell hits (summed, filtered)
     // the boss: the host's snapshot, on the host's playback timeline
@@ -585,7 +586,7 @@ export class NetMatch {
         // bot this client just adopted) is still played: its blast must judge this screen's own players (SPEC §7.6)
         if (!a || !K || !K.ghost || (!a.remote && !(e[3] === 'karp' && from !== this.myId))) break;
         this.mute++;
-        try { K.ghost(a, e[4]); } catch (err) { console.warn('[inkwave] kit ghost', e[3], err); } finally { this.mute--; }
+        try { K.ghost(a, e[4], !!e.own || a.owner === from); } catch (err) { console.warn('[inkwave] kit ghost', e[3], err); } finally { this.mute--; }
         break;
       }
       case 'bm': this.match?.boss?.onMove(e[2]); break;
@@ -865,6 +866,7 @@ export class NetMatch {
 
   _remove(a) {
     for (const k in SUB_KITS) { try { SUB_KITS[k].dropOwner?.(a); } catch (err) { console.warn('[inkwave] dropOwner', k, err); } }   // [b5-subs]
+    G.specials?.dropBubbles(a);   // [b5-caldera]
     this.byNid.delete(a.nid);
     this._stopLoops(a);
     this.match.removeActor(a);
@@ -949,6 +951,7 @@ export class NetMatch {
     else if (a.alive) { a.character.setVisible(true); a.character.root.visible = true; }
     a.net.err.set(0, 0, 0); a.net.errV?.set(0, 0, 0);   // a.pos is already where it was drawn (path + offset)
     G.deploy?.adopt(a);   // [b5-deploy] its devices (ghosts here till now) are ours: they can still be shot down and crushed
+    G.specials?.adoptBubbles(a, queued);   // [b5-caldera] its bubbles
     G.karpGun?.adopt?.(a, queued);   // [karp-face] its Carp Shots in the air are ours to land and blow (not one whose blast is still queued)
     this.match?.stage?.adopt(a);   // [b5-stagehooks] (a ride in progress becomes ours)
   }
