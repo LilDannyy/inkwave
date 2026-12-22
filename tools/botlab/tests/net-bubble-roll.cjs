@@ -36,11 +36,11 @@ module.exports = async ({ clients, R, wait, say, open }) => {
   const wA = await J(A, `(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); return w && { r: w.r, l: (w.pos.x - ${S.x}) * ${S.dx} + (w.pos.z - ${S.z}) * ${S.dz} }; })()`);
   R('B\'s bubble, a full one, floats on A\'s screen as a ghost', !!wA && wA.r > 1.9, wA); if (!wA) return;
   const runs = [];
+  // (A's own shots shrink the bubble, on both screens since fix round A6.8: tests/net-bubble-size.cjs. For the three gated runs it
+  // is kept full on B's screen, its owner's, before A's first shot; a fourth run lets it shrink, for information)
+  await B.js(`(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); window.__w = w; window.__r = w.r; window.__pin = true; Object.defineProperty(w, 'r', { get: () => (window.__pin ? 2.1 : window.__r), set: (v) => { if (!window.__pin) window.__r = v; } }); return 1; })()`);
   // (the first shots after a load build their effects: one long frame, which once swallowed both presses of the first run)
   await A.js(`(window.__act = (a, it) => { it.fire = true; }, 1)`); await wait(400); await A.js(`(window.__act = null, 1)`);
-  // (A's own shots shrink the bubble on its owner's screen only — A's ghost of it stays full: not this rule. So it is kept full on
-  // B's screen for the three gated runs, and a fourth run lets it shrink, for information)
-  await B.js(`(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); window.__w = w; window.__r = w.r; window.__pin = true; Object.defineProperty(w, 'r', { get: () => (window.__pin ? 2.1 : window.__r), set: (v) => { if (!window.__pin) window.__r = v; } }); return 1; })()`);
   const size = (c) => c.js(`(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); if (w) w.life = 9; return w ? +w.r.toFixed(2) : null; })()`);
   for (let n = 0; n < 4; n++) {
     if (n === 3) await B.js(`(window.__pin = false, 1)`);
