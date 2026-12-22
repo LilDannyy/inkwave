@@ -12,3 +12,4 @@ strips of src/fx/floorJoints.js; BARE=1 without, DEEP=1 also slits that show a l
 joints-check.mjs: no strip stands out of the blocks or lies in a drawn top. blocks-dump.mjs + slit-colour.py: over a sweep's shots, the
 pixels of sky colour (or lava glow) inside a floor, per view (gate: no view over 250).
 slits-shots-under.json: the causeways from below and from the lake; slits-shots-ridge.json: the Ridge's cracks and the Rim Head (VIEWS= for stage-sweep.cjs).
+A6.10: upright-holes.mjs: the upright joints a player can see through, in Node (ROCK: a side that is not drawn; FOOT: under a strip that ends over its block's foot).

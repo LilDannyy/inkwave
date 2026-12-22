@@ -35,7 +35,7 @@ for v in V:
     p=f"{D}/shots/{v['name']}.jpg"
     if not os.path.exists(p): continue
     im=np.asarray(Image.open(p).convert('RGB')).astype(int); h,w,_=im.shape; r,g,b=im[...,0],im[...,1],im[...,2]
-    o=np.array(v['from'],float); f=np.array(v['look'],float)-o; f/=np.linalg.norm(f); s=np.cross(f,[0,1,0]); s/=np.linalg.norm(s); u=np.cross(s,f); t=math.tan(math.radians(v.get('fov') or 70)/2)
+    o=np.array(v['from'],float); f=np.array(v['look'],float)-o; f/=np.linalg.norm(f); s=np.cross(f,[0,1,0]); s/=np.linalg.norm(s); u=np.cross(s,f); t=math.tan(math.radians(v.get('fov') or 70)/2)*h/w   # (settings.fov is horizontal at 16:9: src/game/cameraRig.js)
     def region(m):
         ys,xs=np.nonzero(m); out=np.zeros(m.shape,int)
         if not len(ys): return out
