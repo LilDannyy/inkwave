@@ -296,7 +296,7 @@ export class Boss {
       if (w > 1e-5 && vn < -0.01) {   // (it walks; an idle one the collision set right is left where it is)
         // (against the push's last move: under what would throw it back)
         const l = Math.min(w, most, recent && !E.own && ux * E.mx + uz * E.mz < -0.4 ? 0.09 : most), hx = x0 + ux * l, hz = z0 + uz * l;
-        if (this._fitsNow(a, hx, hz) && (!S || S.pushOk(a, hx, hz))) { tx = hx; tz = hz; } else if (Math.hypot(E.x - x0, E.z - z0) <= most && this._fitsNow(a, E.x, E.z)) { tx = E.x; tz = E.z; }
+        if (this._fitsNow(a, hx, hz) && (!S || S.pushOk(a, hx, hz))) { tx = hx; tz = hz; } else { const bx = E.x - x0, bz = E.z - z0, bl = Math.hypot(bx, bz); if (bl <= this._pushV(x0, z0, bx / bl, bz / bl, s, c) * dt && this._fitsNow(a, E.x, E.z)) { tx = E.x; tz = E.z; } }
         const q = Math.hypot(tx - x0, tz - z0); if (q > 0.05) { E.mx = (tx - x0) / q; E.mz = (tz - z0) / q; E.bt = this.bt; E.own = true; }
       }
     }
