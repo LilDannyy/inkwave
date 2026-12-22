@@ -1,0 +1,185 @@
+JOB-51 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 21:58:05
+branch botlab-b5-bluestone, ran at 14da7944, exit code 0, wall time 9min
+(a written-up JOB-51.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-51 (A6.5) load { 4.88 9.59 19.70 } | b5-caldera-boss2 4da74867 (pinned) | 2026-12-22 21:48
+SUMMARY runs whose every line passes:       84 of      128
+### done load { 6.27 6.94 13.15 } | 21:58
+
+## last 15 lines of job.log
+### JOB-51 (A6.5) load { 4.88 9.59 19.70 } | b5-caldera-boss2 4da74867 (pinned) | 2026-12-22 21:48
+
+======== plain node, seeded   [load 4.88] 21:48
+SUMMARY runs whose every line passes:       84 of      128
+
+### done load { 6.27 6.94 13.15 } | 21:58
+
+## fails-aa.txt
+== n-caldera-1: RESULT 11/12  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 108.93, "who": "Drip", "move": "charge/act", "before": [0.031, -0.101], "now": [0.05, 0.099], "push": [0.009, 0.1], "depth": 0.1, "at": [1.56, 2.2, -4.73]}
+== n-caldera-2: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Marlo", "t": 124.95, "n": 38, "max": 0.93, "move": "barrage/rec", "no": 0, "open": 38, "look": 0, "at": [5.95, 1.2, -0.11], "boss": [6.82, 1.55, 5.46], "ks": "11111111111111111112222222222222222222"}
+== n-caldera-4: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Marlo", "t": 32.1, "n": 43, "max": 1.1, "move": "barrage/act", "no": 0, "open": 43, "look": 0, "at": [-1.91, 1.2, 7.03], "boss": [-3.69, 8.61, -1.66], "ks": "1111111111111111111111111111111111111111111"}
+== n-caldera-9: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 2, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 90.23, "who": "Drip", "kit": "roller", "move": "walk", "len": 0.134, "bound": 0.134, "depth": 0.059, "after": 0.046, "from": [4.85, 1.2, -17.81], "to": [4.85, -17.68], "g": 1, "squid": 1, "why": "no floor ahead at 0.2, 0.64 m wide"}
+       bad {"t": 90.25, "who": "Drip", "kit": "roller", "move": "walk", "len": 0.133, "bound": 0.133, "depth": 0.059, "after": 0.039, "from": [4.83, 1.2, -17.68], "to": [4.83, -17.55], "g": 1, "squid": 1, "why": "no floor ahead at 0.2, 0.62 m wide"}
+== n-caldera-14: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 15, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 33.03, "who": "P1", "kit": "roller", "move": "walk", "len": 0.133, "bound": 0.133, "depth": 0.027, "after": 0.021, "from": [-4.89, 1.2, -18.25], "to": [-4.89, -18.11], "g": 1, "squid": 0, "why": "no floor ahead at 0.15, 0.62 m wide"}
+       bad {"t": 143.32, "who": "Drip", "kit": "roller", "move": "barrage/act", "len": 0.12, "bound": 0.133, "depth": 0.12, "after": 0, "from": [1.83, 2.3, -28.73], "to": [1.83, -28.85], "g": 1, "squid": 0, "why": "no floor"}
+       bad {"t": 143.33, "who": "Drip", "kit": "roller", "move": "barrage/act", "len": 0.124, "bound": 0.133, "depth": 0.124, "after": 0, "from": [1.83, 2.3, -28.72], "to": [1.83, -28.85], "g": 1, "squid": 0, "why": "no floor"}
+== n-caldera-16: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 176.03, "who": "Moxie", "kit": "brush", "move": "sweep/act", "len": 0.123, "bound": 0.256, "depth": 0.123, "after": 0, "from": [1.57, 1.8, 5.09], "to": [1.58, 4.97], "g": 1, "squid": 0, "why": "solid"}
+== n-caldera-17: RESULT 11/12  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 161, "who": "Sprinkle", "move": "walk", "before": [0.037, 0.125], "now": [-0.089, -0.049], "push": [-0.097, -0.038], "depth": 0.054, "at": [-14.15, 1.4, 5.16]}
+== n-caldera-18: RESULT 10/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 172.6, "who": "Drip", "kit": "brolly", "move": "slam/act", "len": 0.133, "bound": 0.133, "depth": 0.015, "after": 0.003, "from": [-4.99, 1.2, 21.91], "to": [-4.9, 21.81], "g": 1, "squid": 0, "why": "no floor ahead at 0.15, 0.62 m wide"}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 105.35, "who": "Coral", "move": "walk", "before": [0.015, 0.161], "now": [-0.064, -0.081], "push": [-0.122, -0.071], "depth": 1.344, "at": [-8.76, 1.2, -4.11]}
+== n-caldera-19: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 164.33, "who": "P1", "kit": "brolly", "move": "barrage/tele", "len": 0.133, "bound": 0.133, "depth": 0.717, "after": 0.583, "from": [-5.05, 3.36, 5.07], "to": [-4.99, 4.95], "g": 0, "squid": 0, "why": "solid"}
+== n-caldera-20: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Nori", "t": 73.77, "n": 34, "max": 0.68, "move": "walk", "no": 0, "open": 1, "look": 0, "at": [-5.2, 1.2, 14.62], "boss": [-2.83, 17.63, -5.25], "ks": "0000000000000000000000000000000001"}
+== n-caldera-21: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Tako", "t": 68.45, "n": 46, "max": 1.06, "move": "anim", "no": 0, "open": 46, "look": 0, "at": [2.12, 1.2, -28.41], "boss": [0.6, -25.1, 9.39], "ks": "2222222222222222222222222222222222222222222222"}
+== n-caldera-24: RESULT 10/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 1, 'widestSeam': 0.02}
+       bad {"t": 60.68, "who": "Drip", "kit": "blade", "move": "walk", "len": 0.16, "bound": 0.16, "depth": 0.067, "after": 0.002, "from": [14.14, 1.4, -6.1], "to": [14, -6.17], "g": 1, "squid": 0, "why": "no floor ahead at 0.1, 0.6 m wide"}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 32.2, "who": "Kelp", "move": "walk", "before": [0.033, -0.128], "now": [-0.088, 0.053], "push": [-0.122, 0.054], "depth": 0.609, "at": [-5.19, 1.4, 10.85]}
+== n-caldera-30: RESULT 11/12  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 132.23, "who": "Kelp", "move": "crablets/tele", "before": [-0.102, -0.07], "now": [0.021, 0.108], "push": [-0.006, 0.133], "depth": 0.429, "at": [4.41, 1.2, -21.56]}
+== n-caldera-37: RESULT 10/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 125.27, "who": "Marlo", "kit": "charger", "move": "charge/act", "len": 0.132, "bound": 0.263, "depth": 0.132, "after": 0, "from": [-10.94, 2.11, -23.48], "to": [-11.01, -23.37], "g": 0, "squid": 0, "why": "solid"}
+FAIL no body sent to and fro (two frames running, both over 0.1 m, opposite ways) {'n': 1}
+       fro {"t": 131.38, "who": "Coral", "kit": "twins", "move": "walk", "len": 0.169, "bound": 0.169, "depth": 0.326, "after": 0.414, "from": [-20.6, 1.8, -29.88], "to": [-20.43, -29.88], "g": 1, "squid": 1, "before": [-0.11, -0.001], "now": [0.169, 0.006]}
+== n-caldera-39: RESULT 9/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 99.43, "who": "Nori", "kit": "twins", "move": "walk", "len": 0.133, "bound": 0.133, "depth": 0.342, "after": 0.209, "from": [5.02, 1.8, -0.25], "to": [4.92, -0.16], "g": 1, "squid": 0, "why": "solid"}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 92.43, "who": "P1", "move": "sweep/act", "before": [-0.093, -0.078], "now": [0.138, -0.011], "push": [0.142, 0.046], "depth": 0.149, "at": [7.18, 1.2, 1.04]}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Nori", "t": 167.35, "n": 41, "max": 1.1, "move": "sweep/rec", "no": 0, "open": 41, "look": 0, "at": [-2.15, 1.2, 20.24], "boss": [-2.8, 23.44, -9.07], "ks": "11111111111111111111111111111111111111111"}
+== n-caldera-45: RESULT 10/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 134.27, "who": "Sprinkle", "kit": "roller", "move": "walk", "len": 0.126, "bound": 0.133, "depth": 0.019, "after": 0, "from": [-5.41, 1.4, 11.59], "to": [-5.51, 11.53], "g": 1, "squid": 1, "why": "no floor"}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 123.18, "who": "Sprinkle", "move": "sweep/act", "before": [-0.158, -0.016], "now": [0.096, -0.124], "push": [0.151, -0.06], "depth": 0.163, "at": [3.96, 1.2, -5.55]}
+== n-caldera-46: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Juno", "t": 172.87, "n": 37, "max": 0.69, "move": "barrage/rec", "no": 0, "open": 37, "look": 0, "at": [-3.94, 1.2, 13.09], "boss": [-2.89, 11.5, 6.95], "ks": "1111111222222222221111111111111111111"}
+== n-caldera-50: RESULT 11/12  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Kelp", "t": 44.75, "n": 46, "max": 0.9, "move": "barrage/tele", "no": 0, "open": 46, "look": 0, "at": [5.9, 1.2, 0.97], "boss": [7.5, 1.91, -3.35], "ks": "1111112222222211111122222222222222222222221122"}
+== n-caldera-52: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 164.02, "who": "Tako", "kit": "brush", "move": "sweep/act", "len": 0.138, "bound": 0.138, "depth": 0.26, "after": 0.253, "from": [-0.36, 1.8, -4.82], "to": [-0.5, -4.81], "g": 1, "squid": 1, "why": "no floor ahead at 0.2, 0.6 m wide"}
+== n-caldera-54: RESULT 11/12  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 2}
+       net {"t": 122.97, "who": "Drip", "move": "crablets/tele", "before": [-0.073, 0.09], "now": [0.097, -0.042], "push": [0.133, -0.001], "depth": 0.551, "at": [4.78, 1.2, 23.08]}
+       net {"t": 123.48, "who": "Drip", "move": "crablets/act", "before": [-0.062, 0.099], "now": [0.103, -0.036], "push": [0.133, -0.001], "depth": 0.485, "at": [4.84, 1.2, 23.05]}
+== n-caldera-58: RESULT 10/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 110.28, "who": "Suki", "kit": "brush", "move": "walk", "len": 0.129, "bound": 0.133, "depth": 0.005, "after": 0, "from": [-4.87, 1.2, -19.56], "to": [-4.89, -19.68], "g": 1, "squid": 1, "why": "no floor ahead at 0.15, 0.62 m wide"}
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 87.83, "who": "Kelp", "move": "sweep/act", "before": [0.122, -0.05], "now": [-0.11, -0.072], "push": [-0.135, -0.016], "depth": 0.136, "at": [1.77, 1.2, -25.42]}
+== n-caldera-65: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 2, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 175.43, "who": "Tako", "kit": "mitts", "move": "walk", "len": 0.146, "bound": 0.146, "depth": 0.115, "after": 0.1, "from": [-1.83, 2.18, 4.98], "to": [-1.98, 4.96], "g": 0, "squid": 0, "why": "no floor ahead at 0.05, 0.6 m wide"}
+       bad {"t": 175.45, "who": "Tako", "kit": "mitts", "move": "walk", "len": 0.145, "bound": 0.145, "depth": 0.161, "after": 0.137, "from": [-1.98, 2.29, 4.96], "to": [-2.12, 4.94], "g": 0, "squid": 0, "why": "no floor ahead at 0.1, 0.64 m wide"}
+== n-caldera-66: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 50.88, "who": "Bubbles", "kit": "mitts", "move": "walk", "len": 0.171, "bound": 0.171, "depth": 0.783, "after": 0.612, "from": [6.98, 1.89, -21.88], "to": [7.15, -21.88], "g": 0, "squid": 0, "why": "solid"}
+== n-caldera-72: RESULT 11/12  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 58.3, "who": "Kelp", "move": "walk", "before": [0.059, -0.107], "now": [-0.119, 0.013], "push": [-0.133, -0.008], "depth": 0.441, "at": [-4.98, 1.4, 10.91]}
+== n-caldera-75: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 2, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 115.62, "who": "Juno", "kit": "blaster", "move": "walk", "len": 0.187, "bound": 0.187, "depth": 0.035, "after": 0.016, "from": [-4.94, 1.2, -14.58], "to": [-4.91, -14.39], "g": 1, "squid": 0, "why": "no floor ahead at 0.1, 0.6 m wide"}
+       bad {"t": 116.27, "who": "Juno", "kit": "blaster", "move": "walk", "len": 0.188, "bound": 0.188, "depth": 0.03, "after": 0.011, "from": [-4.95, 1.2, -12.52], "to": [-4.92, -12.34], "g": 1, "squid": 0, "why": "no floor ahead at 0.1, 0.62 m wide"}
+== n-caldera-79: RESULT 11/12  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 20.18, "who": "Suki", "move": "walk", "before": [-0.061, -0.099], "now": [0.085, 0.099], "push": [0.156, 0.088], "depth": 0.074, "at": [2.52, 1.2, -28.44]}
+== n-calamari-3: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 2}
+       open {"who": "Nori", "t": 33.05, "n": 46, "max": 1.1, "move": "slam/tele", "no": 0, "open": 46, "look": 0, "at": [-0.82, 1, -1.82], "boss": [-0.05, -3.7, -2.66], "ks": "1111111111111111111111111111111111111111111111"}
+       open {"who": "Nori", "t": 87.45, "n": 42, "max": 0.81, "move": "barrage/rec", "no": 0, "open": 42, "look": 0, "at": [3.84, 0, 5.9], "boss": [5.48, 4.96, -5.58], "ks": "111111111111111111111111111111111111111111"}
+== n-calamari-10: RESULT 8/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 1, 'own': 5}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 2}
+       pressed {"t": 57.38, "who": "Blotch", "move": "barrage/tele", "len": 0.028, "from": [15.5, 1.22, 8.43], "to": [15.48, 8.41], "g": 1, "squid": 1, "solid": [0, 0]}
+       pressed {"t": 91.08, "who": "Inky Vee", "move": "walk", "len": 0.027, "from": [15.82, 1.15, 12.12], "to": [15.8, 12.1], "g": 1, "squid": 1, "solid": [0, 0]}
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Bubbles", "t": 43.77, "n": 33, "max": 1.74, "move": "charge/rec", "no": 0, "open": 33, "look": 0, "at": [16.34, 1, 11.74], "boss": [18.74, 11.5, 11.91], "ks": "111111111222222222222222222222222"}
+== n-calamari-11: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 137.52, "who": "Kelp", "move": "sweep/act", "before": [-0.114, -0.031], "now": [0.134, -0.028], "push": [0.148, 0.008], "depth": 0.149, "at": [25.24, 0, 5.71]}
+== n-calamari-12: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Bubbles", "t": 20.9, "n": 41, "max": 1.31, "move": "charge/rec", "no": 0, "open": 41, "look": 0, "at": [-12.67, 0, -3.79], "boss": [-11.55, -5.33, 4.43], "ks": "22222222222222222222222222222222222222222"}
+== n-calamari-14: RESULT 9/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 1, 'own': 0}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 1}
+       pressed {"t": 126.37, "who": "Coral", "move": "barrage/act", "len": 0.025, "from": [-15.88, 1.13, -12.12], "to": [-15.86, -12.1], "g": 1, "squid": 1, "solid": [0, 0]}
+== n-calamari-15: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 157.12, "who": "Sprinkle", "move": "sweep/act", "before": [-0.123, 0.058], "now": [0.121, -0.025], "push": [0.123, -0.048], "depth": 0.132, "at": [14.69, 1, -1.03]}
+== n-treehills-7: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Loop", "t": 165.57, "n": 46, "max": 1.1, "move": "barrage/act", "no": 0, "open": 46, "look": 0, "at": [-12.08, 0, 0.73], "boss": [-10.56, 1.82, 1.95], "ks": "1111111111111111111111111111111111111111111111"}
+== n-treehills-10: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 81.08, "who": "Drip", "move": "walk", "before": [0.039, 0.104], "now": [-0.064, -0.101], "push": [-0.046, -0.129], "depth": 0.025, "at": [-8.07, 0.07, 3.13]}
+== n-treehills-14: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 2}
+       open {"who": "Wasabi", "t": 56.32, "n": 46, "max": 1.1, "move": "barrage/tele", "no": 0, "open": 46, "look": 0, "at": [-8.06, 0, 2.02], "boss": [-10.02, 1.92, 2.44], "ks": "1111111111111111111111111111111111111111111111"}
+       open {"who": "Wasabi", "t": 159.93, "n": 46, "max": 1.1, "move": "barrage/act", "no": 0, "open": 46, "look": 0, "at": [-11.88, 0, 1.79], "boss": [-10, 1.85, 2.51], "ks": "1111111111111111111111111111111111111111111111"}
+== n-treehills-16: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Squiddo", "t": 124.57, "n": 46, "max": 1.1, "move": "walk", "no": 0, "open": 46, "look": 0, "at": [-8.09, 0, 10.21], "boss": [-7.99, 8.33, 5.23], "ks": "1111111111111111111111111111111111111111222222"}
+== n-kelpline-2: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "P1", "t": 165.18, "n": 45, "max": 1.1, "move": "walk", "no": 0, "open": 45, "look": 0, "at": [14.81, 0, -13.6], "boss": [16.51, -12.7, -7.33], "ks": "111111111111111111111111111111111111111111111"}
+== n-kelpline-5: RESULT 10/11  
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 1}
+       pressed {"t": 35.02, "who": "Pip", "move": "barrage/rec", "len": 0.054, "from": [19.44, 0, -17.51], "to": [19.49, -17.53], "g": 1, "squid": 1, "solid": [0, 0]}
+== n-kelpline-7: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Coral", "t": 132.6, "n": 44, "max": 1.1, "move": "barrage/rec", "no": 0, "open": 44, "look": 0, "at": [17.9, 0, -7.58], "boss": [15.99, -7.64, 0.56], "ks": "11111111111111111111111111111111111111111111"}
+== n-kelpline-9: RESULT 10/11  
+
+## fails-ab.txt
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 2}
+       pressed {"t": 44.27, "who": "Pip", "move": "walk", "len": 0.096, "from": [21.42, 0, -18.28], "to": [21.44, -18.38], "g": 1, "squid": 1, "solid": [0, 0]}
+       pressed {"t": 44.28, "who": "Pip", "move": "walk", "len": 0.051, "from": [21.47, 0, -18.36], "to": [21.48, -18.41], "g": 1, "squid": 1, "solid": [0, 0]}
+== n-kelpline-12: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (two frames running, both over 0.1 m, opposite way {'n': 1}
+       net {"t": 27.77, "who": "Loop", "move": "walk", "before": [0.115, -0.137], "now": [-0.082, 0.103], "push": [-0.053, 0.16], "depth": 0.06, "at": [17.97, 0, -9.18]}
+== n-kelpline-13: RESULT 9/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 4, 'own': 22}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 7}
+       pressed {"t": 99.08, "who": "P1", "move": "walk", "len": 0.033, "from": [19.26, 0, -17.92], "to": [19.29, -17.93], "g": 1, "squid": 1, "solid": [0, 0]}
+       pressed {"t": 99.97, "who": "Tako", "move": "walk", "len": 0.027, "from": [19.29, 0, -17.68], "to": [19.32, -17.68], "g": 1, "squid": 1, "solid": [0, 0]}
+       pressed {"t": 104.42, "who": "P1", "move": "barrage/rec", "len": 0.029, "from": [19.29, 0, -17.67], "to": [19.32, -17.67], "g": 1, "squid": 1, "solid": [0, 0]}
+== n-kelpline-14: RESULT 9/11  
+FAIL no squad body's middle inside a solid by the push within 6 m of the boss {'n': 1, 'own': 13}
+FAIL no push leaves a body reaching into a solid by more than before it (+ 0.02 m) {'n': 2}
+       pressed {"t": 83.88, "who": "P1", "move": "barrage/act", "len": 0.032, "from": [19.23, 0, -17.9], "to": [19.26, -17.9], "g": 1, "squid": 1, "solid": [0, 0]}
+       pressed {"t": 83.9, "who": "P1", "move": "barrage/act", "len": 0.031, "from": [19.24, 0, -17.73], "to": [19.27, -17.73], "g": 1, "squid": 1, "solid": [0, 0]}
+== n-kelpline-15: RESULT 10/11  
+FAIL nobody stays in the boss: no spell over 0.5 s more than 0.3 m deep in which a way out was  {'over05s': 1}
+       open {"who": "Suki", "t": 17.03, "n": 45, "max": 1.1, "move": "barrage/act", "no": 0, "open": 45, "look": 0, "at": [18.25, 0, -9.01], "boss": [16.79, -10.23, -0.26], "ks": "222222222222222222222211111111111111111111111"}
