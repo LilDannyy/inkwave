@@ -2,7 +2,7 @@
 // A6.1) has rules of its own; this is the test that fails without them. One long-range bot (a charger, the only long kit in
 // the match, its own brain on, nobody near) stands on its side's lookout (Organ L, and its twin for the other team) and the plan
 // claims it. The tower is held where the test puts it (its update off). Each scene at LOW (from the rise warning) and at HIGH:
-//   keep — the tower in reach, its role as dealt: it keeps the claim and the top for 7 s (so what follows is the rule's doing);
+//   keep — the tower in reach, its role a charger's (perch): it keeps the claim and the top for 7 s (so what follows is the rule's doing);
 //   A    — its role turns to ride: the claim is gone within 0.6 s, and it is off the top within 6 s by a route it planned,
 //          stays off it and lives (5 s more);
 //   B, C — the tower goes out of reach + 3 m: the claim is gone 2 s later (1.5 … 3.1 s), off the top within 6 s as in A; the
@@ -22,7 +22,9 @@
   Math.random = () => { s0 = (s0 + 0x6d2b79f5) >>> 0; let t = s0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   T.update = () => {};
   const setS = (s) => { T.s = s; T._place(); }, bots = m.actors.filter((a) => a.bot && a !== m.local), brain = new Map(bots.map((a) => [a, a.bot.update])), P = towerPlan(), role = P.roleOf.bind(P);
-  let rider = null; P.roleOf = (a) => (a === rider ? 'ride' : role(a));
+  // (the team plan would deal the only bot near the tower the ride within a second or two, a rule-A release in every scene: the
+  // test deals the claimant's role, a charger's own 'perch', until scene A turns it to ride)
+  let rider = null, crew = null; P.roleOf = (a) => (a === rider ? 'ride' : a === crew ? 'perch' : role(a));
   const calm = (a) => { a.intent.move.set(0, 0, 0); for (const k of ['fire', 'squid', 'jump', 'sub', 'special']) a.intent[k] = false; };
   const put = (a, x, y, z) => { if (a.specialActive) { __G.specials?.end?.(a, 'splat'); a.specialActive = null; } a.weaponRunner?.reset?.(); if (!a.alive) a.respawn(); a.superJumpState = null; a.vel.set(0, 0, 0); calm(a); a.pos.set(x, y, z); a.grounded = false; a._lavaFoot = null; a.invuln = 1e6; a.ink = 100; a.special = 0; a.form = 'kid'; };
   for (const a of m.actors) if (a.bot) { a.bot.update = () => calm(a); a.setWeapon('mitts'); }   // (no long kit but the scene's own)
@@ -31,7 +33,7 @@
   const floorOf = (a) => { if (!a.grounded || !(a.ground?.block >= 0)) return null; const b = lvl.blocks[a.ground.block], i = b?.lavaRider ? Lv.riders.indexOf(b.lavaRider) : -1; return i >= 0 ? Lv.W.riders[i].id || 'rider' + i : 'floor'; };
   const scene = (kind, at, team, seed) => {
     s0 = (seed * 7919 + team * 131 + (at === 'high' ? 17 : 0)) >>> 0; rider = null; died = null;
-    const a = bots.find((b) => b.team === team), b = a.bot, plan = Lv._lp || (Lv._lp = Lv._lookSetup()), W = plan[team];
+    const a = (crew = bots.find((b) => b.team === team)), b = a.bot, plan = Lv._lp || (Lv._lp = Lv._lookSetup()), W = plan[team];
     for (const x of bots) { x.bot.update = () => calm(x); x.bot._look = null; x.bot._lookBan = -1e9; x.bot.tRole = null; x.bot._lavaEsc = null; x.bot.path = null; x.bot.target = null; x.bot.mode = 'paint'; if (x !== a && x.weapon.kind !== 'mitts') x.setWeapon('mitts'); }
     for (const w of plan) if (w) { w.claim = null; w.L = null; }
     if (a.weaponId !== charger) a.setWeapon(charger);
@@ -54,7 +56,7 @@
       if (t - last >= 0.5) { last = t; L.trail.push([r2(now()), ...a.pos.toArray().map(r2), f, b.mode, b.tRole, b.path ? b.path.length + '/' + b.pi : '-', c ? 'C' : '']); }
     };
     const on2 = () => Lv._onLookout(a, W.ri);
-    for (let i = 0; i < 1.2 * HZ && !claim; i++) tick();
+    for (let i = 0; i < 1.2 * HZ && !(claim && on2()); i++) tick();
     L.ready = claim && a.alive && on2() && near <= reach && fd > reach + 3;
     if (!L.ready) { L.bad = ['no claim to start with']; return L; }
     b.update = brain.get(a); b.repath = 0; b.goalTimer = 0;
@@ -84,7 +86,7 @@
     if (kind === 'D') { say(!(again >= 0 && again - rel < 10), 'a new claim with the tower out of reach'); say(again >= 0 && again - rel <= 12, 'no new claim with the tower back'); }
     return L;
   };
-  const NAME = { keep: 'keep: with the tower in reach and its role as dealt the claimant holds the top', A: 'A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive', BC: 'B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it', D: 'D: no new claim after the ban while the tower is out of reach, one once it is back' };
+  const NAME = { keep: 'keep: with the tower in reach and the perch role the claimant holds the top', A: 'A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive', BC: 'B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it', D: 'D: no new claim after the ban while the tower is out of reach, one once it is back' };
   try {
     for (const kind of ['keep', 'A', 'BC', 'D']) { if (!ONLY.includes(kind)) continue;
       for (const at of ['low', 'high']) { if (!AT.includes(at) || (kind === 'D' && at === 'low')) continue;
