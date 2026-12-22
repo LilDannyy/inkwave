@@ -1,0 +1,144 @@
+JOB-65 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 23:15:35
+branch botlab-b5-bluestone, ran at b17e9610, exit code 0, wall time 47min
+(a written-up JOB-65.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-65.sh load { 6.03 6.79 8.01 } | b5-caldera-eng3 2c66e445 (pinned) | 2026-12-22 22:27
+== mutant noA: 518 characters out
+== mutant noB: 80 characters out
+== mutant noG: 119 characters out
+== look60: RESULT 0/7  7 FAIL
+== look30: RESULT 0/7  7 FAIL
+== gate60: RESULT 2/2  0 FAIL
+== gate30: RESULT 1/2  1 FAIL
+== gmatch: RESULT 1/1  0 FAIL
+== look-noA: RESULT 2/7  5 FAIL
+== look-noB: RESULT 0/1  1 FAIL
+== gate-noG: RESULT 0/2  2 FAIL
+== cost caldera cold: RESULT 10/10  0 FAIL PASS COST  {"asks":560,"plan":74,"release":486,"crouches":73,"taken":59,"asksPerLeap":9.49,"releasePerCrouch":6.66,"msMedian":1.3,"msP95":3.3,"msMax":6.1,"msPerCrouch":11.91,"iso":false}
+== cost caldera cnew: RESULT 10/10  0 FAIL PASS COST  {"asks":127,"plan":74,"release":53,"crouches":73,"taken":53,"asksPerLeap":2.4,"releasePerCrouch":0.73,"msMedian":1.1,"msP95":3,"msMax":4.3,"msPerCrouch":2.26,"iso":false}
+== cost bluestone cold: RESULT 2/2  0 FAIL PASS COST  {"asks":327,"plan":38,"release":289,"crouches":38,"taken":32,"asksPerLeap":10.22,"releasePerCrouch":7.61,"msMedian":0.4,"msP95":0.8,"msMax":1.9,"msPerCrouch":3.62,"iso":false}
+== cost bluestone cnew: RESULT 2/2  0 FAIL PASS COST  {"asks":48,"plan":28,"release":20,"crouches":28,"taken":20,"asksPerLeap":2.4,"releasePerCrouch":0.71,"msMedian":0,"msP95":0,"msMax":0,"msPerCrouch":0,"iso":false}
+== cost halyard cold: RESULT 2/2  0 FAIL PASS COST  {"asks":179,"plan":22,"release":157,"crouches":22,"taken":17,"asksPerLeap":10.53,"releasePerCrouch":7.14,"msMedian":0,"msP95":0,"msMax":0.1,"msPerCrouch":0,"iso":false}
+== cost halyard cnew: RESULT 2/2  0 FAIL PASS COST  {"asks":57,"plan":31,"release":26,"crouches":31,"taken":26,"asksPerLeap":2.19,"releasePerCrouch":0.84,"msMedian":0,"msP95":0,"msMax":0,"msPerCrouch":0,"iso":false}
+== fl7-old: RESULT 2/2  0 FAIL
+== fl7-new: RESULT 2/2  0 FAIL
+== fl11-old: RESULT 1/1  0 FAIL
+== fl11-new: RESULT 1/1  0 FAIL
+== fl60-old: RESULT 2/2  0 FAIL
+== fl60-new: RESULT 2/2  0 FAIL
+== lb30: RESULT 9/9  0 FAIL
+== lb60: RESULT 9/9  0 FAIL
+### done 23:15
+
+## last 15 lines of job.log
+== cost caldera cold: RESULT 10/10  0 FAIL PASS COST  {"asks":560,"plan":74,"release":486,"crouches":73,"taken":59,"asksPerLeap":9.49,"releasePerCrouch":6.66,"msMedian":1.3,"msP95":3.3,"msMax":6.1,"msPerCrouch":11.91,"iso":false}
+== cost caldera cnew: RESULT 10/10  0 FAIL PASS COST  {"asks":127,"plan":74,"release":53,"crouches":73,"taken":53,"asksPerLeap":2.4,"releasePerCrouch":0.73,"msMedian":1.1,"msP95":3,"msMax":4.3,"msPerCrouch":2.26,"iso":false}
+== cost bluestone cold: RESULT 2/2  0 FAIL PASS COST  {"asks":327,"plan":38,"release":289,"crouches":38,"taken":32,"asksPerLeap":10.22,"releasePerCrouch":7.61,"msMedian":0.4,"msP95":0.8,"msMax":1.9,"msPerCrouch":3.62,"iso":false}
+== cost bluestone cnew: RESULT 2/2  0 FAIL PASS COST  {"asks":48,"plan":28,"release":20,"crouches":28,"taken":20,"asksPerLeap":2.4,"releasePerCrouch":0.71,"msMedian":0,"msP95":0,"msMax":0,"msPerCrouch":0,"iso":false}
+== cost halyard cold: RESULT 2/2  0 FAIL PASS COST  {"asks":179,"plan":22,"release":157,"crouches":22,"taken":17,"asksPerLeap":10.53,"releasePerCrouch":7.14,"msMedian":0,"msP95":0,"msMax":0.1,"msPerCrouch":0,"iso":false}
+== cost halyard cnew: RESULT 2/2  0 FAIL PASS COST  {"asks":57,"plan":31,"release":26,"crouches":31,"taken":26,"asksPerLeap":2.19,"releasePerCrouch":0.84,"msMedian":0,"msP95":0,"msMax":0,"msPerCrouch":0,"iso":false}
+== fl7-old: RESULT 2/2  0 FAIL
+== fl7-new: RESULT 2/2  0 FAIL
+== fl11-old: RESULT 1/1  0 FAIL
+== fl11-new: RESULT 1/1  0 FAIL
+== fl60-old: RESULT 2/2  0 FAIL
+== fl60-new: RESULT 2/2  0 FAIL
+== lb30: RESULT 9/9  0 FAIL
+== lb60: RESULT 9/9  0 FAIL
+### done 23:15
+
+## a-new.txt
+== look60: RESULT 0/7  7 FAIL
+FAIL keep: with the tower in reach and its role as dealt the claimant holds the top — LOW, 60 Hz  {"ok":0,"of":4,"runs":[{"team":0,"bad":["it left the claim or the top with the tower in reach"]},{"team":0,"bad":["it did not hold the top before the scene","it left the claim or the top with the tower in reach"]},{"team":1,"bad":["it did not hold the top before the scene","it left the claim or the 
+FAIL keep: with the tower in reach and its role as dealt the claimant holds the top — HIGH, 60 Hz  {"ok":0,"of":4,"runs":[{"team":0,"bad":["it did not hold the top before the scene","it left the claim or the top with the tower in reach"]},{"team":0,"bad":["it did not hold the top before the scene","it left the claim or the top with the tower in reach"]},{"team":1,"bad":["it did not hold the top 
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 60 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.02,"off":0.13,"routed":14,"landed":"organB","again":null,"bad":["it did not hold the top before the scene"]},{"team":0,"released":0.02,"off":0.13,"routed":14,"landed":"organB","again":null,"bad":["it did not hold the top before the scene"]},{"te
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 60 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.02,"off":0.45,"routed":16,"landed":"organB","again":null,"bad":["it did not hold the top before the scene"]},{"team":0,"released":0.02,"off":0.45,"routed":16,"landed":"organB","again":null,"bad":["it did not hold the top before the scene"]},{"t
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.02,"off":0.13,"routed":14,"landed":"organB","again":null,"bad":["it did not hold the top before the scene","the claim: released after 0.02 s","no new claim after the ban"]},{"team":0,"bad":["no claim to star
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.02,"off":0.45,"routed":69,"landed":"organB","again":null,"bad":["it did not hold the top before the scene","the claim: released after 0.02 s","no new claim after the ban"]},{"team":0,"bad":["no claim to sta
+FAIL D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.02,"off":0.45,"routed":69,"landed":"organB","again":null,"bad":["it did not hold the top before the scene","the claim: released after 0.02 s","no new claim with the tower back"]},{"team":0,"bad":["no claim to start with"]},{"team":1,"released":0.02,
+== look30: RESULT 0/7  7 FAIL
+FAIL keep: with the tower in reach and its role as dealt the claimant holds the top — LOW, 30 Hz  {"ok":0,"of":4,"runs":[{"team":0,"bad":["it left the claim or the top with the tower in reach"]},{"team":0,"bad":["it did not hold the top before the scene","it left the claim or the top with the tower in reach"]},{"team":1,"bad":["it did not hold the top before the scene","it left the claim or the 
+FAIL keep: with the tower in reach and its role as dealt the claimant holds the top — HIGH, 30 Hz  {"ok":0,"of":4,"runs":[{"team":0,"bad":["it did not hold the top before the scene","it left the claim or the top with the tower in reach"]},{"team":0,"bad":["it did not hold the top before the scene","it left the claim or the top with the tower in reach"]},{"team":1,"bad":["it did not hold the top 
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 30 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.03,"off":0.13,"routed":14,"landed":"organB","again":null,"bad":["it did not hold the top before the scene"]},{"team":0,"released":0.03,"off":0.13,"routed":14,"landed":"organB","again":null,"bad":["it did not hold the top before the scene"]},{"te
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 30 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.03,"off":0.3,"routed":16,"landed":"organB","again":null,"bad":["it did not hold the top before the scene"]},{"team":0,"released":0.03,"off":0.43,"routed":16,"landed":"organB","again":null,"bad":["it did not hold the top before the scene"]},{"te
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 30 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.03,"off":0.13,"routed":14,"landed":"organB","again":null,"bad":["it did not hold the top before the scene","the claim: released after 0.03 s","no new claim after the ban"]},{"team":0,"released":0.03,"off":0.
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 30 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.03,"off":0.43,"routed":69,"landed":"organB","again":null,"bad":["it did not hold the top before the scene","the claim: released after 0.03 s","no new claim after the ban"]},{"team":0,"released":0.03,"off":0
+FAIL D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 30 Hz  {"ok":0,"of":4,"runs":[{"team":0,"released":0.03,"off":0.3,"routed":68,"landed":"organB","again":null,"bad":["it did not hold the top before the scene","the claim: released after 0.03 s","no new claim with the tower back"]},{"team":0,"released":0.03,"off":0.57,"routed":69,"landed":"organB","aga
+== gate60: RESULT 2/2  0 FAIL
+PASS gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":124,"calledOff":6,"framesRefused":1612,"framesOpen":0,"bad":0,"inCrouch":0,"inFlight":0,"first":[]}
+PASS gate: the same special is set off within 0.5 s of the touch-down  {"ok":24,"of":24,"latest":0.03,"late":[],"sample":[{"id":"wail","c":0.5,"refused":57,"open":0,"frames":57,"crouch":14,"land":57,"used":"after","d":8.45,"plan":8.54,"usedS":0.02},{"id":"kraken","c":0.61,"refused":66,"open":0,"frames":66,"crouch":17,"land":66,"used":"after","d":10.11,"plan":9.83,"usedS":0.02}]}
+== gate30: RESULT 1/2  1 FAIL
+PASS gate: 24 leaps with a ready, wanted special (30 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":111,"calledOff":4,"framesRefused":763,"framesOpen":0,"bad":0,"inCrouch":0,"inFlight":0,"first":[]}
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":10,"of":24,"latest":0.03,"late":[{"id":"wail","c":0.62,"refused":32,"open":0,"frames":32,"crouch":9,"land":null,"used":"after","d":null,"plan":9.22,"usedS":-1},{"id":"kraken","c":0.5,"refused":29,"open":0,"frames":29,"crouch":7,"land":null,"used":"after","d":null,"plan":8.19,"usedS":-1},{"id":"wail","c":0.65,"refused":33,
+== gmatch: RESULT 1/1  0 FAIL
+PASS match: a 180 s Turf War, 8 Mitts bots: they use their specials, none in a leap, the gate always opens again (held 6 s at most)  {"simS":179.9,"uses":3,"inLeap":0,"by":{"strike":1,"crab":1,"barrage_mist":1},"readyS":6.13,"heldS":0,"heldMax":0,"leaps":18,"perBot":{"Kelp":1,"Squiddo":1,"P1":1}}
+
+## b-undone.txt
+== look-noA: RESULT 2/7  5 FAIL
+PASS keep: with the tower in reach and its role as dealt the claimant holds the top — LOW, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+PASS keep: with the tower in reach and its role as dealt the claimant holds the top — HIGH, 60 Hz  {"ok":2,"of":2,"runs":[{"team":0,"bad":[]},{"team":1,"bad":[]}],"reach":25.52,"near":16.24,"far":73.18,"first":[]}
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[25.33,"claim"]],"floors":[[25.13,"organL"]],"trail":[[25.12,-10.5,2
+FAIL A: made the rider, it lets the claim go and is off the top within 6 s by a route, alive — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[46.18,"claim"]],"floors":[[46.03,"organL"]],"trail":[[46.02,-10.5,
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — LOW, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[25.28,"claim"]],"floors":[[25
+FAIL B, C: with the tower out of reach for 2 s it lets go and is off the top within 6 s; no new claim in the 8 s ban, one after it — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[46.18,"claim"]],"floors":[[4
+FAIL D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":null,"bad":["the claim: released after null s"]},{"team":1,"released":null,"bad":["the claim: released after null s"]}],"reach":25.52,"near":16.24,"far":73.18,"first":[{"claims":[[46.18,"claim"]],"floors":[[46.03,"organL"]],"trail":[[46.02,-10.5,4.67,
+== look-noB: RESULT 0/1  1 FAIL
+FAIL D: no new claim after the ban while the tower is out of reach, one once it is back — HIGH, 60 Hz  {"ok":0,"of":2,"runs":[{"team":0,"released":1.58,"off":1.42,"routed":66,"landed":"organB","again":8.27,"bad":["a new claim with the tower out of reach"]},{"team":1,"released":0.02,"off":0.22,"routed":67,"landed":"organB~","again":null,"bad":["it did not hold the top before the scene","the claim
+== gate-noG: RESULT 0/2  2 FAIL
+FAIL gate: 24 leaps with a ready, wanted special (60 Hz): none set off from the crouch to the touch-down  {"leaps":24,"tries":92,"calledOff":0,"framesRefused":0,"framesOpen":24,"bad":24,"inCrouch":24,"inFlight":0,"first":[{"id":"wail","c":0.61,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":9.18,"usedS":-1},{"id":"kraken","c":0.79,"refused":0,"open":1,"frames
+FAIL gate: the same special is set off within 0.5 s of the touch-down  {"ok":0,"of":24,"latest":null,"late":[{"id":"wail","c":0.61,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":9.18,"usedS":-1},{"id":"kraken","c":0.79,"refused":0,"open":1,"frames":1,"crouch":1,"land":null,"used":"crouch","d":null,"plan":10.53,"usedS":-1},{"id":"wail","c":0.45,"refused":0,"o
+
+## c-cost.txt
+== cost caldera cold: RESULT 10/10  0 FAIL PASS COST  {"asks":560,"plan":74,"release":486,"crouches":73,"taken":59,"asksPerLeap":9.49,"releasePerCrouch":6.66,"msMedian":1.3,"msP95":3.3,"msMax":6.1,"msPerCrouch":11.91,"iso":false}
+PASS mitts: leaps taken and refused (information; a gate passed by bots that never leap proves nothing)  {"taken":59,"takenAway":10,"takenByLava":49,"byMode":{"fight":59},"kinds":{"ground":50,"wall":7,"bump":2},"fightMinAway":7.07,"fightMinByLava":28.2,"perFightMinAway":1.41,"perFightMinByLava":1.74,"decisions":{"checked":74,"ok":73,"refUnder":0,"refLand":0,"refRun":0,"refSlide":1,"refNone":0,"rel
+== cost caldera cnew: RESULT 10/10  0 FAIL PASS COST  {"asks":127,"plan":74,"release":53,"crouches":73,"taken":53,"asksPerLeap":2.4,"releasePerCrouch":0.73,"msMedian":1.1,"msP95":3,"msMax":4.3,"msPerCrouch":2.26,"iso":false}
+PASS mitts: leaps taken and refused (information; a gate passed by bots that never leap proves nothing)  {"taken":53,"takenAway":13,"takenByLava":40,"byMode":{"fight":53},"kinds":{"ground":40,"wall":13},"fightMinAway":5.92,"fightMinByLava":30.5,"perFightMinAway":2.2,"perFightMinByLava":1.31,"decisions":{"checked":74,"ok":73,"refUnder":0,"refLand":0,"refRun":0,"refSlide":1,"refNone":0,"relRef":5,"t
+== cost bluestone cold: RESULT 2/2  0 FAIL PASS COST  {"asks":327,"plan":38,"release":289,"crouches":38,"taken":32,"asksPerLeap":10.22,"releasePerCrouch":7.61,"msMedian":0.4,"msP95":0.8,"msMax":1.9,"msPerCrouch":3.62,"iso":false}
+PASS mitts (no lava: ?): leaps per bot-minute of fight, the yardstick  {"taken":32,"fightMin":42.5,"perFightMin":0.75,"byMode":{"fight":32},"kinds":{"wall":2,"ground":30},"decisions":{"checked":38,"ok":38,"refUnder":0,"refLand":0,"refRun":0,"refSlide":0,"refNone":0,"relRef":2,"taken":32},"splats":0,"trials":8,"hz":30}
+== cost bluestone cnew: RESULT 2/2  0 FAIL PASS COST  {"asks":48,"plan":28,"release":20,"crouches":28,"taken":20,"asksPerLeap":2.4,"releasePerCrouch":0.71,"msMedian":0,"msP95":0,"msMax":0,"msPerCrouch":0,"iso":false}
+PASS mitts (no lava: ?): leaps per bot-minute of fight, the yardstick  {"taken":20,"fightMin":42.1,"perFightMin":0.48,"byMode":{"fight":20},"kinds":{"ground":16,"wall":4},"decisions":{"checked":0,"ok":28,"refUnder":0,"refLand":0,"refRun":0,"refSlide":0,"refNone":0,"relRef":3,"taken":20},"splats":0,"trials":8,"hz":30}
+== cost halyard cold: RESULT 2/2  0 FAIL PASS COST  {"asks":179,"plan":22,"release":157,"crouches":22,"taken":17,"asksPerLeap":10.53,"releasePerCrouch":7.14,"msMedian":0,"msP95":0,"msMax":0.1,"msPerCrouch":0,"iso":false}
+PASS mitts (no lava: ?): leaps per bot-minute of fight, the yardstick  {"taken":17,"fightMin":43.66,"perFightMin":0.39,"byMode":{"fight":17},"kinds":{"ground":13,"wall":4},"decisions":{"checked":0,"ok":22,"refUnder":0,"refLand":0,"refRun":0,"refSlide":0,"refNone":0,"relRef":1,"taken":17},"splats":0,"trials":8,"hz":30}
+== cost halyard cnew: RESULT 2/2  0 FAIL PASS COST  {"asks":57,"plan":31,"release":26,"crouches":31,"taken":26,"asksPerLeap":2.19,"releasePerCrouch":0.84,"msMedian":0,"msP95":0,"msMax":0,"msPerCrouch":0,"iso":false}
+PASS mitts (no lava: ?): leaps per bot-minute of fight, the yardstick  {"taken":26,"fightMin":33.59,"perFightMin":0.77,"byMode":{"fight":26},"kinds":{"ground":23,"wall":3},"decisions":{"checked":0,"ok":31,"refUnder":0,"refLand":0,"refRun":0,"refSlide":0,"refNone":0,"relRef":2,"taken":26},"splats":0,"trials":8,"hz":30}
+
+## d-seeded.txt
+== fl7-old: RESULT 2/2  0 FAIL
+PASS the traced leap over Organ A’s corner at HIGH and its twin, 624 small shifts: no leap botFlightOk calls dry ends in the lava  {"launch":{"e":0.009922542827695224,"c":0.9600000000000007,"pitch":0,"vh":14.06,"vy":11.8},"msPerAsk":{"median":0.6,"p95":1.2,"max":3.4},"asks":[["ground",-12.19,1.4,-8.19,"coping","refSlide"],["ground",-11.69,1.5,-7.99,"socket-collar","refSlide"],["ground",-12,1.2,-
+PASS property: 2000 seeded leaps (seed 7, 30 Hz), 781 taken: none ends in the lava  {"ready":1997,"taken":781,"died":0,"perT":{"12":59,"13":41,"36":24,"37":21,"38":41,"39":31,"40":42,"41":34,"45":50,"46":22,"60":74,"61":25,"71":73,"72":21,"73":45,"74":15,"75":23,"76":37,"78":54,"79":49},"counts":{"checked":624,"ok":0,"refUnder":0,"refLand":0,"refRun":538,"refSlide":86,"refNone":0,"relRef":1213,"ta
+== fl7-new: RESULT 2/2  0 FAIL
+PASS the traced leap over Organ A’s corner at HIGH and its twin, 624 small shifts: no leap botFlightOk calls dry ends in the lava  {"launch":{"e":0.009922542827695224,"c":0.9600000000000007,"pitch":0,"vh":14.06,"vy":11.8},"msPerAsk":{"median":0.8,"p95":1,"max":3.8},"asks":[["ground",-12.19,1.4,-8.19,"coping","refSlide"],["ground",-11.69,1.5,-7.99,"socket-collar","refSlide"],["ground",-12,1.2,-8.
+PASS property: 2000 seeded leaps (seed 7, 30 Hz), 781 taken: none ends in the lava  {"ready":1997,"taken":781,"died":0,"perT":{"12":59,"13":41,"36":24,"37":21,"38":41,"39":31,"40":42,"41":34,"45":50,"46":22,"60":74,"61":25,"71":73,"72":21,"73":45,"74":15,"75":23,"76":37,"78":54,"79":49},"counts":{"checked":624,"ok":0,"refUnder":0,"refLand":0,"refRun":538,"refSlide":86,"refNone":0,"relRef":1213,"ta
+== fl11-old: RESULT 1/1  0 FAIL
+PASS property: 4000 seeded leaps (seed 11, 30 Hz), 1553 taken: none ends in the lava  {"ready":3990,"taken":1553,"died":0,"perT":{"12":99,"13":54,"36":99,"37":60,"38":82,"39":47,"40":94,"41":63,"45":113,"46":54,"60":93,"61":44,"71":115,"72":59,"73":136,"74":57,"75":76,"76":59,"78":86,"79":63},"counts":{"checked":0,"ok":0,"refUnder":0,"refLand":0,"refRun":0,"refSlide":0,"refNone":0,"relRef":2435,"t
+== fl11-new: RESULT 1/1  0 FAIL
+PASS property: 4000 seeded leaps (seed 11, 30 Hz), 1553 taken: none ends in the lava  {"ready":3990,"taken":1553,"died":0,"perT":{"12":99,"13":54,"36":99,"37":60,"38":82,"39":47,"40":94,"41":63,"45":113,"46":54,"60":93,"61":44,"71":115,"72":59,"73":136,"74":57,"75":76,"76":59,"78":86,"79":63},"counts":{"checked":0,"ok":0,"refUnder":0,"refLand":0,"refRun":0,"refSlide":0,"refNone":0,"relRef":2435,"t
+== fl60-old: RESULT 2/2  0 FAIL
+PASS the traced leap over Organ A’s corner at HIGH and its twin, 624 small shifts: no leap botFlightOk calls dry ends in the lava  {"launch":{"e":0.009922542827695224,"c":0.9600000000000007,"pitch":0,"vh":14.06,"vy":11.8},"msPerAsk":{"median":0.6,"p95":0.8,"max":2.6},"asks":[["ground",-12.19,1.4,-8.19,"coping","refSlide"],["ground",-11.69,1.5,-7.99,"socket-collar","refSlide"],["ground",-12,1.2,-
+PASS property: 2000 seeded leaps (seed 7, 60 Hz), 781 taken: none ends in the lava  {"ready":1997,"taken":781,"died":0,"perT":{"12":59,"13":41,"36":24,"37":21,"38":41,"39":31,"40":42,"41":34,"45":50,"46":22,"60":74,"61":25,"71":73,"72":21,"73":45,"74":15,"75":23,"76":37,"78":54,"79":49},"counts":{"checked":624,"ok":0,"refUnder":0,"refLand":0,"refRun":538,"refSlide":86,"refNone":0,"relRef":1213,"ta
+== fl60-new: RESULT 2/2  0 FAIL
+PASS the traced leap over Organ A’s corner at HIGH and its twin, 624 small shifts: no leap botFlightOk calls dry ends in the lava  {"launch":{"e":0.009922542827695224,"c":0.9600000000000007,"pitch":0,"vh":14.06,"vy":11.8},"msPerAsk":{"median":0.7,"p95":1.7,"max":3.6},"asks":[["ground",-12.19,1.4,-8.19,"coping","refSlide"],["ground",-11.69,1.5,-7.99,"socket-collar","refSlide"],["ground",-12,1.2,-
+PASS property: 2000 seeded leaps (seed 7, 60 Hz), 781 taken: none ends in the lava  {"ready":1997,"taken":781,"died":0,"perT":{"12":59,"13":41,"36":24,"37":21,"38":41,"39":31,"40":42,"41":34,"45":50,"46":22,"60":74,"61":25,"71":73,"72":21,"73":45,"74":15,"75":23,"76":37,"78":54,"79":49},"counts":{"checked":624,"ok":0,"refUnder":0,"refLand":0,"refRun":538,"refSlide":86,"refNone":0,"relRef":1213,"ta
+
+## e-lavabots.txt
+== lb30: RESULT 9/9  0 FAIL
+PASS the lava module runs
+PASS mitts: the anchors (snapped to a nav node)  [["coping (7.14, 1.34, 7.59)",[7.5,1.1999999999999997,7.5,0]],["Spillway Bridge",[-16.5,2.3,27.5,0]],["causeway",[4.5,1.1999999999999997,17.5,0]],["Socket Collar",[12.5,1.4,11.5,0]],["Ladle Road (-27.5, 2.4, 25.5)",[-26.75,2.4,25.5,0]],["A4 hz=60 (14.1, 2.3, -26.6)",[13.5,2.3,-26.5,0]],["A4 hz=60 (-13.65, 1.2, -5.85)",[-13.5,1.1999999999999997,-5.5,
+PASS mitts (Mitts bots on both teams fighting round the leap deaths' places, 24 → 82: a rise and a fall): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,4,6,6,6,5,6,5,6,5,6,5,6,5,6,5,6,5],"other":[["Loop","mitts",67.33],["Loop","mitts",74.87]
+PASS mitts: 0 lava deaths (A4 §2 / A5.2: every lava death of a Mitts bot here fails the line)  {"lavaDeaths":0,"deaths":[]}
+PASS mitts: leaps taken and refused (information; a gate passed by bots that never leap proves nothing)  {"taken":140,"takenAway":42,"takenByLava":98,"byMode":{"fight":139,"paint":1},"kinds":{"ground":119,"wall":21},"fightMinAway":16.48,"fightMinByLava":68.26,"perFightMinAway":2.55,"perFightMinByLava":1.44,"decisions":{"checked":187,"ok":185,"refUnder":0,"refLand":0,"refRun":0,"refSlide":2,"refNon
+PASS mitts: bodies overlapping 0.5 s or more (information: the Ladle Road question)  {"n":60,"list":[{"key":"Loop|Wasabi","t0":26.87,"t1":27.63,"at":[-5.89,1.2,23],"other":"crew","oSj":false},{"key":"Wasabi|Loop","t0":26.87,"t1":27.63,"at":[-6.03,1.4,22.97],"other":"crew","oSj":false},{"key":"Loop|Inky Vee","t0":26.93,"t1":27.63,"at":[6.52,1.8,3.42],"other":"crew","oSj":false},{"key":"Inky Vee|Loo
+PASS mitts: a body thrown — moved further in a frame than its speed carries it, + 0.25 m (information: the Ladle Road question)  {"n":1,"list":[{"t":70.57,"who":"Inky Vee","from":[-11.86,4.42,-42.17],"to":[-11.46,4.42,-42.01],"m":0.43,"v":1.82,"g":false,"near":[["Zest",0.51,"crew"],["Marlo",0.94,"crew"]],"noPush":false,"kit":"","sp":null}]}
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (120 here: 1)  {"botTrials":120,"esc":0,"fight":0,"list":[]}
+PASS timing (wall s per scenario)  {"times":{"mitts":398.53},"trials":20,"hz":30,"total":398.53}
+== lb60: RESULT 9/9  0 FAIL
+PASS the lava module runs
+PASS mitts: the anchors (snapped to a nav node)  [["coping (7.14, 1.34, 7.59)",[7.5,1.1999999999999997,7.5,0]],["Spillway Bridge",[-16.5,2.3,27.5,0]],["causeway",[4.5,1.1999999999999997,17.5,0]],["Socket Collar",[12.5,1.4,11.5,0]],["Ladle Road (-27.5, 2.4, 25.5)",[-26.75,2.4,25.5,0]],["A4 hz=60 (14.1, 2.3, -26.6)",[13.5,2.3,-26.5,0]],["A4 hz=60 (-13.65, 1.2, -5.85)",[-13.5,1.1999999999999997,-5.5,
+PASS mitts (Mitts bots on both teams fighting round the leap deaths' places, 24 → 82: a rise and a fall): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[],"escapes":266,"deaths":[]}
+PASS mitts: 0 lava deaths (A4 §2 / A5.2: every lava death of a Mitts bot here fails the line)  {"lavaDeaths":0,"deaths":[]}
+PASS mitts: leaps taken and refused (information; a gate passed by bots that never leap proves nothing)  {"taken":125,"takenAway":26,"takenByLava":99,"byMode":{"fight":124,"paint":1},"kinds":{"ground":108,"wall":17},"fightMinAway":12.45,"fightMinByLava":78.26,"perFightMinAway":2.09,"perFightMinByLava":1.26,"decisions":{"checked":181,"ok":177,"refUnder":0,"refLand":0,"refRun":2,"refSlide":2,"refNon
+PASS mitts: bodies overlapping 0.5 s or more (information: the Ladle Road question)  {"n":24,"list":[{"key":"Kelp|Pip","t0":58.68,"t1":59.18,"at":[7.85,1.2,4.91],"other":"crew","oSj":false},{"key":"Pip|Kelp","t0":58.68,"t1":59.18,"at":[7.86,1.2,4.74],"other":"crew","oSj":false},{"key":"Pip|Kelp","t0":63.22,"t1":63.92,"at":[5.35,1.4,11.29],"other":"crew","oSj":false},{"key":"Kelp|Pip","t0":63.22,"t
+PASS mitts: a body thrown — moved further in a frame than its speed carries it, + 0.25 m (information: the Ladle Road question)  {"n":2,"list":[{"t":43.77,"who":"Wasabi","from":[-28.51,4.14,18.8],"to":[-28.14,4.21,18.84],"m":0.38,"v":3.66,"g":false,"near":[],"noPush":false,"kit":"","sp":null},{"t":46.7,"who":"Suki","from":[-28.71,4.31,22.97],"to":[-28.4,4.31,22.9],"m":0.32,"v":1.52,"g":false,"ne
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (120 here: 1)  {"botTrials":120,"esc":0,"fight":0,"list":[]}
+PASS timing (wall s per scenario)  {"times":{"mitts":444.26},"trials":20,"hz":60,"total":444.26}
