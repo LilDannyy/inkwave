@@ -1,0 +1,250 @@
+JOB-54 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 01:05:27
+branch botlab-b5-bluestone, ran at 33d543dd, exit code 0, wall time 49min
+(a written-up JOB-54.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-54 (A6.5) load { 5.65 6.81 8.90 } | b5-caldera-boss2 40a2aec2 (pinned) | 2026-12-23 00:15
+== tr-1: RESULT 12/12  console errors: none
+== tr-2: RESULT 12/12  console errors: none
+== tr-3: RESULT 12/12  console errors: none
+== tr-4: RESULT 12/12  console errors: none
+== tr-5: RESULT 12/12  console errors: none
+== tr-6: RESULT 12/12  console errors: none
+== tr-7: RESULT 12/12  console errors: none
+== tr-8: RESULT 12/12  console errors: none
+== tr-9: RESULT 12/12  console errors: none
+== tr-10: RESULT 12/12  console errors: none
+== tr-11: RESULT 12/12  console errors: none
+== tr-12: RESULT 12/12  console errors: none
+== tr-13: RESULT 12/12  console errors: none
+== tr-14: RESULT 11/12  console errors: none
+== tr-15: RESULT 12/12  console errors: none
+== tr-16: RESULT 12/12  console errors: none
+== tr-17: RESULT 12/12  console errors: none
+== tr-18: RESULT 12/12  console errors: none
+== tr-19: RESULT 12/12  console errors: none
+== tr-20: RESULT 12/12  console errors: none
+== tr-calamari-1: RESULT 10/11  console errors: none
+== tr-calamari-2: RESULT 11/11  console errors: none
+== tr-calamari-3: RESULT 11/11  console errors: none
+== tr-calamari-4: RESULT 11/11  console errors: none
+== tr-treehills-1: RESULT 11/11  console errors: none
+== tr-treehills-2: RESULT 11/11  console errors: none
+== tr-treehills-3: RESULT 11/11  console errors: none
+== tr-kelpline-1: RESULT 11/11  console errors: none
+== tr-kelpline-2: RESULT 11/11  console errors: none
+== tr-kelpline-3: RESULT 11/11  console errors: none
+== mb-caldera-1: == caldera [boss 180s]: HULLBREAKER 21% HP left (max 93600, phase 3) | squad downs 10 | damage by weapon {"twins":13505,"brush":1759,"bucket":11502,"brolly":10895,"blade":3965,"blaster":11838,"shooter":20960} 
+== mb-caldera-2: == caldera [boss 180s]: HULLBREAKER 45% HP left (max 93600, phase 2) | squad downs 11 | damage by weapon {"bucket":14085,"mitts":17432,"twins":9152,"brush":2127,"blaster":6178,"roller":2920} 
+== mb-caldera-3: == caldera [boss 180s]: HULLBREAKER 16% HP left (max 93600, phase 3) | squad downs 8 | damage by weapon {"brush":1480,"blade":4720,"shooter":16556,"charger":5033,"bucket":9675,"twins":18991,"blaster":13519,"mitts":8753} 
+== mb-calamari-1: == calamari [boss 180s]: HULLBREAKER 33% HP left (max 93600, phase 2) | squad downs 5 | damage by weapon {"roller":6700,"blaster":9045,"charger":14497,"twins":14116,"mitts":10110,"brush":3188,"spinner":4831} 
+== mb-treehills-1: == treehills [boss 180s]: HULLBREAKER 62% HP left (max 93600, phase 2) | squad downs 4 | damage by weapon {"blaster":4118,"brolly":2998,"roller":2932,"blade":1267,"charger":5854,"mitts":7528,"spinner":4937,"bucket":6229} 
+== mb-kelpline-1: == kelpline [boss 180s]: HULLBREAKER 19% HP left (max 93600, phase 3) | squad downs 11 | damage by weapon {"charger":12028,"mitts":17453,"blade":6041,"twins":12750,"brolly":6580,"blaster":10383,"bow":10867} 
+SUMMARY tr-:       28 of       30 with every line passed; squad lava deaths in        0
+SUMMARY n-caldera:       59 of       60 with every line passed; squad lava deaths in        0
+SUMMARY n-calamari:       56 of       60 with every line passed; squad lava deaths in        0
+SUMMARY n-treehills:       58 of       60 with every line passed; squad lava deaths in        0
+SUMMARY n-kelpline:       54 of       60 with every line passed; squad lava deaths in        0
+### done load { 5.78 7.48 9.88 } | 01:05
+
+## last 15 lines of job.log
+TOTALS tr-c* 4 runs {'inside by the push': 0, 'inside, own move': 4, 'pressed': 0, 'moved': 23550, 'over the bound': 0, 'to and fro': 0, 'shaken': 1, 'turned once': 3, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 3, 'over 0.2 s': 1, 'drops': 6} longest push 0.20
+TOTALS tr-t* 3 runs {'inside by the push': 0, 'inside, own move': 7, 'pressed': 0, 'moved': 12619, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 1, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 1, 'over 0.2 s': 1, 'drops': 31} longest push 0.1
+TOTALS tr-k* 3 runs {'inside by the push': 0, 'inside, own move': 7, 'pressed': 0, 'moved': 17901, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 0, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 3, 'over 0.2 s': 1, 'drops': 29} longest push 0.1
+TOTALS n-caldera* 60 runs {'inside by the push': 0, 'inside, own move': 3, 'pressed': 0, 'bad': 1, 'seams': 14, 'moved': 257106, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 2, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 43, 'over 0.2 s': 1
+TOTALS n-calamari* 60 runs {'inside by the push': 0, 'inside, own move': 140, 'pressed': 0, 'moved': 303838, 'over the bound': 0, 'to and fro': 0, 'shaken': 3, 'turned once': 9, 'spells over 0.5 s': 2, '..with a frame not refused': 2, '..FAILING': 2, 'spells': 101, 'over 0.2 s': 55, 'drops': 86} lon
+   spell n-calamari-232 Drip 107.78 38 1.29 walk 38 35 [-13.02, 0.26, 3.78] [-11.52, 4.99, 5.06]
+   spell n-calamari-214 Squiddo 11.98 32 1.95 walk 32 32 [-27.92, 0, -10.59] [-27.76, -7.68, 5.65]
+TOTALS n-treehills* 60 runs {'inside by the push': 0, 'inside, own move': 83, 'pressed': 0, 'moved': 221076, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 2, 'spells over 0.5 s': 3, '..with a frame not refused': 3, '..FAILING': 3, 'spells': 47, 'over 0.2 s': 20, 'drops': 717} lon
+   spell n-treehills-259 Loop 125.8 53 1.93 walk 53 53 [-7.46, 0, 2.74] [-9.97, 0.01, 3.51]
+   spell n-treehills-245 P1 74.77 33 1.78 walk 33 33 [-7.43, 0, 2.82] [-9.91, 3.86, 2.74]
+   spell n-treehills-245 Kelp 91.48 31 1.66 walk 30 31 [-7.43, 0, 2.81] [-9.91, 3.86, 2.74]
+TOTALS n-kelpline* 60 runs {'inside by the push': 0, 'inside, own move': 263, 'pressed': 0, 'moved': 435948, 'over the bound': 0, 'to and fro': 0, 'shaken': 17, 'turned once': 26, 'spells over 0.5 s': 1, '..with a frame not refused': 1, '..FAILING': 1, 'spells': 113, 'over 0.2 s': 29, 'drops': 615} 
+   spell n-kelpline-203 Zest 167.28 39 2.05 barrage/act 39 33 [-1.97, 0.49, -3.38] [-0.56, -4.65, -1.94]
+
+### done load { 5.78 7.48 9.88 } | 01:05
+
+## fails-aa.txt
+== tr-14: RESULT 11/12  console errors: none
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 0, 'widestSeam': 0}
+       bad {"t": 12.48, "who": "Tako", "kit": "twins", "move": "walk", "len": 0.148, "bound": 0.161, "depth": 0.148, "after": 0, "from": [-0.63, 1.9, -29.33], "to": [-0.58, -29.47], "g": 1, "squid": 1, "why": "no floor ahead at 0.9, 0.6 m wide"}
+== tr-calamari-1: RESULT 10/11  console errors: none
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 1}
+       net {"t": 137.82, "who": "Sprinkle", "move": "walk", "before": [0.091, 0.057], "now": [-0.089, -0.085], "push": [-0.085, -0.169], "depth": 0.077, "at": [31.03, 0, -7.46]}
+== n-caldera-253: RESULT 11/12  
+FAIL the push never moves a body onto a spot refused; every move over 0.12 m stands on floor, f {'n': 1, 'seams': 3, 'widestSeam': 0.12}
+       bad {"t": 58.1, "who": "Riptide", "kit": "blaster", "move": "walk", "len": 0.152, "bound": 0.167, "depth": 0.152, "after": 0, "from": [-0.46, 1.81, -29.09], "to": [-0.39, -29.23], "g": 1, "squid": 1, "why": "no floor ahead at 0.7, 0.62 m wide"}
+== n-calamari-207: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 1}
+       net {"t": 60.65, "who": "Riptide", "move": "walk", "before": [-0.099, 0.048], "now": [0.101, -0.081], "push": [0.104, -0.148], "depth": 0.065, "at": [-31.02, 0, -7.08]}
+== n-calamari-212: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 2}
+       net {"t": 52.17, "who": "Kelp", "move": "slam/tele", "before": [0.053, 0.129], "now": [-0.043, -0.106], "push": [0.012, -0.005], "depth": 0.013, "at": [-15.67, 1.14, 8.7]}
+       net {"t": 52.18, "who": "Kelp", "move": "slam/tele", "before": [-0.043, -0.106], "now": [0.042, 0.105], "push": [0.108, 0.016], "depth": 0.095, "at": [-15.63, 1.12, 8.81]}
+== n-calamari-214: RESULT 10/11  
+FAIL nobody stays in the boss: no body more than 0.3 m deep for over 0.5 s after a way out open {'over05s': 1, 'withAFrameNotRefused': 1}
+       open {"who": "Squiddo", "t": 11.98, "n": 32, "max": 1.95, "move": "walk", "no": 0, "took": 32, "open": 0, "since": 32, "at": [-27.92, 0, -10.59], "boss": [-27.76, -7.68, 5.65], "ks": "22222222222222222222222222222222"}
+             0.35 0.476 own [0, 0, 0.029] push [0.122, 0.053] kg - -27.8 0 -10.54
+             0.46 0.59 own [-0.029, 0, -0.067] push [0.122, 0.053] kg - -27.7 0 -10.55
+             0.56 0.688 own [-0.052, 0, -0.061] push [0.122, 0.053] kg - -27.63 0 -10.56
+             0.67 0.795 own [-0.064, 0, -0.03] push [0.122, 0.053] kg - -27.58 0 -10.53
+             0.84 0.965 own [-0.06, 0, 0.063] push [0.122, 0.053] kg - -27.51 0 -10.42
+             1.51 1.639 own [-0.051, 0, 0.07] push [0.122, 0.053] sg - -27.26 0 -9.91
+             1.56 1.426 own [-0.101, 0, 0.149] push [0.122, 0.053] sg - -26.97 0 -8.61
+             0.8 0.664 own [-0.097, 0, 0.129] push [0.122, 0.053] sg - -26.3 0 -7.06
+             0.42 0.295 own [-0.039, 0, 0.1] push [0.161, 0.07] kg - -26.03 0 -6.13
+             0.39 0.253 own [-0.03, 0, 0.06] push [0.161, 0.07] kg - -25.9 0 -6
+             0.34 0.204 own [-0.039, 0, 0.033] push [0.161, 0.07] kg - -25.78 0 -5.89
+== n-calamari-232: RESULT 10/11  
+FAIL nobody stays in the boss: no body more than 0.3 m deep for over 0.5 s after a way out open {'over05s': 1, 'withAFrameNotRefused': 1}
+       open {"who": "Drip", "t": 107.78, "n": 38, "max": 1.29, "move": "walk", "no": 0, "took": 38, "open": 3, "since": 35, "at": [-13.02, 0.26, 3.78], "boss": [-11.52, 4.99, 5.06], "ks": "22222222222222222222222222222222222222"}
+             0.33 0.431 own [0.002, -0.108, 0.006] push [0.133, 0.006] ka - -12.88 0.26 3.79
+             0.43 0.533 own [-0.004, -0.116, 0.001] push [0.133, 0.006] ka - -12.75 0.14 3.79
+             0.53 0.632 own [-0.005, -0.14, 0.004] push [0.133, 0.006] kg - -12.63 0 3.8
+             0.64 0.729 own [-0.009, 0, 0.011] push [0.133, 0.006] kg - -12.5 0 3.82
+             0.74 0.824 own [-0.014, 0, 0.018] push [0.133, 0.006] kg - -12.38 0 3.84
+             1.11 1.166 own [-0.021, 0, 0.029] push [0.133, 0.006] kg - -11.93 0 3.98
+             1.08 1.026 own [-0.014, 0, -0.032] push [0.133, 0.006] sg - -10.95 0 4.03
+             0.73 0.789 own [-0.009, 0, 0.016] push [0.133, 0.006] sg - -10.04 0 3.82
+             0.81 0.755 own [-0.012, 0, -0.019] push [0.133, 0.006] kg - -9.05 0 3.9
+             0.5 0.416 own [-0.026, 0, -0.055] push [0.133, 0.006] kg - -8.72 0 3.79
+             0.41 0.319 own [-0.027, 0, -0.01] push [0.133, 0.006] kg - -8.61 0 3.79
+             0.3 0.209 own [-0.014, 0, -0.006] push [0.133, 0.006] kg - -8.49 0 3.79
+== n-treehills-245: RESULT 10/11  
+FAIL nobody stays in the boss: no body more than 0.3 m deep for over 0.5 s after a way out open {'over05s': 2, 'withAFrameNotRefused': 2}
+       open {"who": "P1", "t": 74.77, "n": 33, "max": 1.78, "move": "walk", "no": 0, "took": 33, "open": 0, "since": 33, "at": [-7.43, 0, 2.82], "boss": [-9.91, 3.86, 2.74], "ks": "222222222222222222222222222222222"}
+             0.3 0.433 own [-0.061, 0, 0.042] push [-0.098, -0.09] kg - -7.53 0 2.73
+             0.44 0.567 own [-0.048, 0, 0.072] push [-0.098, -0.09] kg - -7.67 0 2.71
+             0.56 0.694 own [-0.048, 0, 0.082] push [-0.098, -0.09] kg - -7.82 0 2.7
+             0.68 0.812 own [-0.046, 0, 0.086] push [-0.098, -0.09] kg - -7.97 0 2.7
+             0.78 0.918 own [-0.051, 0, 0.101] push [-0.098, -0.09] sg - -8.12 0 2.71
+             1.17 1.305 own [-0.049, 0, 0.092] push [-0.098, -0.09] kg - -8.73 0 2.78
+             1.77 1.773 own [-0.02, 0, 0.006] push [0.038, -0.128] kg - -8.63 0 1.9
+             1.12 1.003 own [0.034, 0, 0.021] push [0.038, -0.128] kg - -8.18 0 1.02
+             0.47 0.375 own [0.03, 0, 0.1] push [0.004, -0.133] kg - -7.79 0 0.52
+             0.4 0.305 own [0.048, 0.133, 0.085] push [0.004, -0.133] ka - -7.73 0.13 0.47
+             0.32 0.226 own [0.051, 0.126, 0.077] push [0.004, -0.133] ka - -7.68 0.26 0.42
+       open {"who": "Kelp", "t": 91.48, "n": 31, "max": 1.66, "move": "walk", "no": 0, "took": 30, "open": 0, "since": 31, "at": [-7.43, 0, 2.81], "boss": [-9.91, 3.86, 2.74], "ks": "0222222222222222222222222222222"}
+             0.3 0.271 own [-0.057, 0, 0.04] push [0.057, -0.04] sg - -7.37 0 2.77
+             0.31 0.436 own [-0.066, 0, 0.046] push [-0.098, -0.09] sg - -7.53 0 2.73
+             0.45 0.579 own [-0.058, 0, 0.07] push [-0.098, -0.09] sg - -7.69 0 2.71
+             0.58 0.715 own [-0.063, 0, 0.086] push [-0.098, -0.09] sg - -7.85 0 2.71
+             0.7 0.836 own [-0.067, 0, 0.105] push [-0.098, -0.09] sg - -8.02 0 2.72
+             1.12 1.161 own [-0.072, 0, 0.134] push [0.037, -0.128] kg - -8.6 0 2.85
+             1.66 1.657 own [-0.015, 0, 0.005] push [0.037, -0.128] kg - -8.51 0 1.89
+             1 0.9 own [0.07, 0, 0.05] push [0.037, -0.128] kg - -7.98 0 1.1
+             0.5 0.414 own [0.041, 0, 0.024] push [-0.002, -0.133] kg - -7.68 0 0.69
+             0.42 0.335 own [0.002, 0, 0.014] push [-0.002, -0.133] kg - -7.68 0 0.57
+             0.34 0.25 own [0.002, 0, 0.01] push [-0.002, -0.133] kg - -7.68 0 0.45
+== n-treehills-259: RESULT 10/11  
+FAIL nobody stays in the boss: no body more than 0.3 m deep for over 0.5 s after a way out open {'over05s': 1, 'withAFrameNotRefused': 1}
+       open {"who": "Loop", "t": 125.8, "n": 53, "max": 1.93, "move": "walk", "no": 0, "took": 53, "open": 0, "since": 53, "at": [-7.46, 0, 2.74], "boss": [-9.97, 0.01, 3.51], "ks": "22222222222222222222222222222222222222222222222222222"}
+             0.41 0.51 own [-0.137, 0, 0.007] push [-0.066, -0.116] sg - -7.52 0 2.63
+             0.6 0.699 own [-0.066, 0, 0.026] push [-0.066, -0.116] sg - -7.65 0 2.54
+             0.77 0.866 own [-0.044, 0, 0.025] push [-0.066, -0.116] sg - -7.76 0 2.45
+             0.93 1.022 own [-0.034, 0, 0.027] push [-0.066, -0.116] sg - -7.86 0 2.36
+             1.08 1.171 own [-0.029, 0, 0.03] push [-0.066, -0.116] sg - -7.96 0 2.27
+             1.64 1.727 own [-0.021, 0, 0.072] push [-0.133, 0.004] sg - -8.51 0 2.36
+             1.61 1.591 own [-0.007, 0, 0.082] push [-0.132, -0.015] kg - -8.97 0 2.54
+             1.76 1.876 own [-0.016, 0, 0.06] push [-0.133, -0.014] kg - -8.53 0 2.19
+             1.84 1.879 own [0.07, 0, 0.062] push [0.056, -0.121] kg - -8.66 0 2.23
+             1.68 1.541 own [0.005, 0, 0.025] push [-0.169, -0.043] sg - -9.9 0 2.42
+             0.81 0.644 own [0.005, 0, 0.024] push [-0.172, -0.043] sg - -11.19 0 2.51
+             0.58 0.415 own [0.01, 0, 0.05] push [-0.173, -0.044] sg - -11.52 0 2.51
+             0.46 0.299 own [0.011, 0, 0.063] push [-0.173, -0.044] sg - -11.68 0 2.53
+             0.35 0.183 own [0.012, 0, 0.076] push [-0.173, -0.044] sg - -11.84 0 2.56
+== n-kelpline-203: RESULT 10/11  
+FAIL nobody stays in the boss: no body more than 0.3 m deep for over 0.5 s after a way out open {'over05s': 1, 'withAFrameNotRefused': 1}
+       open {"who": "Zest", "t": 167.28, "n": 39, "max": 2.05, "move": "barrage/act", "no": 0, "took": 39, "open": 6, "since": 33, "at": [-1.97, 0.49, -3.38], "boss": [-0.56, -4.65, -1.94], "ks": "222222222222222222222222222222222222222"}
+             0.34 0.448 own [0.018, -0.107, -0.013] push [0.133, -0.009] ka - -1.84 0.49 -3.39
+             0.45 0.552 own [0.012, -0.116, 0.005] push [0.133, -0.009] ka - -1.7 0.38 -3.39
+             0.56 0.649 own [0.012, -0.125, 0.004] push [0.133, -0.009] ka - -1.55 0.25 -3.4
+             0.65 0.74 own [0.011, -0.133, 0.003] push [0.133, -0.009] ka - -1.41 0.12 -3.4
+             0.74 0.822 own [0.01, -0.118, 0.001] push [0.133, -0.009] kg - -1.26 0 -3.41
+             1.03 1.047 own [0.057, 0, 0] push [0.133, -0.009] kg - -0.57 0 -3.45
+             1.26 1.329 own [-0.009, 0, -0.011] push [0.133, -0.009] kg - 0.53 0 -3.6
+             2.03 2.101 own [-0.031, 0, -0.047] push [0.133, -0.009] kg - 1.43 0 -3.91
+             1.24 1.157 own [-0.034, 0, -0.101] push [0.133, -0.009] kg - 2.22 0 -4.66
+             0.65 0.561 own [-0.034, 0, -0.103] push [0.133, -0.009] kg - 2.61 0 -5.1
+             0.5 0.412 own [-0.034, 0, -0.103] push [0.133, -0.009] kg - 2.71 0 -5.22
+             0.35 0.263 own [-0.034, 0, -0.103] push [0.133, -0.009] kg - 2.81 0 -5.33
+== n-kelpline-210: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 12}
+       net {"t": 138.22, "who": "Marlo", "move": "barrage/tele", "before": [-0.116, 0.015], "now": [0.376, -0.193], "push": [0.094, 0.095], "depth": 0.234, "at": [27.39, 0, -2.55]}
+       net {"t": 138.33, "who": "Marlo", "move": "barrage/tele", "before": [-0.102, 0.015], "now": [0.339, -0.159], "push": [0.094, 0.094], "depth": 0.202, "at": [27.41, 0, -2.52]}
+       net {"t": 138.45, "who": "Marlo", "move": "barrage/tele", "before": [-0.1, 0.015], "now": [0.332, -0.154], "push": [0.094, 0.094], "depth": 0.198, "at": [27.42, 0, -2.52]}
+== n-kelpline-216: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 2}
+       net {"t": 64.78, "who": "Nori", "move": "walk", "before": [-0.092, -0.047], "now": [0.075, 0.099], "push": [0.112, -0.073], "depth": 0.17, "at": [21.01, 0, -17.38]}
+       net {"t": 64.87, "who": "Nori", "move": "walk", "before": [-0.098, -0.049], "now": [0.091, 0.103], "push": [0.112, -0.073], "depth": 0.167, "at": [21.02, 0, -17.38]}
+== n-kelpline-242: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 1}
+       net {"t": 35.07, "who": "Drip", "move": "walk", "before": [0.026, 0.104], "now": [-0.023, -0.107], "push": [0.021, -0.149], "depth": 0.046, "at": [20.51, 0, -19.76]}
+== n-kelpline-246: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 1}
+       net {"t": 62.77, "who": "Juno", "move": "barrage/rec", "before": [0.146, -0.014], "now": [-0.443, -0.419], "push": [-0.097, 0.091], "depth": 0.528, "at": [19.2, 0, -18.39]}
+== n-kelpline-256: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 1}
+       net {"t": 14.33, "who": "Pip", "move": "slam/tele", "before": [-0.091, -0.055], "now": [0.374, 0.277], "push": [0.11, -0.075], "depth": 0.136, "at": [20.84, 0, -17.22]}
+
+## matches.txt
+== mb-caldera-1: == caldera [boss 180s]: HULLBREAKER 21% HP left (max 93600, phase 3) | squad downs 10 | damage by weapon {"twins":13505,"brush":1759,"bucket":11502,"brolly":10895,"blade":3965,"blaster":11838,"shooter":20960} 
+   stuck 0.1% (0.1% counting holds on purpose) | splats 10 (water 0) | specials 0 | super jumps 4 | turf 21.2/7 | sim 180s in 64s (wall 64s) | {"cpuSimMs":1.72}
+   splats by cause {"boss":10}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-caldera-2: == caldera [boss 180s]: HULLBREAKER 45% HP left (max 93600, phase 2) | squad downs 11 | damage by weapon {"bucket":14085,"mitts":17432,"twins":9152,"brush":2127,"blaster":6178,"roller":2920} 
+   stuck 0.2% (2.4% counting holds on purpose) | splats 11 (water 0) | specials 0 | super jumps 5 | turf 19.8/7.5 | sim 180s in 59s (wall 59s) | {"cpuSimMs":3.22}
+   splats by cause {"boss":11}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-caldera-3: == caldera [boss 180s]: HULLBREAKER 16% HP left (max 93600, phase 3) | squad downs 8 | damage by weapon {"brush":1480,"blade":4720,"shooter":16556,"charger":5033,"bucket":9675,"twins":18991,"blaster":13519,"mitts":8753} 
+   stuck 0% (0% counting holds on purpose) | splats 8 (water 0) | specials 0 | super jumps 2 | turf 23/8.4 | sim 180s in 45s (wall 45s) | {"cpuSimMs":0.83}
+   splats by cause {"boss":8}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-calamari-1: == calamari [boss 180s]: HULLBREAKER 33% HP left (max 93600, phase 2) | squad downs 5 | damage by weapon {"roller":6700,"blaster":9045,"charger":14497,"twins":14116,"mitts":10110,"brush":3188,"spinner":4831} 
+   stuck 0.1% (0.1% counting holds on purpose) | splats 5 (water 0) | specials 1 | super jumps 8 | turf 21/11.2 | sim 180s in 35s (wall 36s) | {"cpuSimMs":2.03}
+   splats by cause {"boss":5}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-treehills-1: == treehills [boss 180s]: HULLBREAKER 62% HP left (max 93600, phase 2) | squad downs 4 | damage by weapon {"blaster":4118,"brolly":2998,"roller":2932,"blade":1267,"charger":5854,"mitts":7528,"spinner":4937,"bucket":6229} 
+   stuck 0.6% (2% counting holds on purpose) | splats 4 (water 0) | specials 0 | super jumps 13 | turf 11/6.5 | sim 180s in 43s (wall 43s) | {"cpuSimMs":2.59}
+   splats by cause {"boss":4}
+   DIAG: 1 stuck episode(s) of 2 s or more
+   stuck {"t":25,"name":"Drip","w":"brolly","mode":"boss","role":"-","pos":[-12.3,0.8,10.2],"path":true,"hold":false,"pod":"-","dur":2}
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-kelpline-1: == kelpline [boss 180s]: HULLBREAKER 19% HP left (max 93600, phase 3) | squad downs 11 | damage by weapon {"charger":12028,"mitts":17453,"blade":6041,"twins":12750,"brolly":6580,"blaster":10383,"bow":10867} 
+   stuck 0.8% (0.8% counting holds on purpose) | splats 11 (water 0) | specials 0 | super jumps 20 | turf 9.9/5.9 | sim 180s in 40s (wall 40s) | {"cpuSimMs":0.73}
+   splats by cause {"boss":11}
+   DIAG: 2 stuck episode(s) of 2 s or more
+   stuck {"t":75.3,"name":"Suki","w":"blade","mode":"refill","role":"-","pos":[19.2,1.2,-8.6],"path":true,"hold":false,"pod":"-","dur":2.75}
+   stuck {"t":128.3,"name":"Suki","w":"blade","mode":"boss","role":"-","pos":[19.3,1.23,-7.1],"path":true,"hold":false,"pod":"-","dur":2}
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+
+## totals.txt
+SUMMARY tr-:       28 of       30 with every line passed; squad lava deaths in        0
+SUMMARY n-caldera:       59 of       60 with every line passed; squad lava deaths in        0
+SUMMARY n-calamari:       56 of       60 with every line passed; squad lava deaths in        0
+SUMMARY n-treehills:       58 of       60 with every line passed; squad lava deaths in        0
+SUMMARY n-kelpline:       54 of       60 with every line passed; squad lava deaths in        0
+TOTALS tr-[0-9]* 20 runs {'inside by the push': 0, 'inside, own move': 0, 'pressed': 0, 'bad': 1, 'seams': 5, 'moved': 83436, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 3, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 16, 'over 0.2 s': 6, 'drops': 28} longest push 0.341
+TOTALS tr-c* 4 runs {'inside by the push': 0, 'inside, own move': 4, 'pressed': 0, 'moved': 23550, 'over the bound': 0, 'to and fro': 0, 'shaken': 1, 'turned once': 3, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 3, 'over 0.2 s': 1, 'drops': 6} longest push 0.203
+TOTALS tr-t* 3 runs {'inside by the push': 0, 'inside, own move': 7, 'pressed': 0, 'moved': 12619, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 1, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 1, 'over 0.2 s': 1, 'drops': 31} longest push 0.182
+TOTALS tr-k* 3 runs {'inside by the push': 0, 'inside, own move': 7, 'pressed': 0, 'moved': 17901, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 0, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 3, 'over 0.2 s': 1, 'drops': 29} longest push 0.185
+TOTALS n-caldera* 60 runs {'inside by the push': 0, 'inside, own move': 3, 'pressed': 0, 'bad': 1, 'seams': 14, 'moved': 257106, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 2, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..FAILING': 0, 'spells': 43, 'over 0.2 s': 17, 'drops': 92} longest push 0.349
+TOTALS n-calamari* 60 runs {'inside by the push': 0, 'inside, own move': 140, 'pressed': 0, 'moved': 303838, 'over the bound': 0, 'to and fro': 0, 'shaken': 3, 'turned once': 9, 'spells over 0.5 s': 2, '..with a frame not refused': 2, '..FAILING': 2, 'spells': 101, 'over 0.2 s': 55, 'drops': 86} longest push 0.374
+   spell n-calamari-232 Drip 107.78 38 1.29 walk 38 35 [-13.02, 0.26, 3.78] [-11.52, 4.99, 5.06]
+   spell n-calamari-214 Squiddo 11.98 32 1.95 walk 32 32 [-27.92, 0, -10.59] [-27.76, -7.68, 5.65]
+TOTALS n-treehills* 60 runs {'inside by the push': 0, 'inside, own move': 83, 'pressed': 0, 'moved': 221076, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 2, 'spells over 0.5 s': 3, '..with a frame not refused': 3, '..FAILING': 3, 'spells': 47, 'over 0.2 s': 20, 'drops': 717} longest push 0.248
+   spell n-treehills-259 Loop 125.8 53 1.93 walk 53 53 [-7.46, 0, 2.74] [-9.97, 0.01, 3.51]
+   spell n-treehills-245 P1 74.77 33 1.78 walk 33 33 [-7.43, 0, 2.82] [-9.91, 3.86, 2.74]
+   spell n-treehills-245 Kelp 91.48 31 1.66 walk 30 31 [-7.43, 0, 2.81] [-9.91, 3.86, 2.74]
+TOTALS n-kelpline* 60 runs {'inside by the push': 0, 'inside, own move': 263, 'pressed': 0, 'moved': 435948, 'over the bound': 0, 'to and fro': 0, 'shaken': 17, 'turned once': 26, 'spells over 0.5 s': 1, '..with a frame not refused': 1, '..FAILING': 1, 'spells': 113, 'over 0.2 s': 29, 'drops': 615} longest push 0.265
+   spell n-kelpline-203 Zest 167.28 39 2.05 barrage/act 39 33 [-1.97, 0.49, -3.38] [-0.56, -4.65, -1.94]
