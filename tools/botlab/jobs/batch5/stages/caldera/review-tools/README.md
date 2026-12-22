@@ -13,3 +13,4 @@ joints-check.mjs: no strip stands out of the blocks or lies in a drawn top. bloc
 pixels of sky colour (or lava glow) inside a floor, per view (gate: no view over 250).
 slits-shots-under.json: the causeways from below and from the lake; slits-shots-ridge.json: the Ridge's cracks and the Rim Head (VIEWS= for stage-sweep.cjs).
 A6.10: upright-holes.mjs: the upright joints a player can see through, in Node (ROCK: a side that is not drawn; FOOT: under a strip that ends over its block's foot).
+A6.11: joints-check.mjs also holds LEAD-NOTES ruling 15: no point of a strip part stands more than 1 mm above or outside the mesh buildGeometry draws (worst offender per kind of piece).
