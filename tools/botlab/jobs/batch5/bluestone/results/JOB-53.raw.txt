@@ -1,0 +1,168 @@
+JOB-53 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 00:14:15
+branch botlab-b5-bluestone, ran at 899809c4, exit code 0, wall time 57min
+(a written-up JOB-53.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-53 (A6.5) load { 4.24 5.66 6.91 } | b5-caldera-boss2 40a2aec2 (pinned) | 2026-12-22 23:16
+== push: RESULT 9/9  console errors: none
+== prop: RESULT 2/2  console errors: none
+== ease-open-edge: RESULT 16/16  console errors: none
+== ease-block: RESULT 10/10  console errors: none
+== ease-calamari: RESULT 15/15  console errors: none
+== ease-treehills: RESULT 14/15  console errors: none
+FAIL ease (block3, 60 Hz): 800 {'held': 1} move 0.4 deep 0.52 noway 4
+== ease-kelpline: RESULT 15/15  console errors: none
+== hold: RESULT 9/9  console errors: none
+RESULT 9/9
+== cost: RESULT 9/9  console errors: none
+== bc-1: RESULT 7/7  console errors: none
+== bc-2: RESULT 7/7  console errors: none
+== bc-3: RESULT 7/7  console errors: none
+== bc-4: RESULT 7/7  console errors: none
+== bc-5: RESULT 7/7  console errors: none
+== chk-caldera-1: RESULT 6/6  console errors: none
+== chk-caldera-2: RESULT 6/6  console errors: none
+== chk-caldera-3: RESULT 6/6  console errors: none
+== chk-caldera-4: RESULT 6/6  console errors: none
+== chk-caldera-5: RESULT 6/6  console errors: none
+== chk-calamari-1: RESULT 6/6  console errors: none
+== chk-calamari-2: RESULT 6/6  console errors: none
+== chk-treehills-1: RESULT 3/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":3,"trail":[[-5.8,11.2],[-8.2,5.9],[-9.7,3.4],[-9.7,3.2],[-9.7,3.2],[-9.7,2.8],[-9.5,2.2],[-9.5,2.2],[-9.5,2.2],[-9.5,2.2],[-9.5,2.2],[-9.5,2.2]]}
+FAIL it plays its moves (charges included)  {"played":{"barrage":19},"stuns":0,"hp":0.68,"dead":false}
+== chk-treehills-2: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":4,"trail":[[-5.8,11.2],[-8.8,5.5],[-8.8,5.5],[-9.8,5.5],[-9.9,5.1],[-9.9,5.1],[-10.7,3.7],[-10.7,3.7],[-10.9,3.3],[-10.9,3.3],[-10.9,3.3],[-10.9,3.3]]}
+== chk-kelpline-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":22,"cells4m":5,"trail":[[20.3,-14.3],[18.7,-13.6],[18.7,-13.6],[18.7,-13.6],[22.4,-12.3],[22.4,-12.3],[25.3,-2.3],[25.3,-2.4],[25.1,-3.2],[25.1,-3.2],[25.1,-3.7],[24.9,-4.9]]}
+== chk-kelpline-2: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":22,"cells4m":4,"trail":[[20.2,-14.3],[18.8,-16.3],[18.8,-16.3],[19.3,-17.2],[25.7,-10],[24.9,-6.1],[24.7,-5.7],[24.5,-3.2],[24.5,-3.2],[24.5,-3.2],[24.5,-3.2],[23.1,-2.8]]}
+== lavabots: RESULT 7/7  console errors: none
+### done load { 6.11 7.33 9.28 } | 00:14
+
+## last 15 lines of job.log
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":4,"trail":[[-5.8,11.2],[-8.8,5.5],[-8.8,5.5],[-9.8,5.5],[-9.9,5.1],[-9.9,5.1],[-10.7,3.7],[-10.7,3.7],[-10.9,3.3],[-10.9,3.3],[-10.9,3.3],[-10.9,3.3]]}
+== chk-kelpline-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":22,"cells4m":5,"trail":[[20.3,-14.3],[18.7,-13.6],[18.7,-13.6],[18.7,-13.6],[22.4,-12.3],[22.4,-12.3],[25.3,-2.3],[25.3,-2.4],[25.1,-3.2],[25.1,-3.2],[25.1,-3.7],[24.9,-4.9]]}
+== chk-kelpline-2: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":22,"cells4m":4,"trail":[[20.2,-14.3],[18.8,-16.3],[18.8,-16.3],[19.3,-17.2],[25.7,-10],[24.9,-6.1],[24.7,-5.7],[24.5,-3.2],[24.5,-3.2],[24.5,-3.2],[24.5,-3.2],[23.1,-2.8]]}
+== lavabots: RESULT 7/7  console errors: none
+PASS the lava module runs
+PASS edges: the spots stand on dry floor (≥ HIGH + kill), both halves  [[-19.25,1.42,9.5,1.4],[-25.5,1.42,-1.5,1.4],[20.5,1.22,-20.5,1.2],[-7.5,1.42,-22.5,1.4],[15.5,1.42,-1.5,1.4],[-8.5,1.22,-5.5,1.3],[-25.5,1.22,-18.5,1.2],[4.5,1.22,-13.5,1.2],[10.5,1.52,-23.5,1.5],[19.5,1.42,-10.5,1.4],[-17.5,1
+PASS edges (dry 1.2 m edges over the Casting Floor, the Spillway, the heads: a rise, then a fall): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,
+PASS faces (the rise warning, in enemy ink at the foot of a 1.3–1.9 m face: 9 spots of 9): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":0,"escapeDeaths":0,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,
+PASS faces: the spots  [[10.5,0,-19.5],[-25.5,0.19999999999999996,-2.5],[12.5,0,-8.5],[5.5,0,-12.5],[6.5,0,-21.5],[12.5,0,-22.5],[7.5,0,-11.5],[11.5,0,-20.5],[11.5,0,-9.5]]
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (240 here: 1)  {"botTrials":240,"esc":0,"fight":0,"list":[]}
+PASS timing (wall s per scenario)  {"times":{"edges":168.59,"faces":94.23},"trials":20,"hz":30,"total":262.82}
+
+### done load { 6.11 7.33 9.28 } | 00:14
+
+## numbers.txt
+== push: RESULT 9/9  console errors: none
+== prop: RESULT 2/2  console errors: none
+== ease-open-edge: RESULT 16/16  console errors: none
+== ease-block: RESULT 10/10  console errors: none
+== ease-calamari: RESULT 15/15  console errors: none
+== ease-treehills: RESULT 14/15  console errors: none
+== ease-kelpline: RESULT 15/15  console errors: none
+== hold: RESULT 9/9  console errors: none
+== cost: RESULT 9/9  console errors: none
+INKWAVE issue log: /Users/danielosling/inkwave-botlab/.botlab/ud-slot2/issues.log
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+PASS hold (open, 60 Hz): a k 80 at [0, 17] floor 10 m wide | longest over 0.3 m deep {'slam/kid': 0.03, 'slam/swim': 0.03, 'sweep/kid': 0.03, 'sweep/swim': 0.03, 'frenzy/kid': 0.03, 'frenzy/swim': 0.03, 'stun/kid': 0.03, 'stun/swim': 0.03} | over 0.5 s [] []
+PASS hold (edge, 60 Hz): a k 80 at [4.6, 17.5] floor 10 m wide | longest over 0.3 m deep {'slam/kid': 0.07, 'slam/swim': 0.07, 'sweep/kid': 0.08, 'sweep/swim': 0.07, 'frenzy/kid': 0.07, 'frenzy/swim': 0.07, 'stun/kid': 0.07, 'stun/swim': 0.07} | over 0.5 s [] []
+PASS hold (edge2, 60 Hz): a  88 at [-8.25, -22.79] floor 3.9 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.08, 'sweep/kid': 0.35, 'sweep/swim': 0.37, 'frenzy/kid': 0.08, 'frenzy/swim': 0.08, 'stun/kid': 0.08, 'stun/swim': 0.08} | over 0.5 s [] []
+PASS hold (edge3, 60 Hz): a  80 at [-5.21, 22.75] floor 5.1 m wide | longest over 0.3 m deep {'slam/kid': 0.03, 'slam/swim': 0.03, 'sweep/kid': 0.03, 'sweep/swim': 0.03, 'frenzy/kid': 0.03, 'frenzy/swim': 0.03, 'stun/kid': 0.03, 'stun/swim': 0.03} | over 0.5 s [] []
+PASS hold (edge4, 60 Hz): a  80 at [4.75, 19.79] floor 9.9 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.1, 'sweep/kid': 0.08, 'sweep/swim': 0.1, 'frenzy/kid': 0.08, 'frenzy/swim': 0.1, 'stun/kid': 0.08, 'stun/swim': 0.1} | over 0.5 s [] []
+PASS hold (block, 60 Hz): a  88 at [5.5, 3] floor 4.9 m wide | longest over 0.3 m deep {'slam/kid': 0.13, 'slam/swim': 0.13, 'sweep/kid': 0.17, 'sweep/swim': 0.27, 'frenzy/kid': 0.13, 'frenzy/swim': 0.27, 'stun/kid': 0.13, 'stun/swim': 0.13} | over 0.5 s [] []
+PASS hold (block2, 60 Hz): a 88 at [-0.78, -5.5] floor 9.1 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.08, 'sweep/kid': 0.08, 'sweep/swim': 0.08, 'frenzy/kid': 0.27, 'frenzy/swim': 0.3, 'stun/kid': 0.08, 'stun/swim': 0.08} | over 0.5 s [] []
+PASS hold (block3, 60 Hz): a 88 at [-12.25, -22.79] floor 2.5 m wide | longest over 0.3 m deep {'slam/kid': 0.12, 'slam/swim': 0.18, 'sweep/kid': 0.12, 'sweep/swim': 0.2, 'frenzy/kid': 0.12, 'frenzy/swim': 0.18, 'stun/kid': 0.12, 'stun/swim': 0.18} | over 0.5 s [] []
+RESULT 9/9
+console errors: none
+PASS push cost: north causeway, east edge, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.09,"p95":0.145,"max":0.175,"did":[1,1,1,1,2,1,2,2]}
+PASS push cost: north causeway, east edge, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.07,"p95":0.105,"max":0.15,"did":[1,1,1,2,2,2,2,2]}
+PASS push cost: north causeway, east edge, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.19,"p95":0.24,"max":0.33,"did":[1,1,1,2,2,2,2,2]}
+PASS push cost: Pour Floor's block, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.14,"p95":0.21,"max":0.23,"did":[1,1,1,2,2,1,2,2]}
+PASS push cost: Pour Floor's block, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.11,"p95":0.16,"max":0.175,"did":[2,1,1,2,2,2,2,2]}
+PASS push cost: Pour Floor's block, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.335,"p95":0.405,"max":0.83,"did":[2,1,1,2,2,2,2,1]}
+PASS push cost: north causeway, west edge, across it, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.085,"p95":0.12,"max":0.135,"did":[1,1,1,1,1,1,2,1]}
+PASS push cost: north causeway, west edge, across it, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.065,"p95":0.08,"max":0.085,"did":[2,2,1,1,1,2,2,1]}
+PASS push cost: north causeway, west edge, across it, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.2,"p95":0.275,"max":0.315,"did":[2,1,2,2,1,2,2,2]}
+PASS a boss match  {"map":"caldera","lava":true}
+PASS prop: seed 6303, placements 0-399 (230 edge cells): 0 lava deaths with the boss's body that the control (body off) does not have  {"seed":6303,"from":0,"count":400,"edges":230,"ran":400,"skipped":[],"by":{"walk":{"n":61,"pushed":53,"onLava":0,"ctlLava":0},"turn":{"n":57,"pushed":41,"onLava":0,"ctlLava":0},"charge":{"n":54,"pushed":13,"onLava":0,"ctlLava":0},"sweep":{"n":57,"pushed":44,"onLava
+INKWAVE issue log: /Users/danielosling/inkwave-botlab/.botlab/ud-slot1/issues.log
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+PASS ease (open, 30 Hz): a 324 {} move 0.39 deep 0.23 noway 0
+PASS ease (open, 60 Hz): a 828 {} move 0.39 deep 0.23 noway 0
+PASS ease (open, 144 Hz):  324 {} move 0.16 deep 0.24 noway 0
+PASS ease (edge, 30 Hz): a 324 {} move 0.37 deep 0.45 noway 0
+PASS ease (edge, 60 Hz): a 828 {} move 0.4 deep 0.5 noway 0
+PASS ease (edge, 144 Hz):  324 {} move 0.17 deep 0.38 noway 0
+PASS ease (edge2, 30 Hz):  244 {} move 0.4 deep 0.48 noway 0
+PASS ease (edge2, 60 Hz):  588 {} move 0.4 deep 0.48 noway 0
+PASS ease (edge2, 144 Hz): 244 {} move 0.17 deep 0.46 noway 0
+PASS ease (edge3, 30 Hz):  244 {} move 0.36 deep 0.25 noway 0
+PASS ease (edge3, 60 Hz):  588 {} move 0.39 deep 0.32 noway 0
+PASS ease (edge3, 144 Hz): 244 {} move 0.16 deep 0.31 noway 1
+PASS ease (edge4, 30 Hz):  261 {} move 0.4 deep 0.42 noway 0
+PASS ease (edge4, 60 Hz):  593 {} move 0.4 deep 0.53 noway 0
+PASS ease (edge4, 144 Hz): 261 {} move 0.17 deep 0.43 noway 0
+RESULT 16/16
+INKWAVE issue log: /Users/danielosling/inkwave-botlab/.botlab/ud-slot1/issues.log
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+PASS ease (block, 30 Hz):  420 {} move 0.39 deep 0.45 noway 0
+PASS ease (block, 60 Hz):  1040 {} move 0.39 deep 0.5 noway 0
+PASS ease (block, 144 Hz): 420 {} move 0.17 deep 0.43 noway 0
+PASS ease (block2, 30 Hz): 340 {} move 0.39 deep 0.35 noway 0
+PASS ease (block2, 60 Hz): 780 {} move 0.39 deep 0.4 noway 0
+PASS ease (block2, 144 Hz) 340 {} move 0.17 deep 0.36 noway 0
+PASS ease (block3, 30 Hz): 345 {} move 0.4 deep 0.32 noway 0
+PASS ease (block3, 60 Hz): 785 {} move 0.4 deep 0.6 noway 0
+PASS ease (block3, 144 Hz) 345 {} move 0.16 deep 0.33 noway 0
+RESULT 10/10
+INKWAVE issue log: /Users/danielosling/inkwave-botlab/.botlab/ud-slot1/issues.log
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+PASS ease (open, 30 Hz): a 324 {} move 0.39 deep 0.23 noway 0
+PASS ease (open, 60 Hz): a 828 {} move 0.39 deep 0.23 noway 0
+PASS ease (open, 144 Hz):  324 {} move 0.16 deep 0.24 noway 0
+PASS ease (block, 30 Hz):  340 {} move 0.4 deep 0.35 noway 0
+PASS ease (block, 60 Hz):  780 {} move 0.4 deep 0.4 noway 0
+PASS ease (block, 144 Hz): 340 {} move 0.16 deep 0.35 noway 0
+PASS ease (block2, 30 Hz): 345 {} move 0.39 deep 0.45 noway 0
+PASS ease (block2, 60 Hz): 805 {} move 0.4 deep 0.47 noway 0
+PASS ease (block2, 144 Hz) 345 {} move 0.16 deep 0.46 noway 0
+PASS ease (block3, 30 Hz): 345 {} move 0.34 deep 0.42 noway 0
+PASS ease (block3, 60 Hz): 805 {} move 0.4 deep 0.57 noway 0
+PASS ease (block3, 144 Hz) 345 {} move 0.15 deep 0.6 noway 0
+RESULT 15/15
+INKWAVE issue log: /Users/danielosling/inkwave-botlab/.botlab/ud-slot2/issues.log
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+PASS ease (open, 30 Hz): a 324 {} move 0.39 deep 0.35 noway 0
+PASS ease (open, 60 Hz): a 828 {} move 0.39 deep 0.23 noway 0
+PASS ease (open, 144 Hz):  324 {} move 0.16 deep 0.24 noway 0
+PASS ease (block, 30 Hz):  270 {} move 0.2 deep 0.35 noway 5
+PASS ease (block, 60 Hz):  365 {} move 0.2 deep 0.33 noway 10
+PASS ease (block, 144 Hz): 270 {} move 0.08 deep 0 noway 5
+PASS ease (block2, 30 Hz): 345 {} move 0.37 deep 0.18 noway 0
+PASS ease (block2, 60 Hz): 805 {} move 0.39 deep 0.18 noway 0
+PASS ease (block2, 144 Hz) 345 {} move 0.17 deep 0.19 noway 0
+PASS ease (block3, 30 Hz): 340 {} move 0.39 deep 0.45 noway 1
+FAIL ease (block3, 60 Hz): 800 {'held': 1} move 0.4 deep 0.52 noway 4
+PASS ease (block3, 144 Hz) 340 {} move 0.17 deep 1.12 noway 1
+RESULT 14/15
+INKWAVE issue log: /Users/danielosling/inkwave-botlab/.botlab/ud-slot1/issues.log
+(electron) 'console-message' arguments are deprecated and will be removed. Please use Event<WebContentsConsoleMessageEventParams> object instead.
+PASS ease (open, 30 Hz): a 324 {} move 0.39 deep 0.23 noway 0
+PASS ease (open, 60 Hz): a 828 {} move 0.39 deep 0.23 noway 0
+PASS ease (open, 144 Hz):  324 {} move 0.16 deep 0.24 noway 0
+PASS ease (block, 30 Hz):  340 {} move 0.36 deep 0.42 noway 0
+PASS ease (block, 60 Hz):  780 {} move 0.36 deep 0.42 noway 0
+PASS ease (block, 144 Hz): 340 {} move 0.14 deep 0.49 noway 0
+PASS ease (block2, 30 Hz): 280 {} move 0.28 deep 0.13 noway 0
+PASS ease (block2, 60 Hz): 615 {} move 0.39 deep 0.15 noway 0
+PASS ease (block2, 144 Hz) 280 {} move 0.12 deep 0.14 noway 0
+PASS ease (block3, 30 Hz): 265 {} move 0.2 deep 0.43 noway 0
+PASS ease (block3, 60 Hz): 425 {} move 0.39 deep 0.43 noway 0
+PASS ease (block3, 144 Hz) 265 {} move 0.08 deep 0.44 noway 0
+RESULT 15/15
