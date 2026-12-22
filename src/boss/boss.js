@@ -250,11 +250,12 @@ export class Boss {
     let k = 0; const back = recent && ux * E.mx + uz * E.mz < -0.4;
     if (on && (E.k === 2 || ux * E.wx + uz * E.wz < 0.25) && this._tryWay(a, S, E.wx, E.wz, s, c, dt, W)) {
       k = 2;
-      // (still a long way on it: now and then a look whether a much quicker one has opened since)
-      if (W.t > 0.15 && this.bt - E.look > 0.09) {
-        E.look = this.bt; const t = W.t * 0.75;
+      // (still a long way on it: the nearest, should it have opened and be much quicker; now and then a look at all the others)
+      if (W.t > 0.15) {
+        const t = W.t * 0.75;
         if (!back && this._tryWay(a, S, ux, uz, s, c, dt, _w1) && _w1.t < t) { k = 1; W = _w1; }
-        else {
+        else if (this.bt - E.look > 0.09) {
+          E.look = this.bt;
           if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, t)) W = _w1;
           // (and between those directions: in a corner the short way out may be a gap a few degrees wide)
           if (W.t > 0.15 && this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w2, W === _w1 ? W.t * 0.9 : t, 1)) W = _w2;
@@ -293,7 +294,8 @@ export class Boss {
       // stood there)
       const w = seen ? Math.min(-((x0 - E.x) * ux + (z0 - E.z) * uz), near) : 0, most = this._pushV(x0, z0, ux, uz, s, c) * dt;
       if (w > 1e-5 && vn < -0.01) {   // (it walks; an idle one the collision set right is left where it is)
-        const l = Math.min(w, most), hx = x0 + ux * l, hz = z0 + uz * l;
+        // (against the push's last move: under what would throw it back)
+        const l = Math.min(w, most, recent && !E.own && ux * E.mx + uz * E.mz < -0.4 ? 0.09 : most), hx = x0 + ux * l, hz = z0 + uz * l;
         if (this._fitsNow(a, hx, hz) && (!S || S.pushOk(a, hx, hz))) { tx = hx; tz = hz; } else if (Math.hypot(E.x - x0, E.z - z0) <= most && this._fitsNow(a, E.x, E.z)) { tx = E.x; tz = E.z; }
         const q = Math.hypot(tx - x0, tz - z0); if (q > 0.05) { E.mx = (tx - x0) / q; E.mz = (tz - z0) / q; E.bt = this.bt; E.own = true; }
       }
