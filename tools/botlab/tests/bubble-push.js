@@ -234,9 +234,9 @@
     if (want('land')) for (const hz of HZS) {
       DT = 1 / hz; clear(); put(cx, gy + 0.02, cz); V.respawn(); const px = V.pos.x, py = V.pos.y - 4.5, pz = V.pos.z;
       const w = mk(px + 0.3, py + 1.785, pz, 2.1); V.alive = false; V.respawnTimer = 0.05; let t = 0, worst = 0, outAt = null, deep = -9, back = false; const pp = V.pos.clone();
-      for (let i = 0; i < 4 / DT && t < 2.5; i++) { stop(); w.vel.set(0, 0, 0); w.pos.set(px + 0.3, py + 1.785, pz); w.life = 60; pp.copy(V.pos); const was = V.alive; tick(); if (!was) { back = V.alive; continue; } t += DT; worst = Math.max(worst, Math.hypot(V.pos.x - pp.x, V.pos.z - pp.z)); deep = Math.max(deep, depth(w, V.pos)); if (outAt === null && V.grounded && depth(w, V.pos) <= 0.02) outAt = r2(t); }
+      for (let i = 0; i < 4 / DT && t < 2.5; i++) { stop(); w.vel.set(0, 0, 0); w.life = 60; pp.copy(V.pos); const was = V.alive; tick(); if (!was) { back = V.alive; continue; } t += DT; worst = Math.max(worst, Math.hypot(V.pos.x - pp.x, V.pos.z - pp.z)); deep = Math.max(deep, depth(w, V.pos)); if (outAt === null && V.grounded && depth(w, V.pos) <= 0.02) outAt = r2(t); }
       w.dead = true; V.invuln = 1e6;
-      R(`land ${hz} Hz: a real respawn over a bubble on its pad: on the floor outside it within 2 s, never over (run + drift) dt + 0.02 m in a frame`, back && V.alive && outAt !== null && outAt <= 2 && worst <= PLAYER.runSpeed * DT + 0.02, { back, outAt, worst: r2(worst), cap: r2(PLAYER.runSpeed * DT + 0.02), deep: r2(deep) });
+      R(`land ${hz} Hz: a real respawn over a bubble on its pad: held up on it (never over 0.2 m in), on the floor outside it within 2 s, never over (run + drift) dt + 0.02 m in a frame`, back && V.alive && deep <= 0.2 && outAt !== null && outAt <= 2 && worst <= PLAYER.runSpeed * DT + 0.02, { back, outAt, worst: r2(worst), cap: r2(PLAYER.runSpeed * DT + 0.02), deep: r2(deep) });
     }
     // ---- a squid climbing its own ink into a bubble at the wall
     if (want('climb')) {

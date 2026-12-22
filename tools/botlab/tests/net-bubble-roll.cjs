@@ -36,7 +36,13 @@ module.exports = async ({ clients, R, wait, say, open }) => {
   const wA = await J(A, `(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); return w && { r: w.r, l: (w.pos.x - ${S.x}) * ${S.dx} + (w.pos.z - ${S.z}) * ${S.dz} }; })()`);
   R('B\'s bubble, a full one, floats on A\'s screen as a ghost', !!wA && wA.r > 1.9, wA); if (!wA) return;
   const runs = [];
-  for (let n = 0; n < 3; n++) {
+  // (A's own shots shrink the bubble on its owner's screen only — A's ghost of it stays full: not this rule. So it is kept full on
+  // B's screen for the three gated runs, and a fourth run lets it shrink, for information)
+  await B.js(`(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); window.__w = w; window.__r = w.r; window.__pin = true; Object.defineProperty(w, 'r', { get: () => (window.__pin ? 2.1 : window.__r), set: (v) => { if (!window.__pin) window.__r = v; } }); return 1; })()`);
+  const size = (c) => c.js(`(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); if (w) w.life = 9; return w ? +w.r.toFixed(2) : null; })()`);
+  for (let n = 0; n < 4; n++) {
+    if (n === 3) await B.js(`(window.__pin = false, 1)`);
+    await size(A); await size(B);
     const at = await J(A, `(() => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead); return w ? (w.pos.x - ${S.x}) * ${S.dx} + (w.pos.z - ${S.z}) * ${S.dz} : null; })()`);
     if (at === null) break;
     await put(A, at + wA.r + 0.38 + 0.5, Math.atan2(-S.dx, -S.dz)); await wait(n ? 250 : 500);
@@ -45,11 +51,13 @@ module.exports = async ({ clients, R, wait, say, open }) => {
     await wait(950);
     const endA = await A.js(`window.__depth()`); await wait(400); const endB = await B.js(`window.__depth()`);
     const sA = await J(A, `(window.__on = false, window.__s)`), sB = await J(B, `(window.__on = false, window.__s)`);
-    runs.push({ rolls: await A.js('window.__rolls'), A: { max: Math.max(...sA), end: +endA?.toFixed(3), n: sA.length }, B: { max: Math.max(...sB), end: +endB?.toFixed(3), n: sB.length } });
+    runs.push({ r: [await size(A), await size(B)], rolls: await A.js('window.__rolls'), A: { max: Math.max(...sA), end: +endA?.toFixed(3), n: sA.length }, B: { max: Math.max(...sB), end: +endB?.toFixed(3), n: sB.length } });
   }
+  const free = runs.length === 4 ? runs.pop() : null;
+  R('information: a fourth run with the bubble left to shrink under A\'s fire: its size on A\'s / B\'s screen', true, free);
   R('A rolled twice at it, three times', runs.length === 3 && runs.every((q) => q.rolls === 2 && q.A.n > 20 && q.B.n > 20), runs);
   R('on A\'s own screen the body is never over 0.2 m past the rim, and outside (≤ 0.03 m) when the rolls end', runs.length === 3 && runs.every((q) => q.A.max <= 0.2 && q.A.end <= 0.03 && q.A.end > -1), runs.map((q) => q.A));
-  R('on B\'s screen (150 ms late, the bubble its own) A\'s body is shown within 0.3 m of the rim, through the rolls and at their end', runs.length === 3 && runs.every((q) => q.B.max <= 0.3 && q.B.end <= 0.3 && q.B.end > -0.3 - 0.7), runs.map((q) => q.B));
+  R('on B\'s screen (150 ms late, the bubble its own) A\'s body is shown within 0.3 m of the rim, through the rolls and at their end', runs.length === 3 && runs.every((q) => q.B.max <= 0.3 && q.B.end <= 0.3 && q.B.end > -0.3 - 0.7), runs.map((q) => ({ ...q.B, r: q.r })));
   const errs = [...new Set([...A.log, ...B.log])].filter((l) => /TypeError|Cannot read|Uncaught/.test(l));
   R('no console errors', !errs.length, errs.slice(0, 4)); void say;
 };
