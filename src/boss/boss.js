@@ -35,7 +35,7 @@ const _pvOut = new THREE.Vector3(), _pp = new THREE.Vector3();
 // kid's room), and the points where two of them cross, in the boss's frame [ahead, aside]
 const PUSH_C = FLOOR_BODY.map((b) => ({ z: b.z, r: b.r + 0.75 })), NOTCH = [];
 PUSH_C.forEach((p, i) => { for (let j = i + 1; j < PUSH_C.length; j++) { const q = PUSH_C[j], l = q.z - p.z, t = (l * l + p.r * p.r - q.r * q.r) / (2 * l), h2 = p.r * p.r - t * t; if (h2 > 0) for (const sg of [1, -1]) NOTCH.push([p.z + t, sg * Math.sqrt(h2), i, j]); } });
-const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, PASS_BY = 1.6;   // s a body the push moved is not sent the opposite way; m (_otherWay)
+const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, CONTACT = 0.04, PASS_BY = 1.6;   // s a body the push moved is not sent the opposite way; m (_otherWay)
 const PUSH_R2 = Math.max(...PUSH_C.map((p) => Math.abs(p.z) + p.r)) ** 2;
 const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.sin((i * Math.PI) / 48)]), PASS = [4, 2, 4, 1, 3, 2];   // (every 3.75 degrees)
 const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w2 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24), _ct = new Float64Array(24);
@@ -267,7 +267,8 @@ export class Boss {
     // (none found: from then on two passes of the looks each time it is its turn: with one or two held, a way that opens is
     // found within 0.05 s)
     const held = E.k === 0 && seen;
-    if (!k && (turn || !held)) {
+    // (in no more than contact, CONTACT m, it stands there as at a wall: no slide for a centimetre)
+    if (!k && near > CONTACT && (turn || !held)) {
       // (a step it walked in itself and that was taken back is no move of the push's: the way it walks is as good as any)
       const p = held ? (E.pass = (E.pass + 1) % 6) : -1, rec = recent && !E.own;
       if (this._otherWay(a, S, ux, uz, near, rec, s, c, dt, E, W, Infinity, p) || (held && this._otherWay(a, S, ux, uz, near, rec, s, c, dt, E, W, Infinity, E.pass = (E.pass + 1) % 6))) {
