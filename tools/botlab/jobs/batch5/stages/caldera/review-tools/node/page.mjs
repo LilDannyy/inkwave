@@ -6,6 +6,8 @@ const { m, frame, G } = await match(map);
 const debug = { freeze() {}, unfreeze() {}, freezeBots() {}, step: (ms = 16.7) => { const n = Math.max(1, Math.round(ms / (1000 / 60))); for (let i = 0; i < n; i++) frame(1 / 60); } };
 globalThis.__G = G; globalThis.__inkwave = { match: m, debug, mapDef: { id: map }, _frame: frame, api: {} }; globalThis.__pageArgs = args;
 for (let i = 0; i < 1200 && m.state !== 'playing'; i++) frame(1 / 60);
+if (process.env.WATCH) { const [nm, t0, t1] = process.env.WATCH.split(':'), B = G.boss, pa = B._pushActors, last = {}; let t = 0, start = null; const f3 = (v) => +v.toFixed(3);
+  B._pushActors = function (dt) { if (start === null) start = B.bt; t = B.bt - start + 0.0167; const a = m.actors.find((x) => x.name === nm), x = a.pos.x, z = a.pos.z, y = a.pos.y, v = [a.vel.x, a.vel.y, a.vel.z].map((q) => +q.toFixed(1)); pa.call(this, dt); if (t >= +t0 && t <= +t1) console.log('W', t.toFixed(3), 'k' + a._bossEase?.k, a.form[0] + (a.grounded ? 'g' : 'a'), 'own', f3(x - (last.x ?? x)), f3(y - (last.y ?? y)), f3(z - (last.z ?? z)), 'push', f3(a.pos.x - x), f3(a.pos.z - z), 'at', f3(a.pos.x), f3(a.pos.y), f3(a.pos.z), 'v', v.join(), '>', a.vel.x.toFixed(1), a.vel.z.toFixed(1), 'sp', a.specialActive?.id || '-', a.superJumpState ? 'SJ' + (a.superJumpState.phase ?? '') : '', 'dash', a.weaponRunner.dashT > 0, 'dodge', a.weaponRunner.dodgeT > 0, 'boss', f3(B.pos.x), f3(B.pos.z), f3(B.yaw)); last.x = a.pos.x; last.z = a.pos.z; last.y = a.pos.y; }; }
 const src = fs.readFileSync(page, 'utf8').replace(/import\('\.\/src\//g, `import('${root}/src/`);
 const f = `${process.env.TMP_DIR || '.'}/.page-${process.pid}.mjs`;
 fs.writeFileSync(f, 'export default await ' + src.replace(/^(\s*\/\/[^\n]*\n)*/, '').trimStart());

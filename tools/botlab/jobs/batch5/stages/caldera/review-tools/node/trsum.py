@@ -7,5 +7,5 @@ for l in sys.stdin:
         if l[:4]=='FAIL':
             for a in('lava','bad','tooFar','fro','net','pressed','open'):
                 for e in (d.get(a) or [])[:3] if isinstance(d.get(a),list) else []:
-                    e=dict(e); e.pop('trail',None); print('      ',a,json.dumps(e)[:330])
+                    e=dict(e); e.pop('trail',None); tr=e.pop('tr',None); print('      ',a,json.dumps(e)[:330]); [print('            ',*t) for t in (tr or [])]
     elif l.strip(): print(l[:300].rstrip())
