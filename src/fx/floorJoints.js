@@ -128,13 +128,15 @@ export function jointFill(level, size = 4096) {
   }
   // the same hole stood upright: a drawn block's upright arris, rounded, against a neighbour whose side there is not drawn
   // (the lake's copings, in a row round a curve: a sky-blue line down the joint from the causeway's head)
+  let shut = false, nb = null;   // (into's: a block over p has its side against dir drawn: it closes the joint; the neighbour)
   const V = new THREE.Vector3(), into = (p, self, dir) => {   // the drawn block p lies in, its side against dir not drawn
+    let yes = false; shut = false;
     for (const id of level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q)) {
       const o = level.blocks[id]; if (id === self || !o.solid || o.hidden || o.grate || o.dynamic || o.axes[1].y < 0.9999 || !level.pointInBlock(o, p, 0)) continue;
       const dx = o.axes[0].dot(dir), dz = o.axes[2].dot(dir);   // (a neighbour at an angle: either side that looks back at the arris)
-      if ((Math.abs(dx) > 0.5 && o.faces[dx > 0 ? 1 : 0] < 0) || (Math.abs(dz) > 0.5 && o.faces[dz > 0 ? 5 : 4] < 0)) return true;
+      if ((Math.abs(dx) > 0.5 && o.faces[dx > 0 ? 1 : 0] < 0) || (Math.abs(dz) > 0.5 && o.faces[dz > 0 ? 5 : 4] < 0)) { if (!yes) nb = o; yes = true; } else shut = true;
     }
-    return false;
+    return yes;
   };
   const drawn = (p, self) => level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q).some((id) => { const o = level.blocks[id]; return id !== self && o.solid && !o.hidden && !o.grate && !o.dynamic && level.pointInBlock(o, p, 0); });
   for (const b of level.blocks) {
@@ -150,11 +152,13 @@ export function jointFill(level, size = 4096) {
       if (sharp) continue;
       // (how deep under face A the neighbour begins, past the arris: ds; es: and 5 cm on, where a neighbour that stands at an
       // angle, its face turning away from face A, begins deeper: the strip bends with it, up to FILL.bend)
-      const n = Math.max(2, Math.ceil((2 * h[1]) / FILL.step)), ds = [], es = [];
+      const n = Math.max(2, Math.ceil((2 * h[1]) / FILL.step)), ds = [], es = [], nbs = [];
       for (let i = 0; i <= n; i++) {
         const y = -h[1] + 0.004 + (i / n) * (2 * h[1] - 0.008); let d = null;
         for (let a = 0; a < bev; a += 0.005) if (into(V.copy(at(y, -a - 0.005, 0.015)), b.id, nB) || (a < 0.01 && into(V.copy(at(y, -a - 0.005, 0.022)), b.id, nB))) { d = a; break; }   // (0.022: a neighbour up to 2 cm off, as the floor's hair)
         let e = d; while (e != null && !into(V.copy(at(y, -e - FILL.sink - 0.012, 0.05)), b.id, nB)) { e += 0.005; if (e > d + FILL.bend) e = null; }
+        if (e > d && shut) e = null;   // (three blocks in a ring, a drum's: the third one's drawn side stands behind the arris)
+        if (e > d) nbs[i] = nb;
         ds.push(e != null ? d : null); es.push(e);
       }
       for (let i = 0; i <= n; i++) {
@@ -162,8 +166,13 @@ export function jointFill(level, size = 4096) {
         let j = i, d = ds[i], e = es[i]; while (j < n && ds[j + 1] != null && Math.abs(ds[j + 1] - ds[i]) < 0.012 && Math.abs(es[j + 1] - es[i]) < 0.012) { j++; d = Math.max(d, ds[j]); e = Math.max(e, es[j]); }
         if (j > i + 1) {
           const i0 = idx.length, y0 = -h[1] + (i / n) * 2 * h[1], y1 = Math.min(-h[1] + (j / n) * 2 * h[1], h[1] - bev * 0.5), k = d + FILL.sink;
-          const r = [y0, y1].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, -e - FILL.sink - 0.006, 0.05), nA)]);
-          for (let c = 0; c < 2; c++) { tri(r[0][c], r[1][c], r[1][c + 1], nA); tri(r[0][c], r[1][c + 1], r[0][c + 1], nA); }
+          // (past the arris a bent strip wears the neighbour's own face: its stone, its light, its ink; tip: a centimetre under that face, measured square to it)
+          let g = null, gn = 0.2; const o = e > d ? nbs[i] : null;
+          if (o) for (const [ax, sd, id] of [[0, 1, 0], [0, -1, 1], [2, 1, 4], [2, -1, 5]]) { const dt = o.axes[ax].dot(nA) * sd; if (o.faces[id] >= 0 && dt > gn) { gn = dt; g = level.faces[o.faces[id]]; } }
+          const tip = e + FILL.sink + (g ? 0.007 + FILL.sink / gn : 0.006);
+          const r = [y0, y1].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, -tip, 0.05), nA)]);
+          const r2 = g ? [y0, y1].map((y) => [vert(g, at(y, -k, 0), g.n), vert(g, at(y, -tip, 0.05), g.n)]) : r.map((v) => v.slice(1));
+          for (const q2 of [r, r2]) { tri(q2[0][0], q2[1][0], q2[1][1], nA); tri(q2[0][0], q2[1][1], q2[0][1], nA); }
           strips.push({ block: b.id, tag: b.tag, len: y1 - y0, upright: true, bend: e > d, tris: (idx.length - i0) / 3, a: at(y0, 0, 0).toArray(), b: at(y1, 0, 0).toArray() });
           // (the neighbour ends above the block's foot and a third block's wall stands in the corner before face A, both
           // arrises round, a few cm apart: under the neighbour one looks out between them. One strip from the arris into
