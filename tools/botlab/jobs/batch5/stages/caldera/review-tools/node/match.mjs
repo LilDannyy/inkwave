@@ -1,5 +1,7 @@
 // a whole Boss Battle in plain node: real Match, Actor, BotBrain, weapons, subs, specials, boss, lava, nav, paint grid; no GPU, sound, HUD
 const noop = () => {};
+// SEED=n: the whole match is replayed (team set-up, bots, spread)
+if (process.env.SEED) { let s = +process.env.SEED >>> 0; Math.random = () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export function any(over = {}) {   // a do-nothing object: every property is one too, callable, numbers read 0
   const f = function () {}; const m = new Map(Object.entries(over));
   const p = new Proxy(f, {
