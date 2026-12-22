@@ -93,10 +93,14 @@ export function jointFill(level, size = 4096) {
         if (ys[i] == null) continue;
         const y = ys[i]; let j = i;
         while (j < n && (ys[j + 1] != null || (j + 2 <= n && ys[j + 2] != null)) && Math.abs((ys[j + 1] ?? ys[j + 2]) - ys[i]) < 0.004) j++;
-        const t0 = -hl + (i / n) * 2 * hl, t1 = -hl + (j / n) * 2 * hl;
+        let t0 = -hl + (i / n) * 2 * hl, t1 = -hl + (j / n) * 2 * hl;
+        // (does the run end at a corner of the block that is rounded too?)
+        const inset = bev - Math.sqrt(2 * bev * FILL.sink), long = !hair && t1 - t0 > 2 * inset + 0.05;
+        const round0 = long && i === 0 && rounded(level, b, [2 - k, -1]), round1 = long && j === n && rounded(level, b, [2 - k, 1]);
+        if (round0) t0 += inset; if (round1) t1 -= inset;
         if (j > i) {
           // (neighbours that both round towards each other lay one strip each: their depths differ by a millimetre or more)
-          const sink = FILL.sink + (b.id % 4) * 0.0012, dn = N.clone().multiplyScalar(-sink), rows = [];
+          const i0 = idx.length, sink = FILL.sink + (b.id % 4) * 0.0012, dn = N.clone().multiplyScalar(-sink), rows = [];
           for (const t of [t0, t1]) {
             const inn = at(t, -bev - FILL.lap).add(dn), edge = at(t, 0), low = y - sink;
             const mid = edge.clone().setY(low), far = edge.clone().addScaledVector(flat, reach).setY(low);
@@ -105,10 +109,18 @@ export function jointFill(level, size = 4096) {
             rows.push([vert(f, inn, N), vert(f, mid, N), vert(f, far, N), [at(t + c, -bev).add(dn), at(t + c, 0).setY(low), at(t + c, 0).addScaledVector(N, -bev)]]);
           }
           const [a, d] = rows;
+          // (at a rounded corner of the block the strip goes down with the rounding, a little inside it)
+          for (const [t, dir] of [[t0, -1], [t1, 1]]) if (dir < 0 ? round0 : round1) {
+            const nn = N.clone().add(T.clone().multiplyScalar(dir)).normalize();
+            const top = [at(t, -bev * 0.45), at(t, 0), at(t, 0).addScaledVector(flat, reach)].map((p) => p.setY(y - sink));
+            const low = top.map((p) => p.clone().addScaledVector(T, dir * (inset - 0.012)).setY(y - bev * 0.72));
+            const u = top.map((p) => vert(f, p, nn)), w = low.map((p) => vert(f, p, nn));
+            for (let c = 0; c < 2; c++) { tri(u[c], w[c], w[c + 1], nn); tri(u[c], w[c + 1], u[c + 1], nn); }
+          }
           for (let c = 0; c < 2; c++) { tri(a[c], d[c], d[c + 1], N); tri(a[c], d[c + 1], a[c + 1], N); }
-          for (const [r, dir] of [[a, -1], [d, 1]]) { const nn = T.clone().multiplyScalar(dir), v = r[3].map((p) => vert(f, p, N));   // (lit as the floor: the top face's frame has no sense on an upright face)
+          for (const [r, dir] of [[a, -1], [d, 1]]) { if (dir < 0 ? round0 : round1) continue; const nn = T.clone().multiplyScalar(dir), v = r[3].map((p) => vert(f, p, N));   // (lit as the floor: the top face's frame has no sense on an upright face)
             tri(v[0], v[1], v[2], nn); }
-          strips.push({ block: b.id, tag: b.tag, len: t1 - t0, a: at(t0, 0).toArray(), b: at(t1, 0).toArray() });
+          strips.push({ block: b.id, tag: b.tag, len: t1 - t0, tris: (idx.length - i0) / 3, a: at(t0, 0).toArray(), b: at(t1, 0).toArray() });
         }
         i = j;
       }
@@ -146,10 +158,10 @@ export function jointFill(level, size = 4096) {
         if (ds[i] == null) continue;
         let j = i, d = ds[i]; while (j < n && ds[j + 1] != null && Math.abs(ds[j + 1] - ds[i]) < 0.012) { j++; d = Math.max(d, ds[j]); }
         if (j > i + 1) {
-          const y0 = -h[1] + (i / n) * 2 * h[1], y1 = Math.min(-h[1] + (j / n) * 2 * h[1], h[1] - bev * 0.5), k = d + FILL.sink;
+          const i0 = idx.length, y0 = -h[1] + (i / n) * 2 * h[1], y1 = Math.min(-h[1] + (j / n) * 2 * h[1], h[1] - bev * 0.5), k = d + FILL.sink;
           const r = [y0, y1].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, -k - 0.006, 0.05), nA)]);
           for (let c = 0; c < 2; c++) { tri(r[0][c], r[1][c], r[1][c + 1], nA); tri(r[0][c], r[1][c + 1], r[0][c + 1], nA); }
-          strips.push({ block: b.id, tag: b.tag, len: y1 - y0, upright: true, a: at(y0, 0, 0).toArray(), b: at(y1, 0, 0).toArray() });
+          strips.push({ block: b.id, tag: b.tag, len: y1 - y0, upright: true, tris: (idx.length - i0) / 3, a: at(y0, 0, 0).toArray(), b: at(y1, 0, 0).toArray() });
         }
         i = j;
       }
