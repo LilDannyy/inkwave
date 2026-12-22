@@ -90,6 +90,9 @@ export const PLAYER = {
   emergeDelay: 0.07,      // squid → kid before the first shot can leave the barrel (the shot is buffered, not lost)
   fireBuffer: 0.16,
 };
+// [b5-caldera] fix round A6.4: HULLBREAKER's body eases a squidkid it finds inside it out at this speed (m/s), on top of what
+// the boss itself moves at it (boss.js _pushActors): out of the deepest place, 2.25 m in, in 0.28 s
+export const BOSS_PUSH_EASE = 8;
 
 // ---- Weapons ----
 // stats.* are 0..1 display bars for the loadout screen.

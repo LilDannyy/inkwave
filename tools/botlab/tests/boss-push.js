@@ -1,7 +1,7 @@
 // [b5-caldera] fix round A5.1: HULLBREAKER's body never moves anybody off their floor into a stage hazard or over an edge.
 //   MAP=caldera MODE=boss PAGE=tools/botlab/tests/boss-push.js tools/botlab/run.sh tools/botlab/page.cjs
-//   (PAGE_ARGS='only=east,south,shore,mid,ram,collar,hook,mac'; 'prop' only when named: fix round A6.3, below; on any
-//   other boss stage only 'hook' runs)
+//   (PAGE_ARGS='only=east,south,shore,mid,ram,collar,hook,mac,ease'; 'prop' only when named: fix round A6.3, below; on any
+//   other boss stage only 'hook' and 'ease' (its open floor) run)
 // The boss's brain is replaced by a scripted walk (no moves, no hazards) so the push itself is what is measured: the local
 // player is parked and the body walks past it and into it, at a walk (3 m/s) and a charge (14 m/s), at several offsets.
 // east   Highmark's north causeway, its east edge (review 5's bosslava: 9 squad bots shoved over it into the lava in one
@@ -9,8 +9,10 @@
 //        Never in the lava, the floor under its centre never lower than 0.5 m below the causeway, standing on it at the end.
 // south  the south causeway's west edge by its south end, where it meets the shore (review 5's deaths at (-6.2, -21.7)).
 // shore  the shore's coping north of the Lakefront (the lava to the north of it), the body walking west along the shore.
-// mid    the middle of the causeway: the push still works (the kid moved at least 0.5 m, never left inside the body's push
-//        circle by more than 0.05 m after a frame) — the rule did not switch the push off.
+// mid    the middle of the causeway: the push still works (the kid moved at least 0.5 m; the body walks into it from outside,
+//        so it is never left inside the body's push circle by more than 0.05 m after a frame) — the rule did not switch the
+//        push off.
+// ease   fix round A6.4: a kid found 0.1 to 2.2 m deep in the body is eased out, never thrown (its own block below).
 // collar the Socket Collar's jump edge (review 5, a squad bot hopping 5.25-8.25 s at (-7.9, 1.3, -11.2) toward the node
 //        (-8.25, 2.3, -11.5) on Organ L's base, inside a pipe's reach): no valid nav node within 0.35 m of it or its twin,
 //        and a bot there (and at the twin) with a goal past the Organ is 2.5 m on within 5 s (3 weapons each).
@@ -175,6 +177,7 @@
     } else ok = ok && info.hooks === 0;
     R('hook: stageMods pushOk — no module answering: true (the push as ever); Highmark: on the causeway true, over the lava / past the edge false', ok, info);
   }
+  if (want('ease')) await EASE_();
   brain.update = real;
   if (cal && want('collar')) {
     const N = G.nav, rows = [];
@@ -209,6 +212,93 @@
   // (mac runs by default; prop only on request: only=prop — it is long)
   if (cal && (want('mac') || (only && only.includes('prop')))) await A63();
   return out;
+
+  // [b5-caldera] fix round A6.4 (the lead's ruling: the push eases a body out, it never throws it metres in one frame). The kid
+  // is put 0.1, 0.5, 1.0, 1.6 and 2.2 m deep in each of the body's three push circles (on six sides) and in each overlap of
+  // two (nine places across it), the boss standing / walking 3.3 m/s / turning 1.75 rad/s either way / charging 14 m/s:
+  //   open   on open floor (caldera: the north causeway's middle; any other boss stage: the boss's home)
+  //   edge   the kid 0.4 m inside the north causeway's east edge, the boss facing along it / at the lava / away from it
+  //   block  the kid 0.5 m off the Pour Floor's block's east face, the boss facing it / along it / away from it
+  // Every frame of the first 1.2 s, of the whole push (all of _pushActors): the move at most what a circle the kid is in
+  // moved along it + BOSS_PUSH_EASE x dt (+ 0.02 m); never two frames running opposite ways (over 0.1 m each, dot < -0.5);
+  // the depth (to the nearest point of the circles' common outline) never growing over a frame whose way out was not
+  // refused; never left on a spot the stage refused or with its middle in a solid; and out within depth / EASE + 0.15 s of
+  // frames that were not refused.
+  async function EASE_() {
+    const EASE = (await import('./src/config.js')).BOSS_PUSH_EASE || 8, nav = boss.nav, C0 = FLOOR_BODY.map((b) => [b.z, b.r + 0.75]), _p = new V3();
+    const world = (w, u) => { const s = Math.sin(boss.yaw), c = Math.cos(boss.yaw); return [boss.pos.x + s * w + c * u, boss.pos.z + c * w - s * u]; };
+    // the depth in the union, by brute force: the nearest of 720 rim points of each circle that no other circle covers
+    const rim = []; C0.forEach(([z, r], i) => { for (let k = 0; k < 720; k++) { const t = (k * Math.PI) / 360, w = z + Math.cos(t) * r, u = Math.sin(t) * r; if (C0.every(([z2, r2_], j) => j === i || Math.hypot(w - z2, u) >= r2_ - 1e-9)) rim.push([w, u]); } });
+    const local = (x, z) => { const s = Math.sin(boss.yaw), c = Math.cos(boss.yaw), dx = x - boss.pos.x, dz = z - boss.pos.z; return [dx * s + dz * c, dx * c - dz * s]; };
+    const depthL = (w, u) => { if (C0.every(([z, r]) => Math.hypot(w - z, u) >= r)) return 0; let b = Infinity; for (const q of rim) b = Math.min(b, Math.hypot(q[0] - w, q[1] - u)); return b; };
+    const places = [];
+    C0.forEach(([z, r], i) => { for (const d of [0.1, 0.5, 1.0, 1.6, 2.2]) for (let k = 0; k < 6; k++) { const t = ((k + 0.25) * Math.PI) / 3, w = z + Math.cos(t) * (r - d), u = Math.sin(t) * (r - d); places.push({ in: 'circle ' + i, w, u }); } });
+    for (const [i, j] of [[0, 1], [1, 2]]) {
+      const [z1, r1] = C0[i], [z2, r2_] = C0[j], l = z2 - z1, t = (l * l + r1 * r1 - r2_ * r2_) / (2 * l), h = Math.sqrt(r1 * r1 - t * t);
+      for (const f of [-0.95, -0.7, -0.45, -0.2, 0.02, 0.2, 0.45, 0.7, 0.95]) places.push({ in: 'overlap ' + i + j, w: z1 + t, u: f * h });
+    }
+    const motions = [['stand', 0, 0], ['walk', 3.3, 0], ['turn', 0, 1.75], ['turn', 0, -1.75], ['charge', 14, 0]];
+    let mot = motions[0];
+    const upd0 = brain.update;
+    brain.update = function (dt) { const b = this.b; b.bt += dt; b.visible = true; b.anim = 0; b.move = null; b.stunned = false; b.invuln = true; const v = mot[1]; b.pos.x += Math.sin(b.yaw) * v * dt; b.pos.z += Math.cos(b.yaw) * v * dt; b.yaw += mot[2] * dt; b.vel.set(Math.sin(b.yaw) * v, 0, Math.cos(b.yaw) * v); b.turn = mot[2]; };
+    // what one frame's push did to the kid
+    const push0 = boss._pushActors, S0 = S?.pushOk; let F = null, asks = null, prevC = null;
+    if (S) S.pushOk = function (a, x, z, vx, vz) { const v = S0.call(this, a, x, z, vx, vz); if (asks && a === me && vx !== undefined) asks.push([x, z, !!v]); return v; };
+    boss._pushActors = function (dt) {
+      const C = C0.map(([z]) => world(z, 0)), x0 = me.pos.x, z0 = me.pos.z, before = depthL(...local(x0, z0)), at = C.map(([x, z], i) => Math.hypot(x0 - x, z0 - z) < C0[i][1]);
+      asks = [];
+      push0.call(this, dt);
+      const mx = me.pos.x - x0, mz = me.pos.z - z0, len = Math.hypot(mx, mz);
+      let ap = 0; if (prevC && len > 1e-6) C.forEach(([x, z], i) => { const dx = x - prevC[i][0], dz = z - prevC[i][1]; if (at[i] && Math.hypot(dx, dz) < 0.5) ap = Math.max(ap, (dx * mx + dz * mz) / len); });
+      F = { before, after: depthL(...local(me.pos.x, me.pos.z)), m: [mx, mz], len, bound: ap + EASE * dt, no: asks.some((q) => !q[2]), spot: len < 1e-6 || !asks.length || asks.some((q) => q[2] && Math.hypot(q[0] - me.pos.x, q[1] - me.pos.z) < 1e-6) };
+      prevC = C; asks = null;
+    };
+    const one = (site, K, yaw, P, mo) => {
+      mot = motions[0];
+      if (!me.alive) me.respawn();
+      me.hp = PLAYER.hp; me.invuln = 99; me.form = 'kid'; me.climbing = false; me.superJumpState = null; me.vel.set(0, 0, 0);
+      const y0 = L.groundHeight(K[0], K[1], 2.5 + (cal ? 0 : boss.pos.y));
+      boss.yaw = yaw; boss.pos.set(0, cal ? 1.2 : y0, 0); { const [x, z] = world(P.w, P.u); boss.pos.x = K[0] - x; boss.pos.z = K[1] - z; }
+      const pd = L.spawnPads[me.team]; me.pos.set(pd.x + 3, pd.y + 0.05, pd.z);
+      const bx = boss.pos.x, bz = boss.pos.z; step(2); boss.pos.x = bx; boss.pos.z = bz; boss.yaw = yaw;
+      me.pos.set(K[0], y0 + 0.01, K[1]); me.vel.set(0, 0, 0); me.grounded = true; mot = mo;
+      const d0 = depthL(P.w, P.u), r = { site, in: P.in, at: [r2(P.w), r2(P.u)], mo: mo[0] + (mo[2] < 0 ? '-' : ''), yaw: r2(yaw), d0: r2(d0), far: 0, fro: 0, grew: 0, spot: 0, solid: 0, lava: false, open: 0, no: 0, max: 0, over: 0, out: null };
+      let last = null; const trail = [];
+      for (let f = 0; f < 72; f++) {
+        step();
+        if (!me.alive || (Lv && Lv.under(me.pos))) { r.lava = true; break; }
+        if (F.before <= 1e-3 && F.len < 1e-6) { if (r.out === null) r.out = f; last = null; if (f > 40) break; continue; }
+        if (trail.length < 24) trail.push([f, r2(F.before), r2(F.after), F.m.map(r2), r2(F.bound), F.no ? 'no' : '']);
+        r.max = Math.max(r.max, r2(F.len)); r.over = Math.max(r.over, r2(F.len - F.bound));
+        if (F.len > F.bound + 0.02) r.far++;
+        if (last && last.len > 0.1 && F.len > 0.1 && (last.m[0] * F.m[0] + last.m[1] * F.m[1]) / (last.len * F.len) < -0.5) r.fro++;
+        if (!F.no && F.after > (last ? last.after : d0) + 0.01) { r.grew++; (r.grewAt ||= []).push([f, r2(last ? last.after : d0), r2(F.after)]); }
+        if (!F.spot) r.spot++;
+        if (L.pointInside(_p.set(me.pos.x, me.pos.y + 0.3, me.pos.z), 0)) r.solid++;
+        if (r.out === null) { if (F.after <= 0.01) r.out = f + 1; else if (F.no) r.no++; else r.open++; }
+        last = F;
+      }
+      r.late = r.open / 60 > d0 / EASE + 0.15;
+      if (r.far || r.fro || r.grew || r.spot || r.solid || r.lava || r.late) r.trail = trail;
+      return r;
+    };
+    const sites = [];
+    if (cal) {
+      const ex = edgeAt(0, 17.5, 1, 1.2);
+      sites.push(['open', [0, 17], [0.3], places], ['edge', [ex - 0.4, 17.5], [0, Math.PI / 2, -Math.PI / 2], places.filter((_, i) => i % 3 === 0)], ['block', [5.5, 3.0], [0, Math.PI / 2, -Math.PI / 2], places.filter((_, i) => i % 3 === 1)]);
+    } else { boss.pos.y = nav.floorAt(boss.home.x, boss.home.z); sites.push(['open', [boss.home.x, boss.home.z], [0.3], places]); }
+    const siteArg = (/site=([\w,]+)/.exec(String(window.__pageArgs || '')) || [])[1]?.split(',') || null;   // ('only=ease;site=edge': that site alone)
+    for (const [site, K, yaws, PL] of sites) {
+      if (siteArg && !siteArg.includes(site)) continue;
+      const rows = [];
+      for (const yaw of yaws) for (const mo of motions) for (const P of PL) rows.push(one(site, K, yaw, P, mo));
+      const n = (k) => rows.filter((r) => r[k]).length, bad = rows.filter((r) => r.trail), outs = rows.filter((r) => r.out !== null).map((r) => r.out / 60);
+      const by = {}; for (const r of rows) { const b = (by[r.mo] ||= { n: 0, far: 0, fro: 0, grew: 0, late: 0, stay: 0, max: 0, outMax: 0 }); b.n++; for (const k of ['far', 'fro', 'grew', 'late']) if (r[k]) b[k]++; if (r.out === null) b.stay++; else b.outMax = Math.max(b.outMax, r2(r.out / 60)); b.max = Math.max(b.max, r.max); }
+      bad.sort((a, b) => b.max - a.max);
+      R(`ease (${site}): a kid found inside the boss's body is eased out: no move over the bound, never to and fro, never deeper, never onto a refused spot or into a solid, out within depth / ${EASE} + 0.15 s unrefused`, bad.length === 0, { n: rows.length, runsWith: { overTheBound: n('far'), toAndFro: n('fro'), deeper: n('grew'), badSpot: n('spot'), inSolid: n('solid'), lava: n('lava'), late: n('late') }, longestMove: Math.max(...rows.map((r) => r.max)), mostOverTheBound: Math.max(...rows.map((r) => r.over)), slowestOut: r2(Math.max(0, ...outs)), refusedSome: rows.filter((r) => r.no).length, stillInAt1_2s: rows.filter((r) => r.out === null).map((r) => [r.in, r.at, r.mo, r.yaw, r.no]).slice(0, 40), by, bad: bad.slice(0, 6) });
+    }
+    boss._pushActors = push0; if (S) S.pushOk = S0; brain.update = upd0; mot = motions[0];
+  }
 
   // [b5-caldera] fix round A6.3 (the lead's sharpened rule: the boss's body — push, slide, ram — never leaves a body where it
   // then goes off its floor). Two scenes, each run twice: with the boss's body, and as the control with the body switched

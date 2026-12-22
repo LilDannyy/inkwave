@@ -11,7 +11,7 @@ import { BossModel } from './bossModel.js';
 import { BossNav, FLOOR_BODY } from './bossNav.js';
 import { BossHazards, movePhaseAt, moveTimes, beamAngle, HZ } from './bossHazards.js';
 import { BossBrain } from './bossBrain.js';
-import { PLAYER } from '../config.js';   // [b5-caldera] fix round A6.3 (the foot's radius)
+import { PLAYER, BOSS_PUSH_EASE } from '../config.js';   // [b5-caldera] fix rounds A6.3 (the foot's radius), A6.4
 
 export const BOSS = {
   name: 'HULLBREAKER',
@@ -31,6 +31,12 @@ const _hs = { t: 0, target: null, weak: false, point: new THREE.Vector3(), dist:
 // deep in the body on first contact is moved up to 2.25 m in one frame: that is no speed it keeps)
 const PUSH_VMAX = 15, _RING = [...Array(8)].map((_, k) => [Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4)]);
 const _pv0 = [0, 0, 0, 0], _pv1 = [0, 0, 0, 0], _pvOut = new THREE.Vector3();
+// [b5-caldera] fix round A6.4 (_wayOut): the body's push circles along its axis (z ahead of its middle, radius with the
+// kid's room), and the points where two of them cross, in the boss's frame [ahead, aside]
+const PUSH_C = FLOOR_BODY.map((b) => ({ z: b.z, r: b.r + 0.75 })), NOTCH = [];
+PUSH_C.forEach((p, i) => { for (let j = i + 1; j < PUSH_C.length; j++) { const q = PUSH_C[j], l = q.z - p.z, t = (l * l + p.r * p.r - q.r * q.r) / (2 * l), h2 = p.r * p.r - t * t; if (h2 > 0) for (const sg of [1, -1]) NOTCH.push([p.z + t, sg * Math.sqrt(h2), i, j]); } });
+const _way = [0, 0, 0], _way2 = [0, 0, 0], TURN_BACK = 0.25;   // s a body the push moved is not sent the opposite way
+const SLIDE = [30, 60, 75, 90].map((d) => [Math.cos((d * Math.PI) / 180), Math.sin((d * Math.PI) / 180)]);   // off the way out
 
 export class Boss {
   constructor(match, { maxHp, difficulty = 'normal', sim = true }) {
@@ -188,112 +194,157 @@ export class Boss {
     }
   }
 
-  // squidkids can't walk through the boss: owned ones are pushed out of its body (remote ones by their owners)
+  // squidkids can't walk through the boss: owned ones are pushed out of its body (remote ones by their owners).
+  // [b5-caldera] fix round A6.4 (the lead's ruling of 2026-12-22): the push eases a body out, it never throws it metres in
+  // one frame. Before, each body circle in turn put the body on its own rim at once: up to 2.1 m in a frame, and to and fro
+  // where one circle's way out led into the next. Now, the same on every boss stage:
+  // - ONE way out of the whole body: to the nearest point of the outline of its circles together (_wayOut), kept while the
+  //   body is still inside and the way is not refused;
+  // - one frame moves it no farther than the boss itself came on at it (the circles it is in, along the way out) plus
+  //   BOSS_PUSH_EASE x dt: in front of a walking or charging boss it is carried and never sinks in; found deep, it is
+  //   eased out over some frames;
+  // - never the opposite way within TURN_BACK s.
+  // A stage that answers the push query (Highmark's lava: stageMods pushOk) is asked for every spot (_pushRuled).
   _pushActors(dt) {
-    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), S = this.match.stage;   // [b5-caldera] (S.pushOk)
-    // [b5-caldera] fix round A6.3: a stage that answers the push query (Highmark's lava) gets the sharpened rule
-    // (_pushRuled); every other stage runs the lines below exactly as before
+    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), S = this.match.stage;
     const SR = S && S.h?.pushOk?.length ? S : null, idt = dt > 0 ? 1 / dt : 60;
-    if (SR) this._bodyV(s, c, idt);
+    this._bodyV(s, c, idt);
     for (const a of G.actors) {
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
-      for (let i = 0; i < FLOOR_BODY.length; i++) {
-        const b = FLOOR_BODY[i];
-        const cx = this.pos.x + s * b.z, cz = this.pos.z + c * b.z, R = b.r + 0.75;
-        const dx = a.pos.x - cx, dz = a.pos.z - cz, d = Math.hypot(dx, dz);
-        if (d >= R) continue;
-        const nx = d > 1e-3 ? dx / d : s, nz = d > 1e-3 ? dz / d : c;
-        if (SR) { this._pushRuled(a, SR, cx, cz, b.r, R, d, nx, nz, idt); continue; }   // [b5-caldera] fix round A6.3
-        // [b5-caldera] fix round A5: the body never moves anybody off their floor into a stage hazard or over an edge
-        // (Highmark's causeway between lava: review 5 saw it shove 9 squad bots into the lava in one round). The stage
-        // refuses the spot (stageMods pushOk); then slide along the body's edge, else stay put this frame
-        if (S && !S.pushOk(a, cx + nx * R, cz + nz * R)) { this._pushSlide(a, S, cx, cz, b.r, R - d, nx, nz); continue; }
-        a.pos.x = cx + nx * R; a.pos.z = cz + nz * R;
-        const vn = a.vel.x * nx + a.vel.z * nz;
-        if (vn < 0) { a.vel.x -= vn * nx; a.vel.z -= vn * nz; }
+      const E = (a._bossEase ||= { wx: 0, wz: 0, inBt: -9, mx: 0, mz: 0, bt: -9, x: 0, z: 0 });   // way out, last move, where it left it
+      const n = this._wayOut(a.pos.x, a.pos.z, s, c, _way);
+      if (!n) continue;
+      if (Math.hypot(a.pos.x - E.x, a.pos.z - E.z) > 1.5) E.inBt = E.bt = -9;   // (put somewhere else since: a respawn, a jump: a new start)
+      let ux = n[0], uz = n[1], len = n[2];
+      // left inside by the last frame's push, and the nearest way has swung round since: the way it is on, to the outline
+      if (this.bt - E.inBt < 0.1 && ux * E.wx + uz * E.wz < 0.25) { ux = E.wx; uz = E.wz; len = this._exitLen(a.pos.x, a.pos.z, ux, uz, s, c); }
+      const step = Math.min(len, this._pushBound(a, ux, uz, s, c, dt));
+      const k = this._pushRuled(a, SR, ux, uz, step, n[2], s, c, dt, idt, E);
+      E.x = a.pos.x; E.z = a.pos.z; E.wx = ux; E.wz = uz; E.inBt = k === 1 && step < len - 1e-4 ? this.bt : -9;   // (a refused way is not kept)
+    }
+  }
+  // the way out of the body's push circles together, from (x, z): out = [unit x, unit z, length] to the nearest point of
+  // their common outline — a circle's rim where no other circle covers it, or where two cross; null outside them all
+  _wayOut(x, z, s, c, out) {
+    const dx = x - this.pos.x, dz = z - this.pos.z, w = dx * s + dz * c, u = dx * c - dz * s;   // ahead, aside
+    let inside = false, bw = 0, bu = 0, best = Infinity;
+    for (let i = 0; i < PUSH_C.length; i++) {
+      const p = PUSH_C[i], d = Math.hypot(w - p.z, u);
+      if (d >= p.r) continue;
+      inside = true;
+      const nw = d > 1e-3 ? (w - p.z) / d : 0, nu = d > 1e-3 ? u / d : 1, qw = p.z + nw * p.r, qu = nu * p.r;   // (dead centre: aside)
+      if (p.r - d < best && !this._covered(qw, qu, i, i)) { best = p.r - d; bw = nw; bu = nu; }
+    }
+    if (!inside) return null;
+    for (const N of NOTCH) {
+      const d = Math.hypot(N[0] - w, N[1] - u);
+      if (d < best && d > 1e-6 && !this._covered(N[0], N[1], N[2], N[3])) { best = d; bw = (N[0] - w) / d; bu = (N[1] - u) / d; }
+    }
+    out[0] = bw * s + bu * c; out[1] = bw * c - bu * s; out[2] = best;
+    return out;
+  }
+  _covered(w, u, i, j) { for (let k = 0; k < PUSH_C.length; k++) if (k !== i && k !== j && Math.hypot(w - PUSH_C[k].z, u) < PUSH_C[k].r - 1e-6) return true; return false; }
+  // how far it is from (x, z) along (ux, uz) until it is out of every circle
+  _exitLen(x, z, ux, uz, s, c) {
+    const dx = x - this.pos.x, dz = z - this.pos.z, w = dx * s + dz * c, u = dx * c - dz * s, vw = ux * s + uz * c, vu = ux * c - uz * s;
+    let t = 0;
+    for (let n = 0; n <= PUSH_C.length; n++) {
+      let more = false;
+      for (const p of PUSH_C) {
+        const pw = w + vw * t - p.z, pu = u + vu * t, q = pw * pw + pu * pu - p.r * p.r;
+        if (q >= -1e-6) continue;
+        const h = pw * vw + pu * vu; t += -h + Math.sqrt(h * h - q); more = true;
       }
+      if (!more) break;
     }
+    return t;
   }
-  // [b5-caldera] fix round A5: the refused push's slide — along either tangent of the body circle (centre cx, cz; body r)
-  // by no more than the push's own length; the spot the stage takes and that is outside the body itself, preferring the
-  // way the kid moves and the boss doesn't (it passes the kid rather than dragging it along the edge). Neither: stay put
-  _pushSlide(a, S, cx, cz, r, len, nx, nz) {
-    let bx = 0, bz = 0, best = -Infinity;
-    for (const k of [1, -1]) {
-      const tx = -nz * k, tz = nx * k, x = a.pos.x + tx * len, z = a.pos.z + tz * len;
-      if (Math.hypot(x - cx, z - cz) < r + 0.3 || !S.pushOk(a, x, z)) continue;
-      const score = tx * (a.vel.x - this.vel.x) + tz * (a.vel.z - this.vel.z);
-      if (score > best) { best = score; bx = x; bz = z; }
+  // the most one frame's push moves a body along (ux, uz): what the circles it is in came on that way, + the easing
+  _pushBound(a, ux, uz, s, c, dt) {
+    let ap = 0;
+    for (let i = 0; i < PUSH_C.length; i++) {
+      const p = PUSH_C[i], q = this._bodyPrev[i];
+      if (!q.jump && Math.hypot(a.pos.x - this.pos.x - s * p.z, a.pos.z - this.pos.z - c * p.z) < p.r) ap = Math.max(ap, q.vx * ux + q.vz * uz);
     }
-    if (best === -Infinity) return false;
-    a.pos.x = bx; a.pos.z = bz;
-    const vn = a.vel.x * nx + a.vel.z * nz;
-    if (vn < 0) { a.vel.x -= vn * nx; a.vel.z -= vn * nz; }
-    return true;
+    return (ap + BOSS_PUSH_EASE) * dt;
   }
+  // [b5-caldera] fix round A5: the body never moves anybody off their floor into a stage hazard or over an edge: a refused
+  // push slides along the body's edge, no longer than the push and never deeper into the body, else the actor stays put.
   // [b5-caldera] fix round A6.3 (the Mac mini's bosslava run 10: a squad bot carried along the rim at 3.7-5.7 m/s by the
   // body, every spot with floor under it, then off its floor into the lava). The lead's sharpened rule: the boss's body
   // never leaves a body where it then goes off its floor.
   // (1) a pushed or slid spot is asked with the velocity the body has after it (its own, the part into the body taken off,
   //     plus the push's move this frame, at most PUSH_VMAX): the stage wants floor under the spot AND under the ground the
   //     body covers next (the foot's radius + 0.25 s of that velocity; lava.js pushOk), and the body there not reaching into a
-//     solid (the collision pushed it back out into the body, the push into the block again, deeper each frame).
+  //     solid (the collision pushed it back out into the body, the push into the block again, deeper each frame).
   // (2) refused (the body stays put) or within that margin of an edge: the velocity component pointing off the floor is
   //     taken away this frame (as the push already takes away the part into the body).
   // (3) the push's velocity is kept for the squad bots' edge guard (pushV).
-  _pushRuled(a, S, cx, cz, r, R, d, nx, nz, idt) {
-    const x0 = a.pos.x, z0 = a.pos.z, vn = a.vel.x * nx + a.vel.z * nz;
-    const bvx = vn < 0 ? a.vel.x - vn * nx : a.vel.x, bvz = vn < 0 ? a.vel.z - vn * nz : a.vel.z;
+  // [b5-caldera] fix round A6.4: one frame of the way out (ux, uz), at most step; near = the body's depth now. S null: a stage
+  // that is not asked (every spot is fine, no edges). → 1 moved that way, 2 slid, 0 stayed
+  _pushRuled(a, S, ux, uz, step, near, s, c, dt, idt, E) {
+    const x0 = a.pos.x, z0 = a.pos.z, vn = a.vel.x * ux + a.vel.z * uz;
+    const bvx = vn < 0 ? a.vel.x - vn * ux : a.vel.x, bvz = vn < 0 ? a.vel.z - vn * uz : a.vel.z;
     const after = (x, z, o) => {
       let mx = (x - x0) * idt, mz = (z - z0) * idt; const ms = Math.hypot(mx, mz);
       if (ms > PUSH_VMAX) { mx *= PUSH_VMAX / ms; mz *= PUSH_VMAX / ms; }
       o[0] = bvx + mx; o[1] = bvz + mz; o[2] = mx; o[3] = mz; return o;
     };
-    let tx = cx + nx * R, tz = cz + nz * R, V = after(tx, tz, _pv0), ok = S.pushOk(a, tx, tz, V[0], V[1]);
+    const recent = this.bt - E.bt < TURN_BACK, back = (x, z) => recent && x * E.mx + z * E.mz < -0.4;
+    let tx = x0 + ux * step, tz = z0 + uz * step, V = after(tx, tz, _pv0), did = !back(ux, uz) && (!S || S.pushOk(a, tx, tz, V[0], V[1])) ? 1 : 0;
     const rmx = V[2], rmz = V[3];   // (the push's own move, as a velocity: the way a refused push would have carried it)
-    if (!ok) {
-      // the slide: along either tangent by no more than the push's own length, outside the body, asked the same way;
-      // the way the kid moves and the boss doesn't (it passes the kid rather than dragging it along the edge)
-      let best = -Infinity;
-      for (const k of [1, -1]) {
-        const ux = -nz * k, uz = nx * k, x = x0 + ux * (R - d), z = z0 + uz * (R - d);
-        if (Math.hypot(x - cx, z - cz) < r + 0.3) continue;
+    if (!did) {
+      // the slide, asked the same way: turned off the way out by as little as is taken, at most onto the tangent; first to the
+      // side it moved to last, else to the way the kid moves and the boss doesn't. Never against the kid's own walk (it can
+      // walk out along the edge), and a kid beside or behind the boss never along with the boss's walk: it passes the kid
+      // rather than dragging it along the edge
+      const bv = Math.hypot(this.vel.x, this.vel.z), beside = bv > 0.5 && ux * this.vel.x + uz * this.vel.z < 0.5 * bv, av = Math.hypot(a.vel.x, a.vel.z);
+      let sd = -uz * (a.vel.x - this.vel.x) + ux * (a.vel.z - this.vel.z) >= 0 ? 1 : -1;
+      if (recent) { const t = -uz * E.mx + ux * E.mz; if (Math.abs(t) > 0.3) sd = Math.sign(t); }
+      for (let i = 0; i < 2 * SLIDE.length && !did; i++) {
+        const [co, si] = SLIDE[i % SLIDE.length], k = i < SLIDE.length ? sd : -sd, kx = ux * co - uz * si * k, kz = uz * co + ux * si * k;
+        if (back(kx, kz) || (beside && kx * this.vel.x + kz * this.vel.z > 0.3 * bv) || (av > 1 && kx * a.vel.x + kz * a.vel.z < -0.3 * av)) continue;
+        const l = Math.min(step, this._pushBound(a, kx, kz, s, c, dt)), x = x0 + kx * l, z = z0 + kz * l, D = this._wayOut(x, z, s, c, _way2);
+        if (D && D[2] > near + 1e-3) continue;
         const W = after(x, z, _pv1);
-        if (!S.pushOk(a, x, z, W[0], W[1])) continue;
-        const score = ux * (a.vel.x - this.vel.x) + uz * (a.vel.z - this.vel.z);
-        if (score > best) { best = score; tx = x; tz = z; for (let i = 0; i < 4; i++) V[i] = W[i]; }
+        if (S && !S.pushOk(a, x, z, W[0], W[1])) continue;
+        did = 2; tx = x; tz = z; V = W;
       }
-      ok = best > -Infinity;
     }
-    if (ok) { a.pos.x = tx; a.pos.z = tz; a.vel.x = bvx; a.vel.z = bvz; }
-    else { tx = x0; tz = z0; V[0] = a.vel.x + rmx; V[1] = a.vel.z + rmz; V[2] = rmx; V[3] = rmz; }
+    if (did) {
+      a.pos.x = tx; a.pos.z = tz; a.vel.x = bvx; a.vel.z = bvz;
+      const l = Math.hypot(tx - x0, tz - z0); if (l > 1e-3) { E.mx = (tx - x0) / l; E.mz = (tz - z0) / l; E.bt = this.bt; }
+    } else { tx = x0; tz = z0; V[0] = a.vel.x + rmx; V[1] = a.vel.z + rmz; V[2] = rmx; V[3] = rmz; }
+    if (!S) return did;
     // (2) the floor's edge within the margin round where the body is left: the velocity off the floor taken away
     const m = PLAYER.footRadius + 0.25 * Math.hypot(V[0], V[1]);
     let ex = 0, ez = 0;
     for (let k = 0; k < 8; k++) {
-      const ux = _RING[k][0], uz = _RING[k][1];
-      if (!S.pushOk(a, tx + ux * m, tz + uz * m) || !S.pushOk(a, tx + ux * m * 0.5, tz + uz * m * 0.5)) { ex += ux; ez += uz; }
+      const rx = _RING[k][0], rz = _RING[k][1];
+      if (!S.pushOk(a, tx + rx * m, tz + rz * m) || !S.pushOk(a, tx + rx * m * 0.5, tz + rz * m * 0.5)) { ex += rx; ez += rz; }
     }
     const el = Math.hypot(ex, ez);
-    if (el > 1e-3 || !ok) {
+    if (el > 1e-3 || !did) {
       // (refused with no edge in the ring: the way the refused push would have carried it is the way off the floor)
-      const ux = el > 1e-3 ? ex / el : V[2], uz = el > 1e-3 ? ez / el : V[3], ul = el > 1e-3 ? 1 : Math.hypot(ux, uz);
-      if (ul > 1e-3) { const ve = (a.vel.x * ux + a.vel.z * uz) / ul; if (ve > 0) { a.vel.x -= (ve * ux) / ul; a.vel.z -= (ve * uz) / ul; } }
+      const ox = el > 1e-3 ? ex / el : V[2], oz = el > 1e-3 ? ez / el : V[3], ul = el > 1e-3 ? 1 : Math.hypot(ox, oz);
+      if (ul > 1e-3) { const ve = (a.vel.x * ox + a.vel.z * oz) / ul; if (ve > 0) { a.vel.x -= (ve * ox) / ul; a.vel.z -= (ve * oz) / ul; } }
     }
     // (3) for the bot's edge guard: the push this frame (the move it made, as a velocity)
     const P = (a._bossPush ||= { x: 0, z: 0, bt: -9 });
     P.x = (a.pos.x - x0) * idt; P.z = (a.pos.z - z0) * idt; P.bt = this.bt;
     const pl = Math.hypot(P.x, P.z); if (pl > PUSH_VMAX) { P.x *= PUSH_VMAX / pl; P.z *= PUSH_VMAX / pl; }
-    return ok;
+    return did;
   }
-  // [b5-caldera] fix round A6.3: each body circle's velocity this frame (walk + turn), for pushV's look before contact
+  // [b5-caldera] fix round A6.3: each body circle's velocity this frame (walk + turn), for pushV's look before contact and
+  // (A6.4) the push's bound
   _bodyV(s, c, idt) {
-    const B = (this._bodyPrev ||= FLOOR_BODY.map(() => ({ x: 0, z: 0, vx: 0, vz: 0, bt: -9 })));
+    const B = (this._bodyPrev ||= FLOOR_BODY.map(() => ({ x: 0, z: 0, vx: 0, vz: 0, jump: false, bt: -9 })));
     for (let i = 0; i < FLOOR_BODY.length; i++) {
       const x = this.pos.x + s * FLOOR_BODY[i].z, z = this.pos.z + c * FLOOR_BODY[i].z, q = B[i];
       const fresh = this.bt - q.bt < 0.1;
       q.vx = fresh ? (x - q.x) * idt : 0; q.vz = fresh ? (z - q.z) * idt : 0;
-      const ql = Math.hypot(q.vx, q.vz); if (ql > PUSH_VMAX) { q.vx *= PUSH_VMAX / ql; q.vz *= PUSH_VMAX / ql; }
+      const ql = Math.hypot(q.vx, q.vz); q.jump = ql > 2 * PUSH_VMAX;   // (it was put there, it did not walk: no approach to carry a body by)
+      if (ql > PUSH_VMAX) { q.vx *= PUSH_VMAX / ql; q.vz *= PUSH_VMAX / ql; }
       q.x = x; q.z = z; q.bt = this.bt;
     }
   }
