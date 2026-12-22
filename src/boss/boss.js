@@ -251,10 +251,10 @@ export class Boss {
     if (on && (E.k === 2 || ux * E.wx + uz * E.wz < 0.25) && this._tryWay(a, S, E.wx, E.wz, s, c, dt, W)) {
       k = 2;
       // (still a long way on it: the nearest, should it have opened and be much quicker; now and then a look at all the others)
-      if (W.t > 0.15) {
+      if (W.t > 0.05) {
         const t = W.t * 0.75;
         if (!back && this._tryWay(a, S, ux, uz, s, c, dt, _w1) && _w1.t < t) { k = 1; W = _w1; }
-        else if (this.bt - E.look > 0.09) {
+        else if (W.t > 0.15 && this.bt - E.look > 0.09) {
           E.look = this.bt;
           if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, t)) W = _w1;
           // (and between those directions: in a corner the short way out may be a gap a few degrees wide)
@@ -379,10 +379,13 @@ export class Boss {
   // a ramp or a step, and down again off the far side of it (where the ramp's own flank or a wall may shut it in)
   _clear(a, x0, z0, kx, kz, step, way) {
     const sq = a.form === 'squid', up = (sq ? PLAYER.squidStepUp : PLAYER.stepUp) + 0.05, m = Math.max(_ov.m, 0.02), end = way - 1e-3;
-    let y = a.pos.y;
+    let y = a.pos.y, low = 0;
     for (let d = step, i = 0; i < 60; i++) {
       const x = x0 + kx * d, z = z0 + kz * d, g = a.grounded ? G.level.groundHeight(x, z, y + up, sq) : -Infinity;
-      if (g > y + 0.02 || (g < y - 0.02 && y - g <= PLAYER.stepDown)) { if (this._fits(a, x, g, z, m)) y = g; else if (g < y || !this._fits(a, x, y, z, m)) return false; }
+      if (g < y - 0.02 && y - g <= PLAYER.stepDown) {
+        // (on the lip itself it still stands on the upper floor; two in a row where it does not fit below: shut in)
+        if (this._fits(a, x, g, z, m)) { y = g; low = 0; } else if (++low > 1 || !this._fits(a, x, y, z, m)) return false;
+      } else if (g > y + 0.02 && this._fits(a, x, g, z, m)) y = g;
       else if (i && !this._fits(a, x, y, z, m)) return false;
       if (d >= end) break;
       d = Math.min(way, d + 0.3);
