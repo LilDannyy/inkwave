@@ -11,3 +11,4 @@ strips of src/fx/floorJoints.js; BARE=1 without, DEEP=1 also slits that show a l
 (page test), slits-shots-gap.json / slits-hgap.json its close cameras (Highmark, Halyard).
 joints-check.mjs: no strip stands out of the blocks or lies in a drawn top. blocks-dump.mjs + slit-colour.py: over a sweep's shots, the
 pixels of sky colour (or lava glow) inside a floor, per view (gate: no view over 250).
+slits-shots-under.json: the causeways from below and from the lake; slits-shots-ridge.json: the Ridge's cracks and the Rim Head (VIEWS= for stage-sweep.cjs).

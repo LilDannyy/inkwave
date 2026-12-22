@@ -1,3 +1,92 @@
+# A6.9 — Highmark Foundry, fix round A6: the sky slits, the gorge's rust, the Casting Floor from above, the cards — builder report (Opus, 2026-12-23)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from 74a7d8c9. **Code head d1b8feac; the cards rendered from it
+are the asset commit after it.** BEFORE is **74a7d8c9** everywhere below (code 394a39f2, cards 91148fa0): the four full sets of the looks recheck, `b5-scratch/accept6-looks-recheck/head-*` and its extra
+cameras `x-h-*`. Every Electron run through run.sh, one at a time, under ruling 12 as changed (log `runs.txt`). Scratch:
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-9/` (`gates.out` the final gates, `fa-*` the four sets, `t-*.log`, `ink/`, `cards/`, `sc-*.txt` the colour search).
+
+**Verdict I would give myself:** items 1, 2, 3 and 5 done and proven; item 4 left, with the measure that says why. Every must-pass line ran and passed at d1b8feac.
+
+## 1. The sky slits — CLOSED (`a6-9-slits.jpg`, `a6-9-slits-more.jpg`, `a6-9-below-lake.jpg`, `a6-9-lava-search.jpg`)
+- **Cause, checked at every slit pixel:** the one the recheck named, for all the listed joints. Both tops are at the same height; the gap always lies inside the block whose edge is rounded, and the neighbour's covered
+  side is not drawn. Causeway blocks #704 / #1531 against the island #47 and the Lakefront #1221; yard columns #1032 → #1031 → #1030 (x 10.6, 11.2) and #170 → #172; Rim Head #255 to #259; terrace #303 → #304; the gallery
+  stair #1570's top. One second cause the measure did not list: the Rim Ridge's narrow columns (#672 / #674 / #677) stand 1 cm apart, and lava red showed through.
+- **How.** New `src/fx/floorJoints.js` `jointFill`, asked for by this stage's data alone (`caldera/lava.js`, `LAVA.look.floorJoints`; `src/fx/lavaFx.js` `_joints`). Along each such stretch it lays the block's own top on across the rounding,
+  1 to 1.4 cm under the floor, wearing the level's own material: stone, light **and ink** run on (paint pictures looked at: scratch `paint-b` / `paint-a`). One-sided, no collider, no level block touched, so no re-bake.
+  At a rounded corner it goes down with the rounding (its first version showed a square end at the causeway's corner from the lake: d1b8feac).
+- **Beyond the order:** the same hole stood upright in the rounded arrises of the lake's copings and kerbs (a sky-blue line in mooring-bollard.0.2, sparks of lava in race-kerb.1.2); the same function closes it (88ba6577).
+- **slit-cpu.mjs: 221.8 m → 1.8 m** (gate 55.6, Halyard still 55.6); zones and tower are the same build. The committed copy adds the strips to the level mesh, because the strips are not in it; `BARE=1` measures without
+  them and still reads 221.8. With slits that show a lower surface counted too (`DEEP=1`): 515.3 → 36.6 m at 202bc450, the rest being the mounds' own steps. On screen with the dressing (slits.js): 34.2 → 0.2 m.
+
+| joint (slit-cpu.mjs, the recheck's 24 rows) | before, m | after, m |
+|---|---|---|
+| look +x y3.6 at 10.6 | 15.1 | 0 |
+| look -x y3.6 at -10.6 | 15.1 | 0 |
+| look +x y3.6 at 11.2 | 14.2 | 0 |
+| look -x y3.6 at -11.2 | 14.2 | 0 |
+| look +z y1.2 at 22.5 | 9.9 | 0 |
+| look -z y1.2 at -22.5 | 9.9 | 0 |
+| look +z y1.2 at -11.5 | 9.7 | 0 |
+| look -z y1.2 at 11.5 | 9.7 | 0 |
+| look +x y3.6 at -37.0 | 7.0 | 0 |
+| look -x y3.6 at 37.0 | 7.0 | 0 |
+| look +x y4.2 at -36.4 | 6.9 | 0 |
+| look -x y4.2 at 36.4 | 6.9 | 0 |
+| look +x y3.6 at 6.4 | 6.0 | 0 |
+| look -x y3.6 at -6.4 | 6.0 | 0 |
+| look +x y4.2 at -36.8 | 5.8 | 0 |
+| look -x y4.2 at 36.8 | 5.8 | 0 |
+| look +x y4.2 at -37.2 | 5.2 | 0 |
+| look -x y4.2 at 37.2 | 5.2 | 0 |
+| look +x y3.6 at 6.1 | 4.9 | 0 |
+| look -x y3.6 at -6.1 | 4.9 | 0 |
+| look +x y2.4 at -14.3 | 4.6 | 0 |
+| look -x y2.4 at 14.3 | 4.6 | 0 |
+| look +z y4.8 at 55.5 | 4.0 | 0 |
+| look -z y4.8 at -55.5 | 4.0 | 0 |
+
+- **Colour search** (new `slit-colour.py`), day-low / day-high: views with over 250 px of sky inside a floor **13 / 15 → 0 / 0**; the most in one view is now 71 / 74 px (gallery-side-stair.1.2: the gallery's shaded blue tiles, no hole). (The recheck counted 11 with its own, looser search.) Lava glow: 6 and 5 views stay over 250 px;
+  I looked at the six of day-low: sign lettering, the switch boxes' yellow label, the deck's yellow trim, the hot pigs. None is a slit. Day-high's five are five of the same views. **By day only:** at dusk the sky's indigo is too near the shadows' for a colour gate; the dusk proof is the pairs I looked at and the geometry.
+- **From below and from the lake:** eight cameras at the two causeways, day and dusk: nothing hangs. New `joints-check.mjs`, five modes: no strip point outside the blocks, none within 4 mm of a drawn top.
+- What is still to be seen: a thin pale or dark line 1 cm deep along the joints from close up. It reads as a paving joint.
+
+## 2. The gorge's rust bed — DONE (`a6-9-rust.jpg`)
+`backdrop.js` RUST #642c16 → #5a1c13. In the four views the sunlit bank is red-brown beside the wall's crimson band, the shaded bank oxblood; at dusk a deep red. No purple.
+
+## 3. The Casting Floor from above — KEPT (`a6-9-casting-floor.jpg`)
+`surfaces.js` glaze slot, `sym: 1` → `0` (no mirror, same scale). The butterfly shapes are gone from o-ladle; lakefront.0.0 and island.1.6 are as good or cleaner. The level flow bands still repeat every 2.2 m from 20 m up. Two other
+trials were worse at player height and dropped: the stochastic mode at 2.2 and at 3.4 m (brush strokes in all directions).
+
+## 4. The two scoria tips — LEFT, not tried in a picture
+Measured: the larger tip (facet #1716) stands up to 19 cm out of the Ridge wall, so a stone that covers it cannot stay within 8.5 cm of the wall. The smaller (#1709) stands 7.7 cm out; covering it alone needs a patch on a paintable
+wall in a material without the wall's rock pattern. Shortening the two facets is the real fix (geometry, your call).
+
+## 5. The cards — RENDERED LAST (`a6-9-cards.jpg`)
+Day mean **118.2**, top third **160.0**; dusk **93.6** / 120.2 (before 118.2 / 160.0, 93.5 / 120.2; Halyard 118.4 / 174.4, 91.0 / 133.9): within 0.2 % and 2.9 %. All eight corners looked at: clean.
+
+## Gates (code d1b8feac)
+- **check-maps** 1807 (turf, and zones and tower, the same build) / caldera.bazookarp 1869 / caldera.boss 1676, ok; the block data's hash is identical to 74a7d8c9's in five modes. **stage-audit** 3/3, 3/3, 4/4, 3/3, 1/1, "lightmap applied, not stale" in five modes.
+- **probe-props2** totals 0 in five modes; **probe-cover2** 31/31, floorFight 0, wallFight 0; both read the PLACEMENTS dressing, not the joint strips (joints-check.mjs covers those). **caldera-art** 12/12 in five modes.
+- **seams.js** 25/25, the seven gated areas 0, stage 0.017 (before 0.017). **level-frame.js** Halyard ee005213, 25f8c43b / 83ed7e83; Bluestone ea361e3d, d85d6e5b / 7abea1cc: the hashes of 394a39f2. testbox stage-mods 36/36.
+- **Four full sets** (509 day, 510 dusk views), CONSOLE 0 in all. Clusters CHANGED over 1 % against 74a7d8c9: day-low 13, day-high 5, dusk-high 4, dusk-low 7. I looked at the most changed part of 48 day-low and 24 dusk-low views as pairs, and of 24 each in
+  day-high and dusk-high one strip-end fix before the final code; not at every view. Views over 25 % under luma 20: 7 / 8 / 23 / 31 (day-low, day-high, dusk-high, dusk-low; the same before; gates 8 / 20 / 50 / 72). Dusk views over 0.5 % at luma 225 or more: 0 and 0.
+- **Ink metric**, 24 frames: worst **2.31 %** (K5b, aqua-cherry, HIGH, dusk, all red lava) against 7.4 %; A6.7 read 3.02 %, the recheck 3.46 %.
+
+## Online / bots
+Nothing that crosses the wire or that bots read changed: one mesh, two looks constants.
+
+## Not done / uncertain
+1. Item 4, above.
+2. **Frame time not measured.** One more draw call with the level's material, 1704 triangles; for the Mac mini's perf block.
+3. Halyard's own 55.6 m of the same slits is untouched (this stage only was ordered). The function is general: another stage needs one flag through its own module, and its own proof.
+4. The m-gorge and o-ladle cameras are the recheck's, not committed sweep cameras; their A6.9 shots were taken at the trial of these two constants, before the later strip commits.
+
+## Commits
+202bc450 the floor strips; fbcdd9f8 the rust and the glaze; 88ba6577 the upright joints; d1b8feac the strip's end at a rounded corner; the cards. (scratch): the probes, `ink-shoot.sh` with the swap check before each of its two runs, this
+report and `out/fix-a6/a6-9-*.jpg`. Shared engine files: none of the forbidden ones; `src/fx/lavaFx.js` (the lava engine's looks) has an import and one method, `src/fx/floorJoints.js` is new.
+
+---
+
 # A6.7 — Highmark Foundry, fix round A6: the torn stone floors, the looks minors of review 6, the cards — builder report (Opus, 2026-12-22 / 23)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from de2ddf10. **Code head 394a39f2; the cards
