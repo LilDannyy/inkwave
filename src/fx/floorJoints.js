@@ -14,7 +14,7 @@
 // Pure (no page): tools/botlab/jobs/batch5/stages/caldera/review-tools/slit-cpu.mjs measures the level with it in Node.
 import * as THREE from 'three';
 
-export const FILL = { sink: 0.01, lap: 0.02, out: 0.1, step: 0.025, hair: 0.02, hairOut: 0.045, bend: 0.1, foot: [0.12, 0.07, 0.08] };
+export const FILL = { sink: 0.01, lap: 0.02, out: 0.1, step: 0.025, hair: 0.02, hairOut: 0.045, bend: 0.1, foot: [0.07, 0.16, 0.03] };
 
 // level.buildGeometry's rounding of a block (bev) and which of its edges keep it
 function bevelOf(level, b) {
@@ -173,6 +173,8 @@ export function jointFill(level, size = 4096) {
           const r = [y0, y1].map((y) => [vert(f, at(y, -FILL.sink, -bev - FILL.lap), nA), vert(f, at(y, -k, 0), nA), vert(f, at(y, -tip, 0.05), nA)]);
           const r2 = g ? [y0, y1].map((y) => [vert(g, at(y, -k, 0), g.n), vert(g, at(y, -tip, 0.05), g.n)]) : r.map((v) => v.slice(1));
           for (const q2 of [r, r2]) { tri(q2[0][0], q2[1][0], q2[1][1], nA); tri(q2[0][0], q2[1][1], q2[0][1], nA); }
+          // (the neighbour ends lower than the block: from above one looks into the groove behind the strip; a lid, a centimetre under the neighbour's top)
+          if (g && j < n) { const l = [[-FILL.sink, -bev - FILL.lap], [-k, 0], [-tip, 0.05], [-bev - 0.03, 0.02], [-bev - 0.03, -bev]].map(([a, c]) => vert(f, at(y1 - FILL.sink, a, c), up)); for (let c = 1; c < 4; c++) tri(l[0], l[c], l[c + 1], up); }
           strips.push({ block: b.id, tag: b.tag, len: y1 - y0, upright: true, bend: e > d, tris: (idx.length - i0) / 3, a: at(y0, 0, 0).toArray(), b: at(y1, 0, 0).toArray() });
           // (the neighbour ends above the block's foot and a third block's wall stands in the corner before face A, both
           // arrises round, a few cm apart: under the neighbour one looks out between them. One strip from the arris into
