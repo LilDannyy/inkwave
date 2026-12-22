@@ -216,7 +216,7 @@
   // [b5-caldera] fix round A6.4 (the lead's ruling: the push eases a body out, it never throws it metres in one frame). The kid
   // is put 0.1, 0.5, 1.0, 1.6 and 2.2 m deep in each of the body's three push circles (on six sides) and in each overlap of
   // two (nine places across it), the boss standing / walking 3.3 m/s / turning 1.75 rad/s either way / charging 14 m/s:
-  //   open   on open floor (caldera: the north causeway's middle; any other boss stage: the boss's home)
+  //   open   on open floor (caldera: the north causeway's middle; any other boss stage: the roomiest spot of the boss's ground)
   //   edge   the kid 0.4 m inside the north causeway's east edge, the boss facing along it / at the lava / away from it
   //   block  the kid 0.5 m off the Pour Floor's block's east face, the boss facing it / along it / away from it
   // Every frame of the first 1.2 s, of the whole push (all of _pushActors): the move at most what a circle the kid is in
@@ -286,7 +286,13 @@
     if (cal) {
       const ex = edgeAt(0, 17.5, 1, 1.2);
       sites.push(['open', [0, 17], [0.3], places], ['edge', [ex - 0.4, 17.5], [0, Math.PI / 2, -Math.PI / 2], places.filter((_, i) => i % 3 === 0)], ['block', [5.5, 3.0], [0, Math.PI / 2, -Math.PI / 2], places.filter((_, i) => i % 3 === 1)]);
-    } else { boss.pos.y = nav.floorAt(boss.home.x, boss.home.z); sites.push(['open', [boss.home.x, boss.home.z], [0.3], places]); }
+    } else {
+      // (the roomiest spot of the boss's ground: its home on calamari has walls 2.6 m to either side, and a kid the boss presses
+      // against a wall is not on open floor)
+      let K = null, room = 0;
+      for (const i of nav.planIds) { const [x, z] = nav.xz(i), c = Math.min(nav.wallClear(x, z), nav.floorClear(x, z)); if (c > room) { room = c; K = [x, z]; } }
+      boss.pos.y = nav.floorAt(K[0], K[1]); sites.push(['open', K, [0.3], places]);
+    }
     const siteArg = (/site=([\w,]+)/.exec(String(window.__pageArgs || '')) || [])[1]?.split(',') || null;   // ('only=ease;site=edge': that site alone)
     for (const [site, K, yaws, PL] of sites) {
       if (siteArg && !siteArg.includes(site)) continue;
@@ -295,7 +301,7 @@
       const n = (k) => rows.filter((r) => r[k]).length, bad = rows.filter((r) => r.trail), outs = rows.filter((r) => r.out !== null).map((r) => r.out / 60);
       const by = {}; for (const r of rows) { const b = (by[r.mo] ||= { n: 0, far: 0, fro: 0, grew: 0, late: 0, stay: 0, max: 0, outMax: 0 }); b.n++; for (const k of ['far', 'fro', 'grew', 'late']) if (r[k]) b[k]++; if (r.out === null) b.stay++; else b.outMax = Math.max(b.outMax, r2(r.out / 60)); b.max = Math.max(b.max, r.max); }
       bad.sort((a, b) => b.max - a.max);
-      R(`ease (${site}): a kid found inside the boss's body is eased out: no move over the bound, never to and fro, never deeper, never onto a refused spot or into a solid, out within depth / ${EASE} + 0.15 s unrefused`, bad.length === 0, { n: rows.length, runsWith: { overTheBound: n('far'), toAndFro: n('fro'), deeper: n('grew'), badSpot: n('spot'), inSolid: n('solid'), lava: n('lava'), late: n('late') }, longestMove: Math.max(...rows.map((r) => r.max)), mostOverTheBound: Math.max(...rows.map((r) => r.over)), slowestOut: r2(Math.max(0, ...outs)), refusedSome: rows.filter((r) => r.no).length, stillInAt1_2s: rows.filter((r) => r.out === null).map((r) => [r.in, r.at, r.mo, r.yaw, r.no]).slice(0, 40), by, bad: bad.slice(0, 6) });
+      R(`ease (${site}): a kid found inside the boss's body is eased out: no move over the bound, never to and fro, never deeper, never onto a refused spot or into a solid, out within depth / ${EASE} + 0.15 s unrefused`, bad.length === 0, { n: rows.length, at: K.map(r2), runsWith: { overTheBound: n('far'), toAndFro: n('fro'), deeper: n('grew'), badSpot: n('spot'), inSolid: n('solid'), lava: n('lava'), late: n('late') }, longestMove: Math.max(...rows.map((r) => r.max)), mostOverTheBound: Math.max(...rows.map((r) => r.over)), slowestOut: r2(Math.max(0, ...outs)), refusedSome: rows.filter((r) => r.no).length, stillInAt1_2s: rows.filter((r) => r.out === null).map((r) => [r.in, r.at, r.mo, r.yaw, r.no]).slice(0, 40), by, bad: bad.slice(0, 6) });
     }
     boss._pushActors = push0; if (S) S.pushOk = S0; brain.update = upd0; mot = motions[0];
   }
