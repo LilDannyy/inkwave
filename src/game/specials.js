@@ -371,7 +371,12 @@ export class SpecialSystem {
   // [b5-caldera] A6.8: a player left. Their squidkid plays on as a bot of ours (netmatch _adopt): their bubbles are ours to
   // shrink, blow up and end, after what their old owner still said about them (queued: its records not played here yet)
   adoptBubbles(a, queued) {
-    for (const e of queued || []) if (e[1] === 'k' && e[2] === a.nid && e[3] === 'sp' && e.own && Array.isArray(e[4]) && (e[4][0] === 3 || e[4][1] === 'bu')) ghostMute({ ghost: true }, () => this.netGhost(a, e[4]));
+    // (played as on every other screen: a is still its old owner's meanwhile, or a queued blast would hurt a second time —
+    // its owner's screen sent those hits when it blew; shouldApplyHit drops a remote attacker's)
+    const was = a.remote; a.remote = true;
+    try {
+      for (const e of queued || []) if (e[1] === 'k' && e[2] === a.nid && e[3] === 'sp' && e.own && Array.isArray(e[4]) && (e[4][0] === 3 || e[4][1] === 'bu')) ghostMute({ ghost: true }, () => this.netGhost(a, e[4]));
+    } finally { a.remote = was; }
     for (const w of this.world) if (w.kind === 'bubble' && w.owner === a && w.ghost && !w.dead) { w.ghost = false; w.sentR = w.r; }
   }
   // … or they are out of the match (Practice, a humans-only stage): their bubbles go with them, on every screen
