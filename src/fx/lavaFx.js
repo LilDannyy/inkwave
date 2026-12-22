@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { G } from '../core/ctx.js';
 import { partPose } from '../game/lavaCore.js';
+import { jointFill } from './floorJoints.js';
 const FIZ_SPARK = new THREE.Color('#ff7424'), FIZ_ASH = new THREE.Color('#5e524c');   // (fizzles: never steam-white)
 
 // ---------------------------------------------------------------------------------------------------- palette
@@ -256,7 +257,15 @@ export class LavaLook {
     this._cascades();
     this._particles();
     this._flotsam();
+    if (W.def?.look?.floorJoints && o.levelMat) this._joints(o);
     this.setY(W.low, null);
+  }
+  // ---- [b5-caldera] fix round A6.9: the floor's joints filled with the floor's own stone (floorJoints.js: the slits of sky)
+  _joints(o) {
+    const { geometry } = jointFill(o.level, o.size);
+    if (!geometry) return;
+    this.joints = new THREE.Mesh(geometry, o.levelMat); this.joints.name = 'lava:floor-joints'; this.joints.receiveShadow = true;
+    this.root.add(this.joints);
   }
   // ---- the surface: a 0.5 m grid over the region (cells the banks and the island hide are left out), every cell the
   // region touches, clipped to the region's edge in the shader (the mask)
