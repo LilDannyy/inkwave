@@ -44,14 +44,21 @@ function drawnStone(level) {
     let m = cache.get(o.id); if (!m) cache.set(o.id, m = new Map());
     const key = k1 * 27 + s1 * 9 + k2 * 3 + s2; if (!m.has(key)) m.set(key, rounded(level, o, [k1, s1], [k2, s2])); return m.get(key);
   };
-  const out = (o, p, m1) => {   // (how far p stands outside o as drawn; negative: inside; m1: a point on a side's plane counts as m1 deep: a floor's strip runs to the neighbour's very corner)
-    c.copy(p).sub(o.center); const d = [0, 1, 2].map((k) => c.dot(o.axes[k])), g = d.map((v) => (v > 0 ? 1 : -1)), r = d.map((v, k) => Math.abs(v) - o.half.getComponent(k));
-    let m = Math.max(r[1], r[0] - m1 - 0.0005, r[2] - m1 - 0.0005); const bev = bevelOf(level, o); if (Math.max(...r) > 0.0005) return Math.max(...r); if (bev < 0.01) return m;
-    const w = r.map((v) => v + bev), e = [[0, 1], [0, 2], [1, 2]].map(([i, j]) => w[i] > 0 && w[j] > 0 && edge(o, i, g[i], j, g[j]) && (m = Math.max(m, Math.hypot(w[i], w[j]) - bev), true));
-    return e[0] && e[1] && e[2] ? Math.max(m, Math.hypot(...w) - bev) : m;
+  // how far p stands outside o as drawn (negative: inside; 9: off its box). m1: a point on a side's plane counts as m1 deep: a floor's strip runs to the neighbour's very corner
+  const g = [0, 0, 0], r = [0, 0, 0], bevs = new Map();
+  const bevel = (o) => { let v = bevs.get(o.id); if (v === undefined) bevs.set(o.id, v = bevelOf(level, o)); return v; };
+  const out = (o, p, m1) => {
+    c.copy(p).sub(o.center);
+    for (let k = 0; k < 3; k++) { const d = c.dot(o.axes[k]); g[k] = d > 0 ? 1 : -1; r[k] = Math.abs(d) - (k === 0 ? o.half.x : k === 1 ? o.half.y : o.half.z); if (r[k] > 0.0005) return 9; }
+    let m = Math.max(r[1], r[0] - m1 - 0.0005, r[2] - m1 - 0.0005), all = 0; const bev = bevel(o); if (bev < 0.01) return m;
+    for (let i = 0; i < 2; i++) for (let j = i + 1; j < 3; j++) if (r[i] > -bev && r[j] > -bev && edge(o, i, g[i], j, g[j])) { all++; m = Math.max(m, Math.hypot(r[i] + bev, r[j] + bev) - bev); }
+    return all === 3 ? Math.max(m, Math.hypot(r[0] + bev, r[1] + bev, r[2] + bev) - bev) : m;
   };
-  const near = (p, self, f) => level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q).some((id) => { const o = level.blocks[id]; return id !== self && o.solid && !o.hidden && !o.grate && !o.dynamic && f(o); });
-  let slack = 1, side = true; const deep = (o, p) => { const m = slack * (0.0025 + 0.019 * bevelOf(level, o)); return out(o, p, side ? m : -0.0005) <= -m; };
+  const near = (p, self, f) => {
+    for (const id of level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q)) { const o = level.blocks[id]; if (id !== self && Math.abs(p.y - o.center.y) < o.half.length() + 0.01 && o.solid && !o.hidden && !o.grate && !o.dynamic && f(o)) return true; }
+    return false;
+  };
+  let slack = 1, side = true; const deep = (o, p) => { const m = slack * (0.0025 + 0.019 * bevel(o)); return out(o, p, side ? m : -0.0005) <= -m; };
   return { deep, sides: (v) => { side = v; }, thin: (f) => { slack = 0.1; const v = f(); slack = 1; return v; }, under: (p, self) => near(p, self, (o) => deep(o, p)), rim: (p, self) => near(p, self, (o) => level.pointInBlock(o, p, -0.0005)) };   // (rim: p lies in the box of another block, so where that is not its stone, at its rounded edge: no crack)
 }
 
@@ -176,7 +183,7 @@ export function jointFill(level, size = 4096) {
   const V = new THREE.Vector3(), into = (p, self, dir) => {   // the drawn block p lies in, its side against dir not drawn
     let yes = false; shut = false;
     for (const id of level.queryBlocks(p.x - 0.01, p.z - 0.01, p.x + 0.01, p.z + 0.01, q)) {
-      const o = level.blocks[id]; if (id === self || !o.solid || o.hidden || o.grate || o.dynamic || o.axes[1].y < 0.9999 || !level.pointInBlock(o, p, 0)) continue;
+      const o = level.blocks[id]; if (id === self || Math.abs(p.y - o.center.y) > o.half.y + 0.01 || !o.solid || o.hidden || o.grate || o.dynamic || o.axes[1].y < 0.9999 || !level.pointInBlock(o, p, 0)) continue;
       const dx = o.axes[0].dot(dir), dz = o.axes[2].dot(dir);   // (a neighbour at an angle: either side that looks back at the arris)
       if ((Math.abs(dx) > 0.5 && o.faces[dx > 0 ? 1 : 0] < 0) || (Math.abs(dz) > 0.5 && o.faces[dz > 0 ? 5 : 4] < 0)) { if (!yes) nb = o; yes = true; } else shut = true;
     }
