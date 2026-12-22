@@ -20,6 +20,9 @@ export const W = await import('./world.mjs');
 const { world, G, THREE, root } = W, I = (p) => import(root + '/src/' + p);
 const { Match } = await I('game/match.js'), { PaintSystem } = await I('world/paint.js'), { NavGraph } = await I('game/nav.js');
 const { Projectiles } = await I('game/weapons.js'), { SubSystem } = await I('game/subs.js'), { SpecialSystem } = await I('game/specials.js');
+// (what src/main.js imports for its side effects: the kit weapons and subs, the specials with a file of their own. Until 2026-12-23 they were
+// missing here: a Mitts kid never leapt, a blade never lunged, a dash sub did nothing in every node match before that)
+for (const f of ['game/kits/index.js', 'game/sp-surf.js', 'game/assists.js', 'game/sp-drainbow.js', 'game/sp-barrage.js', 'game/sp-cheer.js', 'game/karpGun.js']) await I(f);
 class CharacterStub {   // (the look only: nothing in the sim reads it but where a muzzle is)
   constructor(o) { this.root = new THREE.Group(); this.o = o; return new Proxy(this, { get(t, k) { if (k in t) return t[k]; if (k === 'then') return undefined; return stubFn; }, has: () => true }); }
 }
