@@ -80,7 +80,7 @@ const basalt = {
 };
 
 const glaze = {
-  detail: 0.6, scale: 2.2, tint: true, mask: true, alpha: false, mode: GRID, sym: 1, hr: [-0.008, 0.006], ao: 0.4,
+  detail: 0.6, scale: 2.2, tint: true, mask: true, alpha: false, mode: GRID, sym: 0, hr: [-0.008, 0.006], ao: 0.4,
   prep: `vec2 fuv = vec2(uv.x * 1.8 + 0.3 * sin(uv.y * 5.0), uv.y * 6.0);
   f[0] = FB(uv, ivec2(2, 6), 4, 0.52, 7201u); f[1] = FB(fuv, ivec2(3, 14), 3, 0.5, 7203u); f[2] = FB(uv, ivec2(48), 2, 0.5, 7207u);
   w[0] = WO(uv, ivec2(3), 0.85, 7211u);`,
