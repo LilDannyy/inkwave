@@ -1,0 +1,112 @@
+JOB-49 raw results — automatic, by the Mac mini's b5-runner, 2026-12-22 18:36:13
+branch botlab-b5-bluestone, ran at 1b4697b0, exit code 0, wall time 143min
+(a written-up JOB-49.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### A6.4 interim (JOB-49) load { 8.68 13.65 11.95 } | b5-caldera-boss2 c726edee (pinned) | 2026-12-22 16:12
+== push: RESULT 11/12  1 FAIL
+== prop: RESULT 2/2  0 FAIL
+== push-calamari: RESULT 2/3  1 FAIL
+== push-treehills: RESULT 2/3  1 FAIL
+== push-kelpline: RESULT 2/3  1 FAIL
+== tr-1: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.9 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3865 moved 3440 held 417 | over {"1":0,"0.15":11,"0.25":0,"0.5":0} | largest 0.199 m | over 0.5 m 0 | deep in the boss: body-frames 252, spells over 0.2 s 9, over 0.5 s 2 | drops 0
+== tr-2: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 157.5 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 4373 moved 3866 held 494 | over {"1":0,"0.15":22,"0.25":0,"0.5":0} | largest 0.194 m | over 0.5 m 0 | deep in the boss: body-frames 370, spells over 0.2 s 12, over 0.5 s 4 | drops 3
+== tr-3: RESULT 8/9 1 FAIL | squad lava deaths 0 | simT 179.83 | inside a solid 0 | bad 1 | over the bound 0 | to and fro 0 | frames 2923 moved 2638 held 249 | over {"1":0,"0.15":11,"0.25":0,"0.5":0} | largest 0.179 m | over 0.5 m 0 | deep in the boss: body-frames 208, spells over 0.2 s 7, over 0.5 s 2 | drops 2
+== tr-4: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.77 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 2770 moved 2683 held 74 | over {"1":0,"0.15":0,"0.25":0,"0.5":0} | largest 0.133 m | over 0.5 m 0 | deep in the boss: body-frames 26, spells over 0.2 s 1, over 0.5 s 0 | drops 0
+== tr-5: RESULT 8/9 1 FAIL | squad lava deaths 0 | simT 179.88 | inside a solid 1 | bad 0 | over the bound 0 | to and fro 0 | frames 5837 moved 5056 held 774 | over {"1":0,"0.15":37,"0.25":0,"0.5":0} | largest 0.194 m | over 0.5 m 0 | deep in the boss: body-frames 718, spells over 0.2 s 15, over 0.5 s 9 | drops 0
+== tr-6: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.85 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 2643 moved 2466 held 175 | over {"1":0,"0.15":14,"0.25":0,"0.5":0} | largest 0.176 m | over 0.5 m 0 | deep in the boss: body-frames 224, spells over 0.2 s 8, over 0.5 s 3 | drops 0
+== tr-7: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.75 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 5846 moved 5227 held 608 | over {"1":0,"0.15":55,"0.25":0,"0.5":0} | largest 0.188 m | over 0.5 m 0 | deep in the boss: body-frames 680, spells over 0.2 s 21, over 0.5 s 5 | drops 0
+== tr-8: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.78 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3489 moved 3266 held 220 | over {"1":0,"0.15":13,"0.25":0,"0.5":0} | largest 0.182 m | over 0.5 m 0 | deep in the boss: body-frames 179, spells over 0.2 s 6, over 0.5 s 1 | drops 0
+== tr-9: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.78 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3335 moved 3143 held 183 | over {"1":0,"0.15":23,"0.25":0,"0.5":0} | largest 0.177 m | over 0.5 m 0 | deep in the boss: body-frames 179, spells over 0.2 s 7, over 0.5 s 1 | drops 0
+== tr-10: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.85 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 5037 moved 4625 held 404 | over {"1":0,"0.15":20,"0.25":0,"0.5":0} | largest 0.186 m | over 0.5 m 0 | deep in the boss: body-frames 399, spells over 0.2 s 10, over 0.5 s 4 | drops 1
+== tr-11: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 162.95 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 4571 moved 4037 held 519 | over {"1":0,"0.15":19,"0.25":0,"0.5":0} | largest 0.186 m | over 0.5 m 0 | deep in the boss: body-frames 415, spells over 0.2 s 13, over 0.5 s 5 | drops 2
+== tr-12: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.1 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 4996 moved 4488 held 467 | over {"1":0,"0.15":19,"0.25":0,"0.5":0} | largest 0.181 m | over 0.5 m 0 | deep in the boss: body-frames 335, spells over 0.2 s 7, over 0.5 s 5 | drops 0
+== tr-13: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 154.62 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 2488 moved 2285 held 198 | over {"1":0,"0.15":18,"0.25":0,"0.5":0} | largest 0.191 m | over 0.5 m 0 | deep in the boss: body-frames 132, spells over 0.2 s 6, over 0.5 s 1 | drops 2
+== tr-14: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.8 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3959 moved 3435 held 511 | over {"1":0,"0.15":29,"0.25":0,"0.5":0} | largest 0.186 m | over 0.5 m 0 | deep in the boss: body-frames 426, spells over 0.2 s 15, over 0.5 s 6 | drops 6
+== tr-15: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.9 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 4459 moved 4205 held 249 | over {"1":0,"0.15":42,"0.25":0,"0.5":0} | largest 0.179 m | over 0.5 m 0 | deep in the boss: body-frames 193, spells over 0.2 s 5, over 0.5 s 2 | drops 3
+== tr-16: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.78 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3544 moved 3288 held 241 | over {"1":0,"0.15":31,"0.25":0,"0.5":0} | largest 0.174 m | over 0.5 m 0 | deep in the boss: body-frames 250, spells over 0.2 s 5, over 0.5 s 2 | drops 2
+== tr-17: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.75 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3362 moved 3113 held 242 | over {"1":0,"0.15":6,"0.25":0,"0.5":0} | largest 0.218 m | over 0.5 m 0 | deep in the boss: body-frames 206, spells over 0.2 s 7, over 0.5 s 3 | drops 2
+== tr-18: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 152.32 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 4404 moved 3836 held 563 | over {"1":0,"0.15":18,"0.25":0,"0.5":0} | largest 0.187 m | over 0.5 m 0 | deep in the boss: body-frames 654, spells over 0.2 s 17, over 0.5 s 5 | drops 0
+== tr-19: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 173.88 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 2485 moved 2356 held 127 | over {"1":0,"0.15":11,"0.25":0,"0.5":0} | largest 0.179 m | over 0.5 m 0 | deep in the boss: body-frames 121, spells over 0.2 s 3, over 0.5 s 1 | drops 1
+== tr-20: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.95 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 4672 moved 4109 held 552 | over {"1":0,"0.15":11,"0.25":0,"0.5":0} | largest 0.185 m | over 0.5 m 0 | deep in the boss: body-frames 503, spells over 0.2 s 9, over 0.5 s 4 | drops 1
+== tr-21: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.78 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 2251 moved 1947 held 302 | over {"1":0,"0.15":18,"0.25":0,"0.5":0} | largest 0.198 m | over 0.5 m 0 | deep in the boss: body-frames 339, spells over 0.2 s 9, over 0.5 s 5 | drops 1
+== tr-22: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.8 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3847 moved 3562 held 277 | over {"1":0,"0.15":20,"0.25":0,"0.5":0} | largest 0.19 m | over 0.5 m 0 | deep in the boss: body-frames 225, spells over 0.2 s 8, over 0.5 s 2 | drops 1
+== tr-23: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.95 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 4079 moved 3475 held 599 | over {"1":0,"0.15":23,"0.25":0,"0.5":0} | largest 0.165 m | over 0.5 m 0 | deep in the boss: body-frames 692, spells over 0.2 s 15, over 0.5 s 9 | drops 2
+== tr-24: RESULT 8/9 1 FAIL | squad lava deaths 0 | simT 166.02 | inside a solid 0 | bad 2 | over the bound 0 | to and fro 0 | frames 4567 moved 4056 held 506 | over {"1":0,"0.15":42,"0.25":0,"0.5":0} | largest 0.187 m | over 0.5 m 0 | deep in the boss: body-frames 492, spells over 0.2 s 15, over 0.5 s 7 | drops 1
+== tr-25: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.8 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 1819 moved 1685 held 106 | over {"1":0,"0.15":2,"0.25":0,"0.5":0} | largest 0.174 m | over 0.5 m 0 | deep in the boss: body-frames 93, spells over 0.2 s 3, over 0.5 s 0 | drops 0
+== tr-26: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.93 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3573 moved 3276 held 284 | over {"1":0,"0.15":13,"0.25":0,"0.5":0} | largest 0.177 m | over 0.5 m 0 | deep in the boss: body-frames 337, spells over 0.2 s 12, over 0.5 s 5 | drops 1
+== tr-27: RESULT 8/9 1 FAIL | squad lava deaths 0 | simT 179.78 | inside a solid 0 | bad 1 | over the bound 0 | to and fro 0 | frames 5035 moved 4679 held 324 | over {"1":0,"0.15":17,"0.25":0,"0.5":0} | largest 0.195 m | over 0.5 m 0 | deep in the boss: body-frames 222, spells over 0.2 s 6, over 0.5 s 3 | drops 0
+== tr-28: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.8 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 5039 moved 4723 held 257 | over {"1":0,"0.15":31,"0.25":0,"0.5":0} | largest 0.194 m | over 0.5 m 0 | deep in the boss: body-frames 265, spells over 0.2 s 7, over 0.5 s 3 | drops 0
+== tr-29: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 170.03 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3994 moved 3473 held 516 | over {"1":0,"0.15":35,"0.25":0,"0.5":0} | largest 0.198 m | over 0.5 m 0 | deep in the boss: body-frames 577, spells over 0.2 s 16, over 0.5 s 8 | drops 2
+== tr-30: RESULT 9/9 0 FAIL | squad lava deaths 0 | simT 179.87 | inside a solid 0 | bad 0 | over the bound 0 | to and fro 0 | frames 3371 moved 2921 held 399 | over {"1":0,"0.15":3,"0.25":0,"0.5":0} | largest 0.179 m | over 0.5 m 0 | deep in the boss: body-frames 370, spells over 0.2 s 11, over 0.5 s 5 | drops 2
+== bl-1: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 179.83
+== bl-2: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 179.83
+== bl-3: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 179.95
+== bl-4: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 158.88
+== bl-5: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 154.23
+== bl-6: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 179.9
+== bl-7: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 179.78
+== bl-8: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 179.82
+== bl-9: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 155.25
+== bl-10: RESULT 2/2 0 FAIL | squad lava deaths 0 | simT 179.87
+== TOTAL 40 runs (0 with no RESULT), 30 traced | runs with a squad lava death 0 (deaths 0) | inside a solid: 1 runs (1) | bad moves: 3 runs (4) | over the bound: 0 runs (0) | to and fro: 0 runs (0)
+== the push, 30 traced runs: frames 116633, moved 105359, held 10837 | moves over {"1":0,"0.15":614,"0.25":0,"0.5":0} | over 0.5 m 0 by {} | largest one-frame move 0.218 m (tr-17)
+== deep in the boss (over 0.3 m): body-frames 10082, spells over 0.2 s 285, over 0.5 s 112 | drops 35
+== longest by the boss's move: sweep/act 0.218 (n 7246), walk 0.199 (n 40720), charge/act 0.166 (n 97), charge/tele 0.135 (n 1280), barrage/tele 0.133 (n 2756), barrage/act 0.133 (n 9749), barrage/rec 0.133 (n 3199), charge/rec 0.133 (n 12464), slam/act 0.133 (n 3750), slam/rec 0.133 (n 5362), sweep/tele 0.133 (n 2987), sweep/rec 0.133 (n 3000), crablets/act 0.133 (n 1208), crablets/rec 0.133 (n 9
+== trx-calamari-1: RESULT 7/8 1 FAIL | squad lava deaths 0 | simT 149.18 | inside a solid 1 | bad n/a | over the bound 0 | to and fro 0 | frames 4070 moved 4038 held 0 | over {"1":0,"0.15":29,"0.25":0,"0.5":0} | largest 0.169 m | over 0.5 m 0 | deep in the boss: body-frames 165, spells over 0.2 s 3, over 0.5 s 3 | drops 0
+== trx-calamari-2: RESULT 7/8 1 FAIL | squad lava deaths 0 | simT 179.87 | inside a solid 3 | bad n/a | over the bound 0 | to and fro 0 | frames 7412 moved 7392 held 0 | over {"1":0,"0.15":60,"0.25":0,"0.5":0} | largest 0.189 m | over 0.5 m 0 | deep in the boss: body-frames 90, spells over 0.2 s 3, over 0.5 s 0 | drops 3
+== trx-treehills-1: RESULT 7/8 1 FAIL | squad lava deaths 0 | simT 179.83 | inside a solid 1 | bad n/a | over the bound 0 | to and fro 0 | frames 4402 moved 4390 held 0 | over {"1":0,"0.15":0,"0.25":0,"0.5":0} | largest 0.137 m | over 0.5 m 0 | deep in the boss: body-frames 155, spells over 0.2 s 3, over 0.5 s 0 | drops 23
+== trx-kelpline-1: RESULT 7/8 1 FAIL | squad lava deaths 0 | simT 179.87 | inside a solid 1 | bad n/a | over the bound 0 | to and fro 0 | frames 9093 moved 9024 held 0 | over {"1":0,"0.15":14,"0.25":0,"0.5":0} | largest 0.181 m | over 0.5 m 0 | deep in the boss: body-frames 77, spells over 0.2 s 4, over 0.5 s 0 | drops 16
+== TOTAL 4 runs (0 with no RESULT), 4 traced | runs with a squad lava death 0 (deaths 0) | inside a solid: 4 runs (6) | bad moves: 0 runs (0) | over the bound: 0 runs (0) | to and fro: 0 runs (0)
+== the push, 4 traced runs: frames 24977, moved 24844, held 0 | moves over {"1":0,"0.15":103,"0.25":0,"0.5":0} | over 0.5 m 0 by {} | largest one-frame move 0.189 m (trx-calamari-2)
+== deep in the boss (over 0.3 m): body-frames 487, spells over 0.2 s 13, over 0.5 s 3 | drops 42
+== longest by the boss's move: walk 0.189 (n 10388), sweep/act 0.157 (n 646), charge/rec 0.133 (n 1512), sweep/tele 0.133 (n 258), sweep/rec 0.133 (n 237), barrage/tele 0.133 (n 1062), barrage/act 0.133 (n 3846), barrage/rec 0.133 (n 1602), anim 0.133 (n 476), crablets/tele 0.133 (n 741), slam/tele 0.133 (n 892), slam/act 0.133 (n 959), slam/rec 0.133 (n 1099), charge/tele 0.133 (n 127), crablets/
+== bc-1: RESULT 7/7  0 FAIL
+== bc-2: RESULT 7/7  0 FAIL
+== bc-3: RESULT 7/7  0 FAIL
+== bc-4: RESULT 7/7  0 FAIL
+== bc-5: RESULT 7/7  0 FAIL
+== bc-6: RESULT 7/7  0 FAIL
+== bc-7: RESULT 7/7  0 FAIL
+== bc-8: RESULT 7/7  0 FAIL
+== bc-9: RESULT 7/7  0 FAIL
+== bc-10: RESULT 7/7  0 FAIL
+== probe-bosscamp all-pass: 10 of 10 7/7
+== chk-caldera-1: RESULT 6/6  0 FAIL
+== chk-caldera-2: RESULT 6/6  0 FAIL
+== chk-caldera-3: RESULT 6/6  0 FAIL
+== chk-caldera-4: RESULT 6/6  0 FAIL
+== chk-caldera-5: RESULT 6/6  0 FAIL
+== chk-calamari-1: RESULT 6/6  0 FAIL
+== chk-calamari-2: RESULT 6/6  0 FAIL
+== chk-treehills-1: RESULT 4/6  2 FAIL
+== chk-treehills-2: RESULT 4/6  2 FAIL
+== chk-kelpline-1: RESULT 5/6  1 FAIL
+== chk-kelpline-2: RESULT 5/6  1 FAIL
+== boss-check results: caldera: 6/6 6/6 6/6 6/6 6/6 ; calamari: 6/6 6/6 ; treehills: 4/6 4/6 ; kelpline: 5/6 5/6 ; 
+== mb-caldera-1: == caldera [boss 180s]: HULLBREAKER 21% HP left (max 93600, phase 3) | squad downs 3 | damage by weapon {"blade":11153,"bucket":12243,"roller":16932,"blaster":18595,"bow":13799,"brush":1221} 
+RESULT_JSON {"simT":180,"simMs":81939,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.1,"splats":3,"water":0,"specials":0,"jumps":0,"cov":[23.5,3.4],"teamKD":[{"k":0,"d":3,"sp":0,"by":{}},{"k":3,"d":0,"sp":0,"by":{}}],"spUses":[{},{}],"spEnds":[{},{}],"zipcheer":{"zipUses":0,"zips":0,"zipHits":0,"z
+== mb-caldera-2: == caldera [boss 180s]: HULLBREAKER 33% HP left (max 93600, phase 2) | squad downs 9 | damage by weapon {"charger":6781,"spinner":14098,"blade":8668,"bow":21695,"shooter":11819} 
+RESULT_JSON {"simT":180,"simMs":75995,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.1,"splats":9,"water":0,"specials":0,"jumps":5,"cov":[19.5,10.4],"teamKD":[{"k":0,"d":9,"sp":0,"by":{}},{"k":9,"d":0,"sp":0,"by":{}}],"spUses":[{},{}],"spEnds":[{},{}],"zipcheer":{"zipUses":0,"zips":0,"zipHits":0,"
+== mb-caldera-3: == caldera [boss 180s]: HULLBREAKER SUNK (max 93600, phase 3) | squad downs 9 | damage by weapon {"roller":13081,"blaster":15697,"brush":1809,"shooter":40717,"twins":18094,"spinner":4202} 
+RESULT_JSON {"simT":171.5,"simMs":73650,"state":"finish","stuckPct":0,"stuckHoldPct":0,"splats":9,"water":0,"specials":0,"jumps":4,"cov":[20.7,5.6],"teamKD":[{"k":0,"d":9,"sp":0,"by":{}},{"k":9,"d":0,"sp":0,"by":{}}],"spUses":[{},{}],"spEnds":[{},{}],"zipcheer":{"zipUses":0,"zips":0,"zipHits":0,"zip
+== mb-calamari: == calamari [boss 180s]: HULLBREAKER 21% HP left (max 93600, phase 3) | squad downs 11 | damage by weapon {"spinner":7645,"twins":20837,"bow":21977,"blade":4561,"charger":6130,"blaster":12505} 
+RESULT_JSON {"simT":180,"simMs":64992,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.2,"splats":11,"water":0,"specials":0,"jumps":9,"cov":[15.2,9.8],"teamKD":[{"k":0,"d":11,"sp":0,"by":{}},{"k":11,"d":0,"sp":0,"by":{}}],"spUses":[{},{}],"spEnds":[{},{}],"zipcheer":{"zipUses":0,"zips":0,"zipHits":0
+### done load { 29.36 17.80 14.62 } | 18:36   (logs kept in /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-49-1222-1612/t)
+
+## last 15 lines of job.log
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+RESULT_JSON {"simT":171.5,"simMs":73650,"state":"finish","stuckPct":0,"stuckHoldPct":0,"splats":9,"water":0,"specials":0,"jumps":4,"cov":[20.7,5.6],"teamKD":[{"k":0,"d":9,"sp":0,"by":{}},{"k":9,"d":0,"sp":0,"by":{}}],"spUses":[{},{}],"spEnds":[{},{}],"zipcheer":{"zipUses":0,"zips":0,"zipHits":0,"zip
+== mb-calamari: == calamari [boss 180s]: HULLBREAKER 21% HP left (max 93600, phase 3) | squad downs 11 | damage by weapon {"spinner":7645,"twins":20837,"bow":21977,"blade":4561,"charger":6130,"blaster":12505} 
+   stuck 0.1% (0.2% counting holds on purpose) | splats 11 (water 0) | specials 0 | super jumps 9 | turf 15.2/9.8 | sim 180s in 65s (wall 65s) | {"cpuSimMs":2.28}
+   splats by cause {"boss":11}
+   wall climbs (at the wall): {"tries":0,"done":0,"stalled":0,"dry":0,"long":0}
+   STRANDED / PINNED super jumps out: 5 [[72.16,"Zest",3.49,1,9.76,"pinned","boss","charger"],[94.89,"Zest",18.63,0,-1.33,"pinned","boss","charger"],[103.16,"Zest",7.74,1,1.87,"pinned","boss","charger"],[126.92,"Juno",6.23,4.3,9.25,"pinned","boss","bow"],[126.92,"Zest",13.88,1,-0.42,"pinned","boss",
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+RESULT_JSON {"simT":180,"simMs":64992,"state":"finish","stuckPct":0.1,"stuckHoldPct":0.2,"splats":11,"water":0,"specials":0,"jumps":9,"cov":[15.2,9.8],"teamKD":[{"k":0,"d":11,"sp":0,"by":{}},{"k":11,"d":0,"sp":0,"by":{}}],"spUses":[{},{}],"spEnds":[{},{}],"zipcheer":{"zipUses":0,"zips":0,"zipHits":0
+
+### done load { 29.36 17.80 14.62 } | 18:36   (logs kept in /Users/danielosling/inkwave-botlab/.botlab/b5runner/runs/bluestone-JOB-49-1222-1612/t)
