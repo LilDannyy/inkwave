@@ -1536,3 +1536,43 @@ Then a read-only code review with its own trials.
 Both branches are merged into b5-caldera-final after A6.13; the boss half of review 6 runs at A6.13's head meanwhile
 (its field is the boss; neither round touches `boss.js`, `bossBrain.js` or pushOk), and the Mac mini's record is taken
 at the final head with all three rounds in.
+
+## A6.13 came back (the lead, 2026-12-23, 20:20): accepted at 34b93868; ruling 25; section A6.16
+### What came back, and what I accept
+- **Item 1, the boss's turn loop: accepted** (70fcd47f). The boss keeps the HEADING it picked and turns onto it, so the
+  turn ends after half a turn at most; the pick holds only from one frame to the next at the same place. The new
+  boss-wedge case (`PAGE_ARGS=only=turn`) fails on 458cba1b (4 of 4 poses stand) and passes; the 40 looping poses: 40
+  stood, 1 stands (the known one); every refused pose, 3 phases, 60 and 120 Hz: 2307 to 2474 loops before, 0 after;
+  probe-bosscamp 7/7 on 60 seeds (the builder) and on 30 more (the reviewer), worst idle 7 s; in Electron 7/7 twice;
+  boss-check on caldera the same before and after; the three other boss stages byte for byte the same.
+- **Item 2, the air Dash Pellet: accepted** (4dfdcfcc, 3479d02f). A bot's dash begun in the air is flown to the floor with
+  the actor's own constants. Directed, 3000 throws the old check takes: 18 die (the reviewer: 14); the new check
+  refuses every one and none it passes dies. A ground dash returns before the new code; a real player's 60 presses
+  give the same per-frame hash before and after. Bots dash as before (air: 480 of 574 taken, then 478 of 575).
+  sub-dash 49/49 with its new 'air' section.
+- **The code review: PASS**, 4 minors (`b5-scratch/caldera-a6-13-review/review-a6-13.json`).
+- **Open, the builder's and the reviewer's:** a bot's GROUND dash still ends in the lava: 7 in 180 seeded Boss matches
+  with a full Dash Pellet squad (the reviewer: 1 in 60), before and after the round. Two causes: the boss's body
+  turns the dash along itself (`offRoll`, boss.js), so the line the bot checked is not the line it flies (seeds 24,
+  31, 39; 4, 21, 42 with WEAPON=blade; 41, 115; the reviewer's 71403); and a ground dash that runs off an edge flies
+  past its checked line (seeds 2, 119: 5.7 m against 5.25 m). The air dash's reckoned landing is also off where the
+  boss pushes the body (10 of 231, mean 1.66 m) and where an off-limits roof slides it (no harm shown).
+### Rulings
+25. **A bot's dash is checked along the line it will really fly**, on the ground as in the air: mended now (A6.16), in
+    `kits/dash.js` only and for bodies a brain drives. Whether the boss's turning of a dash is itself a fault of the
+    push (ruling 5) is the boss reviewer's question, not this round's.
+26. **Batch 6:** the one boss pose where none of the 32 headings tried is accepted ((-20.63, -22.38): it stands; never
+    seen in 90 seeds of natural play; the mend is a finer search, then a free turn-through); why the new push sends
+    the boss into its two corner no-go spots more often (18 of 29 long spells against 2 of 9).
+### A6.16 (one builder, worktree st-b5-caldera-dash, branch b5-caldera-a6-16; `src/game/kits/dash.js` only; Mac mini jobs 105 to 109)
+1. `landing()`: where a ground dash's line leaves its floor (a drop the body will fly off), the flight is followed to
+   where it comes down, as `airLanding` does for a dash begun in the air.
+2. `landing()` and `airLanding()`: the boss's body is in the way. A dash whose line meets the boss's body is flown as
+   the boss will turn it, or refused: the builder's choice by what the traces show, but no bot may be sent where it
+   did not ask to go. Boss Battle only.
+3. `airLanding()`: a landing on an off-limits roof is judged at the roof's way off, or refused.
+Bots must still dash and still dodge: dashes asked and taken, the squad's downs by cause and the boss's health at
+180 s, before and after. A player's dash does not change by a frame. Then a read-only code review.
+### Then
+The boss half of review 6 starts now at this head (code 34b93868). A6.14, A6.15 and A6.16 are merged into a release
+branch b5-caldera-rc cut from here when they pass; the Mac mini's record is taken at that head.
