@@ -43,7 +43,7 @@ None of them asks `isBot`; they ask `a.bot && !a.isLocal`, which leaves P1 out i
 - The first try of mitts-special got no slot in 30 minutes; the line above is its second try.
 
 **A real player's leap has not changed by a frame:**
-- By the code: match.js:91, 131 and 166 give a brain only to a bot or under `autopilot`, :98 and :138 a PlayerController only without it. A remote human has `isBot` false and no brain (netmatch `_adopt` gives one only when it makes the body a bot).
+- By the code: match.js:91, 132 and 167 give a brain only to a bot or under `autopilot`, :98 and :138 a PlayerController only without it. A remote human has `isBot` false and no brain (netmatch `_adopt` gives one only when it makes the body a bot).
 - `player.mjs`, a real match without autopilot, the game's PlayerController on scripted keys, 60 presses of fire + jump (standing, running, onto walls, off them by leap and by jump): the whole output is byte for byte the same before and after, with a hash of every actor's state in every frame.
   Turf War seed 1: 8134 frames, 56 leaps, 6 clings. Boss seed 2: 8237 frames, 57 leaps, 6 clings.
 - `player-page.js` in Electron on both trees, 24 presses: 24 leaps each, the same hash (bd01edda), the same rows.
