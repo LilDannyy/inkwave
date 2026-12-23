@@ -1,6 +1,7 @@
 // [b5-caldera] fix round A5.1: HULLBREAKER's body never moves anybody off their floor into a stage hazard or over an edge.
 //   MAP=caldera MODE=boss PAGE=tools/botlab/tests/boss-push.js tools/botlab/run.sh tools/botlab/page.cjs
-//   (PAGE_ARGS='only=east,south,shore,mid,ram,collar,hook'; on any other boss stage only 'hook' runs)
+//   (PAGE_ARGS='only=east,south,shore,mid,ram,collar,hook,mac,ease'; 'prop' only when named: fix round A6.3, below; on any
+//   other boss stage only 'hook' and 'ease' run)
 // The boss's brain is replaced by a scripted walk (no moves, no hazards) so the push itself is what is measured: the local
 // player is parked and the body walks past it and into it, at a walk (3 m/s) and a charge (14 m/s), at several offsets.
 // east   Highmark's north causeway, its east edge (review 5's bosslava: 9 squad bots shoved over it into the lava in one
@@ -8,8 +9,10 @@
 //        Never in the lava, the floor under its centre never lower than 0.5 m below the causeway, standing on it at the end.
 // south  the south causeway's west edge by its south end, where it meets the shore (review 5's deaths at (-6.2, -21.7)).
 // shore  the shore's coping north of the Lakefront (the lava to the north of it), the body walking west along the shore.
-// mid    the middle of the causeway: the push still works (the kid moved at least 0.5 m, never left inside the body's push
-//        circle by more than 0.05 m after a frame) — the rule did not switch the push off.
+// mid    the middle of the causeway: the push still works (the kid moved at least 0.5 m; the body walks into it from outside,
+//        so it is never left inside the body's push circle by more than 0.05 m after a frame) — the rule did not switch the
+//        push off.
+// ease   fix rounds A6.4, A6.5: a body in the boss is eased out, at 30 / 60 / 144 Hz, on every boss stage (its own block below).
 // collar the Socket Collar's jump edge (review 5, a squad bot hopping 5.25-8.25 s at (-7.9, 1.3, -11.2) toward the node
 //        (-8.25, 2.3, -11.5) on Organ L's base, inside a pipe's reach): no valid nav node within 0.35 m of it or its twin,
 //        and a bot there (and at the twin) with a goal past the Organ is 2.5 m on within 5 s (3 weapons each).
@@ -174,6 +177,7 @@
     } else ok = ok && info.hooks === 0;
     R('hook: stageMods pushOk — no module answering: true (the push as ever); Highmark: on the causeway true, over the lava / past the edge false', ok, info);
   }
+  if (want('ease')) await EASE_();
   brain.update = real;
   if (cal && want('collar')) {
     const N = G.nav, rows = [];
@@ -205,5 +209,395 @@
     const bad = rows.filter((r) => r.outAt === null || r.outAt > 5 || r.jumped);
     R('collar: no valid nav node inside Organ L\'s / R\'s pipes by the Socket Collar (the nudged (∓8.25, 2.3, ∓11.5)), and a bot on the collar there heading past the Organ is 2.5 m on within 5 s on foot (3 weapons, both twins)', !nodes.L.length && !nodes.R.length && bad.length === 0, { nodes, bad, rows });
   }
+  // (mac runs by default; prop only on request: only=prop — it is long)
+  if (cal && (want('mac') || (only && only.includes('prop')))) await A63();
   return out;
+
+  // [b5-caldera] fix rounds A6.4, A6.5: the push eases a body out, on every boss stage and at any frame rate (PAGE_ARGS
+  // 'only=ease;site=open,edge,block;hz=30,60,144;part=found,walk,air;jit=<seed>': any of them alone).
+  // Sites: open  the north causeway's middle / the roomiest spot of the boss's ground on the other stages
+  //        edge  (caldera) 0.4 m inside the north causeway's east edge, and 3 more spots 0.45 m from the lava
+  //        block (caldera) 0.5 m off the Pour Floor's block's east face; every stage: up to 3 spots 0.5 m off a crate, a wall,
+  //              a tree the boss can stand by (picked by a seeded walk over its ground, 7 m apart)
+  // Parts: found an idle kid put 0.1-2.2 m deep in each push circle and in each overlap of two, the boss standing / walking
+  //              3.8 m/s / turning 1.75 rad/s either way (so its arm comes back at a body just eased out) / charging 16 m/s
+  //        walk  a kid holding the stick at the boss, a squid swimming at it in its own ink, a kid hopping at it, one doing two Twinfire rolls at it, from just
+  //              outside its outline and from 0.6 m in, the boss standing (as in a slam, a frenzy's rest, the stun), turning, walking
+  //        hold  (not by default: 'part=hold') the kid with the stick at the boss and the squid swimming at it for the whole of each
+  //              move the boss stands in, set off by its real brain in phase 3 (slam, sweep, frenzy, and the 3.3 s stun): the
+  //              longest it is over 0.3 m deep, at every edge and block site, with the floor's width there
+  //        air   (block sites) an idle kid hopping, one falling at 20 m/s, the boss walking, turning, charging at it
+  // Judged from outside, over the whole of _pushActors, by the test's own look at the level (never by what boss.js says):
+  //   far     a frame's push longer than a circle it is in came on along it + BOSS_PUSH_EASE x dt (+ 0.02 m)
+  //   fro     two pushes running opposite ways (over 0.1 m each, dot < -0.5); netFro: the same of the body's NET move (its own +
+  //           collision + push): any for an idle body, 3 or more pairs for one that moves by itself
+  //   solid   the push left the body reaching into a solid by more than before it (+ 0.02 m), or its middle in one
+  //   grew    deeper than the frame before (over 0.05 m, 'mid's line) though the nearest way has been open since it came in
+  //   sinks   out, then over 0.05 m deep two frames running though the nearest way has been open since it came in (walked into
+  //           from outside)
+  //   late    its nearest way open in every frame and not out within depth / EASE + 0.15 s
+  //   held    not moved, over 0.05 m deep, though a straight way out is open (36 ways looked at; for a body no deeper than 0.3 m
+  //           those on its own side: one that touches the boss is not drawn through it; at most 3.9 m long, 0.5 s) in 8 looks running (0.16 s)
+  //   moved   nowhere to go, idle, and still moved more than 0.02 m in a frame
+  //   spell   more than 0.3 m deep for over 0.5 s after a way out opened (a straight one of at most 3.9 m, what the easing goes in
+  //           0.5 s: one right through the boss may be longer); an idle body PUT deep in it: + 0.15 s
+  //   spot    left on a spot the stage refused; lava: in the lava (idle bodies). (Off a pier into the sea on the stages that answer
+  //           no pushOk: listed, as ever)
+  async function EASE_() {
+    const EASE = (await import('./src/config.js')).BOSS_PUSH_EASE || 8, nav = boss.nav, C0 = FLOOR_BODY.map((b) => [b.z, b.r + 0.75]), _p = new V3(), args = String(window.__pageArgs || '');
+    const arg = (k) => (new RegExp(k + '=([\\w,]+)').exec(args) || [])[1]?.split(',') || null, siteArg = arg('site'), partArg = arg('part'), HZS = (arg('hz') || ['30', '60', '144']).map(Number);
+    const fr = (dt) => { if (m.state === 'playing' && m.time < 120) m.time = 150; const k = g._skipRender; g._skipRender = true; g._frame(dt); g._skipRender = k; };
+    const fy = cal ? 1.2 : nav.floorY;
+    const world = (w, u) => { const s = Math.sin(boss.yaw), c = Math.cos(boss.yaw); return [boss.pos.x + s * w + c * u, boss.pos.z + c * w - s * u]; };
+    const local = (x, z) => { const s = Math.sin(boss.yaw), c = Math.cos(boss.yaw), dx = x - boss.pos.x, dz = z - boss.pos.z; return [dx * s + dz * c, dx * c - dz * s]; };
+    // the depth in the union, exact: the nearest point of the circles' common outline → [depth, way (ahead, aside)]
+    const free = (w, u, i, j) => C0.every(([z, r], k) => k === i || k === j || Math.hypot(w - z, u) >= r - 1e-9), cross = [];
+    C0.forEach(([p, r], i) => C0.forEach(([q, t], j) => { if (j <= i) return; const l = q - p, e = (l * l + r * r - t * t) / (2 * l), h2 = r * r - e * e; if (h2 > 0) for (const sg of [1, -1]) if (free(p + e, sg * Math.sqrt(h2), i, j)) cross.push([p + e, sg * Math.sqrt(h2)]); }));
+    const nearest = (w, u) => {
+      if (C0.every(([z, r]) => Math.hypot(w - z, u) >= r)) return [0, 0, 0];
+      let b = Infinity, bw = 0, bu = 0; const take = (qw, qu) => { const d = Math.hypot(qw - w, qu - u); if (d < b) { b = d; bw = (qw - w) / (d || 1); bu = (qu - u) / (d || 1); } };
+      C0.forEach(([z, r], i) => { const d = Math.hypot(w - z, u), qw = d > 1e-6 ? z + ((w - z) / d) * r : z, qu = d > 1e-6 ? (u / d) * r : r; if (d < r && free(qw, qu, i, i)) take(qw, qu); });
+      for (const q of cross) take(q[0], q[1]);
+      return [b, bw, bu];
+    };
+    const depthAt = (x, z) => nearest(...local(x, z))[0];
+    // the test's own look at the level: how far the body (the collision's capsule) reaches into a solid; the floor; a way
+    const PH = G.physics;
+    const pen = (x, y, z, sq) => { const fit = (k) => PH.bodyFits(_p.set(x, y, z), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, sq, k); if (fit(0.001)) return 0; let lo = 0, hi = PLAYER.radius; for (let i = 0; i < 9; i++) { const k = (lo + hi) / 2; if (fit(k)) hi = k; else lo = k; } return hi; };
+    const floor = (x, z, f, sq) => { const gh = L.groundHeight(x, z, f + PLAYER.stepUp + 0.05, sq); return Number.isFinite(gh) && (!Lv || (gh >= f - 0.5 && !Lv.covers(x, z, gh, 0))) ? gh : null; };
+    // is (ux, uz) a way out from (x0, z0): floor (the lava stage's; elsewhere any), no solid, until it is out, and `more` m on
+    const wayOpen = (x0, y0, z0, ux, uz, sq, more) => {
+      let f = y0, out = 0; const p0 = pen(x0, y0, z0, sq) + 0.015;
+      if (Lv) { const g0 = L.groundHeight(x0, z0, y0 + 0.05, sq); if (g0 < f - 0.5) return false; }   // (on a lip by the rim of its foot: no judging)
+      for (let d = 0.05; d < 9; d += 0.05) {
+        if (!out && d > 3.9) return false;
+        const x = x0 + ux * d, z = z0 + uz * d, fl = floor(x, z, f, sq); if (fl === null) return false;
+        if (fl > f || fl > f - 0.5) f = fl;
+        if (!out && depthAt(x, z) === 0) out = d;
+        if (!out || d < out + more - 0.3) { if (pen(x, f, z, sq) > p0) return false; }
+        if (out && d >= out + more) return true;
+      }
+      return false;
+    };
+    const anyOpen = (t) => { const n = nearest(...local(t.x, t.z)), s = Math.sin(boss.yaw), c = Math.cos(boss.yaw), nx = n[1] * s + n[2] * c, nz = n[1] * c - n[2] * s; for (let k = 0; k < 36; k++) { const a = (k * Math.PI) / 18, ux = Math.cos(a), uz = Math.sin(a); if (n[0] <= 0.3 && ux * nx + uz * nz < 0.05) continue; if (wayOpen(t.x, t.y, t.z, ux, uz, t.sq, 0.35)) return true; } return false; };
+    const places = [];
+    C0.forEach(([z, r], i) => { for (const d of [0.1, 0.5, 1.0, 1.6, 2.2]) for (let k = 0; k < 6; k++) { const t = ((k + 0.25) * Math.PI) / 3, w = z + Math.cos(t) * (r - d), u = Math.sin(t) * (r - d); places.push({ in: 'circle ' + i, w, u }); } });
+    for (const [i, j] of [[0, 1], [1, 2]]) {
+      const [z1, r1] = C0[i], [z2, r2_] = C0[j], l = z2 - z1, t = (l * l + r1 * r1 - r2_ * r2_) / (2 * l), h = Math.sqrt(r1 * r1 - t * t);
+      for (const f of [-0.95, -0.7, -0.45, -0.2, 0.02, 0.2, 0.45, 0.7, 0.95]) places.push({ in: 'overlap ' + i + j, w: z1 + t, u: f * h });
+    }
+    // round the outline: 0.15 m outside it and 0.6 m in
+    const around = []; for (const d of [-0.15, 0.6]) for (let k = 0; k < 12; k++) { const t = ((k + 0.5) * Math.PI) / 6, i = Math.cos(t) > 0.4 ? 0 : Math.cos(t) < -0.4 ? 2 : 1, w = C0[i][0] + Math.cos(t) * (C0[i][1] - d), u = Math.sin(t) * (C0[i][1] - d); if (d > 0 || nearest(w, u)[0] === 0) around.push({ in: 'round', w, u }); }
+    const motions = { stand: [0, 0], walk: [3.8, 0], turn: [0, 1.75], 'turn-': [0, -1.75], charge: [16, 0] };
+    let mot = motions.stand, pose = false;
+    const upd0 = brain.update; let real_ = false;
+    brain.update = function (dt) {
+      if (real_) { this.cool = 99; this.retarget = 99; this.goalT = 99; const p = boss.pos.clone(), y = boss.yaw; real.call(this, dt); if (!boss.move) { boss.pos.copy(p); boss.yaw = y; boss.vel.set(0, 0, 0); boss.turn = 0; } return; }   // (part=hold: the brain's own move, then it stands)
+      const b = this.b; b.bt += dt; b.visible = true; b.anim = 0; b.move = null; b.stunned = false; b.invuln = true;
+      const nx = b.pos.x + Math.sin(b.yaw) * mot[0] * dt, nz = b.pos.z + Math.cos(b.yaw) * mot[0] * dt, ny = b.yaw + mot[1] * dt;
+      if (pose && !nav.poseOk(nx, nz, ny)) mot = motions.stand; else { b.pos.x = nx; b.pos.z = nz; b.yaw = ny; }   // (the boss only where it can stand)
+      b.vel.set(Math.sin(b.yaw) * mot[0], 0, Math.cos(b.yaw) * mot[0]); b.turn = mot[1];
+    };
+    // what one push did to the kid
+    const push0 = boss._pushActors, S0 = S?.pushOk; let Fs = [], asks = null, prevC = null;
+    if (S) S.pushOk = function (a, x, z, vx, vz) { const v = S0.call(this, a, x, z, vx, vz); if (asks && a === me) asks.push([x, z, !!v]); return v; };
+    boss._pushActors = function (dt) {
+      const C = C0.map(([z]) => world(z, 0)), x0 = me.pos.x, y0 = me.pos.y, z0 = me.pos.z, sq = me.form === 'squid', n = nearest(...local(x0, z0)), at = C.map(([x, z], i) => Math.hypot(x0 - x, z0 - z) < C0[i][1]);
+      const s = Math.sin(boss.yaw), c = Math.cos(boss.yaw), nx = n[1] * s + n[2] * c, nz = n[1] * c - n[2] * s, came = (ux, uz) => { let ap = 0; if (prevC) C.forEach(([x, z], i) => { const dx = x - prevC[i][0], dz = z - prevC[i][1]; if (at[i] && Math.hypot(dx, dz) < 0.6) ap = Math.max(ap, dx * ux + dz * uz); }); return ap; };
+      const open = n[0] > 0 && me.grounded && wayOpen(x0, y0, z0, nx, nz, sq, 0.35 + (came(nx, nz) / dt) * 0.25), p0 = n[0] > 0 ? pen(x0, y0, z0, sq) : 0;
+      asks = [];
+      push0.call(this, dt);
+      const mx = me.pos.x - x0, mz = me.pos.z - z0, len = Math.hypot(mx, mz);
+      Fs.push({ d0: n[0], d1: depthAt(me.pos.x, me.pos.z), m: [mx, mz], len, x0, z0, x: me.pos.x, y: me.pos.y, z: me.pos.z, sq, g: me.grounded, open, p0, p1: len > 1e-6 ? pen(me.pos.x, me.pos.y, me.pos.z, sq) : p0,
+        bound: (len > 1e-6 ? came(mx / len, mz / len) : 0) + EASE * dt, spot: len < 1e-6 || !asks.length || asks.some((q) => q[2] && Math.hypot(q[0] - me.pos.x, q[1] - me.pos.z) < 1e-6), k: me._bossEase?.k, dt });
+      prevC = C; asks = null;
+    };
+    const upd = me.bot?.update, sample0 = G.paint.sample;
+    const HOLD = ['slam', 'sweep', 'frenzy', 'stun'];
+    // (jit=<seed>: every scene's spot moved up to 3 cm, its yaw up to 2 degrees, the clock up to 0.2 s: the same places met a little
+    // differently, so that a run which passes by luck shows)
+    const jit = +(arg('jit') || [0])[0]; let jh = jit * 7919 + 1; const jr = () => { jh = (Math.imul(jh, 1103515245) + 12345) & 0x7fffffff; return (jh / 0x7fffffff) * 2 - 1; };
+    const shake = (K, yaw, P) => {
+      for (let i = 0; i < 6; i++) {
+        const k = [K[0] + jr() * 0.03, K[1] + jr() * 0.03], y = yaw + jr() * 0.035, s = Math.sin(y), c = Math.cos(y), f = floor(k[0], k[1], fy, false);
+        if (f !== null && Math.abs(f - (floor(K[0], K[1], fy, false) ?? f)) < 0.05 && pen(k[0], f, k[1], false) === 0 && (!P.pose || nav.poseOk(k[0] - s * P.w - c * P.u, k[1] - c * P.w + s * P.u, y))) return [k, y];
+      }
+      return [K, yaw];
+    };
+    const one = (site, K, yaw, P, mo, inp, hz) => {
+      const dt = 1 / hz; mot = motions.stand; pose = false;
+      if (jit) { [K, yaw] = shake(K, yaw, P); boss.bt += Math.abs(jr()) * 0.2; }
+      if (!me.alive) me.respawn();
+      me.hp = PLAYER.hp; me.invuln = 99; me.form = 'kid'; me.climbing = false; me.superJumpState = null; me.vel.set(0, 0, 0); me.jumpBuffer = 0;
+      const it = me.intent; const still = () => { it.move.set(0, 0, 0); it.fire = it.squid = it.sub = it.jump = it.special = false; }; still();
+      const y0 = floor(K[0], K[1], fy, false) ?? L.groundHeight(K[0], K[1], fy + 1.3), pd = L.spawnPads[me.team];
+      boss.yaw = yaw; boss.pos.set(0, fy, 0); { const [x, z] = world(P.w, P.u); boss.pos.x = K[0] - x; boss.pos.z = K[1] - z; }
+      const bx = boss.pos.x, bz = boss.pos.z;
+      for (let i = 0; i < 3; i++) { me.pos.set(pd.x + 3, pd.y + 0.05, pd.z); me.vel.set(0, 0, 0); fr(dt); }
+      boss.pos.x = bx; boss.pos.z = bz; boss.yaw = yaw;
+      const fall = inp === 'fall';
+      me.pos.set(K[0], y0 + (fall ? 2.2 : 0.01), K[1]); me.vel.set(0, fall ? -20 : 0, 0); me.grounded = !fall; mot = motions[mo] || motions.stand; pose = P.pose;
+      const setPiece = HOLD.includes(mo);
+      if (setPiece) {
+        boss.phase = 3; boss.target = me.nid ?? me.slot; brain.pendingPhase = 0; brain.plan = null; brain.path = null; brain._tl = null; brain._reloc = null;
+        if (mo === 'stun') boss.move = { id: 'charge', t0: +(boss.bt - 0.71).toFixed(3), d: [0.7, 0.01, 3.3], p: { x: boss.pos.x, y: boss.pos.y, z: boss.pos.z, yaw, L: 0, wall: 1, v: 16, stun: 1 } };
+        else brain._start({ id: mo, face: yaw }, me);
+        real_ = true;
+      }
+      const own = inp === 'kid' || inp === 'swim' || inp === 'hop' || inp === 'roll', w0 = me.weaponId; let rolls = 0;
+      if (inp === 'roll') me.setWeapon('twins');
+      me.bot && (me.bot.update = function () { still(); if (inp === 'hop' || inp === 'jump') it.jump = Math.floor(G.time * 3) % 2 === 0; if (inp === 'swim') it.squid = true; if (own) { const dx = boss.pos.x - me.pos.x, dz = boss.pos.z - me.pos.z, l = Math.hypot(dx, dz) || 1; it.move.set(dx / l, 0, dz / l); if (inp === 'roll' && rolls < 2 && me.weaponRunner.dodgeT <= 0) { rolls++; me.weaponRunner.dodgeDir.set(dx / l, 0, dz / l); me.weaponRunner.dodgeT = me.weapon.rollTime; } } });
+      if (inp === 'swim') G.paint.sample = () => me.team + 1;
+      const d0 = nearest(P.w, P.u)[0], r = { site, in: P.in, at: [r2(P.w), r2(P.u)], K: K.map(r2), mo, inp, yaw: r2(yaw), hz, d0: r2(d0), far: 0, fro: 0, netFro: 0, solid: 0, grew: 0, sinks: 0, late: 0, held: 0, moved: 0, spell: 0, spot: 0, lava: 0, out: null, max: 0, over: 0, deepT: 0, noWay: 0 };
+      let last = null, clean = true, wasOut = d0 === 0, sank = 0, inT = 0, px = me.pos.x, pz = me.pos.z, lastN = null, ox = px, oz = pz, pairs = 0, openRun = 0, sp = 0, spOpen = null, n = 0, stop = false; const trail = [], say = (k, F, x) => { r[k]++; r.first ||= n; (r.when ||= {})[k] ||= [n, r2(F.d0), r2(F.d1), x]; };
+      const T = setPiece ? 6 : mo.startsWith('turn') ? 1.8 : 1.4;
+      for (let f = 0; f < T * hz && !stop; f++) {
+        Fs = []; fr(dt); if (setPiece && !boss.move) stop = true;
+        if (!me.alive || (Lv && Lv.under(me.pos))) { if (Lv) { if (!own) { r.lava++; r.when ||= { lava: [n] }; } } else r.sea = 1; break; }
+        for (const F of Fs) {
+          n++; const t = n * F.dt, net = [F.x - px, F.z - pz], nl = Math.hypot(net[0], net[1]); px = F.x; pz = F.z;
+          if (!r.when || n < r.first + 12) { trail.push([n, F.k, r2(F.d0), r2(F.d1), 'push', F.m.map(r2), 'net', net.map(r2), F.open ? 'open' : '-', F.g ? '' : 'air', r2(F.p0), r2(F.p1), r2(F.x), r2(F.y), r2(F.z)]); if (trail.length > 32) trail.shift(); }
+          r.max = Math.max(r.max, r2(F.len)); r.over = Math.max(r.over, r2(F.len - F.bound));
+          if (F.len > F.bound + 0.02) say('far', F, r2(F.len - F.bound));
+          if (last && last.len > 0.1 && F.len > 0.1 && (last.m[0] * F.m[0] + last.m[1] * F.m[1]) / (last.len * F.len) < -0.5) say('fro', F);
+          if (lastN && nl > 0.1 && lastN[2] > 0.1 && (lastN[0] * net[0] + lastN[1] * net[1]) / (nl * lastN[2]) < -0.5 && F.d0 > 0 && ++pairs >= (own ? 3 : 1)) say('netFro', F, r2(nl));
+          lastN = [...net, nl];
+          if (F.p1 > F.p0 + 0.02 || (F.len > 1e-6 && !F.sq && L.pointInside(_p.set(F.x, F.y + PLAYER.stepUp + 0.05, F.z), 0) && !L.pointInside(_p.set(F.x0, F.y + PLAYER.stepUp + 0.05, F.z0), 0))) say('solid', F, [r2(F.p0), r2(F.p1)]);
+          if (!F.spot && Math.hypot(F.x - ox, F.z - oz) > 1e-6) say('spot', F); ox = F.x; oz = F.z;
+          if (F.d0 > 1e-6) {
+            if (!F.open) clean = false;
+            inT += F.dt;
+            if (clean && !wasOut && F.d1 > 0.05 && F.d1 > (last ? last.d1 : inp === 'roll' ? d0 + 0.21 : d0) + 0.01) say('grew', F);   // (a roll set off inside: its first 0.2 m came before the push first saw it)
+            if (clean && !wasOut && !own && inT > d0 / EASE + 0.15 && F.d1 > 0.01) say('late', F, r2(inT));
+            if (wasOut && clean && F.d1 > 0.05) { if (++sank >= 2) say('sinks', F); } else sank = 0;
+            // held?
+            const stay = F.len < 0.02 && F.d1 > 0.05;
+            if ((stay || F.d1 > 0.3) && F.g && n % Math.max(1, Math.round(0.02 / F.dt)) === 0) { const o = F.open || anyOpen(F); if (o && F.d1 > 0.3 && spOpen === null) spOpen = sp; if (!o) r.noWay++; if (o && stay) { if (++openRun >= 8) say('held', F); } else openRun = 0; if (!o && !own && nl > 0.02 && F.len > 1e-6 && F.k === 0) say('moved', F, r2(nl)); } else if (!stay) openRun = 0;
+          } else { sank = 0; openRun = 0; }
+          if (F.d1 > 0.3) { sp += F.dt; r.deepT = Math.max(r.deepT, r2(sp)); if (spOpen !== null && sp - spOpen > (inp === 'idle' ? 0.65 : 0.5)) say('spell', F, r2(sp)); } else { sp = 0; spOpen = null; }
+          if (F.d1 <= 1e-3) { if (r.out === null) r.out = r2(t); wasOut = true; clean = true; inT = 0; } else if (F.d0 > 0 && last && last.d1 <= 1e-3) { clean = F.open; }
+          last = F;
+        }
+      }
+      G.paint.sample = sample0; mot = motions.stand; pose = false; if (inp === 'roll') me.setWeapon(w0);
+      if (setPiece) { real_ = false; boss.move = null; boss.stunned = false; for (const q of [...boss.hz.moves]) boss.hz.moves.splice(boss.hz.moves.indexOf(q), 1); }
+      if (r.when) r.trail = trail; return r;
+    };
+    // ---- the sites
+    const sites = [], X = Math.PI / 2, third = (k) => places.filter((_, i) => i % 3 === k);
+    const spots = (test, n) => {   // up to n spots beside which the boss can stand, 7 m apart, by a seeded walk over its ground
+      const ids = [...nav.planIds], got = []; let h = 7; for (let i = ids.length - 1; i > 0; i--) { h = (h * 1103515245 + 12345) & 0x7fffffff; const j = h % (i + 1); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+      for (const id of ids) { if (got.length >= n) break; const [cx, cz] = nav.xz(id); let hit = false; for (let k = 0; k < 24 && !hit; k++) for (const d of [2, 2.5, 3, 3.5, 4]) { const x = cx + Math.cos((k * Math.PI) / 12) * d, z = cz + Math.sin((k * Math.PI) / 12) * d, gh = floor(x, z, fy, false); if (gh === null || Math.abs(gh - fy) > 0.3 || pen(x, gh, z, false) > 0 || got.some((q) => Math.hypot(q[0] - x, q[1] - z) < 7) || !test(x, z)) continue; got.push([x, z]); hit = true; break; } }
+      return got;
+    };
+    const inside = (x, z) => L.pointInside(_p.set(x, fy + 0.6, z), 0), ring = (x, z, r, fn) => { let n = 0; for (let k = 0; k < 8; k++) if (fn(x + Math.cos(k * Math.PI / 4) * r, z + Math.sin(k * Math.PI / 4) * r)) n++; return n; };
+    const byPose = (K, PL, n) => { const out = []; for (let q = 0; q < 24; q++) for (const P of PL) { const yaw = (q * Math.PI) / 12, s = Math.sin(yaw), c = Math.cos(yaw); if (nav.poseOk(K[0] - s * P.w - c * P.u, K[1] - c * P.w + s * P.u, yaw)) out.push([yaw, { ...P, pose: true }]); } const st = Math.max(1, out.length / n), u = []; for (let i = 0; i < out.length; i += st) u.push(out[i | 0]); return u; };
+    if (cal) sites.push(['open', [0, 17], places.map((P) => [0.3, P])]);
+    else {
+      // (its home on calamari has walls 2.6 m to either side, and a kid the boss presses against a wall is not on open floor)
+      let K = null, room = 0;
+      for (const i of nav.planIds) { const [x, z] = nav.xz(i), c = Math.min(nav.wallClear(x, z), nav.floorClear(x, z)); if (c > room) { room = c; K = [x, z]; } }
+      sites.push(['open', K, places.map((P) => [0.3, P])]);
+    }
+    if (cal) {
+      const ex = edgeAt(0, 17.5, 1, 1.2) - 0.4;
+      sites.push(['edge', [ex, 17.5], [0, X, -X].flatMap((y) => third(0).map((P) => [y, P]))]);
+      spots((x, z) => { const e = ring(x, z, 0.45, (px, pz) => floor(px, pz, fy, false) === null && !inside(px, pz)); return e > 0 && e < 5; }, 3).forEach((K, i) => sites.push(['edge' + (i + 2), K, byPose(K, places, 60)]));
+      sites.push(['block', [5.5, 3.0], [0, X, -X].flatMap((y) => third(1).map((P) => [y, P]))]);
+    }
+    spots((x, z) => { const e = ring(x, z, 0.5, inside); return e > 0 && e < 4; }, cal ? 2 : 3).forEach((K, i) => sites.push(['block' + (cal || i ? i + (cal ? 2 : 1) : ''), K, byPose(K, places, 60)]));
+    if (!cal) R('ease: this stage has a solid within reach of the boss\'s ground', sites.some((s) => s[0].startsWith('block')), sites.map((s) => [s[0], s[1].map(r2)]));
+    const KEYS = ['far', 'fro', 'netFro', 'solid', 'grew', 'sinks', 'late', 'held', 'moved', 'spell', 'spot', 'lava'];
+    for (const [site, K, PL] of sites) for (const hz of HZS) {
+      if (siteArg && !siteArg.some((s) => site.startsWith(s))) continue;
+      if (partArg && partArg.includes('hold')) {
+        // (how wide the floor is at the spot: the narrowest of 8 lines through it, floor to floor's end)
+        let wide = Infinity; for (let k = 0; k < 8; k++) { let w = 0; for (const sg of [1, -1]) { let f = floor(K[0], K[1], fy, false) ?? fy; for (let d = 0.1; d < 12; d += 0.1) { const gh = floor(K[0] + Math.cos(k * Math.PI / 8) * d * sg, K[1] + Math.sin(k * Math.PI / 8) * d * sg, f, false); if (gh === null || L.pointInside(_p.set(K[0] + Math.cos(k * Math.PI / 8) * d * sg, gh + 0.6, K[1] + Math.sin(k * Math.PI / 8) * d * sg), 0)) break; f = gh; w += 0.1; } } wide = Math.min(wide, w); }
+        const H = []; for (const [yaw, P] of byPose(K, around, 10)) for (const mo of HOLD) for (const inp of ['kid', 'swim']) H.push(one(site, K, yaw, P, mo, inp, hz));
+        const longest = {}; for (const r of H) { const k = r.mo + '/' + r.inp; longest[k] = Math.max(longest[k] || 0, r.deepT); }
+        const badH = H.filter((r) => r.when);
+        R(`hold (${site}, ${hz} Hz): a kid with the stick at the boss and a squid swimming at it, the boss standing in a slam, a sweep, a frenzy, the stun: never over 0.5 s more than 0.3 m deep with a way out open, never deeper by walking`, badH.length === 0 && H.length > 0, { n: H.length, at: K.map(r2), floorWidth: r2(wide), longestDeep: longest, over05s: H.filter((r) => r.deepT > 0.5).map((r) => [r.mo, r.inp, r.yaw, r.at, r.deepT, 'no way for ' + r2(r.noWay * 0.02)]).slice(0, 10), bad: badH.slice(0, 4) });
+        continue;
+      }
+      const rows = [], wants = (p) => !partArg || partArg.includes(p), thin = hz === 60 ? 1 : 3;
+      if (wants('found')) for (const mo of Object.keys(motions)) PL.forEach(([yaw, P], i) => { if (i % thin === 0) rows.push(one(site, K, yaw, P, mo, 'idle', hz)); });
+      if (wants('walk')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['kid', 'swim', 'hop', 'roll']) for (const mo of ['stand', 'turn', 'turn-', 'walk']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
+      if (wants('air') && site.startsWith('block')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['jump', 'fall']) for (const mo of ['walk', 'turn', 'turn-', 'charge']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
+      const bad = rows.filter((r) => r.when), runsWith = {}; for (const k of KEYS) runsWith[k] = rows.filter((r) => r[k]).length;
+      const by = {}; for (const r of rows) { const b = (by[r.inp + '/' + r.mo] ||= { n: 0, bad: 0, deepT: 0, outMax: 0, stay: 0 }); b.n++; if (r.when) b.bad++; b.deepT = Math.max(b.deepT, r.deepT); if (r.out === null) b.stay++; else b.outMax = Math.max(b.outMax, r.out); }
+      const seen = {}, show = bad.filter((r) => { const k = Object.keys(r.when)[0]; seen[k] = (seen[k] || 0) + 1; return seen[k] <= 2; });
+      R(`ease (${site}, ${hz} Hz): a body in the boss is eased out, never thrown, never into a solid, never to and fro; walked into from outside it does not sink in; it walks into the boss nowhere; held only where every way is refused`, bad.length === 0 && rows.length > 0, { n: rows.length, at: K.map(r2), runsWith, intoTheSea: rows.filter((r) => r.sea).map((r) => [r.at, r.yaw, r.mo, r.inp]), longestMove: Math.max(...rows.map((r) => r.max)), mostOverTheBound: Math.max(...rows.map((r) => r.over)), longestDeep: Math.max(...rows.map((r) => r.deepT)), noWayAt: rows.filter((r) => r.noWay * 0.02 > 0.2).map((r) => [r.at, r.yaw, r.mo, r.inp, r2(r.noWay * 0.02)]).slice(0, 12), by, bad: show.slice(0, 8) });
+    }
+    boss._pushActors = push0; if (S) S.pushOk = S0; brain.update = upd0; if (me.bot) me.bot.update = upd;
+  }
+
+  // [b5-caldera] fix round A6.3 (the lead's sharpened rule: the boss's body — push, slide, ram — never leaves a body where it
+  // then goes off its floor). Two scenes, each run twice: with the boss's body, and as the control with the body switched
+  // off (no push, no ram; the same boss motion, actor and intent). A lava death counts against the rule only when the
+  // control does not have it.
+  // mac   the Mac mini's place (bosslava JOB-43 run 10, Inky Vee at t 116.4: carried 3.7-5.7 m/s over the 1.2 m floor
+  //       into the Pour Floor's block — top 1.8, x/z within ±5 — by its NE corner, then down through the island into the
+  //       lava) and its twin on the north face (bosslava-trace: Tako): the body by the face, the boss walking at it or
+  //       turning beside it, pressing it into the block; kid / squid, the kid / a bot (96 pairs)
+  // prop  the property scene: `n` (400) seeded placements (seed printed; PAGE_ARGS 'only=prop,seed=6303,from=0,n=400') of
+  //       the boss in each of its moves in turn (walk, turn, charge, sweep, slam, barrage, frenzy; phase 2-3) and one actor
+  //       (a bot or the kid; kid or squid form; standing, walking along the edge, walking at the edge — a bot as far as its
+  //       own edge guard lets it, the kid as far as a 0.6 m look ahead lets it) placed 0.25-3 m inside a lava edge of the
+  //       boss's ground (a floor cell of the 1.2 / 1.8 tiers with the lava below beside it, within 4.5 m of its plan),
+  //       the boss 2.3-5 m off (a charge 5-10 m), 3 s each
+  async function A63() {
+    const nav = boss.nav, brain = boss.brain, realUpd = brain.update, realPush = boss._pushActors, realHurt = boss.hz._hurtLocal;
+    const args = String(window.__pageArgs || ''), num = (k, d) => { const v = (new RegExp(k + '=(\\d+)').exec(args) || [])[1]; return v === undefined ? d : +v; };
+    const seed = num('seed', 6303), from = num('from', 0), count = num('n', 400);
+    const mb32 = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const { rng } = await import('./src/core/ctx.js');
+    const _q = new V3();
+    const floorAt = (x, z) => { const gh = L.groundHeight(x, z, 2.5); return gh > 1.1 && gh < 1.9 && !(Lv && Lv.covers(x, z, gh, 0)) && !L.pointInside(_q.set(x, gh + 0.5, z), 0) ? gh : null; };
+    const lowAt = (x, z) => { const gh = L.groundHeight(x, z, 2.5); return !(gh > 0.6) || (Lv && Lv.covers(x, z, gh, 0)); };
+    const bot = m.actors.find((a) => a.bot && a !== me), B = bot.bot;
+    const idleBots = () => { for (const a of m.actors) { if (a === me || a === bot) continue; if (a.bot) a.bot.update = idle; const pd = L.spawnPads[a.team]; a.pos.set(pd.x + (a.slot || 0) * 0.9, pd.y + 0.05, pd.z); a.vel.set(0, 0, 0); } };
+    const parkActor = (a) => { const pd = L.spawnPads[a.team]; a.pos.set(pd.x + 3, pd.y + 0.05, pd.z); a.vel.set(0, 0, 0); };
+    // the actor: placed, its form, and what it is asked to do each frame
+    const steerVec = new V3();
+    const setup = (A, kind, sq, beh, tx, tz, nx, nz) => {
+      const a = kind === 'bot' ? bot : me, other = kind === 'bot' ? me : bot;
+      parkActor(other); if (other === bot) B.update = idle;
+      if (!a.alive) a.respawn();
+      a.hp = PLAYER.hp; a.invuln = 99; a.ink = PLAYER.inkMax; a.form = 'kid'; a.climbing = false; a.superJumpState = null;
+      a.pos.set(A[0], L.groundHeight(A[0], A[1], 2.5) + 0.02, A[1]); a.vel.set(0, 0, 0); a.grounded = false;
+      const want = () => beh === 'along' ? steerVec.set(tx, 0, tz) : beh === 'at' ? steerVec.set(-nx, 0, -nz) : steerVec.set(0, 0, 0);
+      if (kind === 'bot') {
+        delete B.update; delete B._steer; B.reset(); B.setDifficulty('normal'); B.mode = 'boss';
+        const st0 = Object.getPrototypeOf(B)._steer;
+        B._steer = function () { this.a.intent.squid = sq; return beh === 'stand' ? st0.call(this, 1 / 60).set(0, 0, 0) : want().clone(); };
+        me.bot && (me.bot.update = idle);
+      } else {
+        a.intent.move.set(0, 0, 0); a.intent.fire = a.intent.sub = a.intent.jump = a.intent.special = false; a.intent.squid = sq;
+      }
+      return { a, drive: kind === 'bot' ? null : () => {
+        const it = a.intent; it.squid = sq; it.fire = it.sub = it.jump = it.special = false;
+        const w = want(); let ok = true;
+        if (beh === 'at') { const look = 0.6 + Math.hypot(a.vel.x, a.vel.z) * 0.17; if (lowAt(a.pos.x + w.x * look, a.pos.z + w.z * look) || lowAt(a.pos.x + w.x * 0.45, a.pos.z + w.z * 0.45)) ok = false; }
+        it.move.set(ok ? w.x : 0, 0, ok ? w.z : 0);
+      } };
+    };
+    // the edges: floor cells of the boss's tiers with the lava below beside them, within 4.5 m of its plan (1 m apart)
+    const plan = new Set(); for (const i of nav.planIds) { const [x, z] = nav.xz(i); plan.add(Math.round(x) + ',' + Math.round(z)); }
+    const nearPlan = (x, z) => { for (let dx = -5; dx <= 5; dx++) for (let dz = -5; dz <= 5; dz++) if (Math.hypot(dx, dz) <= 4.5 && plan.has((Math.round(x) + dx) + ',' + (Math.round(z) + dz))) return true; return false; };
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const i of nav.planIds) { const [x, z] = nav.xz(i); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const edges = [], seen = new Set(), D8 = [...Array(8)].map((_, k) => [Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)]);
+    for (let x = x0 - 5; x <= x1 + 5; x += 0.5) for (let z = z0 - 5; z <= z1 + 5; z += 0.5) {
+      if (floorAt(x, z) === null) continue;
+      let sx = 0, sz = 0;
+      for (const [ux, uz] of D8) if (lowAt(x + ux * 0.5, z + uz * 0.5)) { sx += ux; sz += uz; }
+      const sl = Math.hypot(sx, sz);
+      if (sl < 0.1 || !nearPlan(x, z)) continue;
+      const key = Math.round(x) + ',' + Math.round(z);
+      if (seen.has(key)) continue;
+      seen.add(key); edges.push([x, z, -sx / sl, -sz / sl]);
+    }
+    const MOVESL = ['walk', 'turn', 'charge', 'sweep', 'slam', 'barrage', 'frenzy'];
+    // the boss's motion: scripted (walk, turn) or the real brain set off on a move at the actor (cool held: no second)
+    const scripted = { k: null };
+    const scriptUpd = function (dt) {
+      const b = this.b; b.bt += dt; b.visible = true; b.anim = 0; b.invuln = true;
+      const px = b.pos.x, pz = b.pos.z, py = b.yaw, S0 = scripted.k;
+      if (S0.id === 'walk') {
+        const nx2 = b.pos.x + Math.sin(b.yaw) * S0.v * dt, nz2 = b.pos.z + Math.cos(b.yaw) * S0.v * dt;
+        if (!S0.pose || nav.poseOk(nx2, nz2, b.yaw)) { b.pos.x = nx2; b.pos.z = nz2; }
+      } else if (S0.id === 'turn') { const ny = b.yaw + S0.dir * S0.rate * dt; if (!S0.pose || nav.turnOk(b.pos.x, b.pos.z, ny)) b.yaw = ny; }
+      b.pos.y += (nav.floorAt(b.pos.x, b.pos.z) - b.pos.y) * Math.min(1, dt * 5);
+      if (dt > 0) { b.vel.set((b.pos.x - px) / dt, 0, (b.pos.z - pz) / dt); b.turn = (b.yaw - py) / dt; }
+    };
+    const startBoss = (P, a, rs) => {
+      for (const mv of [...boss.hz.moves]) { const i = boss.hz.moves.indexOf(mv); if (i >= 0) boss.hz.moves.splice(i, 1); }
+      boss.move = null; boss.stunned = false; boss.anim = 0; boss.visible = true; boss.invuln = true; boss.phase = P.ph;
+      boss.pos.set(P.bx, nav.floorAt(P.bx, P.bz), P.bz); boss.yaw = P.yaw; boss.vel.set(0, 0, 0); boss._bodyPrev = null; boss.target = a.nid ?? a.slot;
+      brain.path = null; brain.plan = null; brain.goal = null; brain.speed = 0; brain.stuckT = 0; brain.pendingPhase = 0; brain._tl = null; brain._reloc = null;
+      if (rng) brain.rnd = rng(rs);
+      if (P.mv === 'walk' || P.mv === 'turn') { scripted.k = { id: P.mv, v: P.v || [0, 2.9, 3.3, 3.8][P.ph], rate: [0, 1.25, 1.45, 1.75][P.ph], dir: P.dir, pose: !P.free }; brain.update = scriptUpd; return P.mv; }
+      brain.update = realUpd; brain.cool = 99; brain.retarget = 99;
+      const face = Math.atan2(a.pos.x - boss.pos.x, a.pos.z - boss.pos.z);
+      if (P.mv === 'charge') { const lane = brain._lane(boss.yaw); if (!lane) { scripted.k = { id: 'walk', v: 3.8, dir: 1, pose: true }; brain.update = scriptUpd; return 'walk(no lane)'; } boss.yaw = lane.yaw; brain._start({ id: 'charge', face: lane.yaw, lane }, a); }
+      else { boss.yaw = face; brain._start({ id: P.mv, face }, a); }
+      brain.cool = 99;
+      return boss.move ? P.mv : P.mv + '(not started)';
+    };
+    const runOne = (P, body) => {
+      boss._pushActors = body ? realPush : function () {};
+      boss.hz._hurtLocal = body ? realHurt : function () {};
+      G.projectiles.clear(); G.subs?.clear?.(); G.specials?.clear?.();
+      const S0 = setup(P.A, P.kind, P.sq, P.beh, P.tx, P.tz, P.nx, P.nz);
+      const mvName = startBoss(P, S0.a, P.rs);
+      const a = S0.a, y0 = a.pos.y;
+      let lava = false, died = false, minY = Infinity, pushed = 0, nearest = Infinity, t = 0, ins = 0;
+      const trail = [];
+      for (let f = 0; f < 180; f++) {
+        if (S0.drive) S0.drive();
+        const px = a.pos.x, pz = a.pos.z;
+        step(); t = f + 1;
+        if (!a.alive) { died = true; break; }
+        if (Lv && Lv.under(a.pos)) lava = true;
+        minY = Math.min(minY, a.pos.y);
+        if (L.pointInside(_q.set(a.pos.x, a.pos.y + 0.3, a.pos.z), 0)) ins++;
+        nearest = Math.min(nearest, Math.hypot(a.pos.x - boss.pos.x, a.pos.z - boss.pos.z));
+        if (a._bossPush && a._bossPush.bt === boss.bt) pushed++;
+        if (f % 6 === 0) trail.push([f, r2(a.pos.x), r2(a.pos.y), r2(a.pos.z), a.grounded ? 'g' : 'a', a.form === 'squid' ? 's' : 'k', r2(boss.pos.x), r2(boss.pos.z), r2(boss.yaw), boss.move?.id || '-']);
+        if (lava) break;
+      }
+      return { mv: mvName, ins, lava: lava || (died && !a.alive), died, minY: r2(minY), dy: r2(minY - y0), pushed, nearest: r2(nearest), end: [r2(a.pos.x), r2(a.pos.y), r2(a.pos.z)], trail };
+    };
+    const runPair = (P) => { const on = runOne(P, true), ctl = runOne(P, false); return { on, ctl }; };
+    const place = (i) => {
+      const r = mb32(seed * 1000003 + i * 7919);
+      for (let tries = 0; tries < 60; tries++) {
+        const E = edges[(r() * edges.length) | 0], u = 0.25 + r() * 2.75, j = (r() - 0.5);
+        const tx = -E[3], tz = E[2], ax = E[0] + E[2] * u + tx * j, az = E[1] + E[3] * u + tz * j;
+        if (floorAt(ax, az) === null) continue;
+        const mv = MOVESL[i % MOVESL.length], ph = r() < 0.5 ? 2 : 3;
+        const dB = mv === 'charge' ? 5 + r() * 5 : 2.3 + r() * 2.7, ang = r() * Math.PI * 2;
+        const bx = ax + Math.sin(ang) * dB, bz = az + Math.cos(ang) * dB;
+        const toA = Math.atan2(ax - bx, az - bz), yaw = mv === 'turn' ? r() * Math.PI * 2 : toA + (r() - 0.5) * (mv === 'walk' ? 1.6 : 0.5);
+        if (!nav.poseOk(bx, bz, yaw)) continue;
+        const kind = r() < 0.5 ? 'bot' : 'kid', sq = r() < 0.35, beh = ['stand', 'along', 'at'][(r() * 3) | 0], sgn = r() < 0.5 ? 1 : -1;
+        return { i, mv, ph, A: [r2(ax), r2(az)], E: [r2(E[0]), r2(E[1])], nx: E[2], nz: E[3], tx: tx * sgn, tz: tz * sgn, bx: r2(bx), bz: r2(bz), yaw, dir: sgn, kind, sq, beh, rs: (seed * 31 + i) >>> 0 };
+      }
+      return null;
+    };
+    idleBots();
+    if (want('mac')) {
+      // the body pressed against a face of the Pour Floor's block (top 1.8) on the 1.2 m floor: by the NE corner on the east
+      // face (the Mac mini's Inky Vee), on the north face (bosslava-trace's Tako at (-1.6, 5.0)); the boss walks at it
+      // head-on (1.2 and 2.9 m/s), at it 40° either way (1.2 m/s), or turns in place beside it (1.75 rad/s, both ways)
+      const rows = [];
+      const spots = [[5.4, 4.45, 1, 0], [5.4, 3.0, 1, 0], [-1.6, 5.4, 0, 1], [3.0, 5.4, 0, 1]];   // x, z, face normal
+      const motions = [['walk', 0, 1.2], ['walk', 0, 2.9], ['walk', 0.7, 1.2], ['walk', -0.7, 1.2], ['turn', 1, 0], ['turn', -1, 0]];
+      for (const [kx, kz, fnx, fnz] of spots) for (const [mv, o, v] of motions) for (const kind of ['kid', 'bot']) for (const sq of [false, true]) {
+        const inv = Math.atan2(-fnx, -fnz);   // the yaw pointing into the face
+        let bx, bz, yaw;
+        if (mv === 'walk') { const hy = inv + o; yaw = hy; bx = kx - Math.sin(hy) * 4.0; bz = kz - Math.cos(hy) * 4.0; }
+        else { const side = o * 0.9; const ang = inv + Math.PI + side; bx = kx + Math.sin(ang) * 2.6; bz = kz + Math.cos(ang) * 2.6; yaw = Math.atan2(kx - bx, kz - bz) - o * 1.4; }
+        const tx = -fnz, tz = fnx;   // along the face
+        const P = { i: rows.length, mv, ph: 3, v, free: true, A: [kx, kz], nx: fnx, nz: fnz, tx, tz, bx, bz, yaw, dir: o, kind, sq, beh: sq ? 'along' : 'stand', rs: 7 + rows.length };
+        const { on, ctl } = runPair(P);
+        rows.push({ at: [kx, kz], mv, o, v, kind, sq, on: { lava: on.lava, ins: on.ins, minY: on.minY, pushed: on.pushed, end: on.end }, ctl: { lava: ctl.lava, ins: ctl.ins, minY: ctl.minY }, trail: (on.lava && !ctl.lava) || on.ins > ctl.ins + 2 ? on.trail.slice(0, 20) : undefined });
+      }
+      const bad = rows.filter((r) => r.on.lava && !r.ctl.lava), inside = rows.filter((r) => r.on.ins > r.ctl.ins + 2);
+      R('mac: the Mac mini\'s place and its twin (a body pressed by the boss against the Pour Floor\'s block): never pressed into it (its middle inside the block more than 2 frames beyond the control), never in the lava (a lava death the control has not)', bad.length === 0 && inside.length === 0, { n: rows.length, pushed: rows.filter((r) => r.on.pushed > 0).length, inside, bad, lower: rows.filter((r) => r.on.minY < 1.0).map((r) => [r.at, r.mv, r.o, r.kind, r.sq, r.on.end]), ctlLava: rows.filter((r) => r.ctl.lava).length, sample: rows.slice(0, 3) });
+    }
+    if (only && only.includes('prop')) {
+      const rows = [], skipped = [];
+      for (let i = from; i < from + count; i++) {
+        const P = place(i);
+        if (!P) { skipped.push(i); continue; }
+        const { on, ctl } = runPair(P);
+        rows.push({ i, mv: on.mv, ph: P.ph, kind: P.kind, sq: P.sq, beh: P.beh, A: P.A, E: P.E, boss: [P.bx, P.bz, r2(P.yaw)], on: { lava: on.lava, minY: on.minY, pushed: on.pushed, nearest: on.nearest, end: on.end }, ctl: { lava: ctl.lava, minY: ctl.minY, end: ctl.end }, trail: on.lava && !ctl.lava ? on.trail : undefined });
+      }
+      const bad = rows.filter((r) => r.on.lava && !r.ctl.lava);
+      const by = {}; for (const r of rows) { const k = r.mv.replace(/\(.*/, ''); by[k] ||= { n: 0, pushed: 0, onLava: 0, ctlLava: 0 }; by[k].n++; if (r.on.pushed) by[k].pushed++; if (r.on.lava) by[k].onLava++; if (r.ctl.lava) by[k].ctlLava++; }
+      R(`prop: seed ${seed}, placements ${from}-${from + count - 1} (${edges.length} edge cells): 0 lava deaths with the boss's body that the control (body off) does not have`, bad.length === 0 && rows.length >= count * 0.9, { seed, from, count, edges: edges.length, ran: rows.length, skipped, by, pushedRuns: rows.filter((r) => r.on.pushed > 0).length, bad, ctlOnly: rows.filter((r) => r.ctl.lava && !r.on.lava).map((r) => r.i), sample: rows.slice(0, 2) });
+    }
+    brain.update = realUpd; boss._pushActors = realPush; boss.hz._hurtLocal = realHurt;
+  }
 })();

@@ -285,7 +285,9 @@ export class StageRun {
   rescue(a) { for (const R of this.h.rescue) if (R.rescue(a)) return true; return false; }
   // [b5-caldera] fix round A5: may a body that is not a squidkid's (HULLBREAKER's, boss.js _pushActors) move actor a to
   // (x, z)? false = refuse (the boss slides it along the edge or leaves it); no module or no answer: true, the push as ever
-  pushOk(a, x, z) { for (const R of this.h.pushOk) if (R.pushOk(a, x, z) === false) return false; return true; }
+  // (fix round A6.3: the boss's own push adds (vx, vz), the velocity the body has after it: the module may look where that
+  // carries it; the other askers leave them out)
+  pushOk(a, x, z, vx, vz) { for (const R of this.h.pushOk) if (R.pushOk(a, x, z, vx, vz) === false) return false; return true; }
   // [b5-caldera] fix round A5 (LEAD-NOTES A4 §3): where may an Ink Jet / Zipline user's return (a super jump home, `left` s
   // from now) land? `at`: where it would land now, `origin`: where the special was set off. A module answers a Vector3 (the
   // spot to land on: specials.js _homeWatch moves the return and its marker there) or nothing; no module, no answer:

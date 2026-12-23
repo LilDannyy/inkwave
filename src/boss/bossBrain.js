@@ -459,7 +459,10 @@ export class BossBrain {
         // the body leans into the beam a little (the cannon does the rest)
         if (u >= T.tele && u <= T.tele + T.act) {
           const want = p.c + angleDiff(p.c, beamAngle(m, u)) * 0.5;
-          if (b.nav.turnOk(b.pos.x, b.pos.z, want)) b.yaw = want;
+          // [b5-caldera] fix round A6.5 (boss-push part=hold): turned there at 3.5 rad/s, not in the beam's first frame (half its
+          // arc at once: an arm landed up to 2 m deep on a kid beside it)
+          const yaw = b.yaw + clamp(angleDiff(b.yaw, want), -3.5 * dt, 3.5 * dt);
+          if (b.nav.turnOk(b.pos.x, b.pos.z, yaw)) b.yaw = yaw;
         }
         break;
       case 'frenzy':

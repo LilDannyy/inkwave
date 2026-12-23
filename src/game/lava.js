@@ -41,6 +41,7 @@ import '../audio/sfx-lava.js';
 export { LAVA, lavaSchedule, lavaAt, lavaMax, riderTop };
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _c = new THREE.Vector3(), _h = new THREE.Vector3(), _pp = {};
 const UP = new THREE.Vector3(0, 1, 0);
+const _pk = new THREE.Vector3(), _pf = [];   // [b5-caldera] fix round A6.3 (pushOk)
 const RES = 0.25;   // m per texel of the region mask
 
 registerCause('lava', { name: 'Burned in the lava', knocked: 'Knocked into the lava', icon: LAVA_ICON, flood: '#a3121a', clear: true, byColor: '#ff5a2a' });
@@ -1081,14 +1082,41 @@ export class StageLava {
   // fine when there is floor within 0.5 m under the feet there and the lava is not on that floor now. Review 5's bosslava:
   // the push moved squad bots 2.25-2.45 m from the boss off the causeway's east edge into the lava (9 in one round). Feet in
   // the air are measured from the floor under them (a hop beside the body is still pushed along its own floor)
-  pushOk(a, x, z) {
+  pushOk(a, x, z, vx, vz) {
     const L = G.level;
     if (!L) return undefined;
     const squid = a.form === 'squid';
-    const feet = a.grounded ? a.pos.y : Math.min(a.pos.y, L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid));
+    let feet = a.grounded ? a.pos.y : Math.min(a.pos.y, L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid));
+    // ([b5-caldera] fix round A6.5: standing on a step's lip by the rim of its foot, its middle already over the dry floor below
+    // (the Pour Floor's block, 0.6 m): it is measured from there, or every spot was refused, its own too)
+    if (a.grounded) { const g = L.groundHeight(a.pos.x, a.pos.z, a.pos.y + PLAYER.stepUp + 0.05, squid); if (g < feet - 0.5 && g > feet - 1 && !this.covers(a.pos.x, a.pos.z, g, 0)) feet = g; }
     if (!Number.isFinite(feet)) return false;
-    const gh = L.groundHeight(x, z, feet + PLAYER.stepUp + 0.05, squid);
-    return gh >= feet - 0.5 && !this.covers(x, z, gh, 0);
+    const top = feet + PLAYER.stepUp + 0.05, floor = (px, pz) => { const g = L.groundHeight(px, pz, top, squid); return g >= feet - 0.5 && !this.covers(px, pz, g, 0); };
+    if (vx === undefined) return floor(x, z);
+    // [b5-caldera] fix rounds A6.3, A6.5 (the boss's push asks with a velocity: the one the body keeps plus the rest of its way
+    // out, boss.js _pushOne): there is floor under the ground the body covers next too, the foot's radius plus 0.25 s at that
+    // velocity, every 0.15 m, each spot measured from the floor before it (a ramp or stairs are floor all the way down; a
+    // wall on the way ends the look: the body stops at it). Whether the body fits there is the boss's own question on every
+    // stage (boss.js _clear)
+    // (one that stands on the very edge by the rim of its foot, its middle over nothing, may be brought back in: no floor is
+    // asked for within 0.3 m of where it stands, as long as there is some by then)
+    const v = Math.hypot(vx, vz), reach = PLAYER.footRadius + 0.25 * v, here = floor(x, z), rim = !here && a.grounded && v > 1e-3 && !floor(a.pos.x, a.pos.z);
+    if (!here && !rim) return false;
+    if (v < 1e-3) return true;
+    let f = here ? L.groundHeight(x, z, top, squid) : feet, on = here;
+    const n = Math.ceil(reach / 0.15), q = reach / n / v;
+    for (let i = 1; i <= n; i++) {
+      const px = x + vx * q * i, pz = z + vz * q * i, g = L.groundHeight(px, pz, f + PLAYER.stepUp + 0.05, squid);
+      _pf[i] = f;
+      if (g < f - 0.5 || this.covers(px, pz, g, 0)) {
+        if (!on && Math.hypot(px - a.pos.x, pz - a.pos.z) < 0.3) continue;
+        // (no floor here: does a wall stand before it?)
+        for (let j = 1; j <= i; j++) if (L.pointInside(_pk.set(x + vx * q * j, _pf[j] + PLAYER.stepUp + 0.05, z + vz * q * j), 0)) return on;
+        return false;
+      }
+      f = g; on = true;
+    }
+    return on;
   }
   // a super jump whose landing will be under the lava (or on a stone that won't be there) lands on the nearest node dry
   // at its arrival instead (≤ 12 m), else on the jumper's own pad

@@ -6,11 +6,12 @@
 // The boss clock (bt, seconds since the match began, advanced by the sim's frame time) is the timeline every move is
 // keyed to; guests read it off the snapshots at their playback time.
 import * as THREE from 'three';
-import { G, emit, on, clamp } from '../core/ctx.js';
+import { G, emit, on, clamp, angleDiff } from '../core/ctx.js';
 import { BossModel } from './bossModel.js';
 import { BossNav, FLOOR_BODY } from './bossNav.js';
 import { BossHazards, movePhaseAt, moveTimes, beamAngle, HZ } from './bossHazards.js';
 import { BossBrain } from './bossBrain.js';
+import { PLAYER, BOSS_PUSH_EASE } from '../config.js';   // [b5-caldera] fix rounds A6.3 – A6.5 (the push)
 
 export const BOSS = {
   name: 'HULLBREAKER',
@@ -26,6 +27,21 @@ export const BOSS = {
 const SELF = 'boss';                                    // hit bookkeeping key for "the boss" (vs a crablet)
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _aim = new THREE.Vector3();
 const _hs = { t: 0, target: null, weak: false, point: new THREE.Vector3(), dist: 0 };
+// [b5-caldera] fix rounds A6.3, A6.5: a body circle's velocity (_bodyV) is counted up to the fastest charge's; faster than JUMP_V
+// it was put there, it did not walk
+const BODY_VMAX = Math.max(...HZ.chargeSpeed), JUMP_V = 30, _RING = [...Array(8)].map((_, k) => [Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4)]);
+const _pvOut = new THREE.Vector3(), _pp = new THREE.Vector3();
+// [b5-caldera] fix round A6.4 (_wayOut): the body's push circles along its axis (z ahead of its middle, radius with the
+// kid's room), and the points where two of them cross, in the boss's frame [ahead, aside]
+const PUSH_C = FLOOR_BODY.map((b) => ({ z: b.z, r: b.r + 0.75 })), NOTCH = [];
+PUSH_C.forEach((p, i) => { for (let j = i + 1; j < PUSH_C.length; j++) { const q = PUSH_C[j], l = q.z - p.z, t = (l * l + p.r * p.r - q.r * q.r) / (2 * l), h2 = p.r * p.r - t * t; if (h2 > 0) for (const sg of [1, -1]) NOTCH.push([p.z + t, sg * Math.sqrt(h2), i, j]); } });
+const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, CONTACT = 0.04, PASS_BY = 1.6, LONG_T = 0.48;   // s a body the push moved is not sent the opposite way; m (_otherWay)
+const PUSH_R2 = Math.max(...PUSH_C.map((p) => Math.abs(p.z) + p.r)) ** 2;
+const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.sin((i * Math.PI) / 48)]), PASS = [4, 2, 4, 1, 3, 2];   // (every 3.75 degrees)
+const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w2 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24), _ct = new Float64Array(24);
+
+const offWay = (d, ux, uz) => { const n = d ? d.x * ux + d.z * uz : 0; if (n < 0) { d.x -= n * ux; d.z -= n * uz; } };   // the part of d against (ux, uz) taken out
+const offRoll = (wr, ux, uz) => { if (!wr) return; if (wr.dodgeT > 0) offWay(wr.dodgeDir, ux, uz); if (wr.dodge) offWay(wr._dodgeDir, ux, uz); if (wr.dashT > 0) offWay(wr.dashDir, ux, uz); };
 
 export class Boss {
   constructor(match, { maxHp, difficulty = 'normal', sim = true }) {
@@ -110,7 +126,7 @@ export class Boss {
     this.hz.update(dt, this.bt, { live });
     this._events();
     this._crabVisuals(dt);
-    if (live) this._pushActors();
+    if (live) this._pushActors(dt);
     this._modelUpdate(dt);
     this._flushRain(dt);
   }
@@ -183,42 +199,306 @@ export class Boss {
     }
   }
 
-  // squidkids can't walk through the boss: owned ones are pushed out of its body (remote ones by their owners)
-  _pushActors() {
-    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), S = this.match.stage;   // [b5-caldera] (S.pushOk)
+  // squidkids can't walk through the boss: owned ones are pushed out of its body (remote ones by their owners).
+  // [b5-caldera] fix rounds A5.1, A6.3, A6.4, A6.5: the same on every boss stage. Each frame, for each body inside the push
+  // circles:
+  // - ONE way out of the whole body: to the nearest point of the outline of its circles together (_wayOut); where that is
+  //   refused, the quickest straight way out that is not (_otherWay), kept until the body is out;
+  // - a way is refused by a solid on it (_clear: on every stage) or, where the stage answers (Highmark's lava: stageMods
+  //   pushOk), by missing floor under it: the push never presses a body into a wall nor carries it off its floor;
+  // - one frame moves it no farther than the boss itself came on at it that way (walk, turn or charge: _bodyV) plus
+  //   BOSS_PUSH_EASE x dt: in front of the boss it is carried and never sinks in; found deep, it is eased out;
+  // - its own velocity into the boss is taken away in every frame it is inside, moved or not, and where every way is
+  //   refused what it walked in this frame is taken back: the boss can walk over a body, a body never walks into the boss;
+  // - never the opposite way within TURN_BACK s.
+  // E.k is what the push did this frame: 1 the nearest way, 2 another way, 0 held (every way refused), 3 waiting (TURN_BACK)
+  _pushActors(dt) {
+    if (!(dt > 0)) return;
+    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), S = this.match.stage;
+    const SR = S && S.h?.pushOk?.length ? S : null, idt = 1 / dt;
+    this._bodyV(s, c, idt);
+    // (held bodies look for a way out in turn: up to two of them each frame, never oftener than every 0.012 s)
+    const turns = Math.max(1, Math.ceil((this._heldN || 0) / 2), Math.ceil(0.012 * idt - 0.01)); let i = this._pushN = ((this._pushN || 0) + 1) % 5040, heldN = 0;
     for (const a of G.actors) {
+      i++;
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
-      for (const b of FLOOR_BODY) {
-        const cx = this.pos.x + s * b.z, cz = this.pos.z + c * b.z, R = b.r + 0.75;
-        const dx = a.pos.x - cx, dz = a.pos.z - cz, d = Math.hypot(dx, dz);
-        if (d >= R) continue;
-        const nx = d > 1e-3 ? dx / d : s, nz = d > 1e-3 ? dz / d : c;
-        // [b5-caldera] fix round A5: the body never moves anybody off their floor into a stage hazard or over an edge
-        // (Highmark's causeway between lava: review 5 saw it shove 9 squad bots into the lava in one round). The stage
-        // refuses the spot (stageMods pushOk); then slide along the body's edge, else stay put this frame
-        if (S && !S.pushOk(a, cx + nx * R, cz + nz * R)) { this._pushSlide(a, S, cx, cz, b.r, R - d, nx, nz); continue; }
-        a.pos.x = cx + nx * R; a.pos.z = cz + nz * R;
-        const vn = a.vel.x * nx + a.vel.z * nz;
-        if (vn < 0) { a.vel.x -= vn * nx; a.vel.z -= vn * nz; }
+      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false });   // where it was left and when, its way, its last move
+      const x0 = a.pos.x, z0 = a.pos.z, dx = x0 - this.pos.x, dz = z0 - this.pos.z;
+      const n = dx * dx + dz * dz < PUSH_R2 ? this._wayOut(x0, z0, s, c, _way) : null;
+      const seen = this.bt - E.at < 0.1 && Math.hypot(x0 - E.x, z0 - E.z) < 1.5;   // (put somewhere else since: a respawn, a jump: a new start)
+      if (!seen) E.bt = -9;
+      if (!seen || !n) { E.k = -1; E.wx = E.wz = 0; }
+      if (!n) { E.x = x0; E.z = z0; E.at = this.bt; continue; }
+      this._pushOne(a, SR, n[0], n[1], n[2], seen, s, c, dt, idt, E, i % turns === 0);
+      if (E.k === 0) heldN++;
+      E.x = a.pos.x; E.z = a.pos.z; E.at = this.bt;
+    }
+    this._heldN = heldN;
+  }
+  _pushOne(a, S, ux, uz, near, seen, s, c, dt, idt, E, turn) {
+    const x0 = a.pos.x, z0 = a.pos.z, v = a.vel;
+    // in the air over no floor (a jump across the lava past the boss): the push has no floor to keep it on and lets it be
+    if (S && !a.grounded && !S.pushOk(a, x0, z0)) { E.k = 0; return; }
+    // the velocity into the boss
+    const vn = v.x * ux + v.z * uz;
+    if (vn < 0) { v.x -= vn * ux; v.z -= vn * uz; }
+    // (a dodge roll or a dash sets the velocity anew every frame, along its own direction: the part into the boss is taken out
+    // of that, and it runs on along the body as along a wall. A Twinfire roll at 15 m/s stood 1.1 m in it for 0.75 s)
+    offRoll(a.weaponRunner, ux, uz);
+    this._overlap(a);
+    const recent = this.bt - E.bt < TURN_BACK, on = seen && (E.wx !== 0 || E.wz !== 0); let W = _w0;
+    // the way it is on, while it is another way than the nearest or the nearest has swung round since; the nearest; another
+    let k = 0; const back = recent && ux * E.mx + uz * E.mz < -0.4;
+    if (on && (E.k === 2 || ux * E.wx + uz * E.wz < 0.25) && this._tryWay(a, S, E.wx, E.wz, s, c, dt, W)) {
+      k = 2;
+      // (still a long way on it: the nearest, should it have opened and be much quicker; now and then a look at all the others)
+      if (W.t > 0.05) {
+        const t = W.t * 0.75;
+        if (!back && this._tryWay(a, S, ux, uz, s, c, dt, _w1) && _w1.t < t) { k = 1; W = _w1; }
+        else if (W.t > 0.15 && this.bt - E.look > 0.09) {
+          E.look = this.bt;
+          // (a way that began short and grew long as the boss turned: back the way it came, once in 0.5 s, for one less than half
+          // as long; it stands for the frame it turns round in. By the causeway's edge a kid 0.04 m in, a slide of 0.6 m before it,
+          // went 6 m through a turning boss, 1.4 m deep, with 1.9 m open behind it all the while)
+          const T0 = W.t, turnRound = recent && T0 > 0.3 && this.bt - E.rev > 0.5;
+          if (this._otherWay(a, S, ux, uz, near, recent && !turnRound, s, c, dt, E, _w1, t)) {
+            const op = recent && _w1.x * E.mx + _w1.z * E.mz < -0.4;
+            if (!op) W = _w1; else if (_w1.t < T0 * 0.5) { W = _w1; W.step = 0; E.rev = this.bt; E.bt = -9; }
+          }
+          // (and between those directions: in a corner the short way out may be a gap a few degrees wide)
+          if (W.t > 0.15 && this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w2, W === _w1 ? W.t * 0.9 : t, 1)) W = _w2;
+        }
       }
     }
-  }
-  // [b5-caldera] fix round A5: the refused push's slide — along either tangent of the body circle (centre cx, cz; body r)
-  // by no more than the push's own length; the spot the stage takes and that is outside the body itself, preferring the
-  // way the kid moves and the boss doesn't (it passes the kid rather than dragging it along the edge). Neither: stay put
-  _pushSlide(a, S, cx, cz, r, len, nx, nz) {
-    let bx = 0, bz = 0, best = -Infinity;
-    for (const k of [1, -1]) {
-      const tx = -nz * k, tz = nx * k, x = a.pos.x + tx * len, z = a.pos.z + tz * len;
-      if (Math.hypot(x - cx, z - cz) < r + 0.3 || !S.pushOk(a, x, z)) continue;
-      const score = tx * (a.vel.x - this.vel.x) + tz * (a.vel.z - this.vel.z);
-      if (score > best) { best = score; bx = x; bz = z; }
+    if (!k && !back && this._tryWay(a, S, ux, uz, s, c, dt, W)) k = 1;
+    if (!k && on && E.k === 1 && this._tryWay(a, S, E.wx, E.wz, s, c, dt, W)) k = 2;
+    // (none found: from then on two passes of the looks each time it is its turn: with one or two held, a way that opens is
+    // found within 0.05 s)
+    const held = E.k === 0 && seen;
+    // (in no more than contact, CONTACT m, it stands there as at a wall: no slide for a centimetre)
+    if (!k && near > CONTACT && (turn || !held)) {
+      // (a step it walked in itself and that was taken back is no move of the push's: the way it walks is as good as any)
+      const p = held ? (E.pass = (E.pass + 1) % 6) : -1, rec = recent && !E.own;
+      if (this._otherWay(a, S, ux, uz, near, rec, s, c, dt, E, W, Infinity, p) || (held && this._otherWay(a, S, ux, uz, near, rec, s, c, dt, E, W, Infinity, E.pass = (E.pass + 1) % 6))) {
+        k = 2; E.look = this.bt;
+        // (a long one: is one between those directions quicker?)
+        if (W.t > 0.3 && this._otherWay(a, S, ux, uz, near, rec, s, c, dt, E, _w1, W.t * 0.9, 1)) W = _w1;
+        // (against the last step taken back: this frame its own step just stands, the push goes on from the next)
+        if (recent && E.own && W.x * E.mx + W.z * E.mz < -0.4) { W.step = 0; E.bt = -9; }
+      }
     }
-    if (best === -Infinity) return false;
-    a.pos.x = bx; a.pos.z = bz;
-    const vn = a.vel.x * nx + a.vel.z * nz;
-    if (vn < 0) { a.vel.x -= vn * nx; a.vel.z -= vn * nz; }
+    let tx = x0, tz = z0, rx = 0, rz = 0;
+    if (k) {
+      tx += W.x * W.step; tz += W.z * W.step; rx = W.x * W.rest * 4; rz = W.z * W.rest * 4;   // (rest m in the next 0.25 s)
+      // (still on its way out: what it walks against it goes, and as much as its legs put back into it by the next frame, or a
+      // kid holding the stick the other way takes a quarter longer)
+      const vk = v.x * W.x + v.z * W.z, on1 = vk + (vn < 0 ? vn * (ux * W.x + uz * W.z) : 0) < 0 && W.step < W.len - 1e-4 ? PLAYER.reverseDecel * dt : 0;
+      if (vk < on1) { v.x += (on1 - vk) * W.x; v.z += (on1 - vk) * W.z; }
+      if (W.step < W.len - 1e-4) offRoll(a.weaponRunner, W.x, W.z);   // (a Twinfire roll against it held a body 0.53 s: JOB-59)
+      E.wx = W.x; E.wz = W.z;
+      if (W.step > 1e-3) { E.mx = W.x; E.mz = W.z; E.bt = this.bt; E.own = false; }
+      if (W.step >= W.len - 1e-4) E.wx = E.wz = 0;   // (out: the next way is a new one)
+    } else {
+      if (back) k = 3; E.wx = E.wz = 0;
+      // held: what it walked into the boss since the last frame is taken back; where that spot is refused, its whole step (it
+      // stood there)
+      const w = seen ? Math.min(-((x0 - E.x) * ux + (z0 - E.z) * uz), near) : 0, most = this._pushV(x0, z0, ux, uz, s, c) * dt;
+      if (w > 1e-5 && vn < -0.01) {   // (it walks; an idle one the collision set right is left where it is)
+        // (against the push's last move: under what would throw it back)
+        const l = Math.min(w, most, recent && !E.own && ux * E.mx + uz * E.mz < -0.4 ? 0.09 : most), hx = x0 + ux * l, hz = z0 + uz * l;
+        if (this._fitsNow(a, hx, hz) && (!S || S.pushOk(a, hx, hz))) { tx = hx; tz = hz; } else { const bx = E.x - x0, bz = E.z - z0, bl = Math.hypot(bx, bz); if (bl <= this._pushV(x0, z0, bx / bl, bz / bl, s, c) * dt && this._fitsNow(a, E.x, E.z)) { tx = E.x; tz = E.z; } }
+        const q = Math.hypot(tx - x0, tz - z0); if (q > 0.05) { E.mx = (tx - x0) / q; E.mz = (tz - z0) / q; E.bt = this.bt; E.own = true; }
+      }
+    }
+    a.pos.x = tx; a.pos.z = tz; E.k = k;
+    if (S) {
+      // the velocity it keeps never leads off its floor, by itself or with the rest of its way: where it would, the part toward
+      // the missing floor is taken away, and if that is not enough all of it (the way itself has been asked)
+      const moving = v.x * v.x + v.z * v.z > 1e-4;
+      if (moving && !this._keeps(a, S, tx, tz, rx, rz)) {
+        const m = PLAYER.footRadius + 0.25 * Math.max(Math.hypot(v.x, v.z), Math.hypot(v.x + rx, v.z + rz)); let ex = 0, ez = 0;
+        for (const [qx, qz] of _RING) if (!S.pushOk(a, tx + qx * m, tz + qz * m) || !S.pushOk(a, tx + qx * m * 0.5, tz + qz * m * 0.5)) { ex += qx; ez += qz; }
+        const el = Math.hypot(ex, ez), ve = el > 1e-3 ? (v.x * ex + v.z * ez) / el : 0;
+        if (ve > 0) { v.x -= (ve * ex) / el; v.z -= (ve * ez) / el; }
+        if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
+      }
+      const P = (a._bossPush ||= { x: 0, z: 0, bt: -9 });   // for the squad bots' edge guard (pushV): this frame's move as a velocity
+      P.x = (tx - x0) * idt; P.z = (tz - z0) * idt; P.bt = this.bt;
+    }
+  }
+  // (with the rest of its way only where it turns that way by more than a little: the way alone has been asked)
+  _keeps(a, S, x, z, rx, rz) { const v = a.vel; return S.pushOk(a, x, z, v.x, v.z) && ((!rx && !rz) || v.x * v.x + v.z * v.z < 0.25 || S.pushOk(a, x, z, v.x + rx, v.z + rz)); }
+  // may the push take the body out along (kx, kz)? → W: this frame's step, the length out, and the way still to go in the next
+  // 0.25 s (to the outline, or as far as the boss comes on that way). The whole way is asked: a way that ends at a wall or at
+  // the lava before the body is out is no way out
+  _tryWay(a, S, kx, kz, s, c, dt, W, still = false, t = -1) {
+    const x0 = a.pos.x, z0 = a.pos.z, sp = this._pushV(x0, z0, kx, kz, s, c), ap = sp - BOSS_PUSH_EASE, len = this._exitLen(x0, z0, kx, kz, s, c);
+    if (t < 0) t = this._exitT(x0, z0, kx, kz, sp);
+    const step = Math.min(len, sp * dt), way = len > step && !still ? Math.max(len, t * sp) : len;
+    const rest = Math.max(way - step, ap * 0.25), x = x0 + kx * step, z = z0 + kz * step;
+    if ((S && !S.pushOk(a, x, z, kx * rest * 4, kz * rest * 4)) || !this._fitsNow(a, x, z) || !this._clear(a, x0, z0, kx, kz, step, way)) return false;
+    W.x = kx; W.z = kz; W.step = step; W.len = len; W.rest = rest; W.t = t;
     return true;
+  }
+  // the nearest way is refused: the quickest other straight way out, the boss's own motion counted. Past a
+  // right angle (over to the far side of the boss) only for a body more than DEEP in it: one that merely touches the boss
+  // is never drawn through it, but for less than PASS_BY m by a boss that walks or charges past it (a charge that brushed a kid by a wall
+  // rode it along for 17 m instead of leaving it behind), and, while the boss stands, never by a way over LONG_T s (a kid
+  // brushing it was led 4.4 m along the inside of it, 1.36 m deep: 0.55 s). Not back the way it came; rather not against the kid's own walk, nor along with the boss's
+  // walk beside it (it passes the kid, it does not drag it along the edge)
+  _otherWay(a, S, ux, uz, near, recent, s, c, dt, E, W, tMax, only = 0) {
+    const x0 = a.pos.x, z0 = a.pos.z, v = a.vel, av = Math.hypot(v.x, v.z), bv = Math.hypot(this.vel.x, this.vel.z);
+    const beside = bv > 0.5 && ux * this.vel.x + uz * this.vel.z < 0.5 * bv, side = -uz * (v.x - this.vel.x) + ux * (v.z - this.vel.z) >= 0 ? 1 : -1;
+    const stands = bv < 0.5 && Math.abs(this._yawV) < 0.3;
+    // (every 15 degrees: 0 as they are, 1 the ones between; 2-5 as if the boss stood still from now on, a quarter of the
+    // steps each. only: that pass; -1: 0, 1 and 2)
+    for (let pass = Math.max(0, only), end = only < 0 ? 2 : pass; pass <= end; pass++) {
+      const N = near > DEEP || (bv > 2 && near > 0.05) ? 48 : 26; let m = 0;
+      for (let i = PASS[pass]; i <= N; i += 4) for (let sg = 1; sg >= -1; sg -= 2) {
+        if (i === 48 && sg < 0) continue;
+        const co = TURN[i][0], si = TURN[i][1] * sg, kx = ux * co - uz * si, kz = uz * co + ux * si;
+        if (recent && kx * E.mx + kz * E.mz < -0.4) continue;
+        const sp = this._pushV(x0, z0, kx, kz, s, c); let q = this._exitT(x0, z0, kx, kz, sp);
+        if (q >= tMax || (near <= DEEP && ((q > LONG_T && stands) || (i > 26 && q * sp > PASS_BY)))) continue;
+        const t = q;
+        if (sg !== side) q += 0.02;
+        if (i > 26 && near <= DEEP) q += 0.15;
+        if (av > 1 && kx * v.x + kz * v.z < -0.3 * av) q += 0.15;
+        if (beside && kx * this.vel.x + kz * this.vel.z > 0.3 * bv) q += 0.2;
+        let j = m++; while (j > 0 && _cq[j - 1] > q) { _cq[j] = _cq[j - 1]; _cx[j] = _cx[j - 1]; _cz[j] = _cz[j - 1]; _ct[j] = _ct[j - 1]; j--; }
+        _cq[j] = q; _cx[j] = kx; _cz[j] = kz; _ct[j] = t;
+      }
+      for (let j = 0; j < m; j++) if (this._tryWay(a, S, _cx[j], _cz[j], s, c, dt, W, pass > 1, _ct[j])) return true;
+    }
+    return false;
+  }
+  // the body as the collision sees it (physics.js collideBody: a capsule lifted by a step) at (x, y, z): does it reach into no
+  // solid by more than m? feet: the whole of it, from its feet (in the air nothing steps it up)
+  _fits(a, x, y, z, m, feet = false) {
+    const sq = a.form === 'squid';
+    return G.physics.bodyFits(_pp.set(x, y, z), PLAYER.radius, feet ? 0.05 : sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, sq, m);
+  }
+  // how far it may: no farther than it does where it is (+ 5 mm; a free one 15 mm), and its middle never → _ov.m, in the air _ov.f with its feet
+  _overlap(a) { _ov.m = this._reach(a, false); _ov.f = a.grounded ? -1 : this._reach(a, true); }
+  _reach(a, feet) {
+    const R = PLAYER.radius, p = a.pos;
+    if (this._fits(a, p.x, p.y, p.z, 0.005, feet)) return 0.015;   // (a face it only brushes by a centimetre does not close a way)
+    let lo = 0.005, hi = R; for (let i = 0; i < 7; i++) { const q = (lo + hi) / 2; if (this._fits(a, p.x, p.y, p.z, q, feet)) hi = q; else lo = q; }
+    return Math.min(Math.max(hi + 0.005, 0.015), R - 0.005);
+  }
+  _fitsNow(a, x, z) { return this._fits(a, x, a.pos.y, z, _ov.m) && (_ov.f < 0 || this._fits(a, x, a.pos.y, z, _ov.f, true)); }
+  // no solid on the way, from this frame's step to its end, every 0.3 m. A standing body goes with the floor as its feet do: up
+  // a ramp or a step, and down again off the far side of it (where the ramp's own flank or a wall may shut it in)
+  _clear(a, x0, z0, kx, kz, step, way) {
+    const sq = a.form === 'squid', up = (sq ? PLAYER.squidStepUp : PLAYER.stepUp) + 0.05, m = Math.max(_ov.m, 0.02), end = way - 1e-3;
+    let y = a.pos.y, low = 0;
+    for (let d = step, i = 0; i < 60; i++) {
+      const x = x0 + kx * d, z = z0 + kz * d, g = a.grounded ? G.level.groundHeight(x, z, y + up, sq) : -Infinity;
+      if (g < y - 0.02 && y - g <= PLAYER.stepDown) {
+        // (on the lip itself it still stands on the upper floor; two in a row where it does not fit below: shut in)
+        if (this._fits(a, x, g, z, m)) { y = g; low = 0; } else if (++low > 1 || !this._fits(a, x, y, z, m)) return false;
+      } else if (g > y + 0.02 && this._fits(a, x, g, z, m)) y = g;
+      else if (i && !this._fits(a, x, y, z, m)) return false;
+      if (d >= end) break;
+      d = Math.min(way, d + 0.3);
+    }
+    return true;
+  }
+  // the way out of the body's push circles together, from (x, z): out = [unit x, unit z, length] to the nearest point of
+  // their common outline — a circle's rim where no other circle covers it, or where two cross; null outside them all
+  _wayOut(x, z, s, c, out) {
+    const dx = x - this.pos.x, dz = z - this.pos.z, w = dx * s + dz * c, u = dx * c - dz * s;   // ahead, aside
+    let inside = false, bw = 0, bu = 0, best = Infinity;
+    for (let i = 0; i < PUSH_C.length; i++) {
+      const p = PUSH_C[i], d = Math.hypot(w - p.z, u);
+      if (d >= p.r) continue;
+      inside = true;
+      const nw = d > 1e-3 ? (w - p.z) / d : 0, nu = d > 1e-3 ? u / d : 1, qw = p.z + nw * p.r, qu = nu * p.r;   // (dead centre: aside)
+      if (p.r - d < best && !this._covered(qw, qu, i, i)) { best = p.r - d; bw = nw; bu = nu; }
+    }
+    if (!inside) return null;
+    for (const N of NOTCH) {
+      const d = Math.hypot(N[0] - w, N[1] - u);
+      if (d < best && d > 1e-6 && !this._covered(N[0], N[1], N[2], N[3])) { best = d; bw = (N[0] - w) / d; bu = (N[1] - u) / d; }
+    }
+    out[0] = bw * s + bu * c; out[1] = bw * c - bu * s; out[2] = best;
+    return out;
+  }
+  _covered(w, u, i, j) { for (let k = 0; k < PUSH_C.length; k++) if (k !== i && k !== j && Math.hypot(w - PUSH_C[k].z, u) < PUSH_C[k].r - 1e-6) return true; return false; }
+  // how far it is from (x, z) along (ux, uz) until it is out of every circle
+  _exitLen(x, z, ux, uz, s, c) {
+    const dx = x - this.pos.x, dz = z - this.pos.z, w = dx * s + dz * c, u = dx * c - dz * s, vw = ux * s + uz * c, vu = ux * c - uz * s;
+    let t = 0;
+    for (let n = 0; n <= PUSH_C.length; n++) {
+      let more = false;
+      for (const p of PUSH_C) {
+        const pw = w + vw * t - p.z, pu = u + vu * t, q = pw * pw + pu * pu - p.r * p.r;
+        if (q >= -1e-6) continue;
+        const h = pw * vw + pu * vu; t += -h + Math.sqrt(h * h - q); more = true;
+      }
+      if (!more) break;
+    }
+    return t;
+  }
+  // how fast the push may move a body at (x, z) along (kx, kz): what the circles it is in come on that way (walk and turn), +
+  // the easing
+  _pushV(x, z, kx, kz, s, c) {
+    let ap = 0;
+    for (let i = 0; i < PUSH_C.length; i++) {
+      const p = PUSH_C[i], q = this._bodyPrev[i];
+      if (!q.jump && Math.hypot(x - this.pos.x - s * p.z, z - this.pos.z - c * p.z) < p.r) ap = Math.max(ap, q.vx * kx + q.vz * kz);
+    }
+    return ap + BOSS_PUSH_EASE;
+  }
+  // the time it takes to be out along (kx, kz) at sp m/s while the boss moves and turns on as it does now (in 0.04 s steps, the
+  // last one cut to where it leaves; 1.2 s: not out)
+  _exitT(x, z, kx, kz, sp) {
+    const B = this._bodyPrev[1], w = this._yawV, vx = B.jump ? 0 : B.vx, vz = B.jump ? 0 : B.vz, q = 0.04;   // (circle 1 is the boss's middle)
+    let px = this.pos.x, pz = this.pos.z, sn = Math.sin(this.yaw), cs = Math.cos(this.yaw), last = 0;
+    const sw = Math.sin(w * q), cw = Math.cos(w * q);
+    for (let t = 0; t < 1.2; t += q) {
+      let d = 0;
+      for (let i = 0; i < PUSH_C.length; i++) { const p = PUSH_C[i], dx = x - px - sn * p.z, dz = z - pz - cs * p.z, h = dx * dx + dz * dz; if (h < p.r * p.r) d = Math.max(d, p.r - Math.sqrt(h)); }
+      if (d <= 0) return t - q * Math.min(1, Math.max(0, 1 - last / (sp * q)));
+      last = d; x += kx * sp * q; z += kz * sp * q; px += vx * q; pz += vz * q;
+      const n = sn * cw + cs * sw; cs = cs * cw - sn * sw; sn = n;
+    }
+    return 1.2;
+  }
+  // [b5-caldera] fix round A6.3: each body circle's velocity this frame (walk + turn), for pushV's look before contact and
+  // (A6.4) the push's bound
+  _bodyV(s, c, idt) {
+    const y = this._yawP, dy = y && this.bt - y.bt < 0.1 ? angleDiff(y.a, this.yaw) * idt : 0; this._yawV = Math.abs(dy) < 6 ? dy : 0; (this._yawP = y || { a: 0, bt: 0 }).a = this.yaw; this._yawP.bt = this.bt;   // (rad/s; a jump of the yaw is no turn)
+    const B = (this._bodyPrev ||= FLOOR_BODY.map(() => ({ x: 0, z: 0, vx: 0, vz: 0, jump: false, bt: -9 })));
+    for (let i = 0; i < FLOOR_BODY.length; i++) {
+      const x = this.pos.x + s * FLOOR_BODY[i].z, z = this.pos.z + c * FLOOR_BODY[i].z, q = B[i];
+      const fresh = this.bt - q.bt < 0.1;
+      q.vx = fresh ? (x - q.x) * idt : 0; q.vz = fresh ? (z - q.z) * idt : 0;
+      const ql = Math.hypot(q.vx, q.vz); q.jump = ql > JUMP_V;   // (it was put there, it did not walk: no approach to carry a body by)
+      if (ql > BODY_VMAX) { q.vx *= BODY_VMAX / ql; q.vz *= BODY_VMAX / ql; }
+      q.x = x; q.z = z; q.bt = this.bt;
+    }
+  }
+  // [b5-caldera] fix round A6.3 (3): the push the body gives actor a, as a velocity, while a is within the push radius +
+  // pad of the body — the last frame's push if there was one, else the body's approach along its normal; null when the
+  // body is not that near, or the stage asks no push query (every stage but Highmark: the edge guard as ever)
+  pushV(a, pad = 0.5) {
+    if (!this.live() || !this.visible || !this._bodyPrev || a.pos.y > this.pos.y + 4.2) return null;
+    const S = this.match.stage; if (!(S && S.h?.pushOk?.length)) return null;
+    const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
+    let near = false, px = 0, pz = 0;
+    for (let i = 0; i < FLOOR_BODY.length; i++) {
+      const b = FLOOR_BODY[i], cx = this.pos.x + s * b.z, cz = this.pos.z + c * b.z;
+      const dx = a.pos.x - cx, dz = a.pos.z - cz, d = Math.hypot(dx, dz);
+      if (d >= b.r + 0.75 + pad) continue;
+      near = true;
+      const q = this._bodyPrev[i], nx = d > 1e-3 ? dx / d : s, nz = d > 1e-3 ? dz / d : c, ap = q.vx * nx + q.vz * nz;
+      if (ap > 0 && ap > px * nx + pz * nz) { px = ap * nx; pz = ap * nz; }
+    }
+    if (!near) return null;
+    const P = a._bossPush;
+    if (P && this.bt - P.bt < 0.05 && Math.hypot(P.x, P.z) > Math.hypot(px, pz)) return _pvOut.set(P.x, 0, P.z);
+    return _pvOut.set(px, 0, pz);
   }
 
   // ---------------------------------------------------------------------------------------------- damage intake

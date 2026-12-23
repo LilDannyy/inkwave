@@ -1,0 +1,8 @@
+import fs from 'node:fs'; import { match } from './match.mjs'; import { execSync } from 'node:child_process';
+const map = process.argv[2], logs = process.argv.slice(3), { m, frame, G, L, THREE } = await match(map); for (let i = 0; i < 20; i++) frame(1 / 60);
+const P = (await import(process.env.ROOT + '/src/config.js')).PLAYER, _p = new THREE.Vector3(), PH = G.physics;
+const pen = (p, sq, feet) => { const fit = (k) => PH.bodyFits(_p.set(...p), P.radius, feet ? 0.05 : sq ? P.squidBodyLift : P.stepUp, sq ? P.squidHeight : P.height, sq, k); if (fit(0.001)) return 0; let lo = 0, hi = P.radius; for (let i = 0; i < 9; i++) { const k = (lo + hi) / 2; if (fit(k)) hi = k; else lo = k; } return +hi.toFixed(2); };
+const mid = (p) => L.pointInside(_p.set(p[0], p[1] + 0.3, p[2]), 0) ? 1 : 0;
+for (const f of logs) for (const l of fs.readFileSync(f, 'utf8').split('\n')) { if (!/inside a solid within/.test(l)) continue; const d = JSON.parse(l.slice(l.indexOf('  {') + 2));
+  for (const e of d.inside) { console.log('==', f.split('/').pop(), e.who, e.kit, 't', e.t, e.at, 'pushedAgo', e.pushedAgo); for (const r of e.trail.slice(-9)) { if (!r.prePush) { console.log('   ', r.t, 'p1', r.p1, r.f, r.g, 'v', r.v, 'mid', mid(r.p1)); continue; } const sq = r.f === 's'; console.log('   ', r.t, r.f, r.g, 'v', r.v.join(), 'pre', r.prePush.join(), 'push', (r.postPush[0] - r.prePush[0]).toFixed(3), (r.postPush[2] - r.prePush[2]).toFixed(3), 'pen', pen(r.prePush, sq), pen(r.postPush, sq), 'feet', pen(r.prePush, sq, 1), pen(r.postPush, sq, 1), 'mid', mid(r.prePush), mid(r.postPush), 'end', r.p1.join()); } } }
+process.exit(0);
