@@ -118,7 +118,7 @@ export function holdOut(a, last = false) {
   _p.copy(m.p);
   for (let i = 0; i < n; i++) {
     _q.set(_p.x + dx / n, _p.y + dy / n, _p.z + dz / n); _raw.copy(_q);
-    let hit = 0;
+    let hit = 0; const vy = a.vel.y;
     for (let k = 0; k < 3; k++) {                            // (two bubbles side by side: held off one may be into the other)
       let r = 0;
       for (const w of W) if (walls(w, a.team)) { r = Math.max(r, holdPiece(a, w, _p, _q, m, k ? SLACK : 0)); if (r === 2) break; }
@@ -129,7 +129,11 @@ export function holdOut(a, last = false) {
     // the rim's spot is one the stage refuses (off the floor, lava) where the body's own was not: back to where it stood
     if (hit === 1 && (a.grounded && _q.distanceTo(_raw) > len * 1.02 || S && S.pushOk(a, _raw.x, _raw.z) && !S.pushOk(a, _q.x, _q.z))) hit = 2;   // (nor ever farther than the step itself: two bubbles)
     ok = false;
-    if (hit === 1 && !(ok = fits(a, _q.x, _q.y, _q.z))) hit = 2;   // [b5-caldera] A6.15 (the rim's spot is in a wall)
+    if (hit === 1 && !(ok = fits(a, _q.x, _q.y, _q.z))) {   // [b5-caldera] A6.15 (the rim's spot is in a wall)
+      hit = 2;
+      // (falling between a bubble and a wall: straight down, into the bubble if it must; it hung there in the air until the bubble had gone)
+      if (!a.grounded && !a.climbing && _raw.y < _p.y && fits(a, _p.x, _raw.y, _p.z)) { _q.set(_p.x, _raw.y, _p.z); a.vel.y = vy; hit = 3; ok = true; }
+    }
     if (hit === 2) {
       _q.set(_p.x, a.grounded || a.climbing ? _p.y : _raw.y, _p.z);   // (in the air it still falls, if that is clear)
       if (_q.y !== _p.y) for (const w of W) if (walls(w, a.team)) { if (!w.over?.has(a) && dist(w, _q) < Math.min(w.r - SLACK, dist(w, _p)) - EPS) { _q.y = _p.y; a.vel.y = 0; break; } }
@@ -142,7 +146,8 @@ export function holdOut(a, last = false) {
     if (n > 1 && G.physics && !G.physics.los(_a.set(m.p.x, m.p.y + WAIST, m.p.z), _b.set(_p.x, _p.y + WAIST, _p.z))) { _p.copy(m.p); ok = false; }
     // [b5-caldera] A6.15: held where it does not fit: back to its mark; that does not fit either (somebody else's push had pressed
     // it into a wall): the walls' own way out stands
-    if (!ok && !a.climbing && !fits(a, _p.x, _p.y, _p.z)) _p.copy(fits(a, m.p.x, m.p.y, m.p.z) ? m.p : a.pos);
+    // (nor when it falls, and the wall itself put it aside: off the edge of a pipe's top)
+    if (!ok && !a.climbing && !fits(a, _p.x, _p.y, _p.z)) _p.copy(fits(a, m.p.x, m.p.y, m.p.z) && (a.grounded || n > 1 || a.pos.y >= m.p.y) ? m.p : a.pos);
     a.pos.copy(_p);
     m.held++;
   }
