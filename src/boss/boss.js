@@ -222,7 +222,7 @@ export class Boss {
     for (const a of G.actors) {
       i++;
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
-      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, pass: 0, own: false });   // where it was left and when, its way, its last move
+      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false });   // where it was left and when, its way, its last move
       const x0 = a.pos.x, z0 = a.pos.z, dx = x0 - this.pos.x, dz = z0 - this.pos.z;
       const n = dx * dx + dz * dz < PUSH_R2 ? this._wayOut(x0, z0, s, c, _way) : null;
       const seen = this.bt - E.at < 0.1 && Math.hypot(x0 - E.x, z0 - E.z) < 1.5;   // (put somewhere else since: a respawn, a jump: a new start)
@@ -257,7 +257,14 @@ export class Boss {
         if (!back && this._tryWay(a, S, ux, uz, s, c, dt, _w1) && _w1.t < t) { k = 1; W = _w1; }
         else if (W.t > 0.15 && this.bt - E.look > 0.09) {
           E.look = this.bt;
-          if (this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w1, t)) W = _w1;
+          // (a way that began short and grew long as the boss turned: back the way it came, once in 0.5 s, for one less than half
+          // as long; it stands for the frame it turns round in. By the causeway's edge a kid 0.04 m in, a slide of 0.6 m before it,
+          // went 6 m through a turning boss, 1.4 m deep, with 1.9 m open behind it all the while)
+          const T0 = W.t, turnRound = recent && T0 > 0.3 && this.bt - E.rev > 0.5;
+          if (this._otherWay(a, S, ux, uz, near, recent && !turnRound, s, c, dt, E, _w1, t)) {
+            const op = recent && _w1.x * E.mx + _w1.z * E.mz < -0.4;
+            if (!op) W = _w1; else if (_w1.t < T0 * 0.5) { W = _w1; W.step = 0; E.rev = this.bt; E.bt = -9; }
+          }
           // (and between those directions: in a corner the short way out may be a gap a few degrees wide)
           if (W.t > 0.15 && this._otherWay(a, S, ux, uz, near, recent, s, c, dt, E, _w2, W === _w1 ? W.t * 0.9 : t, 1)) W = _w2;
         }
