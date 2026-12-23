@@ -2,8 +2,8 @@
 # kind: tests
 # timeout: 2
 # [b5-bluestone] JOB-105 (A6.16, a bot's ground Dash Pellet): 120 Boss Battles on caldera on the builder's own seeds, the squad on the Dash Pellet
-# Plain node, no Electron, no GPU: whole matches stepped by review-tools/node/dashq.mjs, 2 at a time, the same seeds at 938f088a's src and at d5632005's.
-NAME="JOB-105 (A6.16)"; NEW=d5632005; OLD=938f088a
+# Plain node, no Electron, no GPU: whole matches stepped by review-tools/node/dashq.mjs, 2 at a time, the same seeds at 938f088a's src and at 18056131's.
+NAME="JOB-105 (A6.16)"; NEW=18056131; OLD=938f088a
 set -u
 J="$JOB_OUT"; RP="$PWD"; mkdir -p "$J/t"; RT=tools/botlab/jobs/batch5/stages/caldera/review-tools/node
 git fetch -q origin b5-caldera-a6-16
