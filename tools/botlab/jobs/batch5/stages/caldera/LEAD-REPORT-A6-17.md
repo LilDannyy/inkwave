@@ -1,5 +1,9 @@
 # A6.17: the stone's 3 s, the Ink Jet's hover, the Mitts' cross on the lava (builder report, Opus, 2026-12-24)
 
+> **LEAD, 2026-12-24 01:25: item 2 of this report (the Ink Jet's hover, commits 584c6079 and bc402a90) was REVERTED by the lead.**
+> Ruling 31 is withdrawn (ruling 33 in `LEAD-ORDER-A6-17.md`): `src/game/specials.js` is 799f4950's again. Items 1 and 3 stand.
+> Read every line about the hover below as history. The fixed-camera comparison of Halyard's cross is `out/a6-17/ha-sea0-mark.png`, `ha-sea1-mark.png` against `hb-sea0-mark.png`, `hb-sea1-mark.png`.
+
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-ret`, branch `b5-caldera-a6-14` (pushed to `fork`).
 Logs: `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-17/` ("S/"). "Before" is 799f4950.
 

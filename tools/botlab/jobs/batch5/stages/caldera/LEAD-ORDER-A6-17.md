@@ -75,3 +75,34 @@ Proof (plain node unless said; "before" = 799f4950, and eeda2456 where named):
   report under "owed to the Mac mini" (the Mac mini is paused by the user: queue NO job).
 Report: `LEAD-REPORT-A6-17.md` (a new file), with the "owed to the Mac mini" list for A6.14 and A6.17 together.
 Then a short read-only review.
+
+## A6.17 came back (the lead, 2026-12-24, 01:25): items 1 and 3 accepted; ruling 31 WITHDRAWN (ruling 33)
+Builder's report `LEAD-REPORT-A6-17.md` (head df77cb04); review
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-17-review/review-a6-17.json`: REDO on one
+major, in item 2 only.
+- **Item 1, the stone margin (019c190a): accepted.** The reviewer's own 480 returns on four stones: 0 deaths at
+  landing, the soonest idle burn 3.43 s after touchdown, the marker never over open lava, never back, at most one
+  move. The builder: soonest 3.32 s (1.55 before), 28 burnt within 4 s (66 before), 168 of 196 sent to a dry node (130).
+- **Item 3, the cross (0a7ffdbb): accepted.** The liquid case has its own mesh: red with a white and a dark edge,
+  drawn over what hides it, leaning to the camera, holding its size from 14 m on. Seen at once in all five lava views
+  (`out/a6-17/mitts-cross-before-after.jpg`: the lead looked too). The sea's cross: 0 pixels differ in the preview at
+  both Halyard spots (fixed camera, the sea's clock stopped: `out/a6-17/ha-*-mark.png` against `hb-*-mark.png`).
+- **Item 2, the hover: the ruling was wrong.** Ruling 31 as written (584c6079) dropped kids into the lava: `end()`
+  in specials.js flies a kid home only from more than 2.5 m away, and a jet held at its take-off height hangs only
+  about 1.5 m over a top that has risen 2.35 m, so a kid 0.4 to 1 m off Organ L's rim got no flight home: 124 dead of
+  900 (0 at 799f4950). The builder's exception (bc402a90) took that to 0 but made a step in the height at 3.2 m, and
+  it fired on tops that stand still too (0.42 m too high beside Organ L: the reviewer's major).
+
+**Ruling 33 (replaces ruling 31).** The Ink Jet's hover reads the height of the place it returns to, as A6.14 left
+it and as the code always did ("never lower than above the take-off point"); on a top that moves, that place and so
+the hover ride with the top. That is what keeps the jet more than 2.5 m from its return place, and so what makes
+`end()` fly everybody home; it is one smooth motion with the column, and over the lake it holds the jet's height
+over the lava as the lava moves. It reaches nothing a jet set off on the risen top does not reach. Both hover commits
+are reverted by the lead: `src/game/specials.js` is 799f4950's again, byte for byte, and A6.14's review of the hover
+(1128 of 1128 returns on the top, 0 of 900 at the rim) stands. The reviewer of A6.14 offered this choice ("or have
+the lead accept it in the notes"); the lead took the other one first and was wrong.
+
+The lead re-ran at the reverted head, in plain node: lava-spret hz=60, `a6-17-rim.js`, the reviewer's `stones.js`,
+the fuzz on three seeds (results in the commit that follows this one, and in
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/lead-a6-17/`).
+TELL THE USER: an Ink Jet set off on an Organ column hovers with the column as it rises and falls.

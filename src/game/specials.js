@@ -1659,7 +1659,7 @@ const IMPL = {
   // ---------------------------------------------------------------------------------------------- Ink Jet
   jetpack: {
     start(a, s) {
-      Object.assign(s, { body: true, origin: a.pos.clone(), hoverY: a.pos.y, jumpBack: true, cd: 0.3, paintT: 0, fx: 0, boostCd: 0, boostT: 0, jumpWas: true });
+      Object.assign(s, { body: true, origin: a.pos.clone(), jumpBack: true, cd: 0.3, paintT: 0, fx: 0, boostCd: 0, boostT: 0, jumpWas: true });
       s.marker = new ReturnMarker(this, a, a.pos, 'jetpack'); this.world.push(s.marker);
       a.grounded = false; a.vel.y = 7;
       this._swapWeapon(a, 'sp_jetgun');
@@ -1683,10 +1683,7 @@ const IMPL = {
       if (el <= r) { a.vel.x = tvx; a.vel.z = tvz; } else { a.vel.x += ex / el * r; a.vel.z += ez / el * r; }
       // vertical: hold a hover height over whatever is below (never lower than above the take-off point)
       const gy = G.level.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.5);
-      let floor = gy === -Infinity ? s.hoverY : Math.max(gy, s.hoverY - 1);   // [b5-caldera] fix round A6.17 (ruling 31): the take-off height kept apart (hoverY): s.origin, the place to return to, rides with a top that moves
-      // [b5-caldera] fix round A6.17: but beside a top that has RISEN under its return, clear of the 2.5 m within which end()
-      // flies nobody home (a kid 0.4 to 1 m off Organ L's rim, 1.5 m over it, was dropped into the lava). Elsewhere origin.y is hoverY
-      if (s.origin.y > s.hoverY && Math.hypot(a.pos.x - s.origin.x, a.pos.z - s.origin.z) < 3.2) floor = Math.max(floor, s.origin.y - 0.6);
+      const floor = gy === -Infinity ? s.origin.y : Math.max(gy, s.origin.y - 1);
       const wantY = floor + d.height + Math.sin(s.t * 2.2) * 0.12;
       // jump = a boost: a burst of thrust upward, then the hover settles back down
       s.boostCd -= dt; s.boostT -= dt;
