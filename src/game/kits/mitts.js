@@ -42,6 +42,11 @@ const r2 = (x) => Math.round(x * 100) / 100, r3 = (x) => Math.round(x * 1000) / 
 const HAND_R = Object.freeze({ hand: 0, valueOf() { return 1; } }), HAND_L = Object.freeze({ hand: 1, valueOf() { return 1; } });
 const near = (p, r = 30) => { const c = G.rig?.gameCam || G.camera; return !!c && c.position.distanceToSquared(p) < r * r; };
 function rumble(a, strong, weak, ms) { if (a && a.isLocal && !a.isBot) G.input?.rumble?.(strong, weak, ms); }
+// [b5-caldera] fix round A6.12: a body a bot brain drives moves as a bot, whoever it is: under ?autopilot (every test match)
+// P1 is one with isBot false, and its fire + jump in a duel charged a PLAYER's leap, which no flight check had looked at (into
+// the lava on Highmark). A player's actor has no brain (match.js); a brain flagged `human` (bots.js: a test's stand-in for a
+// player) counts as a player. For what the body does; what is for the person at the screen (rumble, the preview) asks isBot.
+const botDriven = (a) => a.isBot || !!(a.bot && !a.bot.human);
 function credit(a, area, sp) { if (!(area > 0)) return; if (sp || a.specialActive) a.addTurfNoSpecial(area); else a.addTurf(area); }
 
 // ================================================================================================ per-runner state
@@ -638,7 +643,7 @@ function update(r, dt, inp, w) {
     const wallThere = G.physics.raycast(_v2, _v3, PLAYER.radius + 0.5, _hitC, false).hit;
     if (a.ink <= 0) dropCling(r, k, 'empty');
     else if (a.grounded || !wallThere || !a.alive) dropCling(r, k, 'lost');
-    else if (a.isBot && (k.botHold -= dt) < -0.6) botLetGo(a.bot, a, r, k);   // (bot code leaps / lets go at 0; this is the backstop) [b5-caldera] botLetGo
+    else if (botDriven(a) && (k.botHold -= dt) < -0.6) botLetGo(a.bot, a, r, k);   // (bot code leaps / lets go at 0; this is the backstop) [b5-caldera] botLetGo
   }
 
   // ---- punches (not while charging or mid-leap; from the wall only the right glove is free)
@@ -659,16 +664,17 @@ function update(r, dt, inp, w) {
 }
 
 // fire + jump → charge a leap (grounded, or stuck to a wall); jump alone on a wall → let go. A press mid-charge /
-// mid-leap is swallowed (it must never turn into a jump that overrides the leap). Bots start leaps via bot code only.
+// mid-leap is swallowed (it must never turn into a jump that overrides the leap). Bots start leaps via bot code only
+// ([b5-caldera] botDriven: a test match's P1 too).
 function jump(r, intent) {
   const a = r.a, k = r.kit && r.kit.mitts ? r.kit : null;
   if (k && (k.charging || k.leaping)) return true;
   if (k && k.cling) {
-    if (intent.fire && !a.isBot && a.ink >= W().leapInkMin) startCharge(r, k);
-    else if (!a.isBot || !intent.fire) dropCling(r, k, 'jump');
+    if (intent.fire && !botDriven(a) && a.ink >= W().leapInkMin) startCharge(r, k);
+    else if (!botDriven(a) || !intent.fire) dropCling(r, k, 'jump');
     return true;
   }
-  if (a.isBot || !intent.fire || !a.grounded || a.form !== 'kid') return false;
+  if (botDriven(a) || !intent.fire || !a.grounded || a.form !== 'kid') return false;
   return startCharge(r, K(r));
 }
 
@@ -1066,7 +1072,7 @@ MAIN_KITS.mitts = {
     const k = r.kit && r.kit.mitts ? r.kit : null;
     if (!k) return 0;
     if (k.leaping) return Math.max(k.leapH, PLAYER.airMinSpeed);
-    if (k.charging) return r.a.isBot ? 0.05 : w.moveSpeedCharging;   // bots crouch still (their plan assumes the spot)
+    if (k.charging) return botDriven(r.a) ? 0.05 : w.moveSpeedCharging;   // bots crouch still (their plan assumes the spot)
     if (k.landT < 0.25) return w.moveSpeedCharging * 2;
     return r.firingT > 0 ? w.moveSpeedFiring : 0;
   },
