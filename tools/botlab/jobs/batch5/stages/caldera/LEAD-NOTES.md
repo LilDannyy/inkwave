@@ -1381,3 +1381,64 @@ on Mitts, plain node).
    tests/mitts-flight.js, tests/mitts-special.js, the mitts part of tests/lava-bots.js. And a check that a real player
    (no autopilot, a PlayerController) still charges and leaps on fire + jump as before.
 Then a read-only review of the diff. The final head for the boss half and the Mac mini's record is the head after it.
+
+## The merged tree's first gate (the lead, 2026-12-23, 17:40): JOB-90, JOB-91, three traces; A6.12 accepted; rulings 16 to 19; section A6.13
+### What came back
+- **A6.12 (code c002276b, tests b6247d8b, report 827edbc2): accepted.** Code review PASS (no blocker, no major): only
+  `kits/mitts.js` changed in `src/`; a real player's and a real bot's play are frame for frame as before (per-frame
+  hashes of every actor, 458cba1b against the head); the leap deaths of a brain-driven P1 went 12 to 0 on the builder's
+  120 seeds and 4 to 0 on the reviewer's 60. Two page tests now flag their stand-in player `human`. Its minors go to
+  batch 6: the same P1 hole in the Zipline (`specials.js:1949`, `:2055`) and the Cutlass lunge (`blade.js:110`); a bot
+  can start a leap charge while its special runs and stands 3 s; bazookarp-rules "L8 S52" fails at 458cba1b too.
+- **JOB-90, the boss gate at the merged 458cba1b:** the push's lines are clean on all four stages (30 traced matches: 0
+  bodies put in a solid, 0 pressed, 0 over the bound, 0 to and fro, 0 spells over 0.5 s); boss-push passes every scene;
+  the fifth block is full (mitts-flight 2/2, caldera-pocket 8/8, lava-audit 47 e 2/2, bubble-push 57/57 at 60 and 30 Hz
+  on Highmark, 37/37 on Halyard). Three findings, each traced by a read-only investigator (results in the workflow
+  b5-highmark-merge-findings; their probes and patches are in `review-tools/batch6-carry/`) and counted tree against
+  tree by JOB-91:
+  1. **lava-bots 'edges': one escape death** (Squiddo, roller, 8.3 s of hopping 0.69 m at the foot of the coping at
+     (12.5, 0, -8.5), from enemy ink). JOB-91: the tree WITHOUT the boss branch has one too (Nori, spinner, on a
+     flooding floor piece); 1 in 720 and 1 in 600 bot-trials. The investigator: a roller on enemy ink jumps at 0.72 of
+     its speed and cannot gain a 1.1 to 1.4 m step; `_climb` and the escape's `_stepUp` fight over the move. A directed
+     scene dies 1.0 to 1.5 % on ALL four trees, the one from before this round included; round A5.3 saw it at this very
+     spot. Three small mends made it worse (5 deaths to 17, 35 and 46).
+  2. **A squad bot eased off Kelpline's quay into the sea** (Zest). The push's end circles carry a body ahead of them
+     in a turn, and on a stage with no lava module nothing asks whether there is floor. Seeded, 80 matches a stage:
+     pushed deaths in the water at the old tree / the merged one: kelpline 16 / 10, calamari 15 / 0, treehills 0 / 0.
+     JOB-91 in Electron: 6 in 8 matches at acadd191, 0 in 8 at 458cba1b. Older than the round, and better now.
+  3. **The boss stood idle 57 s and 61 s** (2 of 15 probe-bosscamp runs at 458cba1b; 0 of 10 at 32a1e04d; 0 of 15 on the
+     boss branch alone). A two-frame turn loop in `BossBrain._walk`'s "claw in a wall" branch (bossBrain.js 128 to 135):
+     the way round is picked afresh each frame from the present yaw, and at 3.6 % of the refused poses on this stage it
+     swaps sides for ever; nothing times it out and no move starts. In the code since 2026-10-24, on Highmark only
+     (roamAfter), but entered three times as often with this round's boss code (spells over 0.5 s in that branch: 21 of
+     120 seeded rounds against 7 of 120).
+- Also found by A6.12's review: **a bot's mid-air Dash Pellet overshoots its landing check into the lava** (seed 5022:
+  thrown up by a charge, it air-dashes 4.76 m; `kits/dash.js` landing() looks 4.25 m along the line, the body leaves the
+  dash at 7 m/s with 0.8 m still to fall). About one squad lava death in 60 to 110 seeded Boss matches. The push has no
+  part in it.
+### Rulings
+16. **Escape deaths in lava-bots 'edges' have a ceiling, not a zero:** at most 1 in 600 bot-trials of that scenario;
+    every one is reported with its record. The class (a roller or brush hopping at a step from enemy ink; a body on a
+    floor piece as it floods) is older than this round and goes to batch 6 with both records, the directed scene and the
+    one-line candidate (`lava.js` wet() looking over the whole rise) in `batch6-carry/esc/`. No mend tonight.
+17. **The push off a quay into the sea on Kelpline and Calamari goes to batch 6**, with `batch6-carry/sea/fixB.patch`
+    (the push asks its own floor question where no stage answers) and what it still owes: a boss gate on three stages
+    and a run with a player's own input.
+18. **The boss's turn loop is mended now** (A6.13 item 1): three lines, this stage only, and without it the boss stands
+    for a minute in about one Boss Battle in eight.
+19. **The air Dash Pellet's landing check is mended now** (A6.13 item 2), for bodies a brain drives; a player's dash
+    does not change.
+### A6.13 (one builder, this worktree; `src/boss/bossBrain.js`, `src/game/kits/dash.js`, their tests; then a code review)
+1. `BossBrain._walk`: the way round, once picked, is kept until a heading is taken (`batch6-carry/idle/turn-latch.patch`
+   is the investigator's three lines; build it yourself and check it). A new case in `tests/boss-wedge.js`: the boss at
+   (3.39, 1.2, -23.95), yaw -9.75, phase 3, goal (-13.75, 1.75), no path, and its half-turn twin; and at JOB-91's pose
+   (-0.92, 1.2, 24.82) with goal (-1.25, -0.75): it starts a move or is 0.3 m away within 4 s. It must fail on
+   458cba1b's bossBrain.js. The investigator's 40 looping poses (`batch6-carry/idle/stuckposes.json`): 40 of 40 stand
+   at 458cba1b, at most the one known pose after ((-20.63, -22.38), where no pose fits). Say in a few lines why the
+   branch is entered more often with this round's boss code, if half an hour finds it; otherwise list it.
+2. `kits/dash.js` landing(): for a dash begun in the air by a brain-driven body, follow the flight to the floor (the
+   dash, then the exit speed with the air's drag while it falls) and ask for a dry landing there. A dash from the ground
+   and a player's dash stay as they are. Bots must still dash: count dashes taken and refused before and after.
+Proof in plain node on the same seeds before (458cba1b's file) and after; in Electron once each: probe-bosscamp,
+boss-check and the new boss-wedge case on caldera, `tests/sub-dash.js`. Then a read-only code review; then the boss
+half of review 6 and the Mac mini's record at that head.

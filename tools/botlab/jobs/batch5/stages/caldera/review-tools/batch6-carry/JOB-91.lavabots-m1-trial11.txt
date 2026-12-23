@@ -1,0 +1,24 @@
+FROM THE LEAD (2026-12-23, 16:55): the Mac mini's JOB-91, block 1 (lava-bots "only=edges;hz=30", 120 bot-trials a run):
+M2 458cba1b: 5 runs, all 5/5, 0 deaths. M1 32a1e04d: 4 runs 5/5, and run lb-m1-5 reads 3/5 with ONE escape death.
+With JOB-90: M2 has 1 escape death in 720 bot-trials of this run, M1 1 in 600. So the escape death is NOT the boss branch's.
+
+The M1 death (lb-m1-5, the helper's reading of the log, its own labels for the columns):
+trial 11, Nori, spinner, cause lava, by false, t 63.1, esc true, flag true, mode "fight", at [-19.1, 0.94, -10.42],
+start [-17.5, 1.22, -13.5]; why: "stood on floor this move takes (last at [62.4,-20.38,1.25,-10.52]), no 0.5 s on dry since".
+Coarse track (t, x, y, z, mode, a column that reads 2 here where Squiddo's read 0 / 1, "E", goal):
+60.07 -17.52 1.40 -13.49 fight - ""  goal [7.5,1.4,22.5]
+60.57 -19.58 1.25 -12.09 fight 2 ""  goal [-15.5,1.4,1.5]
+61.07 -21.03 1.25 -10.52 fight 2 ""  goal [-15.5,1.4,1.5]
+61.57 -20.31 1.25 -10.73 fight 2 ""  goal [-13.5,1.2,1.5]
+62.07 -20.24 1.25 -10.97 fight 2 "E" goal [-19.5,1.2,-15.5]
+62.57 -20.25 2.20 -11.07 fight 2 "E" goal [-19.5,1.2,-15.5]
+63.07 -19.11 1.26 -10.43 fight 2 "E" goal [-19.5,1.2,-15.5]
+The 30 Hz trail, 61.50 to 63.07: EVERY row has the region "lava:race2:0/dyn" and the surface "bobber" (Squiddo's rows read
+"casting-floor" and "sticky"). 61.50 to 62.40: grounded at y 1.25 within about 0.5 m of (-20.2, -10.7); its heading flips back and
+forth every few frames at 1 to 5 m/s (velocity e.g. [-0.35,4.19], [2.12,0.18], [-0.14,-2.75], [-3.07,-2.31], [0.85,5.12],
+[-3.05,-3.98]); the goal is [-21.5,1.25,-8.5], then with E at 62.03 it is [-19.5,1.25,-10.5]: on the SAME 1.25 m level, under a
+metre away. 62.43: a jump ("J") from (-20.38, 1.25, -10.52): that is the "last on floor this move takes" point. Peak y 2.6 at 62.77.
+In the air the goal changes to [-19.5,1.25,-12.5] at 62.80. It comes down to y 1.26 at (-19.11, -10.43) at 63.07 and is dead at
+63.1 at (-19.1, 0.94, -10.42): below the 1.25 floor.
+So: Nori jittered on a floor that was flooding (a dynamic lava region), its escape goals lay on that same level, it jumped once and
+came down in the lava. Squiddo (JOB-90, M2) hopped 8.3 s under a ledge it could not climb. Two different ways of dying.

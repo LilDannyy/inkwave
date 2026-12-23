@@ -1,0 +1,12 @@
+diff -ru /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-esc/M2/src/game/lava.js /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-esc/FIX3/src/game/lava.js
+--- /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-esc/M2/src/game/lava.js	2026-12-23 13:45:57
++++ /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-esc/FIX3/src/game/lava.js	2026-12-23 16:37:10
+@@ -1757,6 +1757,8 @@
+     // case, 2.4 m west of race1's head step, steered its run and its hop into the lava once the clock reached its stamp)
+     const H = b._escHop && b._escHop.nx === nx && b._escHop.esc === b.escN && this.clock.t - b._escHop.t < 1.2 && this.clock.t >= b._escHop.t ? b._escHop : null;
+     if (H) { const hx = H.x - a.pos.x, hz = H.z - a.pos.z, hl = Math.hypot(hx, hz); if (hl > 0.05) move.set(hx / hl, 0, hz / hl); }
++    // (EXPERIMENT) a roller / brush that rolled back off the step stands on enemy ink at the far end of its own strip: it walks in over the strip and hops from there
++    if (ROLL_INK.has(a.weapon?.kind) && a.grounded && a.groundTeam === 2 && ny - a.pos.y > 0.6 && de > 1.1) { b._needJump = false; b.noProg = 0; if (lineOk) b.guardOff = true; return null; }
+     b._needJump = true; b.hopAt = H || (ny === nx.y ? nx : { x: nx.x, y: ny, z: nx.z });
+     // [b5-caldera] (fix round A3, lava-bots shelf: the hop asked for while the brain's jump still cooled down 0.6 s, the body
+     // ran on into the Horn Step's face at a slant and slid along it at 5.4 m/s off the Slump shelf's end into the lava) until

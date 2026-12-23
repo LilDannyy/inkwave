@@ -1,0 +1,12 @@
+diff -ru /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-esc/M2/src/game/lava.js /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-esc/FIX4/src/game/lava.js
+--- /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-esc/M2/src/game/lava.js	2026-12-23 13:45:57
++++ /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-esc/FIX4/src/game/lava.js	2026-12-23 16:44:22
+@@ -963,7 +963,7 @@
+     const b = this._wb, a = b && b.a;
+     if (a && ahead > 0 && a.alive && Math.abs(a.pos.x - x) < 3 && Math.abs(a.pos.z - z) < 3) {
+       if (b._lavaEsc) ahead = 0;
+-      else if (!this.covers(a.pos.x, a.pos.z, a.pos.y - 0.05, LAVA.goalLook)) ahead = Math.max(ahead, LAVA.goalLook);
++      else { const look = this._rising() ? Math.max(LAVA.goalLook, this._riseSpan()) : LAVA.goalLook; if (!this.covers(a.pos.x, a.pos.z, a.pos.y - 0.05, look)) ahead = Math.max(ahead, look); }   // (EXPERIMENT)
+     }
+     // (fix round 2) a Pumice stone's top sinks with the lava, so the level's reach misses it: it is wet when the stone
+     // won't be up `ahead` s from now (a duelling bot on the island stepped onto Bravo's Race 7 1.3 s before it sank)

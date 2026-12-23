@@ -1,0 +1,16 @@
+--- /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-idle/M2/src/boss/bossBrain.js	2026-12-23 13:45:57
++++ /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/merge-findings-idle/FIX/src/boss/bossBrain.js	2026-12-23 16:11:03
+@@ -129,10 +129,11 @@
+     // only a move's end leaves (a charge, a sweep) — it first turns, through, to the nearest heading that rule takes (in
+     // 1/32 turns either way), and walks on from there (boss-check: wedged so at the Lower Surge Steps' foot it stood 87 s)
+     if (b.nav.level?.layout?.boss?.roamAfter > 0 && !this._tl?.free && !nav.turnOk(b.pos.x, b.pos.z, b.yaw)) {   // (not while it turns through: below)
+-      let dir = 0;
++      let dir = this._uw || 0;   // (the way round once picked is kept until a heading is taken: picked anew each frame it could swap sides for ever)
+       for (let k = 1; k <= 16 && !dir; k++) for (const sg of [1, -1]) if (nav.turnOk(b.pos.x, b.pos.z, b.yaw + (sg * k * Math.PI) / 16)) { dir = sg; break; }
+-      if (dir) { b.yaw += dir * TURN[ph] * dt; this.speed = 0; this.stuckT = 0; this._unwedgeT = (this._unwedgeT || 0) + dt; return; }
++      if (dir) { this._uw = dir; b.yaw += dir * TURN[ph] * dt; this.speed = 0; this.stuckT = 0; this._unwedgeT = (this._unwedgeT || 0) + dt; return; }
+     }
++    this._uw = 0;
+     if (!this.goal || this.goalT <= 0 || (this.path && this.pi >= this.path.length && this.goalT < 1.5)) this._pickGoal(t);
+     let want = b.yaw, go = false;
+     if (this.path && this.pi < this.path.length) {

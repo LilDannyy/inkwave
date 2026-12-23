@@ -1,0 +1,41 @@
+--- M2/src/boss/boss.js	2026-12-23 13:45:57
++++ FIX/src/boss/boss.js	2026-12-23 16:14:41
+@@ -40,6 +40,29 @@
+ const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.sin((i * Math.PI) / 48)]), PASS = [4, 2, 4, 1, 3, 2];   // (every 3.75 degrees)
+ const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w2 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24), _ct = new Float64Array(24);
+ 
++// EXPERIMENT: the floor half of lava.js pushOk for a stage where nothing answers it. FIXV=A: no floor within 0.5 m under the feet; B: none at all (the sea)
++const FIXV = globalThis.process?.env?.FIXV || 'B', DROP = FIXV === 'A' ? 0.5 : Infinity;
++const SEA = { pushOk(a, x, z, vx, vz) {
++  const L = G.level, squid = a.form === 'squid', up = PLAYER.stepUp + 0.05;
++  const feet = a.grounded ? a.pos.y : Math.min(a.pos.y, L.groundHeight(a.pos.x, a.pos.z, a.pos.y + 0.05, squid));
++  if (!Number.isFinite(feet)) return false;
++  const no = (g, f) => g === -Infinity || g < f - DROP, g0 = L.groundHeight(x, z, feet + up, squid), here = !no(g0, feet);
++  if (vx === undefined) return here;
++  const v = Math.hypot(vx, vz);
++  if (!here && !(a.grounded && v > 1e-3 && no(L.groundHeight(a.pos.x, a.pos.z, feet + up, squid), feet))) return false;
++  if (v < 1e-3) return true;
++  let f = here ? g0 : feet, on = here; const n = Math.ceil((PLAYER.footRadius + 0.25 * v) / 0.15), q = (PLAYER.footRadius + 0.25 * v) / n / v;
++  for (let i = 1; i <= n; i++) {
++    const px = x + vx * q * i, pz = z + vz * q * i, g = L.groundHeight(px, pz, f + up, squid); _sf[i] = f;
++    if (no(g, f)) {
++      if (!on && Math.hypot(px - a.pos.x, pz - a.pos.z) < 0.3) continue;
++      for (let j = 1; j <= i; j++) if (L.pointInside(_pp.set(x + vx * q * j, _sf[j] + up, z + vz * q * j), 0)) return on;
++      return false;
++    }
++    f = g; on = true;
++  }
++  return on;
++} }, _sf = [];
+ const offWay = (d, ux, uz) => { const n = d ? d.x * ux + d.z * uz : 0; if (n < 0) { d.x -= n * ux; d.z -= n * uz; } };   // the part of d against (ux, uz) taken out
+ const offRoll = (wr, ux, uz) => { if (!wr) return; if (wr.dodgeT > 0) offWay(wr.dodgeDir, ux, uz); if (wr.dodge) offWay(wr._dodgeDir, ux, uz); if (wr.dashT > 0) offWay(wr.dashDir, ux, uz); };
+ 
+@@ -215,7 +238,7 @@
+   _pushActors(dt) {
+     if (!(dt > 0)) return;
+     const s = Math.sin(this.yaw), c = Math.cos(this.yaw), S = this.match.stage;
+-    const SR = S && S.h?.pushOk?.length ? S : null, idt = 1 / dt;
++    const SR = S && S.h?.pushOk?.length ? S : SEA, idt = 1 / dt;
+     this._bodyV(s, c, idt);
+     // (held bodies look for a way out in turn: up to two of them each frame, never oftener than every 0.012 s)
+     const turns = Math.max(1, Math.ceil((this._heldN || 0) / 2), Math.ceil(0.012 * idt - 0.01)); let i = this._pushN = ((this._pushN || 0) + 1) % 5040, heldN = 0;

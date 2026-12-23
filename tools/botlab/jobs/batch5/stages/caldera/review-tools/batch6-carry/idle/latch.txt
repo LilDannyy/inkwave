@@ -1,0 +1,86 @@
+{
+ "ph1 60Hz shipped": {
+  "n": 63623,
+  "stuck": 2362,
+  "none": 11156,
+  "max": 2.47,
+  "over3": 0
+ },
+ "ph1 60Hz latched": {
+  "n": 63623,
+  "stuck": 0,
+  "none": 9632,
+  "max": 2.52,
+  "over3": 0
+ },
+ "ph1 120Hz shipped": {
+  "n": 63623,
+  "stuck": 2474,
+  "none": 11117,
+  "max": 2.47,
+  "over3": 0
+ },
+ "ph1 120Hz latched": {
+  "n": 63623,
+  "stuck": 0,
+  "none": 9632,
+  "max": 2.52,
+  "over3": 0
+ },
+ "ph2 60Hz shipped": {
+  "n": 63623,
+  "stuck": 2371,
+  "none": 11104,
+  "max": 2.13,
+  "over3": 0
+ },
+ "ph2 60Hz latched": {
+  "n": 63623,
+  "stuck": 0,
+  "none": 9632,
+  "max": 2.17,
+  "over3": 0
+ },
+ "ph2 120Hz shipped": {
+  "n": 63623,
+  "stuck": 2456,
+  "none": 11116,
+  "max": 2.13,
+  "over3": 0
+ },
+ "ph2 120Hz latched": {
+  "n": 63623,
+  "stuck": 0,
+  "none": 9632,
+  "max": 2.17,
+  "over3": 0
+ },
+ "ph3 60Hz shipped": {
+  "n": 63623,
+  "stuck": 2307,
+  "none": 11127,
+  "max": 1.77,
+  "over3": 0
+ },
+ "ph3 60Hz latched": {
+  "n": 63623,
+  "stuck": 0,
+  "none": 9632,
+  "max": 1.8,
+  "over3": 0
+ },
+ "ph3 120Hz shipped": {
+  "n": 63623,
+  "stuck": 2441,
+  "none": 11109,
+  "max": 1.77,
+  "over3": 0
+ },
+ "ph3 120Hz latched": {
+  "n": 63623,
+  "stuck": 0,
+  "none": 9632,
+  "max": 1.8,
+  "over3": 0
+ }
+}

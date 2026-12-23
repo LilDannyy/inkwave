@@ -1,0 +1,42 @@
+FROM THE LEAD (2026-12-23, 16:35): the Mac mini's own log of JOB-90's lava-bots run (t/lavabots.log) holds Squiddo's full
+death record; the raw file has only the short list. The helper's reading of it, then the facts it sent.
+
+The log has no rise-warning or lava-reach timing line. Line 4 lists the 12 spots of 'edges' (x, y, z, floor), no times:
+[-19.25,1.42,9.5,1.4] [-25.5,1.42,-1.5,1.4] [20.5,1.22,-20.5,1.2] [-7.5,1.42,-22.5,1.4] [15.5,1.42,-1.5,1.4] [-8.5,1.22,-5.5,1.3]
+[-25.5,1.22,-18.5,1.2] [4.5,1.22,-13.5,1.2] [10.5,1.52,-23.5,1.5] [19.5,1.42,-10.5,1.4] [-17.5,1.22,-13.5,1.2] [-15.5,1.42,0.5,1.4]
+Line 9: edges took 192.39 s, faces 90.2 s, 20 trials, 30 Hz.
+
+deaths[0] of the 'edges' FAIL line: trial 6, Squiddo, roller, cause lava, by false, t 38.92, esc true, flag true, mode "fight",
+at [12.57, 0, -8.64], start [4.5, 1.22, -13.46]; why: "stood on floor this move takes (last at [38.43,12.48,0,-8.54]), no 0.5 s on dry since".
+
+The coarse track (every 0.5 s: t, x, y, z, mode, escape flag, "E" when escaping, goal):
+24.07  4.51 1.20 -13.44  fight -  ""   goal [15.5,1.4,-0.5]        (on its start spot)
+24.57  7.70 0    -12.46  fight 0  ""   goal [19.25,1.4,-9.5]       (down on the y 0 floor)
+25.07 10.20 0    -11.16  fight 1  "E"  goal [9.5,1.56,-8.5]        (the escape flag goes on)
+25.57  9.76 1.50  -8.62  fight 0  ""   goal [11.5,1.4,-7.5]        (up on dry ground)
+26.07 to 29.07: stays at about (10.6, 1.58 to 1.68, -8.3 to -8.45), flag 0, goals [11.5,1.4,-7.5] and [10.5,1.56,-8.5]
+29.57 10.95 1.40  -8.19  fight 0  ""   goal [11.5,1.4,-7.5]
+30.07 11.95 1.21  -8.56  fight 0  ""   goal [11.5,1.4,-7.5]
+30.57 12.64 0     -8.53  fight 1  "E"  goal [12.5,1.2,-5.5]        (DOWN AGAIN on the y 0 floor; the flag goes on)
+31.07 to 31.57: (12.64, 0, -8.52), E, goal [12.5,1.2,-5.5]
+32.07 12.64 0.69  -8.52  E ; 32.57 y 0.56 ; 33.07 y 0.18 ; 33.57 y 0 ; 34.07 12.41 0.24 -8.31 ; 34.57 12.59 0.60 -8.61 ;
+35.07 12.59 0.69 -8.61 ; 35.57 y 0.56 ; 36.07 12.23 0.18 -8.24 ; 36.57 12.42 0 -8.46 ; 37.07 12.60 0.24 -8.67 ;
+37.57 12.48 0.60 -8.54 ; 38.07 12.42 0.69 -8.48 ; 38.57 12.55 0.56 -8.62      (all E, goal [12.5,1.2,-5.5])
+So from 30.57 to its death at 38.92 (8.3 s) it never leaves a 0.4 m patch round (12.5, -8.5) at floor level: it hops to
+y 0.69 and falls back about every 0.6 s and never gains the 1.2 to 1.4 m ledge.
+
+The 30 Hz trail, 37.33 to 38.90 (t, x, y, z, a = in the air / g = grounded, speed, heading x, heading z, a letter, mode, flag,
+"E", goal, a number that reads 1.05 to 1.46 in the air and 9 on the ground, velocity [x, z], intent [x, z], region, ink, null):
+- the region is "casting-floor", the ink column reads "sticky" in every row; the goal is [11.5,1.4,-7.5] (null for three rows at
+  37.47 to 37.53); the intent is [-0.69, 0.73] (toward that goal) in the air and [0, 0] in some grounded rows.
+- 37.33 to 37.43: in the air at (12.60, 0.46 to 0.67, -8.67), speed 0, velocity [0,0]
+- 37.47 to 37.53: y 0.69, 0.69, 0.66; speed 0.67, 1.33, 2.0 heading (-0.69, 0.73); velocity [-0.46,0.49], [-0.91,0.97], [-1.37,1.46]
+- 37.57 to 37.70: letter "S"; speed 1.72 to 2.53 heading (-0.4..-0.59, 0.44..0.65); falls to y 0.05 at (12.30, -8.34)
+- 37.73 to 37.83: grounded at (12.24, 0, -8.28) to (12.22, 0, -8.26); speed 1.96, 0.66, 0.26, 0.84; the HEADING turns to
+  (0.31..0.58, -0.34..-0.64), away from the goal; velocity [-1.32,1.45], [-0.44,0.49], [0.17,-0.19], [0.56,-0.62]
+- 37.87 to 38.30: in the air again, drifting BACK to (12.43, -8.48): velocity [1.05,-1.15], [1.5,-1.65], [1.19,-1.31] ... [0,0];
+  letter "F" at 38.03; top y 0.69 at 38.07 to 38.10
+- 38.33 to 38.43: grounded at (12.43, 0, -8.49) to (12.48, 0, -8.54), heading (0.1..0.37, -0.11..-0.41), velocity up to [0.7,-0.77]
+- 38.47 to 38.90: in the air, drifting to (12.57, -8.64), velocity falling to [0,0]; y 0.69 at 38.67 to 38.70; y 0.05 at 38.90;
+  dead at 38.92.
+The helper's guesses are marked as such in its note: the two columns [-0.69, 0.73] are "a direction toward the goal (my guess)".
