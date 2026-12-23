@@ -32,7 +32,8 @@ The differences from the prototype are the floor probe at the new spot, pushOk, 
 | cost | section 4 |
 
 ## 3. What is left on the stones
-All 7 are pressing kids, and all 7 are in the "before" run of the same seed too. No standing kid and no squid is left. I traced six; the seventh (row 7) I read from its refusal record.
+All 7 are pressing kids, and all 7 are in the "before" run of the same seed too. No standing kid and no squid is left **in these nine runs**.
+**Corrected in A6.22 (the review's first minor):** on other seeds a standing kid WAS left, and so was a walking one: a kerb within a step's height of its foot ended `lift()` before it asked the sinking floor (race5 from (-23.615, -2.752), 0.44 m, 1.87 s; race5~ at (21.838, 0.149), 0.25 m, 1.07 s). This cause is not among A, B and C below. Mended in A6.22, `LEAD-REPORT-A6-22.md`. I traced six; the seventh (row 7) I read from its refusal record.
 
 | run | where | in the air | cause |
 |---|---|---|---|
@@ -46,7 +47,7 @@ All 7 are pressing kids, and all 7 are in the "before" run of the same seed too.
 
 - **A, the push against the kid's own step.** The kid presses up onto a STATIC coping or kerb beside the stone; each frame the bubble's push (`easeOut`) sets it up to 0.1 m off that lip, and it steps back on. The mark itself stands on the coping. The 0.117 s trial of sink.js is this too.
 - **B, a step up half taken back.** The kid presses up onto a static kerb. `holdPiece` puts it back beside the kerb in x and z but keeps the height it had stepped up to. **This is the worst one left**, and it is not ruling 40's case. A likely mend for batch 6, not tried: a held grounded body with no floor under it at its new height goes back to its mark's height.
-- **C, ruling 40's own limit.** The wall would have to move it 0.18 to 0.29 m in one frame; refused.
+- **C, not ruling 40's own limit, as this line said at first.** At the end the wall would have to move the body 0.18 to 0.29 m in one frame, and that is refused. But in the like case the review traced (race1~ from (19.109, 13.664)) the need began at 0.05 m, inside the limit: there the walls push the lower body UP off a kerb's corner, `aside()` drops that height, the small move "does not fit", and the need grows until it is too far. Mended in A6.22; row 7 is traced again in `LEAD-REPORT-A6-22.md`.
 
 `sink.js`, longest unbroken time over 0.05 m, pressing (standing: one frame at most, on both trees):
 
