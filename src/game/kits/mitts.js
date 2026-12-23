@@ -542,9 +542,18 @@ function showPreview(a, k) {
   pos.needsUpdate = true; prevLine.geometry.setDrawRange(0, prevOut.n);
   prevLine.computeLineDistances();
   prevLine.visible = prevOut.n > 1;
-  const good = prevOut.kind === 'ground' || prevOut.kind === 'wall';
+  // [b5-caldera] fix round A6.14 (ruling 22): over a stage's own liquid (Highmark's lava) the arc ends where it meets the
+  // surface, or on a floor the liquid takes a body from: the cross lies there on the surface, no ring.
+  let dip = null;
+  for (let i = 1; i < prevOut.n && !dip; i++) {   // (prevPts: the feet + 0.35)
+    const x = prevPts[i * 3], y = prevPts[i * 3 + 1] - 0.35, z = prevPts[i * 3 + 2], ly = G.level.liquidY(x, z);
+    if (ly <= PLAYER.waterY || (y >= ly && !(i === prevOut.n - 1 && G.match?.stage?.under(_v3.set(x, y, z))))) continue;
+    const y0 = prevPts[i * 3 - 2] - 0.35, f = y < ly && y0 > ly ? (y0 - ly) / (y0 - y) : 1;
+    dip = _v3.set(lerp(prevPts[i * 3 - 3], x, f), ly, lerp(prevPts[i * 3 - 1], z, f));
+  }
+  const good = !dip && (prevOut.kind === 'ground' || prevOut.kind === 'wall');
   const R = W().landRadius / 1.12;
-  prevRing.visible = good; prevX.visible = prevOut.kind === 'sea';
+  prevRing.visible = good; prevX.visible = !!dip || prevOut.kind === 'sea';
   if (good) {
     const n = prevOut.kind === 'wall' ? prevOut.normal : prevOut.normal;
     prevRing.position.copy(prevOut.kind === 'wall' ? prevOut.hitPt : prevOut.pos).addScaledVector(n, 0.04);
@@ -554,7 +563,7 @@ function showPreview(a, k) {
     rm.color.set(0xffffff).lerp(a.color, k.charge >= 0.999 ? 0.55 : 0.2);
     fm.color.copy(a.color);
   }
-  if (prevX.visible) { prevX.position.copy(prevOut.pos).setY(PLAYER.waterY + 0.05); prevX.quaternion.setFromUnitVectors(_v2.set(0, 0, 1), UP); }
+  if (prevX.visible) { if (dip) prevX.position.copy(dip).setY(dip.y + 0.05); else prevX.position.copy(prevOut.pos).setY(PLAYER.waterY + 0.05); prevX.quaternion.setFromUnitVectors(_v2.set(0, 0, 1), UP); }
   prevShown = G.time;
 }
 function hidePreview() { if (prevLine) prevLine.visible = prevRing.visible = prevX.visible = false; }
