@@ -1,7 +1,8 @@
 // [b5-sub-dash] The Dash Pellet (src/game/kits/dash.js; tools/botlab/jobs/batch5/subs/SPEC.md §D, DECISIONS.md 19), every
 // rule of the spec's D10 but the stage audit (dash-reach.js) and the online one (net-sub-dash.cjs):
 //   MAP=testbox MODE=turf PAGE=tools/botlab/tests/sub-dash.js WATCHDOG=900000 tools/botlab/run.sh tools/botlab/page.cjs
-// PAGE_ARGS: a comma list of sections to run (default all): press, dir, height, limits, blast, walls, edges, hud, brolly, bots, air,
+// and, the boss's body in a dash's way ([b5-caldera] A6.16): the same with MAP=caldera MODE=boss PAGE_ARGS=boss (skipped where there is no boss)
+// PAGE_ARGS: a comma list of sections to run (default all): press, dir, height, limits, blast, walls, edges, hud, brolly, bots, air, ground,
 // reach ([b5-int3] the stage audit's finds: never out through a slab's top; a roof slide's way off)
 // Movement checks step the dasher alone through actor.update (any dt: 1/60, 1/30, 1/24); the blast's streak, the HUD and
 // the bots run whole frames (the debug stepper). Fails without the kit (the scaffold's stub refuses every press).
@@ -695,6 +696,50 @@
       const short = row(4.2), long = row(9); unbox();
       R('a bot\'s air dash is flown to its landing: refused where it flies past the deck\'s end, taken on a longer deck, and it comes down where that says (0.1 m)',
         !short.ok && long.ok && short.air === 1 && long.air === 1 && short.cameY < 1 && Math.abs(long.said - long.came) < 0.1 && Math.abs(long.saidY - long.cameY) < 0.1, { short, long });
+    }
+    // ================================================================================== [b5-caldera] fix round A6.16: a bot's dash begun on the ground is checked along the way it really flies
+    // the bot asks as it does in play (botAct, a telegraph on it: along the escape, else 30 degrees either side) and, when it takes one, dashes; the stick let go
+    const askDash = (B, x, z) => { const b = B.bot; b._dash = null; b.thr = null; b.thrAct = null; b.sp && (b.sp.esc = null); b.dashDir = null; b._bombAim = false; const l = Math.hypot(x, z);
+      K.botAct(b, 1 / 60, B.intent, V(0, 0, 0), true, { level: 1, ax: x / l, az: z / l }); return b.dashDir ? { ...b.dashDir } : null; };
+    if (run('ground')) {
+      // a deck 5 m high ends 3 m ahead over a step 1.5 m down; the step ends 5.1 m on (every spot of the level line is over floor, but the dash flies
+      // past it and comes down 5 m below: refused) or 10 m on (taken). 1 m either side: no way round
+      home();
+      const B = foes[0], row = (end) => {
+        unbox(); box(0, 2.5, -7, 1, 2.5, 2); box(0, 1.75, -5 + (end - 3) / 2, 1, 1.75, (end - 3) / 2);
+        put(B, 0, 5, -8, 0); B.ink = 100; K.AIR_LAND.t = 0; K.AIR_LAND.z = 0;
+        const d = askDash(B, 0, 1), at = { ...K.AIR_LAND }; B.bot.dashDir = { x: 0, z: 1 }; const e0 = ev.length;
+        sim(B, 90, 1 / 60, (i) => ({ sub: i === 0 }), (i) => i < 12 || !B.grounded);
+        return { end, took: !!d, z: d && r2(d.z), said: r2(at.z + 8), came: r2(B.pos.z + 8), cameY: r2(B.pos.y), ground: since(e0, 'sub:dash', (e) => e.actor === B && !e.air).length };
+      };
+      B.setSub('dash'); B.setWeapon('shooter');
+      const short = row(5.1), long = row(10); unbox();
+      R('a bot\'s ground dash off a deck\'s end is flown to its landing: refused where it flies past the step below, taken on a longer step, and it comes down where that says (0.1 m)',
+        !short.took && long.took && long.z === 1 && short.ground === 1 && long.ground === 1 && short.cameY < 1 && long.cameY > 3.4 && Math.abs(long.said - long.came) < 0.1, { short, long });
+    }
+    // MAP=caldera MODE=boss PAGE_ARGS=boss: HULLBREAKER stands on the south causeway (seed 71403: a bot beside it, asked along (0.08, 1), was turned along its body
+    // into the lava) and, 3 m off it all round, a bot asks for a dash every 15 degrees: what it takes never ends in the lava, and past the body comes to where the check said
+    if (G.boss && run('boss')) {
+      const BS = G.boss, B = mates[0], hold = BS.brain.update, T = m.time, S = { asked: 0, took: 0, met: 0, wet: [], worst: 0 }; let first = null;
+      BS.brain.update = (dt) => { BS.bt += dt; BS.vel.set(0, 0, 0); BS.turn = 0; }; BS.move = null; BS.hz.moves.length = 0;
+      m.actors.forEach((o) => { if (o !== B) { W.delete(o); o.invuln = 99; } });
+      BS.pos.set(-2.23, 1.2, -17.68); BS.yaw = -9.99; B.setSub('dash'); B.setWeapon('shooter'); W.set(B, {}); step(3);
+      const go = (x, z, dx, dz) => {
+        const y = L.groundHeight(x, z, 1.8); if (!(y > 1) || m.stage?.wet?.(x, z, y, 3)) return null;
+        m.time = Math.max(m.time, 100); if (!B.alive) B.respawn(); put(B, x, y, z, 0); B.ink = 100; B.hp = 100; B.invuln = 9; B.weaponRunner.reset(); B._bossEase = null; step(2); W.set(B, {});
+        K.AIR_LAND.met = false; const d = askDash(B, dx, dz), at = { ...K.AIR_LAND }; S.asked++; if (!d) return { d };
+        S.took++; B.bot.dashDir = d; B.weaponRunner.subLatch = false; W.set(B, { sub: true }); const n = Math.max(1, Math.round(at.t * 60)); let e = null;
+        for (let i = 0; i < 60 && B.alive; i++) { step(1); W.set(B, {}); if (i === n - 1) e = Math.hypot(B.pos.x - at.x, B.pos.z - at.z); }
+        const wet = !B.alive || B.pos.y < -0.2;   // (the floor below the causeway's side is at 0)
+        if (wet) S.wet.push([x, z, dx, dz].map(r2)); else if (at.met && !at.off) { S.met++; S.worst = Math.max(S.worst, r2(e)); }
+        return { d, wet };
+      };
+      try {
+        first = go(-4.46, -18.03, 0.08, 1);
+        for (let k = 0; k < 12; k++) { const w = k * Math.PI / 6, x = BS.pos.x + Math.sin(w) * 3, z = BS.pos.z + Math.cos(w) * 3; for (let j = 0; j < 24; j++) go(x, z, Math.sin(j * Math.PI / 12), Math.cos(j * Math.PI / 12)); }
+      } finally { BS.brain.update = hold; m.time = T; }
+      R('Boss Battle: a bot beside HULLBREAKER, its dash turned along the body into the lava at 938f088a, does not take it', first && !(first.d && first.wet), first);
+      R('… and from all round it, no dash a bot takes ends in the lava; some go past the body, each to where the check said (0.5 m: its run-out is reckoned without the brake); some are refused', S.asked > 100 && S.took > 40 && S.took < S.asked && S.wet.length === 0 && S.met >= 5 && S.worst < 0.5, S);
     }
     if (run('bots')) {
       home();
