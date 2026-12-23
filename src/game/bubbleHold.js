@@ -50,11 +50,12 @@ function lift(a, m) {
   let near = false;
   for (const w of G.specials.world) if (walls(w, a.team)) { const R = w.r + PLAYER.radius + 0.5, x = a.pos.x - w.pos.x, z = a.pos.z - w.pos.z; if (x * x + z * z < R * R) { near = true; break; } }
   if (!near) return;
-  const sq = a.form === 'squid', g = G.physics.groundProbe(m.p.x, m.p.y, m.p.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, PLAYER.footRadius, _gh, sq);
-  if (g.hit && g.y > m.p.y) { m.p.y = g.y; return; }
+  const sq = a.form === 'squid', up = a.pos.y > m.p.y + 1e-4, g = G.physics.groundProbe(m.p.x, m.p.y, m.p.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, PLAYER.footRadius, _gh, sq);
+  if (g.hit && g.y > m.p.y) { if (up) m.p.y = g.y; return; }
   // [b5-caldera] A6.19 (ruling 37): and DOWN with it, where it stood on one (Organ L in the fall: it held a kid in the air over the
   // sinking deck, up to a step's height, then the kid dropped in one frame). The floor under the MARK, asked as the feet ask
-  // (actor.js _resolve), never where the body's own move had led: that may be off a ledge, past the bubble
+  // (actor.js _resolve), never where the body's own move had led: that may be off a ledge, past the bubble,
+  // or (pressing) up on a kerb beside it, no lower than it stood
   if (!m.g) return;
   if (!g.hit) G.physics.groundProbe(m.p.x, m.p.y, m.p.z, 0.02, PLAYER.stepDown, PLAYER.footRadius, g, sq);
   if (!sq) { _raw.copy(a.pos); a.pos.copy(m.p); a._railFeet(g, m.p.y - PLAYER.stepDown, m.p.y + 0.02); a.pos.copy(_raw); }   // (it asks at the body's own spot)
@@ -117,7 +118,7 @@ export function holdOut(a, last = false) {
   if (last) m.on = false;
   let any = false;
   if (W) for (const w of W) if (walls(w, a.team)) { any = true; break; }
-  if (any && a.grounded && !a.climbing && Math.abs(a.pos.y - m.p.y) > 1e-4 && a.pos.y - m.p.y < 0.5 && (a.netTp || 0) === m.tp) lift(a, m);   // [b5-caldera] A6.15, A6.19 (down too)
+  if (any && a.grounded && !a.climbing && (m.g || a.pos.y > m.p.y + 1e-4) && a.pos.y - m.p.y < 0.5 && (a.netTp || 0) === m.tp) lift(a, m);   // [b5-caldera] A6.15, A6.19 (down too)
   const dx = a.pos.x - m.p.x, dy = a.pos.y - m.p.y, dz = a.pos.z - m.p.z, L = Math.hypot(dx, dy, dz);
   if (!any || L < 1e-9 || L > JUMP || (a.netTp || 0) !== m.tp) { if (L > JUMP || (a.netTp || 0) !== m.tp) m.placed = 2; m.p.copy(a.pos); m.g = a.grounded; m.tp = a.netTp || 0; return; }
   const n = Math.max(1, Math.ceil(L / STEP - EPS)), len = L / n, S = G.match?.stage;
