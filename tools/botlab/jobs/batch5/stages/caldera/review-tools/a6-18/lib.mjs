@@ -1,7 +1,7 @@
 // my own scenes: a PLAYER (no brain) or two bodies, the real boss with a scripted motion, on Highmark
 const N = (process.env.HARN || process.env.ROOT) + '/tools/botlab/jobs/batch5/stages/caldera/review-tools/node/';
 const { match } = await import(N + 'match.mjs'); const root = process.env.ROOT;
-export const { m, frame, G, L } = await match('caldera'); export const B = G.boss, S = m.stage, me = m.local, nav = B.nav;
+export const { m, frame, G, L } = await match('caldera', { autopilot: !process.env.STICK });   /* STICK=1: the player has its PlayerController */ export const B = G.boss, S = m.stage, me = m.local, nav = B.nav;
 const { FLOOR_BODY } = await import(root + '/src/boss/bossNav.js'), { PLAYER, BOSS_PUSH_EASE } = await import(root + '/src/config.js'); export { PLAYER }; export const EASE = BOSS_PUSH_EASE || 8;
 export const r = (v, n = 2) => Array.isArray(v) ? v.map((x) => r(x, n)) : typeof v === 'number' ? +v.toFixed(n) : v; const V = G.scene.position.constructor, _p = new V();
 for (let i = 0; i < 2000 && (m.state !== 'playing' || !B.visible || B.anim); i++) frame(1 / 60);
