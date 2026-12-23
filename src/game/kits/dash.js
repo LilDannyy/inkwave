@@ -507,11 +507,15 @@ function landing(b, a, yaw, L) {
 // as the lava does; Halyard's bots take about one air dash fewer in three matches for it. The flight is flown with the stick
 // let go: a brain that steers after the dash ends elsewhere, up to some metres, dry in every case seen)
 const _fp = new V3(), _fc = makeContacts(), _fg = new GroundHit(), AIR_LAND = { x: 0, y: 0, z: 0, t: 0, off: false, met: false, why: '' };   // (AIR_LAND: the last flight's landing, for tests)
+// [b5-caldera] fix round A6.23 (ruling 50): the flown body as the boss's hand reads it (boss.js _keepLine, lineLeft; the stage's pushOk), its
+// line in dashDir: the boss's own code is asked with it, so the check has no second copy of what the hand does to a line
+const _fb = { pos: _fp, grounded: true, form: 'kid', weapon: null, weaponRunner: { dashT: 0, dashDur: 0, dashV0: 0, dashEnd: 0, dashDir: { x: 0, z: 0 }, dodgeT: 0, dodge: null } }, _fe = { ox: 0, oz: 0 };
 function airLanding(b, a, sx, sz, L) {
   const P = PLAYER, D = S(), SM = G.match?.stage, ph = G.physics, F = 1 / 60, T = D.dashTime, v0 = L / (0.7 * T), E = Math.min(D.endSpeed, 0.4 * v0);
   const p = _fp.copy(a.pos), y0 = p.y, way = (u) => (u <= T ? v0 * (u - (0.3 * u * u) / T) : L + E * (u - T));
   const bad = (x, z, t) => { const gy = G.level.groundHeight(x, z, y0 + 0.6); return gy === -Infinity || gy < y0 - 2 || !!(SM && SM.wet(x, z, gy, b._landAhead ? b._landAhead(t) : t + 1.5)); };
   const B = G.boss && G.boss.live() && G.boss.visible && G.boss._bodyPrev ? G.boss : null, x0 = p.x, z0 = p.z, ax = sx, az = sz, A = AIR_LAND, no = (why) => { A.why = why; return false; };
+  const SK = B && SM?.h?.pushOk?.length ? SM : null, fr = _fb.weaponRunner; if (SK) { fr.dashDur = T; fr.dashV0 = v0; fr.dashEnd = E; _fe.ox = ax; _fe.oz = az; }   // [b5-caldera] A6.23 (a stage that is not asked by the boss is not asked here)
   let vx = 0, vz = 0, vy = clamp(a.vel.y, D.airVyMin, D.airVyMax), ground = a.grounded, off = !ground, met = false, run = 0;
   if (ground) ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, _fg, false);
   A.off = off; A.met = false; A.why = '';
@@ -553,6 +557,9 @@ function airLanding(b, a, sx, sz, L) {
       if (dn < 0) { sx -= dn * o[0]; sz -= dn * o[1]; }
       if (bad(p.x + o[0] * (o[2] + P.footRadius), p.z + o[1] * (o[2] + P.footRadius), t + F)) return no('held');
       p.x += o[0] * o[3]; p.z += o[1] * o[3];
+      // [b5-caldera] A6.23: while it still dashes the boss keeps the rest of its line on its floor: turned along the lip, or cut (a line shorter than 1: the
+      // rest of the way is that much shorter, and so is what it runs out with)
+      if (SK && T - t - F > 1e-6) { fr.dashT = T - t - F; fr.dashDir.x = sx; fr.dashDir.z = sz; _fb.grounded = ground; B._keepLine(_fb, SK, fr.dashDir, p.x, p.z, o[0], o[1], _fe); sx = fr.dashDir.x; sz = fr.dashDir.z; }
     }
     if ((!dash && off || met) && bad(p.x, p.z, t + F)) return no('wet');
   }
