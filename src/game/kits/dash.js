@@ -42,6 +42,7 @@ import { SFX } from '../../audio/audio.js';
 import { THREAT_STATS, MELEE, CHARGES } from '../bots.js';
 import { tInAt } from '../botSpecials.js';
 import { Hit, GroundHit, makeContacts } from '../physics.js';
+import { chargeDist } from '../../boss/bossHazards.js';   // [b5-caldera] fix round A6.16
 
 const KIND = 'dash';
 const { Parts, C, M, at, latheZ, orient, decal, wrapZ, deformG, profR, led } = GEO_KIT;
@@ -492,22 +493,32 @@ function landing(b, a, yaw, L) {
     if (gy === -Infinity || gy < y0 - 2) return false;
     if (SM && SM.wet(x0 + sx * s, z0 + sz * s, gy, ahead)) return false;
   }
-  return a.grounded || airLanding(b, a, sx, sz, L);
+  return airLanding(b, a, sx, sz, L);
 }
 // [b5-caldera] fix round A6.13: a dash begun in the air leaves it at endSpeed with height still to fall, and comes down past
 // the line looked at above (a bot thrown up by a boss charge died in the lava 4.76 m on, the line is 4.25 m). Its flight is
 // flown to the floor as actor.js flies the body: the dash (weapons.js dashVelocity; the fall × airGravMul), then the air's
 // drag with the stick let go, pushed out of what it meets. The floor under it from the dash's end to the landing, and
 // 0.75 m past it, is asked what the line is asked: is there any, no more than 2 m down, dry 1.5 s after the body is there
-const _fp = new V3(), _fc = makeContacts(), _fg = new GroundHit(), AIR_LAND = { x: 0, y: 0, z: 0, t: 0 };   // (AIR_LAND: the last flight's landing, for tests)
+// [b5-caldera] fix round A6.16: a dash begun on the ground is flown too, 0.75 m of its run-out with it. One that keeps to its floor
+// and clear of the boss is the line looked at above: that answer stands. One that runs off an edge (off) comes down past the
+// line and is asked what an air dash is asked. A landing on an off-limits roof is refused (it slides the body off, anywhere)
+// (the lead, ruling 35: on EVERY stage, on purpose: it is the floor rule a bot's ground dash always had, and a sea takes a body
+// as the lava does; Halyard's bots take about one air dash fewer in three matches for it. The flight is flown with the stick
+// let go: a brain that steers after the dash ends elsewhere, up to some metres, dry in every case seen)
+const _fp = new V3(), _fc = makeContacts(), _fg = new GroundHit(), AIR_LAND = { x: 0, y: 0, z: 0, t: 0, off: false, met: false, why: '' };   // (AIR_LAND: the last flight's landing, for tests)
 function airLanding(b, a, sx, sz, L) {
   const P = PLAYER, D = S(), SM = G.match?.stage, ph = G.physics, F = 1 / 60, T = D.dashTime, v0 = L / (0.7 * T), E = Math.min(D.endSpeed, 0.4 * v0);
   const p = _fp.copy(a.pos), y0 = p.y, way = (u) => (u <= T ? v0 * (u - (0.3 * u * u) / T) : L + E * (u - T));
   const bad = (x, z, t) => { const gy = G.level.groundHeight(x, z, y0 + 0.6); return gy === -Infinity || gy < y0 - 2 || !!(SM && SM.wet(x, z, gy, b._landAhead ? b._landAhead(t) : t + 1.5)); };
-  let vx = 0, vz = 0, vy = clamp(a.vel.y, D.airVyMin, D.airVyMax), ground = false;
+  const B = G.boss && G.boss.live() && G.boss.visible && G.boss._bodyPrev ? G.boss : null, x0 = p.x, z0 = p.z, ax = sx, az = sz, A = AIR_LAND, no = (why) => { A.why = why; return false; };
+  let vx = 0, vz = 0, vy = clamp(a.vel.y, D.airVyMin, D.airVyMax), ground = a.grounded, off = !ground, met = false, run = 0;
+  if (ground) ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, _fg, false);
+  A.off = off; A.met = false; A.why = '';
   for (let i = 0; i < 120; i++) {
     const t = i * F, dash = t < T - 1e-6, h = Math.hypot(vx, vz);
     if (dash) { const v = (way(t + F) - way(t)) / F; vx = sx * v; vz = sz * v; }
+    else if (ground) { const k = h > E ? E / h : 1; vx *= k; vz *= k; run += E * F; }   // (its run-out: no brake)
     else { const k = h > 1e-4 ? Math.max(0, Math.min(h, E) - P.airDecel * F) / h : 0; vx *= k; vz *= k; }
     const n = Math.max(1, Math.ceil((Math.hypot(vx, vz) * F) / D.substep)), dt = F / n;
     for (let j = 0; j < n; j++) {
@@ -522,19 +533,47 @@ function airLanding(b, a, sx, sz, L) {
       if (_fc.ceiling && vy > 0) vy = 0;
       if (_fc.wall) { const q = _fc.wallNormal, vn = vx * q.x + vz * q.z; if (vn < 0) { vx -= q.x * vn; vz -= q.z * vn; } }
       ground = false;
-      if (stick) { ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, _fg, false); ground = _fg.hit; if (!ground) vy = clamp(vy, D.airVyMin, D.airVyMax); }
+      if (stick) { ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, _fg, false); ground = _fg.hit; if (!ground) { A.off = off = true; if (dash) vy = clamp(vy, D.airVyMin, D.airVyMax); } }
       else if (vy <= 0) { ph.groundProbe(p.x, p.y, p.z, Math.max(prevY, p.y) - p.y + P.ledgeAssist, 0.02, P.footRadius, _fg, false); ground = _fg.hit && _fg.y >= p.y - 0.02; }
-      if (ground) { p.y = _fg.y; vy = 0; }
+      if (ground) { p.y = _fg.y; vy = 0; if (off && _fg.block >= 0 && a.isRoofFor(G.level.blocks[_fg.block])) return no('roof'); }
       if (!ground || dash) continue;
-      AIR_LAND.x = p.x; AIR_LAND.y = p.y; AIR_LAND.z = p.z; AIR_LAND.t = t + F;
+      A.x = p.x; A.y = p.y; A.z = p.z; A.t = t + F;
+      if (!off && run < 0.75) continue;
+      if (met && turned(p.x - x0, p.z - z0, ax, az, L)) return no('turned');
+      if (!off && !met) return true;
       const s = Math.hypot(vx, vz) || 1;
-      for (let d = 0; d <= 0.75; d += 0.25) if (bad(p.x + (vx / s) * d, p.z + (vz / s) * d, t + F)) return false;
+      for (let d = 0; d <= 0.75; d += 0.25) if (bad(p.x + (vx / s) * d, p.z + (vz / s) * d, t + F)) return no('wet');
       return true;
     }
-    if (!dash && bad(p.x, p.z, t + F)) return false;
+    const o = B && bossPush(B, p, t + F);
+    if (o) {
+      A.met = met = true;
+      const vn = vx * o[0] + vz * o[1], dn = sx * o[0] + sz * o[1];
+      if (vn < 0) { vx -= vn * o[0]; vz -= vn * o[1]; }
+      if (dn < 0) { sx -= dn * o[0]; sz -= dn * o[1]; }
+      if (bad(p.x + o[0] * (o[2] + P.footRadius), p.z + o[1] * (o[2] + P.footRadius), t + F)) return no('held');
+      p.x += o[0] * o[3]; p.z += o[1] * o[3];
+    }
+    if ((!dash && off || met) && bad(p.x, p.z, t + F)) return no('wet');
   }
-  return false;
+  return no('far');
 }
+// [b5-caldera] fix round A6.16, Boss Battle only: HULLBREAKER's body t s from now (it walks, turns on, or runs its charge) pushes a
+// body at p as boss.js _pushOne does: → [the nearest way out x, z, its length, this frame's step], null clear of it. It also takes
+// the part into the boss out of the dash's direction, so the dash runs on along the body and the line asked is not the one flown
+const _bw = [0, 0, 0, 0];
+function bossPush(B, p, t) {
+  if (p.y > B.pos.y + 4.2) return null;
+  const m = B.move, C = m && m.id === 'charge' ? m : null, yaw = C ? C.p.yaw : B.yaw + B.turn * t, s = Math.sin(yaw), c = Math.cos(yaw);
+  let mx = B.vel.x * t, mz = B.vel.z * t;
+  if (C) { const d = chargeDist(C.p, B.bt - C.t0 + t, C.d[0]); mx = C.p.x + s * d - B.pos.x; mz = C.p.z + c * d - B.pos.z; }
+  const x = p.x - mx, z = p.z - mz;
+  if (!B._wayOut(x, z, s, c, _bw)) return null;
+  _bw[3] = Math.min(_bw[2], B._pushV(x, z, _bw[0], _bw[1], s, c) / 60);
+  return _bw;
+}
+// (a bot is not sent where it did not ask to go: turned by over 30 degrees, a dodge's own leeway, or stopped short of half its way)
+const turned = (dx, dz, ax, az, L) => { const k = dx * ax + dz * az; return k < L * 0.5 || k < Math.hypot(dx, dz) * 0.866; };
 // bossTh (the Boss Battle think passes it): the boss's telegraphs at this bot as it reads them (bossHazards threat(), after
 // the bot's reaction time) — a slam, a barrel, a charge lane or a frenzy on it: a dodge along its escape (ax, az)
 export const DASH_WEB = { held: 0 };   // [b5-int3] (tests: dashes held by an own idle web)
@@ -667,7 +706,7 @@ SUB_KITS[KIND] = {
   },
   bot: { fight: () => false, paint: () => false },  // (every bot use lives in botAct)
   // test handles
-  _live: live, _ribbons: ribbons, _marks: marks, _pellets: pellets, why, dashFov, airLanding, AIR_LAND, _lines: () => ({ el: linesEl, t: linesT }),
+  _live: live, _ribbons: ribbons, _marks: marks, _pellets: pellets, why, dashFov, landing, airLanding, AIR_LAND, _lines: () => ({ el: linesEl, t: linesT }),
 };
 // a dasher who went into the sea within 2 s of a dash (bots must never: match.cjs counts it)
 on('splatted', ({ victim, cause }) => { if (victim && cause === 'water' && G.time - (lastDash.get(victim) ?? -99) < 2) DASH_STATS.seaAfter++; });

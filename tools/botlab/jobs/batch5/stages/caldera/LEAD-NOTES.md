@@ -1663,3 +1663,39 @@ mitts-special 2/2. **b5-caldera-a6-14 is merged here with this commit.** Owed to
 `LEAD-REPORT-A6-17.md` (lava.js, lava-spret at 30 and 60 Hz, mitts-flight, mitts-special, lava-bots specials,
 `a6-17-rim.js`, net-spret three times).
 
+## A6.16 came back (the lead, 2026-12-24, 01:50): ACCEPTED at fe5a76fc (code 3d64d83d), merged here; ruling 35
+Builder's report `LEAD-REPORT-A6-16.md`; code review
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-16-review/review-a6-16.json`: PASS, no
+blocker, no major, five minors. Under `src/` only `src/game/kits/dash.js` changed (+46/-10; the lead added a comment).
+- A bot's ground dash is flown as it really goes: off an edge it is judged where it comes down; past HULLBREAKER it
+  is flown as the body turns it (the boss's own `_wayOut` and `_pushV`) and refused where that way goes wet, where the
+  push would shove the body off its floor, where it is turned over 30 degrees or gets under half its length; a
+  landing on an off-limits roof is refused. Without a boss none of the boss part runs.
+- The builder, 300 Boss matches with the whole squad on the Dash Pellet, same seeds before and after: lava deaths
+  after a dash 9 to 0; ground dashes taken 10409 to 10236 (-1.7 %); downs by the boss 1869 to 1842; the boss's health
+  at the end within a point. The named seeds 24, 31, 39, 119, blade 4, 21, 42 and 71403 no longer die.
+- The reviewer, 120 Boss matches on its own seeds: squad lava deaths 7 to 0; no real landing in the lava that the
+  check passed; reckoned against real landing over 1748 ground dashes: median 0.59 m (the run-out is reckoned without
+  the brake, on the far side). Directed: 13 of 3000 air throws and 12 of 2000 ground dashes die on the old check, all
+  refused now. Of every ground line put to a copy of the old check, none that kept its floor clear of the boss
+  changed, and no old no became a yes (Turf: 8 of 937 lines changed on caldera, 1 of 487 on Halyard, all "off an
+  edge and wet"). A real player's 60 presses in Turf and in Boss: byte-identical. The other three boss stages: 0
+  deaths in the water after a dash, dashes and downs as before. Cost: 0.81 ms a reckoned flight on this loaded Mac,
+  about 0.003 ms a frame over a match.
+- Tests: sub-dash 50/50 in Electron on testbox (new section 'ground'); section 'boss' 3/3 on caldera in Boss mode,
+  1/3 on 938f088a's dash.js. The lead's small mend (fe5a76fc): the 'boss' section now FAILS when it is asked for in a
+  match without a boss (it passed silently: the reviewer's first minor); shown in node: 1/2 in a Turf War, 3/3 in a
+  Boss Battle.
+
+**Ruling 35 (ruling 34's point 5, and the reviewer's fourth minor).** The flight check of a bot's Dash Pellet (in
+the air since A6.13, off an edge since A6.16, the roof rule) holds on EVERY stage, on purpose: it is the floor rule
+a bot's ground dash always had ("there is floor, no more than 2 m down"), and a sea takes a body as the lava does.
+The price is known and small: on Halyard, Dash Pellet for everybody, air dashes taken went from 25 of 84 to 17 of 81
+in 24 matches; ground dashes 159 to 164 in 20. The "turned over 30 degrees" refusal stays too (no bot is sent where
+it did not ask to go); it is one number in `turned` (0.866) if bots should dodge more beside the boss: batch 6, with
+the run-out's brake and the "three flights in one frame" cost (skip the flight where the old answer stands anyway).
+Owed to the Mac mini: sub-dash.js whole on testbox, and `MAP=caldera MODE=boss PAGE_ARGS=boss`; net-sub-dash; one
+measurement of the flight's cost on a quiet machine. After A6.18 (boss.js) is merged the lead runs the 'boss'
+section and the named seeds again at the merged head: the dash's reckoning leans on the boss's push.
+TELL THE USER: a bot's Dash Pellet checks where it really lands, in the air and on the ground, on every stage.
+
