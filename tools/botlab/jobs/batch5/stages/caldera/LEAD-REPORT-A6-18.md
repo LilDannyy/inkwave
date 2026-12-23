@@ -1,7 +1,7 @@
 # A6.18: a roll or a dash the boss has bent never leads off its floor (builder's report, 2026-12-24)
 
 Branch `b5-caldera-a6-18`, cut from 938f088a. "Before" is 938f088a's `src/`; "after" is `boss.js` at 8cc3140a (the last
-game code). Everything is plain node unless it says Electron. Logs:
+game code; 83fd11bc after it changes a comment only). Everything is plain node unless it says Electron. Logs:
 `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-18/log/` and `n/`; new probes in
 `review-tools/a6-18/`.
 
@@ -106,28 +106,52 @@ All six moves are played.
 **g. Electron on this Mac, one run each:** 'rolls' 6/6, 'ease' edge4 4/4, bosslava-trace 14/14 (push 0.031 ms average,
 0.2 ms p99); no console errors. The trace ran before the 4 cm slack went in.
 
+**h. Dualies, and a real stick** (second builder; `a6-18/stick.mjs`: own.mjs's scenes within 1 m of the lava. `STICK=1`: the player has its own
+PlayerController, reading a gamepad through `Input.padStick`: left stick, camera turned anywhere, RT, A, RB, aim assist on). Every press
+became a roll or a dash. Lava deaths only with the push:
+
+| Set | before | after |
+|---|---|---|
+| Pad, twins + dualies + dash, 60 Hz, 2400 presses (SEED=9101) | 60 | 0 |
+| Pad, boss walking, 144 Hz, 900 (9103) | not run | 0 |
+| Pad, boss walking, stick let go, 60 Hz, 900 (9103) | not run | 0 |
+| Dualies without the controller, 30 Hz, 800 (9102) | 18 | 0 |
+| Dualies without the controller, 144 Hz, 800 (9102) | 18 | 0 |
+
+Over the bound, into a solid, to and fro: 0 in every set. Longest over 0.3 m deep: 0.27 s.
+
+**i. More Electron on this Mac, one run each at the final code** (second builder), no console errors:
+- bosslava-trace 14/14, now WITH the 4 cm slack (push 0.019 ms average, 0.2 ms p99)
+- boss-push `only=east,south,shore,mid,ram,collar,hook,mac` 9/9; `only=prop,seed=88117,n=400` 2/2
+- boss-check 6/6; boss-wedge `only=turn` 2/2; probe-bosscamp 7/7; push-cost 9/9 (worst median 0.745 ms of the 0.8 ceiling, load about 7)
+- boss-push with every default part in ONE page did not finish: WATCHDOG at 900 s, no result printed. Not a failure of a line, but no pass either:
+  it has to be split or given more time (section 4).
+
 ## 4. Owed to the Mac mini (nothing queued)
-Each with `MAP=caldera MODE=boss WATCHDOG=900000`, then `tools/botlab/run.sh tools/botlab/page.cjs`:
-- `PAGE=tools/botlab/tests/boss-push.js` (every default part)
-- `PAGE=tools/botlab/tests/boss-push.js PAGE_ARGS='only=prop,seed=88117,n=400'`
-- `PAGE=tools/botlab/tests/bosslava-trace.js` (12 times)
-- `PAGE=tools/botlab/jobs/batch5/stages/caldera/review-tools/probe-bosscamp.js` (5 times)
-- `PAGE=tools/botlab/jobs/stretch/boss-check.js`
-- `PAGE=tools/botlab/tests/boss-wedge.js PAGE_ARGS='only=turn'`
-- `PAGE=tools/botlab/jobs/batch5/stages/caldera/review-tools/push-cost.js` (plain node at 8cc3140a: 9/9, worst median 0.70 ms, on a busy Mac)
-- With `MAP=calamari`, `treehills`, `kelpline`: `PAGE=tools/botlab/tests/boss-push.js PAGE_ARGS='only=hook,ease'`
+Each with `MAP=caldera MODE=boss` and then `tools/botlab/run.sh tools/botlab/page.cjs`:
+- `WATCHDOG=3600000 PAGE=tools/botlab/tests/boss-push.js PAGE_ARGS='only=ease'` (every site and rate; only edge4 has run in Electron. 900000 is too short
+  for the whole file; how long it needs is not known)
+- `WATCHDOG=900000 PAGE=tools/botlab/tests/bosslava-trace.js` (11 times; 1 has run here with the slack)
+- `WATCHDOG=900000 PAGE=tools/botlab/jobs/batch5/stages/caldera/review-tools/probe-bosscamp.js` (4 times; 1 has run here)
+- With `MAP=calamari`, `treehills`, `kelpline`: `WATCHDOG=3600000 PAGE=tools/botlab/tests/boss-push.js PAGE_ARGS='only=hook,ease'`
+
+(Note: 'rolls' takes its options after `;`, as in `only=rolls;seed=6181;n=60`. After a comma they are silently ignored.)
 
 ## 5. Open
 1. **The kid's own line after a shove (your ruling).** 'rolls' on an extra seed (6181, n=60, 2880 presses): one death only with
    the push, against 87 before. A charge had shoved the kid 0.6 m toward the lip, and then it pressed a roll that led off
    by itself; the boss never bent that line. Dropping the "bent" condition at line 340 should stop such a roll, but would also stop a
-   kid's deliberate roll off a ledge while touching the boss. Not tried.
+   kid's deliberate roll off a ledge while touching the boss. **Tried since, in a scratch tree, NOT in the branch**
+   (`if (D) {` in place of `if (bent || (D && (D.x !== Dx || D.z !== Dz))) {`): 'rolls' on 6181: deaths only with the push 0, 0, 0 (now 0, 1, 0 at 30, 60, 144 Hz); all lava deaths, the kid's
+   own among them, 6, 9, 6 (now 6, 12, 7): so it does stop a few rolls that were the kid's own. boss-push, every default part, 38/38; `far.mjs`: all 1800 presses
+   identical to the present code. My advice: take it if you accept that the boss's touch also stops the kid's own roll at a lip; it goes beyond ruling
+   28's words ("as the boss has bent it"), so I left it out.
 2. **The Pour Floor's edge (your ruling).** pushOk refuses any drop over 0.5 m, dry or not, so a bent roll also stops at that
    block's harmless 0.6 m step. Walking has had the same since A6.3.
 3. The same extra seed shows one net to-and-fro at 30 Hz (a roll at a charging boss); the old code also has one there.
    So 'rolls' passes on its default seed and fails on 6181 through 1 and 3.
-4. Not run: a real stick through PlayerController against the boss (the bodies have no brain and use the real buttons);
-   dualies against the boss; two clients online (the push runs on a body's owner, and no record changed).
+   (The variant of Open 1 leaves this hit as it is.)
+4. Not run: two clients online (the push runs on a body's owner, and no record changed).
 
 ## Commits
 b4e99a23, 7f21753c, 8cc3140a (`boss.js`), 477d2903 (`boss-push.js`), 697270b8, 2558387c (the trace, push-cost, the comment).
