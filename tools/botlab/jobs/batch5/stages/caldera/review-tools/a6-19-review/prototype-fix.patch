@@ -1,0 +1,25 @@
+--- after/src/game/bubbleHold.js	2026-12-24 03:11:12
++++ fix/src/game/bubbleHold.js	2026-12-24 03:49:47
+@@ -45,7 +45,7 @@
+ // the lift of the floor under the mark is no move of the body's own, and no bubble takes it back: the mark goes up with it.
+ // Organ L in the rise (it held a kid down until its feet were 0.73 m under the deck, and the crown threw it out), or a step
+ // a bubble eased it onto (held 0.3 m under a scree's edge, then set on it 0.37 m aside in one frame). A bubble near only
+-const _gh = new GroundHit();
++const _gh = new GroundHit(), _ct = { groundNormal: new THREE.Vector3(), wallNormal: new THREE.Vector3() };
+ function lift(a, m) {
+   let near = false;
+   for (const w of G.specials.world) if (walls(w, a.team)) { const R = w.r + PLAYER.radius + 0.5, x = a.pos.x - w.pos.x, z = a.pos.z - w.pos.z; if (x * x + z * z < R * R) { near = true; break; } }
+@@ -59,7 +59,12 @@
+   if (!m.g) return;
+   if (!g.hit) G.physics.groundProbe(m.p.x, m.p.y, m.p.z, 0.02, PLAYER.stepDown, PLAYER.footRadius, g, sq);
+   if (!sq) { _raw.copy(a.pos); a.pos.copy(m.p); a._railFeet(g, m.p.y - PLAYER.stepDown, m.p.y + 0.02); a.pos.copy(_raw); }   // (it asks at the body's own spot)
+-  if (g.hit && g.y < m.p.y - EPS && fits(a, m.p.x, g.y, m.p.z)) m.p.y = g.y;
++  if (!g.hit || g.y >= m.p.y - EPS) return;
++  if (fits(a, m.p.x, g.y, m.p.z)) { m.p.y = g.y; return; }
++  // prototype (review): the wall beside it puts it aside as it sinks, as without the bubble; by no more than SLIDE
++  _raw.set(m.p.x, g.y, m.p.z);
++  G.physics.collideBody(_raw, PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, _ct, true, sq, 3, m.p.y);
++  if (Math.hypot(_raw.x - m.p.x, _raw.z - m.p.z) <= SLIDE && fits(a, _raw.x, g.y, _raw.z)) m.p.set(_raw.x, g.y, _raw.z);
+ }
+ 
+ // the start of a body's own frame (Actor.update)
