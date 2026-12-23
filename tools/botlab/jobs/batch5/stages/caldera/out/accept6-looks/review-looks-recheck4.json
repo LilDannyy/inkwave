@@ -1,0 +1,31 @@
+{
+ "verdict": "pass",
+ "head": "b40df519e6e003bc77dbdd0bdc60c80a39aa59de",
+ "summary": "Fourth recheck of acceptance review 6, the looks: PASS. No blocker and no major remains; four minors, none of which needs work before the badge. Only src/fx/floorJoints.js changed in src/ since 2ec21baf.\n\nTHE LIDS. The chips are gone. The third recheck's probe (heights over the drawn mesh), widened to sloping lids and to all 290 lids, finds 0 cm proud on every kind of piece; the only 6 it marks lie over the 1.7 cm crack between two terrace parapets. At 2ec21baf it gives 0.9 cm on both drum kinds, 0.7 on stumps, stilling drums and stacks, 2.7 on the horn steps. A second probe I wrote (every strip part, 1.7 million points, each block's own drawn triangles) flags 9895 points at 2ec21baf, 5309 at d1b8feac and 1062 at the head, none on a lid. Those 1062 are the causeway's foot strips (as before) and 52 points of the new corner piece, all in a gap between stones. In three columns, both halves, day and dusk at LOW, I saw no chip, line or new groove; caldera-wall.0.4 is clean. Old tabs on copings, the caldera wall and the parapets are gone too.\n\nTHE HOLES. The North Head (z-0 to z-5 and my six cameras: day LOW and HIGH, dusk LOW), the causeway's lake corner and foot, and copings #437 / #1264 and #123 / #100 stay closed on both halves. The outer corner at #567 / #574 and its twin is closed.\n\nTHE COST. Nothing hangs from the lake or from below. In the 2 cm pairs I found no z-fight. My 610-camera search gives sky 759 at LOW (746 before) and 703 at HIGH (693), repeatable. I looked at the three places with +3 px: it is open sky over the caldera wall where a tab used to stand out, not a hole. Lava fell to 6344 and 10101.\n\nGATES, my runs at the head. check-maps ok; 1807 / 1869 / 1676 blocks, block data equal to 2ec21baf and d1b8feac in five modes. stage-audit not stale, props2 totals 0 and caldera-art 12/12, each in five modes. joints-check PASS in five modes with 0 points under ruling 15; the same script FAILS on 2ec21baf's file (6283 points in turf). cover2 31/31, floorFight 0, wallFight 0. seams 25/25, stage 0.017. slit-cpu 1.8 m, rows identical to 2ec21baf, where none of the 24 listed joints was left. upright-holes: turf 41695 to 41518, boss 44878 to 44746, bazookarp 54264 to 54092, FOOT 0. Halyard and Bluestone hashes unchanged.\n\nCARDS. Mine 118.3 / 160.0 and 93.6; committed 118.2 / 160.0 and 93.6; Halyard 118.4 / 174.4 and 91.0. 0.24 % and 0.13 % of pixels differ, thin edges and moving things. Corners clean.\n\nNOTHING ELSE MOVED. Day-low (509 views) and dusk-low (510) against 2ec21baf: CONSOLE 0, CHANGED 0. In the 40 most changed tiles, one is the removed chip; the rest are sparks, steam and lava.\n\nNOT RUN: the high sweeps (the low ones showed nothing unexpected) and frame times, as ordered. My close cameras were blocked at the cupola stacks (under their cap) and at one socket collar; there the probes speak. The gate probes are the committed ones. Every run started under the swap rule. Pictures: a6u-*.jpg in this folder.",
+ "issues": [
+  {
+   "severity": "minor",
+   "title": "The new corner piece at the North Head passes ruling 15 only through an allowance in the test",
+   "evidence": "joints-check.mjs lets a 'plug' or a foot strip span a gap with stone on both sides up to 25 cm apart, and lets a plug lie 5 cm from a block. The builder says so. My probe has no such allowance and flags 52 points of the two pieces, up to 25.1 mm from drawn stone (worst at (21.72, 1.19, -0.16)), 44 of them up to 12.2 mm off the floor's rounded edge at (-21.71, 1.17, 0.02). The piece has to cross an open wedge, so this is expected, and it shows as nothing but closed stone: a6u-northhead-corner.jpg, five cameras a half by day.",
+   "fix": "None needed now. If another plug is ever added, print the plug and foot points that pass only by the allowance on their own line of joints-check.mjs, so that a reviewer sees them."
+  },
+  {
+   "severity": "minor",
+   "title": "The dark notch in the terrace floor at the parapet's foot is still there",
+   "evidence": "Near (5.8, 2.4, -28.5) and its twin; unchanged, shaded stone, no hole. Seen again in a6u-lids-near-2.jpg (terrace-parapet825) and a6u-below-lake.jpg (r-parapet825). The lead has already put it in batch 6.",
+   "fix": "Batch 6: a flush piece of the terrace's stone, or a wider block #330."
+  },
+  {
+   "severity": "minor",
+   "title": "Small square tabs at some rounded corners, from level.js and not from the strips",
+   "evidence": "At coping #96, at the ends of the terrace parapets and by coping #117, the same in d1b8feac, 2ec21baf and the head: a6u-lids-near-1.jpg (q-c96n), a6u-close-four.jpg (terrace-parapet825). A few cm, seen within about 2 m. The builder lists them as squared ends of rounded edges drawn by level.js; the pictures agree that this round did not make them.",
+   "fix": "Batch 6, when level.js is open: end the rounding of an edge in a mitre at such corners. It touches every stage, so not in this round."
+  },
+  {
+   "severity": "minor",
+   "title": "The builder's report against my runs",
+   "evidence": "Supported: the lids, the closed holes and corner, the 6283 points, all the gates, the upright-holes figures in three modes, the hashes, the cards, 4984 triangles against 2774. Slightly different: my cards differ from the committed ones in 0.24 % and 0.13 % of pixels against 0.18 % and 0.38 %, by moving things. Not in the report: the 610-camera search reads 13 px more sky at LOW and 10 more at HIGH, harmless (a6u-wall-tops.jpg). Not checked by me: the 4573 points at d1b8feac with the builder's own test (my probe also flags that tree), the 1.3 s load time, and the frame time.",
+   "fix": "Nothing in the code. The lead's frame-time run should use this head, since the strips have 2210 more triangles in their one draw call."
+  }
+ ]
+}

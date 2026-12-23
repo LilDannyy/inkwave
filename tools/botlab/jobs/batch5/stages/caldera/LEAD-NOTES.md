@@ -1243,3 +1243,25 @@ named cameras, the two A6.10 places again, the day-low and dusk-low sweeps again
 As before: merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (the lead), the sanity set, the play half and the
 boss half of acceptance review 6 at that head, and the Mac mini's record of it (jobs from JOB-100). The looks verdict
 stands for the final head if no art file changes after the A6.11 recheck.
+
+## Round A6, sixth part (the lead, 2026-12-23, 12:35): A6.11 came back, the looks recheck 4 is PASS. The looks are done.
+- **A6.11 (code 5eee16bb, report b40df519): accepted.** The chips are gone on every kind of piece (I looked at
+  `a6u-lids-near-1.jpg` and `a6u-lids-player.jpg`, three columns d1b8feac / 2ec21baf / head). Ruling 15's test is a
+  line of `joints-check.mjs`: 6283 points out at 2ec21baf in turf (4573 already at d1b8feac: the older strip ends stood
+  out too and are mended with the lids), 0 at the head in five modes. The North Head's outer corner (#567 / #574 and
+  the twin) is closed by one small top (`PLUGS`, `a6u-northhead-corner.jpg`). Only `src/fx/floorJoints.js` changed.
+- **Looks recheck 4 (`out/accept6-looks/review-looks-recheck4.json`, sheets `a6u-*.jpg`): PASS, no blocker, no major.**
+  Its own probe of all 290 lids: 0 proud. The A6.10 holes stay closed. All lines pass at the head in its own runs
+  (check-maps 1807 / 1869 / 1676, block data as at d1b8feac; stage-audit, props2, caldera-art 12/12, joints-check, each
+  in five modes; cover2 31/31; seams 25/25; slit-cpu 1.8 m; Halyard and Bluestone hashes unchanged). Cards 118.3 /
+  160.0 / 93.6 against the committed 118.2 / 160.0 / 93.6: the committed cards stay. Day-low and dusk-low sweeps
+  against 2ec21baf: CONSOLE 0, CHANGED 0.
+- Its minors, none due before the badge: the corner piece passes ruling 15 through a written allowance (it spans an
+  open wedge; if another plug is ever added, print such points on their own line); the terrace notch (batch 6); small
+  square tabs at some rounded corners from `level.js` itself, the same at d1b8feac (batch 6, with the level.js work).
+- For the Mac mini's record: the strips are one draw call of 4984 triangles (2774 before, 1704 at A6.9), about 1.3 s
+  to work out at load in Node. The frame time and the load time are measured at the final head.
+- **The looks verdict stands for the merged head as long as no art file changes after 5eee16bb.**
+### Then
+Unchanged: when the boss round is back, merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (the lead), the
+sanity set, the play half and the boss half of acceptance review 6, and the Mac mini's record (jobs from JOB-100).
