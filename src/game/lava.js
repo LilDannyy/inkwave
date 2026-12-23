@@ -712,6 +712,7 @@ export class StageLava {
     this.y = st.y;
     this._events(st, t);
     this._riders(t, st, false);
+    this._rideReturns();   // [b5-caldera] fix round A6.14
     this._floors();
     this._burn(t, false);
     // (any move: a rising surface reaches devices, and a falling one carries the Organs' riders under it or into their
@@ -1119,23 +1120,66 @@ export class StageLava {
     return on;
   }
   // a super jump whose landing will be under the lava (or on a stone that won't be there) lands on the nearest node dry
-  // at its arrival instead (≤ 12 m), else on the jumper's own pad
+  // at its arrival instead (≤ 12 m), else on the jumper's own pad.
+  // [b5-caldera] fix round A6.14 (ruling 20): one that comes down on a rider (an Organ, a Pumice stone that will be up) lands
+  // on its top as it will be at touchdown: an Organ's rises up to 0.6 m in the flight alone, 2.35 m in an Ink Jet's time
   superJumpLanding(a, s) {
     const t1 = this.clock.t + (s.dur || 1.5), to = s.to;
-    if (!this._landLost(to, t1)) return;
+    if (!this._landLost(to, t1)) { const R = this._deckOf(to); if (R) this._onDeck(R, to, this._topAt(R, t1)); return; }
     const n = this._landNode(to, t1);
     if (n) to.set(n.x, n.y, n.z);
     else { const pad = G.level.spawnPads[a.team]; if (pad) to.copy(pad); }
     this.stats.redirects = (this.stats.redirects || 0) + 1;
   }
+  // [b5-caldera] fix round A6.14 (ruling 20): the rider a landing spot belongs to, or null: the one whose footprint it is in
+  // (whatever its top is now: it moves), unless a static floor stands there above that top; or, on a rider's very rim (a
+  // body stands with its middle up to its foot's radius outside), that rider when nothing else is under the spot
+  _deckOf(p) {
+    if (!this.placed) return null;
+    let best = null;
+    for (const R of this.riders) {
+      const r = R.r;
+      if (Math.abs(p.x - r.x) > 4 || Math.abs(p.z - r.z) > 4 || !inRider(r, p.x, p.z, PLAYER.footRadius)) continue;
+      const was = R.blocks.map((b) => b.solid);
+      for (const b of R.blocks) b.solid = false;
+      const g = G.level.groundHeight(p.x, p.z, p.y + 0.3);   // (the floor there without the rider)
+      R.blocks.forEach((b, i) => { b.solid = was[i]; });
+      if (inRider(r, p.x, p.z)) return g > R.top + 0.05 ? null : R;
+      if (g < p.y - 2 && R.top < p.y + 0.6 && (!best || R.top > best.top)) best = R;
+    }
+    return best;
+  }
+  _topAt(R, t) { const st = lavaAt(t, this.sched, this.otAt, this.held); return riderTop(R.r, st.y, this.sched, R.r.sink ? stoneRel(R.r, t, this.sched, st) : 0); }
+  // p onto R's deck at height top: a spot outside the footprint, or over a part that stands on the deck (the lookout's stub and
+  // crown, a stone's boulder: roofs, a body slides off them), goes toward the middle until a body stands there
+  _onDeck(R, p, top) {
+    const r = R.r;
+    const bad = () => !inRider(r, p.x, p.z) || r.parts.some((q) => {
+      if (q.body) return false;
+      const o = partPose(r, q, 0, _pp), dx = p.x - o.cx, dz = p.z - o.cz, c = Math.cos(o.yaw), s = Math.sin(o.yaw);
+      return Math.hypot(Math.max(0, Math.abs(dx * c - dz * s) - o.hx), Math.max(0, Math.abs(dx * s + dz * c) - o.hz)) < PLAYER.radius - 0.05;
+    });
+    for (let k = 0; k < 60 && bad(); k++) { const dx = r.x - p.x, dz = r.z - p.z, d = Math.hypot(dx, dz); if (d < 0.05) break; p.x += (dx / d) * 0.05; p.z += (dz / d) * 0.05; }
+    p.y = top + 0.02;
+  }
+  // [b5-caldera] fix round A6.14 (ruling 20): the place an Ink Jet / Zipline returns to rides with the top it is on while it
+  // waits, and its marker with it, through the flight home too. Every screen moves them on its own columns (the level is a
+  // function of the shared stage clock): nothing crosses the wire
+  _rideReturns() {
+    const ride = (p) => { const R = p && this._deckOf(p); if (R && R.solid) this._onDeck(R, p, R.top); };
+    for (const w of G.specials?.world || []) if (w.kind === 'return' && !w.done) { ride(w.pos); w.group.position.copy(w.pos); }
+    for (const a of this.m.actors) { const s = a.specialActive; if (s && s.jumpBack) { ride(s.origin); ride(s.home); } }
+  }
   // ([b5-caldera] fix round A5: superJumpLanding's two rules as methods, shared with returnSpot) will a landing at p at
   // stage time t1 be lost — the spot under the lava (or on a stone that won't be there) then, or the floor it comes down on?
+  // [b5-caldera] fix round A6.14 (ruling 20): on a rider, by the rider: an Organ's top is always over the lava, a stone counts
+  // by whether it is up at touchdown and 3 s on (A6.17), whatever its top is now (it was judged only within 0.6 m of its top now: a
+  // take-off spot left in the air by the sinking stone read dry). In the region, a spot with no floor within 2 m under it is lost
   _landLost(p, t1) {
-    const lost = (x, z, y) => {
-      if (this.W.inRegion(x, z) && y < this.maxOver(this.clock.t, t1 + 1.5) + LAVA.kill + 0.05) return true;
-      for (const R of this.riders) if (R.r.sink && inRider(R.r, x, z, 0.3) && Math.abs(y - R.top) < 0.6 && !this._stoneUpAt(R, t1 + 1.5)) return true;
-      return false;
-    };
+    const D = this._deckOf(p);
+    // [b5-caldera] fix round A6.17 (ruling 27): 3 s on, not 1.5 (a kid coming out of a flight needs the time to step off)
+    if (D) return !!D.r.sink && !(this._stoneUpAt(D, t1) && this._stoneUpAt(D, t1 + 3));
+    const lost = (x, z, y) => this.W.inRegion(x, z) && y < this.maxOver(this.clock.t, t1 + 1.5) + LAVA.kill + 0.05;
     // [b5-caldera] fix round A4 (lava-bots edges at hz=60: a Zipcaster's return — a super jump home to where it was set off —
     // aimed at a spot 2 m up in the air over the Casting Floor, where the bot had set it off mid-hop; the spot itself stood
     // over the lava's reach, the floor under it did not, and the body came down from it into the rise) judged by the floor
@@ -1144,6 +1188,7 @@ export class StageLava {
     // mid-hop over Alpha's Slump shelf: the spot read dry, the shelf under it not, and the return came down on the shelf
     // 0.6 s before it turned deadly; the old rule judged the floor only from 0.3 m up)
     const gTo = G.level ? G.level.groundHeight(p.x, p.z, p.y + 0.3) : p.y;
+    if (gTo < p.y - 2 && this.W.inRegion(p.x, p.z)) return true;   // [b5-caldera] fix round A6.14
     return lost(p.x, p.z, p.y) || (gTo > -Infinity && gTo < p.y && lost(p.x, p.z, gTo));
   }
   // the nearest nav node (≤ 12 m) dry at t1 and for 8 s on, or null
@@ -1167,12 +1212,16 @@ export class StageLava {
   // stone at touchdown: the spot superJumpLanding would pick at the launch (the nearest node dry then and 8 s on, ≤ 12 m),
   // else the pad. A moved spot is kept while it stays dry (no flicker); the take-off spot comes back once it is dry again
   // (a fall). null: leave it. The owner's screen asks (specials.js _homeWatch); the marker shows it on every screen
+  // [b5-caldera] fix round A6.14 (ruling 20): never back onto a Pumice stone (its touchdown sits close to the stone's sinking:
+  // the flight time, asked again each time, would send the marker to and fro); a spot already lost (set off in the air over
+  // the lake) moves at a calm level too
   returnSpot(a, at, origin, left) {
     const st = this.st;
-    if (!st || !origin || (!st.warn && (st.phase === 'low' || st.phase === 'high'))) return null;
-    const t1 = this.clock.t + left;
-    if (!this._landLost(origin, t1)) return at.distanceTo(origin) < 0.05 ? null : origin.clone();
-    if (at.distanceTo(origin) > 0.05 && !this._landLost(at, t1)) return null;
+    if (!st || !origin) return null;
+    const calm = !st.warn && (st.phase === 'low' || st.phase === 'high'), t1 = this.clock.t + (calm ? 0 : left);
+    const moved = at.distanceTo(origin) > 0.05;
+    if (!this._landLost(origin, t1)) return !moved || calm || this._deckOf(origin)?.r.sink ? null : origin.clone();
+    if (moved && !this._landLost(at, t1)) return null;
     const n = this._landNode(origin, t1);
     this.stats.returnMoves = (this.stats.returnMoves || 0) + 1;
     if (n) return new THREE.Vector3(n.x, n.y, n.z);

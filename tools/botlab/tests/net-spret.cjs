@@ -9,6 +9,11 @@
 // take-off spot (the owner's screen decides, specials.js _homeWatch; the other screen hears it as the special's own
 // record [4, 'rh', x, y, z]); the two screens' markers for each kid agree within 0.3 m once moved; each kid flies home to
 // it and lands on dry floor, alive, and both screens see it land at the same spot within 0.3 m.
+// Fix round A6.14 (ruling 20): then, in the same rise (30 to 40), each kid is put on a lookout as soon as it has landed and
+// sets off again: B an Ink Jet on Organ L, A a Zipline on its twin (moved by the test onto the island 1 s in). While they wait
+// the tops rise (up to 1.4 m): on both screens the marker stands on that screen's top (0.1 m) and the two agree within 0.3 m;
+// each kid lands on the risen top, alive, at the same spot on both screens within 0.3 m.
+const off0 = (id) => (id === 'organL' ? [-9.4, -12.3] : [9.4, 12.3]);
 module.exports = async ({ clients, R, wait, say, args }) => {
   const [A, B] = clients;
   // NET_ARGS 'shots=<dir>': pictures of each screen once both markers have moved, and after both landed
@@ -57,7 +62,7 @@ module.exports = async ({ clients, R, wait, say, args }) => {
       await wait(400);
       shots.push(await A.shot(SHOTS + '/a5-3-net-moved-A.jpg'), await B.shot(SHOTS + '/a5-3-net-moved-B.jpg')); shots.push({ t: la.t }); }
     if (SHOTS && shots.length === 3 && landed[ids.a] && landed[ids.b]) { shots.push(await A.shot(SHOTS + '/a5-3-net-landed-A.jpg'), await B.shot(SHOTS + '/a5-3-net-landed-B.jpg')); }
-    if (landed[ids.a] && landed[ids.b] && i > (Math.max(landed[ids.a].i, landed[ids.b].i) + 6)) break;
+    if (landed[ids.a] && landed[ids.b] && i > (Math.max(landed[ids.a].i, landed[ids.b].i) + 4)) break;
     await wait(250);
   }
   const last = S[S.length - 1];
@@ -73,6 +78,40 @@ module.exports = async ({ clients, R, wait, say, args }) => {
     const mk = agree ? agree.own : null;
     R(`${who} lands on dry floor where its marker stood, alive; both screens see it land at the same spot within 0.3 m`,
       !!L && L.foot === 0 && !!own2 && own2.alive && dL !== null && dL <= 0.3 && !!mk && Math.hypot(mk[0] - L.own[0], mk[2] - L.own[2]) < 1.0, { landed: L, ownAfter1s: own2, otherAfter1s: oth, dLanding: dL, marker: mk });
+  }
+  // ---- [b5-caldera] A6.14: a top that rises under the marker
+  {
+    const lookO = (c) => J(c, `(() => { const L = __G.match.lava, o = { t: +L.clock.t.toFixed(2), top: {}, mk: {}, kid: {} }, r = (v) => +v.toFixed(3);
+      for (const R of L.riders) if (R.r.base === 'organL') o.top[R.r.id] = r(R.top);
+      for (const w of __G.specials.world) if (w.kind === 'return' && !w.done && w.owner) o.mk[w.owner.nid] = [r(w.pos.x), r(w.pos.y), r(w.pos.z)];
+      for (const a of __G.match.actors) if (a.nid === ${ids.a} || a.nid === ${ids.b}) o.kid[a.nid] = { p: [r(a.pos.x), r(a.pos.y), r(a.pos.z)], alive: a.alive, sp: !!a.specialActive, sj: !!a.superJumpState, g: !!a.grounded };
+      return o; })()`);
+    // (put there, then half a second for the other screen's copy to follow the test's jump: its marker starts where the copy stands)
+    const put = (c, id, x, z) => c.js(`(() => { const me = __G.local, R = __G.match.lava.riders.find((q) => q.r.id === '${id}'); me.pos.set(${x}, R.top + 0.03, ${z}); me.vel.set(0, 0, 0); me.grounded = true; return 1; })()`);
+    const go = (c, sp, id) => J(c, `(() => { const me = __G.local, L = __G.match.lava, R = L.riders.find((q) => q.r.id === '${id}');
+      me.setSpecial('${sp}'); me.special = me.specialCost(); me._startSpecial(); const s = me.specialActive; return { t: +L.clock.t.toFixed(2), sp: s && s.id, top: +R.top.toFixed(2), y: +me.pos.y.toFixed(2), phase: L.st.phase }; })()`);
+    await Promise.all([put(B, 'organL', -9.4, -12.3), put(A, 'organL~', 9.4, 12.3)]);
+    await wait(500);
+    const O = { b: await go(B, 'jetpack', 'organL'), a: await go(A, 'zipcaster', 'organL~') };
+    await wait(1000);
+    await A.js(`(__G.local.pos.set(7.5, 1.25, 7.5), __G.local.vel.set(0, 0, 0), 1)`);
+    const T = [], done = {};
+    for (let i = 0; i < 90; i++) {
+      const [la, lb] = await Promise.all([lookO(A), lookO(B)]);
+      T.push([la, lb]);
+      for (const [nid, own, off] of [[ids.b, lb, O.b], [ids.a, la, O.a]]) { const k = own.kid[nid]; if (!done[nid] && own.t > off.t + 3 && k && !k.sp && !k.sj && k.g) done[nid] = i; }
+      if (done[ids.a] && done[ids.b] && i > Math.max(done[ids.a], done[ids.b]) + 6) break;
+      await wait(200);
+    }
+    for (const [nid, who, sp, id, off, own] of [[ids.b, 'B', 'jetpack', 'organL', O.b, 1], [ids.a, 'A', 'zipcaster', 'organL~', O.a, 0]]) {
+      let n = 0, apart = 0, offTop = 0, lo = 99, hi = -99, worst = null;
+      for (const s of T) { const m = s[own].mk[nid], o = s[1 - own].mk[nid]; if (!m || !o) continue; n++; lo = Math.min(lo, m[1]); hi = Math.max(hi, m[1]);
+        apart = Math.max(apart, Math.hypot(m[0] - o[0], m[1] - o[1], m[2] - o[2])); offTop = Math.max(offTop, Math.abs(m[1] - s[own].top[id]), Math.abs(o[1] - s[1 - own].top[id])); if (!worst && (apart > 0.3 || offTop > 0.1)) worst = { t: s[own].t, own: m, other: o, top: s[own].top[id] }; }
+      R(`${who}'s ${sp} set off on ${id} at ${off.t} in the rise: on both screens the marker rides on the top (${lo} to ${hi}), the two within 0.3 m`, off.sp === sp && off.phase === 'rise' && n >= 10 && hi - lo > 0.2 && apart <= 0.3 && offTop <= 0.1,
+        { off, samples: n, apart: +apart.toFixed(3), offTop: +offTop.toFixed(3), worst });
+      const E = T[T.length - 1], k = E[own].kid[nid], o = E[1 - own].kid[nid], d = Math.hypot(k.p[0] - o.p[0], k.p[1] - o.p[1], k.p[2] - o.p[2]);
+      R(`${who} lands on the risen top of ${id}, alive, at the same spot on both screens within 0.3 m`, !!done[nid] && k.alive && Math.abs(k.p[1] - E[own].top[id]) < 0.1 && Math.hypot(k.p[0] - off0(id)[0], k.p[2] - off0(id)[1]) < 1 && d <= 0.3, { landedAt: done[nid] ? T[done[nid]][own].t : null, own: k, other: o, top: E[own].top[id], d: +d.toFixed(3) });
+    }
   }
   R('the last sample', true, last);
   if (SHOTS) R('pictures', shots.length >= 3, shots);

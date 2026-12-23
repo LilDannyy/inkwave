@@ -1577,6 +1577,17 @@ Bots must still dash and still dodge: dashes asked and taken, the squad's downs 
 The boss half of review 6 starts now at this head (code 34b93868). A6.14, A6.15 and A6.16 are merged into a release
 branch b5-caldera-rc cut from here when they pass; the Mac mini's record is taken at that head.
 
+## THE MAC MINI IS PAUSED (the lead, 2026-12-23, 21:00): to the builders and reviewers of A6.14, A6.15 and A6.16
+The user has paused all testing on the Mac mini. Queued jobs do not run until the user lifts the pause, and a job
+frozen past its timeout comes back as "timed out" (JOB-92 was frozen in its block 4, the lava-bots specials). So:
+- **Do NOT wait for a job, and queue no more.** A job already queued may stay; do not count on its result.
+- Finish your proof with what this Mac gives: plain node for everything it can carry, and in Electron here ONE run of
+  each new or changed test (single runs, the slot and swap rules as before; no loops of Electron runs).
+- Whatever of your gate needed the Mac mini goes into your report under **"owed to the Mac mini"**, with the exact
+  command lines and the job file's name. The lead has those lines run with the final record at the release head.
+- **"Done" no longer needs those lines.** Done = the mend is built, the new tests fail on the old code and pass on
+  yours, and the node proof holds.
+
 ## Review 6, the boss half came back (the lead, 2026-12-24, 01:25): the push REDO on one major (A6.18), the rest PASS; A6.14 and A6.17 accepted; rulings 27 to 34
 Files: `out/accept6-boss/review-boss-push.json`, `verify-push.json`, `review-boss-rest.json`; the reviewers' scripts in
 `review-tools/accept6-boss/{push,verify-push,rest}/`; logs in
@@ -1643,4 +1654,12 @@ pixel) and ruling 31 (the Ink Jet hovers by its take-off height), which was WRON
 the hover rides with the top its return is on, as A6.14 left it (`specials.js` is 799f4950's again); held at the
 take-off height the jet hung within the 2.5 m of its return place inside which `end()` flies nobody home, and 124 of
 900 kids beside Organ L's rim fell into the lava.
+The lead's own re-run at the reverted head 5b91ae54, plain node (`b5-scratch/lead-a6-17/`): lava-spret 24/24 at
+60 Hz; `a6-17-rim.js` 7/7 (900 returns beside Organ L's rim: 900 flew home, 0 dead); the reviewer's `stones.js`
+10/10 (480 returns: 0 dead at landing, the soonest idle burn 3.43 s after touchdown, no marker over open lava, none
+back); Ink Jets on Organs A, B and L at every second 20 to 50 and 60 to 75: 1128 of 1128 on the top; the fuzz on
+seeds 7, 424242 and 90210: 0 dead of 482, 489 and 476; lava-leap 3/3, lava-notch 3/3, mitts-flight 2/2,
+mitts-special 2/2. **b5-caldera-a6-14 is merged here with this commit.** Owed to the Mac mini for it: the list in
+`LEAD-REPORT-A6-17.md` (lava.js, lava-spret at 30 and 60 Hz, mitts-flight, mitts-special, lava-bots specials,
+`a6-17-rim.js`, net-spret three times).
 

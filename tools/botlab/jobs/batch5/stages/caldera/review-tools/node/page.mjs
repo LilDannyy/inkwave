@@ -1,8 +1,8 @@
-// page.mjs <PAGE.js> <map> [args]: a tools/botlab page test run in plain node (page.cjs's part): PASS / FAIL lines + RESULT
+// MODE=turf (default boss)  page.mjs <PAGE.js> <map> [args]: a tools/botlab page test run in plain node (page.cjs's part): PASS / FAIL lines + RESULT
 import fs from 'node:fs';
 import { match } from './match.mjs';
 const [page, map, args = ''] = process.argv.slice(2), root = process.env.ROOT;
-const { m, frame, G } = await match(map);
+const { m, frame, G } = await match(map, { mode: process.env.MODE || 'boss' });
 const debug = { freeze() {}, unfreeze() {}, freezeBots() {}, step: (ms = 16.7) => { const n = Math.max(1, Math.round(ms / (1000 / 60))); for (let i = 0; i < n; i++) frame(1 / 60); } };
 globalThis.__G = G; globalThis.__inkwave = { match: m, debug, mapDef: { id: map }, _frame: frame, api: {} }; globalThis.__pageArgs = args;
 for (let i = 0; i < 1200 && m.state !== 'playing'; i++) frame(1 / 60);

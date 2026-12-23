@@ -509,7 +509,7 @@ function dropCling(r, k, why) {
 // ================================================================================================ local preview
 // While the local player charges: a dashed arc along the leap path and a ring where it comes down (white; red-ish X
 // over the sea). Scene objects owned here, hidden whenever nobody local is charging.
-let prevLine = null, prevRing = null, prevX = null, prevShown = 0;
+let prevLine = null, prevRing = null, prevX = null, prevXL = null, prevShown = 0;   // [b5-caldera] prevXL: the cross on a stage's own liquid
 const prevPts = new Float32Array(PRED_PTS * 3), prevOut = { kind: 'none', pos: new THREE.Vector3(), normal: new THREE.Vector3(), hitPt: new THREE.Vector3(), block: -1, t: 0, n: 0 };
 function ensurePreview() {
   if (!G.scene) return false;
@@ -527,9 +527,15 @@ function ensurePreview() {
     const xg = mergeGeometries([new THREE.PlaneGeometry(1.4, 0.2).rotateZ(Math.PI / 4), new THREE.PlaneGeometry(1.4, 0.2).rotateZ(-Math.PI / 4)], false);
     prevX = new THREE.Mesh(xg, new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
     prevX.renderOrder = 10;
-    prevLine.visible = prevRing.visible = prevX.visible = false;
+    // [b5-caldera] fix round A6.17 (ruling 32): the cross on a stage's own liquid (Highmark's lava): red with a white and a
+    // dark edge, drawn over whatever stands before it, as the arc's line is. (The sea keeps prevX.) One mesh, the layers in order
+    const bar = (l, w, c) => [1, -1].map((s) => { const b = new THREE.PlaneGeometry(l, w).rotateZ(s * Math.PI / 4), k = new THREE.Color(c); b.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12).map((_, i) => k.toArray()[i % 3]), 3)); return b; });
+    prevXL = new THREE.Mesh(mergeGeometries([...bar(1.68, 0.5, 0x14181f), ...bar(1.58, 0.4, 0xffffff), ...bar(1.4, 0.22, 0xe8202c)], false),
+      new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    prevXL.renderOrder = 11; prevXL.frustumCulled = false;
+    prevLine.visible = prevRing.visible = prevX.visible = prevXL.visible = false;
   }
-  for (const o of [prevLine, prevRing, prevX]) if (o.parent !== G.scene) G.scene.add(o);
+  for (const o of [prevLine, prevRing, prevX, prevXL]) if (o.parent !== G.scene) G.scene.add(o);
   return true;
 }
 function showPreview(a, k) {
@@ -542,9 +548,18 @@ function showPreview(a, k) {
   pos.needsUpdate = true; prevLine.geometry.setDrawRange(0, prevOut.n);
   prevLine.computeLineDistances();
   prevLine.visible = prevOut.n > 1;
-  const good = prevOut.kind === 'ground' || prevOut.kind === 'wall';
+  // [b5-caldera] fix round A6.14 (ruling 22): over a stage's own liquid (Highmark's lava) the arc ends where it meets the
+  // surface, or on a floor the liquid takes a body from: the cross lies there on the surface, no ring.
+  let dip = null;
+  for (let i = 1; i < prevOut.n && !dip; i++) {   // (prevPts: the feet + 0.35)
+    const x = prevPts[i * 3], y = prevPts[i * 3 + 1] - 0.35, z = prevPts[i * 3 + 2], ly = G.level.liquidY(x, z);
+    if (ly <= PLAYER.waterY || (y >= ly && !(i === prevOut.n - 1 && G.match?.stage?.under(_v3.set(x, y, z))))) continue;
+    const y0 = prevPts[i * 3 - 2] - 0.35, f = y < ly && y0 > ly ? (y0 - ly) / (y0 - y) : 1;
+    dip = _v3.set(lerp(prevPts[i * 3 - 3], x, f), ly, lerp(prevPts[i * 3 - 1], z, f));
+  }
+  const good = !dip && (prevOut.kind === 'ground' || prevOut.kind === 'wall');
   const R = W().landRadius / 1.12;
-  prevRing.visible = good; prevX.visible = prevOut.kind === 'sea';
+  prevRing.visible = good; prevX.visible = !dip && prevOut.kind === 'sea'; prevXL.visible = !!dip;
   if (good) {
     const n = prevOut.kind === 'wall' ? prevOut.normal : prevOut.normal;
     prevRing.position.copy(prevOut.kind === 'wall' ? prevOut.hitPt : prevOut.pos).addScaledVector(n, 0.04);
@@ -554,10 +569,13 @@ function showPreview(a, k) {
     rm.color.set(0xffffff).lerp(a.color, k.charge >= 0.999 ? 0.55 : 0.2);
     fm.color.copy(a.color);
   }
+  // [b5-caldera] fix round A6.17 (ruling 32): it leans up toward the camera (flat on the lava it is a sliver from a kid's eye) and
+  // keeps its size on the screen from 14 m on
+  if (dip) { prevXL.position.copy(dip).setY(dip.y + 0.05); const d = prevXL.position.distanceTo(G.camera.position); prevXL.scale.setScalar(Math.max(1, d / 14)); prevXL.lookAt(_v2.copy(G.camera.position).setY(G.camera.position.y + d)); }
   if (prevX.visible) { prevX.position.copy(prevOut.pos).setY(PLAYER.waterY + 0.05); prevX.quaternion.setFromUnitVectors(_v2.set(0, 0, 1), UP); }
   prevShown = G.time;
 }
-function hidePreview() { if (prevLine) prevLine.visible = prevRing.visible = prevX.visible = false; }
+function hidePreview() { if (prevLine) prevLine.visible = prevRing.visible = prevX.visible = prevXL.visible = false; }
 
 // ================================================================================================ the runner
 function update(r, dt, inp, w) {
