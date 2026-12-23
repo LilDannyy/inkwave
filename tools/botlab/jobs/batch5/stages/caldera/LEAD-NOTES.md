@@ -1321,3 +1321,40 @@ over 0.45 m in one frame; the 16 logs are 0 bytes with exit 0, so it read "no la
 ### Done means
 JOB-70, or a later gate at the final code head, passes every line that A to D do not set aside; B and C are answered
 in the report with their numbers; the report's section is complete. Then stop: no further polish of the push.
+
+## The final branch (the lead, 2026-12-23, 14:45): b5-caldera-final, the boss branch merged, ruling E, section A6.12
+This worktree (`/Users/danielosling/Desktop/1/st-b5-caldera-final`, branch `b5-caldera-final`) is the final Highmark
+branch. 458cba1b = b5-caldera-art 597c0c9c (the looks, the bubbles, new-stages) + b5-caldera-boss2 at code e7aa2308.
+The play half of review 6 is being judged at 32a1e04d in the art worktree; the boss half and the Mac mini's record are
+judged here.
+- **Ruling E (in full in the section "Round A6.5, the lead's answers to the boss builders" of the boss branch,
+  commit 5b09d537): A6.5 stops at e7aa2308.** JOB-72 at that code is its gate: on Highmark 0 bodies put in a solid by
+  the push, 0 pressed, 0 over the bound, 0 to and fro, 0 shaken, 0 spells over 0.5 s in 20 traced matches; boss-push
+  passes every scene on four stages. Accepted and not chased (batch 6, "the eased push's rare half-second cases"): one
+  0.53 s spell and one turn-round on Calamari, a Dash squid's three frames at (-11.3, -31.1), caldera's shaken edge2
+  (0.52 s). The ceiling for traced matches: at most 2 such events in 30 matches, no spell over 0.65 s.
+- Older than the round, batch 6: boss-check "it roams" / "home ground" on Kelpline and Treehills; a Kelpline squad bot
+  stuck 5.25 s at (12.8, 0, 8.4).
+- The Mac mini's JOB-90 runs the boss gate at 458cba1b, with the non-boss askers of `pushOk` beside it.
+### A6.12 (one builder, this worktree; `src/game/kits/mitts.js` only, unless item 2 proves another hole)
+The boss builder's fact I (LEAD-REPORT-A6-3.md, the third builder's part): every squad lava death in the boss gates
+that has a trail is P1 with Mitts. Under `?autopilot` (every test match) P1 is a brain-driven actor with
+`isBot: false` (`match.js` line 84 and 91), and `kits/mitts.js` jump() reads its fire + jump as a PLAYER's leap, which
+no flight check has looked at. No actor of a real match is like that, so this is a fault of the test matches, but it
+makes the gate "0 squad lava deaths" fail about once in a hundred plain Highmark matches (12 of 120 with a whole squad
+on Mitts, plain node).
+1. In `kits/mitts.js`, an actor a bot brain drives counts as a bot wherever the file tells a player's move from a
+   bot's (jump() first: lines 667, 668, 671; then the let-go backstop and the crouch speed while charging, lines 641
+   and 1069, if the same reasoning holds there). One helper, e.g. `a.isBot || (a.bot && !a.bot.human)` (bots.js and
+   botsKarp.js use `a.bot && !a.bot.human` for "driven by a brain"). What is for the person at the screen (rumble, the
+   leap preview) stays as it is. A real player's leap must not change by a frame.
+2. Look for the same hole in the other kits and subs (`src/game/kits/*.js`, `subs.js`, `specials.js`): a move that
+   carries the body, started from the intent of anybody who is not `isBot`, where the bots have their own check before
+   they start it. Mend it the same way only where a brain-driven P1 can be carried into the lava or off the stage by
+   it; list the rest.
+3. Proof: the boss builder's plain-node harness (`review-tools/node/`, deaths.mjs: SEED, WEAPON) at 458cba1b and at
+   your head, the same seeds: Highmark Boss matches with the whole squad on Mitts, at least 120 seeds (lava deaths
+   before and after, by name and kit); 40 seeds with the default squads. In Electron, one run each under the swap rule:
+   tests/mitts-flight.js, tests/mitts-special.js, the mitts part of tests/lava-bots.js. And a check that a real player
+   (no autopilot, a PlayerController) still charges and leaps on fire + jump as before.
+Then a read-only review of the diff. The final head for the boss half and the Mac mini's record is the head after it.
