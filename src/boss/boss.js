@@ -232,7 +232,7 @@ export class Boss {
     for (const a of G.actors) {
       i++;
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
-      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false, lx: 9, lz: 9, ox: 0, oz: 0 });   // where it was left and when, its way, its last move, [b5-caldera] A6.18: its roll line (bent; pressed)
+      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false, lx: 9, lz: 9, ox: 0, oz: 0 });   // where it was left and when, its way, its last move, [b5-caldera] A6.18: its roll line (as the push left it; as pressed)
       const x0 = a.pos.x, z0 = a.pos.z, dx = x0 - this.pos.x, dz = z0 - this.pos.z;
       const n = dx * dx + dz * dz < PUSH_R2 ? this._wayOut(x0, z0, s, c, _way) : null;
       const seen = this.bt - E.at < 0.1 && Math.hypot(x0 - E.x, z0 - E.z) < 1.5;   // (put somewhere else since: a respawn, a jump: a new start)
@@ -333,16 +333,18 @@ export class Boss {
         if (ve > 0) { v.x -= (ve * ex) / el; v.z -= (ve * ez) / el; }
         if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
       }
-      // [b5-caldera] fix round A6.18 (ruling 28): the same for the line of a roll or a dash, once the boss has bent it. (E.lx, E.lz:
-      // the bent line as the push left it; E.ox, E.oz: as the kid pressed it. A line the boss never turned is the kid's own)
-      const bent = D && Dx === E.lx && Dz === E.lz;
-      if (D && !bent) { E.ox = Dx; E.oz = Dz; }
-      if (bent || (D && (D.x !== Dx || D.z !== Dz))) { this._keepLine(a, S, D, tx, tz, ux, uz, E); E.lx = D.x; E.lz = D.z; } else E.lx = E.lz = 9;
+      // [b5-caldera] fix rounds A6.18, A6.21 (rulings 28, 43): the same for the line of a roll or a dash, in every frame the boss has
+      // the body in hand: whether it bent that line or only shoved the body along it. (E.lx, E.lz: the line as the push left it, so
+      // another one is a new press; E.ox, E.oz: as the kid pressed it. A roll the boss never has in hand is the kid's own)
+      if (D) {
+        if (Dx !== E.lx || Dz !== E.lz) { E.ox = Dx; E.oz = Dz; }
+        this._keepLine(a, S, D, tx, tz, ux, uz, E); E.lx = D.x; E.lz = D.z;
+      } else E.lx = E.lz = 9;
       const P = (a._bossPush ||= { x: 0, z: 0, bt: -9 });   // for the squad bots' edge guard (pushV): this frame's move as a velocity
       P.x = (tx - x0) * idt; P.z = (tz - z0) * idt; P.bt = this.bt;
     }
   }
-  // [b5-caldera] fix round A6.18: a roll or a dash the boss has bent never leads off its floor. The whole of what is left of it is
+  // [b5-caldera] fix rounds A6.18, A6.21: a roll or a dash the boss has in hand never leads off its floor. The whole of what is left of it is
   // asked, for once it is clear of the boss nothing looks at it again. Where it leads onto a spot the stage refuses, the part of it
   // toward the missing floor is taken out: it goes on along the lip, up to 45 degrees off, and no farther that way than the kid's
   // own press would have gone; into the boss by up to 20 degrees (it follows the boss's round side through between it and the lip:

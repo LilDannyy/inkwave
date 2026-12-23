@@ -1754,3 +1754,30 @@ caldera 140/140, Halyard 81/81, lava-spret 24/24, sub-dash 'boss' 3/3, lava-leap
   'rolls' 6/6 and every default part 38/38, Boss matches with Dash Pellet squads on seeds 24, 31, 39, 119 and
   blade 4, 21, 42: 0 lava deaths each, bubble-push crown and walls 23/23, lava-spret 24/24, lava-leap 3/3,
   mitts-flight 2/2.
+
+
+## A6.21 came back: ACCEPTED, merged here; ruling 49 (the lead, 2026-12-24, 06:25)
+Builder's report `LEAD-REPORT-A6-21.md`; code review `review-tools/a6-21-review/review-a6-21.json` (its scripts beside
+it; logs in `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-21-review/`): **PASS**, no
+blocker, no major, four minors. Under src/ only `src/boss/boss.js` (+9 -7, a9c1bc66): `_pushOne` asks `_keepLine` in
+every frame the push has a rolling or dashing body in hand (ruling 43: bent OR shoved).
+- The hole is closed: the three named scenes (mine0 44105 ids 3942 and 6691, 44106 id 1512) die on 6e40815d's
+  boss.js and live now; 'rolls' 6/7 on the old file, 7/7 at the head. The reviewer's own 29,520 presses a tree:
+  deaths the same scene does not have with the push off from the roll on: 18 before, 15 after, all 15 walk-offs
+  with the stick held that live if the stick is let go; with the stick let go 2 before, 0 after; a real pad 0 of
+  2220. All lava deaths 3766 to 3402, none new.
+- The price is as ruled: of 7026 presses in hand 577 fly differently (median way 3.16 to 1.35 m), 319 of them dry
+  on both trees; along a lip (within 6 degrees) 9 of 1467 shorter, none stopped dead.
+- Nothing else changed: far.mjs 1080 of 1080 identical; 30 matches clean (29 identical in every counted figure);
+  Calamari, Treehills, Kelpline and Bluestone hash-identical; boss-push default 39/39; bosslava-trace 14/14; the
+  push 0.018 to 0.037 ms average, 0.14 to 0.24 ms p99; Electron 'rolls' 7/7 and bosslava-trace 14/14.
+
+**Ruling 49 (A6.21).** Accepted as built. The four minors: (1) a roll along a SCALLOPED lip whose line crosses a
+bite of lava can be stopped beside the boss (along.mjs SEED=62301, dualies, charge, k 16: 0.17 m where the free
+roll goes 2.45 m dry; 4 of 855, 1 of 1467 in the stricter set): batch 6 with ruling 44 a (when no turn fits, cut
+the line to just short of the first refused spot, not only to 3/4, 1/2, 1/4, 0). (2) Dry rolls near the lava are
+shortened too: the accepted price, ruling 44 a. (3) Two more scenes by name for 'rolls' (rv.mjs SEED=62211 N=60
+id 661; SEED=62213 N=130 id 131): batch 6. (4) A second value after seed=, n=, from= or jit= was dropped silently
+and one comment blamed the round for a deep spell: put right by the lead (d89b949b; in node: 'rolls' 7/7,
+`seed=44801,44802` refused loudly).
+The one complete "owed to the Mac mini" list for A6.18 and A6.21: section 4 of `LEAD-REPORT-A6-21.md`.
