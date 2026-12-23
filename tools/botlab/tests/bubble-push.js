@@ -25,10 +25,11 @@
 //   edges  — (caldera) a bubble let go over a body at the Pour Floor's 0.6 m step: out sideways, never down it; a dash along
 //            that edge 0.15 m inside a rim: its middle never past the floor; the same along the island's own edge
 // fix round A6.15 (ruling 21: a bubble never puts a body where it does not fit, never takes back the lift of the floor under it):
-//   crown  — (caldera) both Organ L lookouts at LOW, in the rise, at HIGH, a kid standing or walking back to the middle, a bubble
+//   crown  — (caldera) both Organ L lookouts at LOW, in the rise, at HIGH, a kid standing, walking back to the middle or hopping, a bubble
 //            let go beside it (n=80 a row, seed=7) or really blown from Organ B (n / 2): 0 lava deaths, 0 bodies through the
 //            crown, 0 in a pipe, and no standing kid shaken to
-//            and fro (over 5 frames that undo the one before), no feet over 0.03 m under the rising deck. Off by the open north flat (onto Organ B) is counted, not a fault; the walker stops there
+//            and fro (over 5 frames that undo the one before), no feet over 0.03 m under the rising deck,
+//            nobody hanging in the air over 0.15 s between a bubble and a wall. Off by the open north flat (onto Organ B) is counted, not a fault; the walker stops there
 //   walls  — (caldera) two corners, a bubble drifting at a kid: no frame over the bound, its middle in no wall; on any stage, a
 //            lane between two walls with a bubble that fills it: 3 s of pressing (a run, a swim, Dash Pellets, Twinfire rolls) never
 //            gets a body past its middle
@@ -323,22 +324,23 @@
     if (want('crown') && Lv && g.mapDef?.id === 'caldera') for (const hz of HZS) {
       DT = 1 / hz; const HX = 10, HZ0 = 12.8, FENCE = [150, 210, 270, 330, 30].map((d) => [Math.cos(d * Math.PI / 180), Math.sin(d * Math.PI / 180)]);
       // where a body is on (or off) its organ, in the south organ's frame: past the pipes' middle line (2.02 m out) on one of the
-      // five fenced sides, or past the open north flat's edge, the way up from Organ B
-      const side = (s) => { const x = s * V.pos.x + HX, z = s * V.pos.z + HZ0; return Math.hypot(x, z) > 6 ? 'away' : FENCE.some(([a, b]) => x * a + z * b > 2.02) ? 'crown' : z > 2.17 ? 'north' : null; };
+      // five fenced sides (on the lake side the stub, 1 m high, stands for them: over its top, past its outer edge), or past the open north flat's edge, the way up from Organ B
+      const side = (s) => { const x = s * V.pos.x + HX, z = s * V.pos.z + HZ0; return Math.hypot(x, z) > 6 ? 'away' : FENCE.some(([a, b], i) => x * a + z * b > (i === 2 && V.pos.y - lvl.groundHeight(-s * HX, -s * HZ0, 9) > 0.6 ? 2.35 : 2.02)) ? 'crown' : z > 2.17 ? 'north' : null; };
       const at = (t) => { clear(); Lv.debugT(t); g.match.time = 180 - t; tick(); };
       const onTop = (x, z, r0) => { const y = lvl.groundHeight(x, z, 9); return __G.physics.bodyFits(new V3(x, y + 0.03, z), RAD, PLAYER.stepUp, PLAYER.height, false) ? y : null; };
       const disc = (x, z, r) => { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r; return [x + Math.cos(a) * d, z + Math.sin(a) * d]; };
       const kill0 = E.pos.clone(), upd0 = E.bot.update;
-      for (const [t0, nm] of [[5, 'LOW'], [34, 'the rise'], [48, 'HIGH']]) for (const back of [false, true]) for (const blown of [false, true]) {
-        const n = blown ? Math.ceil(N15 / 2) : N15, c = { n: 0, died: 0, crown: 0, inSolid: 0, north: 0, rescued: 0, blown: 0, worst: 0, top: 0, shook: 0, under: 0 }, bad = [];
+      for (const [t0, nm] of [[5, 'LOW'], [34, 'the rise'], [48, 'HIGH']]) for (const how of ['standing', 'walking back to the middle', 'hopping']) for (const blown of how === 'hopping' ? [false] : [false, true]) {
+        const back = how[0] === 'w', hop = how[0] === 'h';
+        const n = blown ? Math.ceil(N15 / 2) : N15, c = { n: 0, died: 0, crown: 0, inSolid: 0, north: 0, rescued: 0, blown: 0, worst: 0, top: 0, shook: 0, under: 0, hang: 0 }, bad = [];
         for (let guard = 0; c.n < n && guard < n * 40; guard++) {
           const s = c.n % 2 ? 1 : -1, tt = blown && t0 === 34 ? 31 : t0; at(tt);
-          const [x, z] = disc(s * HX * -1, s * HZ0 * -1, 1.75), y = onTop(x, z); if (y === null) continue;
+          const [x, z] = disc(s * HX * -1, s * HZ0 * -1, 1.75), y = onTop(x, z); if (y === null || hop && y - lvl.groundHeight(-s * HX, -s * HZ0, 9) > 0.5) continue;
           let ex, ez, ey; if (blown) { [ex, ez] = disc(-s * HX, -s * 9.14, 1.12); ey = onTop(ex, ez); if (ey === null || Math.hypot(x - ex, z - ez) < 0.9) continue; }
           c.n++; put(x, y + 0.01, z); g.match.time = 180 - tt; V.grounded = true; V.invuln = 0;   // (put sets the match's clock, and the lava's with it)
           for (let i = 0; i < 2; i++) tick();
           V.pos.set(x, lvl.groundHeight(x, z, y + 0.6), z); V.vel.set(0, 0, 0); V.grounded = true; const y0 = V.pos.y; c.top = Math.max(c.top, r2(y0));
-          let w = null, off = null, bore = 0, turns = 0, lx = 0, lz = 0; const deck = y0 - lvl.groundHeight(-s * HX, -s * HZ0, 9) < 0.5; const res0 = Lv.stats?.rescues || 0, pp = V.pos.clone(), say = [r2(x), r2(y0), r2(z)];
+          let w = null, off = null, bore = 0, turns = 0, lx = 0, lz = 0, hang = 0; const deck = y0 - lvl.groundHeight(-s * HX, -s * HZ0, 9) < 0.5; const res0 = Lv.stats?.rescues || 0, pp = V.pos.clone(), say = [r2(x), r2(y0), r2(z)];
           if (blown) {
             me0.specialActive = null; me0.superJumpState = null; if (!me0.alive) me0.respawn(); me0.pos.set(ex, ey + 0.01, ez); me0.vel.set(0, 0, 0); me0.netTp = (me0.netTp || 0) + 1; me0.grounded = true; me0.invuln = 1e6;
             const ay = Math.atan2(x - ex, z - ez) + (rnd() - 0.5) * 0.5, ap = Math.atan2(y0 - ey, Math.hypot(x - ex, z - ez)) * 0.8, hold = 0.5 + rnd() * 0.7;
@@ -350,21 +352,23 @@
           }
           for (let i = 0; i < 11.5 / DT; i++) {
             bore = i * DT; stop(); if (back && !off) { const dx = -s * HX - V.pos.x, dz = -s * HZ0 - V.pos.z, l = Math.hypot(dx, dz); if (l > 0.4) it.move.set(dx / l, 0, dz / l); }
+            if (hop) it.jump = bore % 0.9 < 0.05;
             pp.copy(V.pos); tick(); if (blown && !w) w = __G.specials.world.find((b) => b.kind === 'bubble' && !b.dead && b.owner === me0) || null;
             if (!V.alive) { c.died++; bad.push(['died', r2(bore), off, ...say, ...pp.toArray().map(r2)]); break; }
             if (middleIn()) { c.inSolid++; bad.push(['in a solid', r2(bore), ...say, ...V.pos.toArray().map(r2)]); break; }
             if ((Lv.stats?.rescues || 0) > res0) { c.rescued++; break; }   // (the stub's top is a roof: the stage takes a kid held on it off, actor.js _roofHeldStep)
             if (!off && (off = side(s))) { if (off === 'crown') { c.crown++; bad.push(['crown', r2(bore), ...say, ...V.pos.toArray().map(r2)]); } else c.north++; }
+            hang = !V.grounded && V.pos.distanceTo(pp) < 1e-3 ? hang + DT : 0; c.hang = Math.max(c.hang, hang);   // (hanging in the air between a bubble and a wall)
             if (!off) c.under = Math.max(c.under, lvl.groundHeight(-s * HX, -s * HZ0, 9) - V.pos.y);   // (its feet under the deck)
             const mx = V.pos.x - pp.x, mz = V.pos.z - pp.z; if (!off) c.worst = Math.max(c.worst, Math.hypot(mx, mz));
-            if (!back && deck && !off) { if (Math.hypot(mx, mz) > 0.03 && mx * lx + mz * lz < -0.0003) turns++; lx = mx; lz = mz; }   // (to and fro, frame after frame; not the stub's roof: its slide is the stage's)
+            if (how[0] === 's' && deck && !off) { if (Math.hypot(mx, mz) > 0.03 && mx * lx + mz * lz < -0.0003) turns++; lx = mx; lz = mz; }   // (to and fro, frame after frame; not the stub's roof: its slide is the stage's)
             if (w && w.dead && (blown || bore > 9.1)) break;
           }
           if (turns > 5) { c.shook++; bad.push(['shook', turns, ...say]); }
           if (w) c.blown++; if (blown) { me0.intent.fire = false; if (me0.specialActive) me0.specialActive.done = true; me0.bot.update = () => { me0.intent.move.set(0, 0, 0); me0.intent.fire = false; }; }
         }
-        c.worst = r2(c.worst); c.under = r2(c.under);
-        R(`crown ${hz} Hz: ${blown ? 'a bubble blown from Organ B' : 'a bubble let go by it'} at a kid on the lookout (both), ${back ? 'walking back to the middle' : 'standing'}, ${nm}: nobody in the lava, nobody through the crown, nobody in a pipe, no standing kid shaken to and fro, nobody's feet under the deck`, c.n === n && c.blown === n && !c.died && !c.crown && !c.inSolid && !c.shook && c.under <= 0.03, { ...c, bad: bad.slice(0, 8) });
+        c.worst = r2(c.worst); c.under = r2(c.under); c.hang = r2(c.hang);
+        R(`crown ${hz} Hz: ${blown ? 'a bubble blown from Organ B' : 'a bubble let go by it'} at a kid on the lookout (both), ${how}, ${nm}: nobody in the lava, nobody through the crown, nobody in a pipe, no standing kid shaken to and fro, nobody's feet under the deck, nobody hanging in the air`, c.n === n && c.blown === n && !c.died && !c.crown && !c.inSolid && !c.shook && c.under <= 0.03 && c.hang <= 0.15, { ...c, bad: bad.slice(0, 8) });
       }
       me0.bot.update = upd0; me0.pos.copy(kill0); V.invuln = 1e6; clear(); Lv.debugT(12); tick();
     }
