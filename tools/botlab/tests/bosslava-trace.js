@@ -103,7 +103,7 @@
     // into the wall. A gap ends where a wall stands: no body falls into what is behind it)
     const V = [a.vel.x, a.vel.z], v = Math.hypot(V[0], V[1]), reach = PLAYER.footRadius + 0.25 * v;
     let f = L.groundHeight(x, z, top, sq);
-    const at = (px, pz) => { const gh = L.groundHeight(px, pz, f + PLAYER.stepUp + 0.05, sq); return gh >= f - 0.5 && !Lv.covers(px, pz, gh, 0) ? gh : null; };
+    const at = (px, pz) => { const gh = L.groundHeight(px, pz, f + PLAYER.stepUp + 0.05, sq); return gh >= f - 0.54 && !Lv.covers(px, pz, gh, 0) ? gh : null; };   // (pushOk's 0.5 m, + 4 cm: it steps 0.15 m, this look 0.05, and on a ramp the top between its steps is up to 3.5 cm higher: seed 71109, a ramp's end 0.505 m over the dry floor)
     const stop = (px, pz) => at(px, pz) !== null || solidAt(px, f + PLAYER.stepUp + 0.05, pz);
     for (let s = 0.05; s <= reach && v > 0.05; s += 0.05) {   // (a body that stands goes nowhere)
       const px = x + (V[0] / v) * s, pz = z + (V[1] / v) * s; if (solidAt(px, f + PLAYER.stepUp + 0.05, pz)) break;
