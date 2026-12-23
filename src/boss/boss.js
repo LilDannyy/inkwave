@@ -343,15 +343,15 @@ export class Boss {
   }
   // [b5-caldera] fix round A6.18: a roll or a dash the boss has bent never leads off its floor. The whole of what is left of it is
   // asked, for once it is clear of the boss nothing looks at it again. Where it leads onto a spot the stage refuses, the part of it
-  // toward the missing floor is taken out: it goes on along the lip, up to 45 degrees off, never back into the boss (which would
-  // bend it anew), and no farther that way than the kid's own press would have gone. Where that is not enough it is cut short:
-  // it ends at the lip, or where it is
+  // toward the missing floor is taken out: it goes on along the lip, up to 45 degrees off, and no farther that way than the kid's
+  // own press would have gone; into the boss by up to 20 degrees (it follows the boss's round side through between it and the lip:
+  // else a roll along a lip stopped beside the boss). Where that is not enough it is cut short: it ends at the lip, or where it is
   _keepLine(a, S, D, x, z, ux, uz, E) {
     const L = lineLeft(a) * 4, dx = D.x, dz = D.z, dl = Math.hypot(dx, dz), ask = (kx, kz) => S.pushOk(a, x, z, kx * L, kz * L);   // (pushOk looks 0.25 s ahead, + the foot)
     if (dl < 1e-3 || ask(dx, dz)) return;
     for (let i = 2; i <= 12; i += 2) for (let sg = 1; sg >= -1; sg -= 2) {
       const co = TURN[i][0], si = TURN[i][1] * sg, kx = (dx * co - dz * si) / dl, kz = (dz * co + dx * si) / dl, q = Math.min(dl * co, E.ox * kx + E.oz * kz);
-      if (q > 0.05 && kx * ux + kz * uz > -1e-3 && ask(kx * q, kz * q)) { D.x = kx * q; D.z = kz * q; return; }
+      if (q > 0.05 && kx * ux + kz * uz > -0.35 && ask(kx * q, kz * q)) { D.x = kx * q; D.z = kz * q; return; }
     }
     let q = 0.75; while (q > 0 && !ask(dx * q, dz * q)) q -= 0.25;
     D.x = dx * q; D.z = dz * q;
