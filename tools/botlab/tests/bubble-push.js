@@ -13,7 +13,7 @@
 //   MAP=caldera MODE=turf PAGE=tools/botlab/tests/bubble-push.js WATCHDOG=1800000 tools/botlab/run.sh tools/botlab/page.cjs
 // fix round A6.6 (the lead's ruling: a bubble is a WALL to every enemy move, on every stage, and it never throws anybody;
 // src/game/bubbleHold.js). On ANY stage (MAP=halyard too), each at 60 and at 30 frames a second (PAGE_ARGS hz=60 or 30: one
-// only; only=movers,own,dash,climb,land,edges: those parts):
+// only; only=movers,own,dash,climb,land,edges,crown,walls: those parts):
 //   movers — every move that writes a body's velocity or position or is faster than a run, from outside at a full (2.1 m) and
 //            a 0.9 m bubble that stands, drifts at 0.5 or at 1.4 m/s against it: never deeper past the rim than one substep
 //            (0.2 m; read between the frames too), so never out of the far side, and no frame longer than the move's own
@@ -24,6 +24,13 @@
 //   own    — the bubble's own team: through it as if it were not there
 //   edges  — (caldera) a bubble let go over a body at the Pour Floor's 0.6 m step: out sideways, never down it; a dash along
 //            that edge 0.15 m inside a rim: its middle never past the floor; the same along the island's own edge
+// fix round A6.15 (ruling 21: a bubble never puts a body where it does not fit, never takes back the lift of the floor under it):
+//   crown  — (caldera) both Organ L lookouts at LOW, in the rise, at HIGH, a kid standing or walking back to the middle, a bubble
+//            let go beside it (n=80 a row, seed=7) or really blown from Organ B (n / 2): 0 lava deaths, 0 bodies through the
+//            crown, 0 in a pipe. Off by the open north flat (onto Organ B) is counted, not a fault; the walker stops there
+//   walls  — (caldera) two corners, a bubble drifting at a kid: no frame over the bound, its middle in no wall; on any stage, a
+//            lane between two walls with a bubble that fills it: 3 s of pressing (a run, a swim, Dash Pellets, Twinfire rolls) never
+//            gets a body past its middle
 (async () => {
   const g = window.__inkwave, out = [], R = (n, ok, i) => out.push({ name: n, ok: !!ok, info: i === undefined ? undefined : JSON.parse(JSON.stringify(i)) });
   const { PLAYER, SPECIALS } = await import('./src/config.js');
@@ -303,6 +310,101 @@
         per[p.past] = (per[p.past] || 0) + 1; rows.push({ deg: k * 5, past: p.past, at: [r2(p.x), r2(p.y), r2(p.z)], ...run2(true), alone: C.end });
       }
       R(`edges ${hz} Hz: a dash along the island's own edge (lava or a drop past it), 0.05 m off it, 0.15 m inside a bubble's rim: its middle never past the floor (${rows.length} straight stretches where the dash alone stays on)`, rows.length >= 1 && rows.every((q) => q.dashed && !q.off), { tried, no, rows });
+    }
+    // ================================================================================================ fix round A6.15
+    // (a bubble as the special lets it go: its own drift, slowing down, and its own 9 s; the squad's fire is off)
+    const drifting = (x, y, z, r, an) => { const w = new Bub(__G.specials, me0); w.r = r; w.pos.set(x, y, z); w.release(new V3(Math.cos(an), 0, Math.sin(an))); __G.specials.world.push(w); return w; };
+    let seed = +(opt.seed || 7); const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    const middleIn = () => { const sq = V.form === 'squid'; return lvl.pointInside(new V3(V.pos.x, V.pos.y + (sq ? PLAYER.squidBodyLift : PLAYER.stepUp) + RAD, V.pos.z), 0); };
+    const N15 = +(opt.n || 80);
+    // ---- the lookout's crown: a bubble squeezes nobody through it
+    if (want('crown') && !(Lv && g.mapDef?.id === 'caldera')) R('crown: no lookout on this stage: skipped', true);
+    if (want('crown') && Lv && g.mapDef?.id === 'caldera') for (const hz of HZS) {
+      DT = 1 / hz; const HX = 10, HZ0 = 12.8, FENCE = [150, 210, 270, 330, 30].map((d) => [Math.cos(d * Math.PI / 180), Math.sin(d * Math.PI / 180)]);
+      // where a body is on (or off) its organ, in the south organ's frame: past the pipes' middle line (2.02 m out) on one of the
+      // five fenced sides, or past the open north flat's edge, the way up from Organ B
+      const side = (s) => { const x = s * V.pos.x + HX, z = s * V.pos.z + HZ0; return Math.hypot(x, z) > 6 ? 'away' : FENCE.some(([a, b]) => x * a + z * b > 2.02) ? 'crown' : z > 2.17 ? 'north' : null; };
+      const at = (t) => { clear(); Lv.debugT(t); g.match.time = 180 - t; tick(); };
+      const onTop = (x, z, r0) => { const y = lvl.groundHeight(x, z, 9); return __G.physics.bodyFits(new V3(x, y + 0.03, z), RAD, PLAYER.stepUp, PLAYER.height, false) ? y : null; };
+      const disc = (x, z, r) => { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r; return [x + Math.cos(a) * d, z + Math.sin(a) * d]; };
+      const kill0 = E.pos.clone();
+      for (const [t0, nm] of [[5, 'LOW'], [34, 'the rise'], [48, 'HIGH']]) for (const back of [false, true]) for (const blown of [false, true]) {
+        const n = blown ? Math.ceil(N15 / 2) : N15, c = { n: 0, died: 0, crown: 0, inSolid: 0, north: 0, rescued: 0, blown: 0, worst: 0, top: 0 }, bad = [];
+        for (let guard = 0; c.n < n && guard < n * 40; guard++) {
+          const s = c.n % 2 ? 1 : -1, tt = blown && t0 === 34 ? 31 : t0; at(tt);
+          const [x, z] = disc(s * HX * -1, s * HZ0 * -1, 1.75), y = onTop(x, z); if (y === null) continue;
+          let ex, ez, ey; if (blown) { [ex, ez] = disc(-s * HX, -s * 9.14, 1.12); ey = onTop(ex, ez); if (ey === null || Math.hypot(x - ex, z - ez) < 0.9) continue; }
+          c.n++; put(x, y + 0.01, z); g.match.time = 180 - tt; V.grounded = true; V.invuln = 0;   // (put sets the match's clock, and the lava's with it)
+          for (let i = 0; i < 2; i++) tick();
+          V.pos.set(x, lvl.groundHeight(x, z, y + 0.6), z); V.vel.set(0, 0, 0); V.grounded = true; const y0 = V.pos.y; c.top = Math.max(c.top, r2(y0));
+          let w = null, off = null, bore = 0; const res0 = Lv.stats?.rescues || 0, pp = V.pos.clone(), say = [r2(x), r2(y0), r2(z)];
+          if (blown) {
+            me0.specialActive = null; me0.superJumpState = null; if (!me0.alive) me0.respawn(); me0.pos.set(ex, ey + 0.01, ez); me0.vel.set(0, 0, 0); me0.netTp = (me0.netTp || 0) + 1; me0.grounded = true; me0.invuln = 1e6;
+            const ay = Math.atan2(x - ex, z - ez) + (rnd() - 0.5) * 0.5, ap = Math.atan2(y0 - ey, Math.hypot(x - ex, z - ez)) * 0.8, hold = 0.5 + rnd() * 0.7;
+            me0.aimYaw = ay; me0.aimPitch = ap; me0.specialId = 'blower'; me0.special = me0.specialCost(); me0._startSpecial(); let t = 0;
+            me0.bot.update = () => { t += 1 / 60; me0.intent.move.set(0, 0, 0); me0.aimYaw = ay; me0.aimPitch = ap; me0.intent.fire = bore > 0.1 && bore < 0.1 + hold; };
+          } else {
+            const to = rnd() * 6.283, a = to + Math.PI + (rnd() - 0.5) * 1.2, d = rnd() * 2.6, r = rnd() < 0.3 ? 1.2 : 2.1;
+            w = drifting(x + Math.cos(a) * d, y0 + r * 0.85 + rnd() * 0.4, z + Math.sin(a) * d, r, to + (rnd() - 0.5) * 1.2);
+          }
+          for (let i = 0; i < 11.5 / DT; i++) {
+            bore = i * DT; stop(); if (back && !off) { const dx = -s * HX - V.pos.x, dz = -s * HZ0 - V.pos.z, l = Math.hypot(dx, dz); if (l > 0.4) it.move.set(dx / l, 0, dz / l); }
+            pp.copy(V.pos); tick(); if (blown && !w) w = __G.specials.world.find((b) => b.kind === 'bubble' && !b.dead && b.owner === me0) || null;
+            if (!V.alive) { c.died++; bad.push(['died', r2(bore), off, ...say, ...pp.toArray().map(r2)]); break; }
+            if (middleIn()) { c.inSolid++; bad.push(['in a solid', r2(bore), ...say, ...V.pos.toArray().map(r2)]); break; }
+            if ((Lv.stats?.rescues || 0) > res0) { c.rescued++; break; }   // (the stub's top is a roof: the stage takes a kid held on it off, actor.js _roofHeldStep)
+            if (!off && (off = side(s))) { if (off === 'crown') { c.crown++; bad.push(['crown', r2(bore), ...say, ...V.pos.toArray().map(r2)]); } else c.north++; }
+            if (!off) c.worst = Math.max(c.worst, Math.hypot(V.pos.x - pp.x, V.pos.z - pp.z));
+            if (w && w.dead && (blown || bore > 9.1)) break;
+          }
+          if (w) c.blown++; if (blown) { me0.intent.fire = false; if (me0.specialActive) me0.specialActive.done = true; me0.bot.update = () => { me0.intent.move.set(0, 0, 0); me0.intent.fire = false; }; }
+        }
+        c.worst = r2(c.worst);
+        R(`crown ${hz} Hz: ${blown ? 'a bubble blown from Organ B' : 'a bubble let go by it'} at a kid on the lookout (both), ${back ? 'walking back to the middle' : 'standing'}, ${nm}: nobody in the lava, nobody through the crown, nobody in a pipe`, c.n === n && c.blown === n && !c.died && !c.crown && !c.inSolid, { ...c, bad: bad.slice(0, 8) });
+      }
+      me0.pos.copy(kill0); V.invuln = 1e6; clear(); Lv.debugT(12); tick();
+    }
+    // ---- beside walls: two corners of Highmark, where a body was thrown up to 1.29 m in a frame
+    if (want('walls') && !(Lv && g.mapDef?.id === 'caldera')) R('walls: Highmark\'s two corners: not on this stage: skipped', true);
+    if (want('walls') && Lv && g.mapDef?.id === 'caldera') for (const hz of HZS) {
+      DT = 1 / hz; const cap = (PLAYER.runSpeed + SPECIALS.blower.drift) * DT + 0.02;
+      for (const [nm, t0, x, y, z, b] of [['the Casting Floor\'s corner by the causeway\'s foot', 5, 5.64, 0, -12.26, [1.73, 1.93, -1.21, 8.81]], ['the Ladle Road\'s bend by the vent hood', 34, 23.96, 2.4, -5.58, [0.26, 1.99, 0.32, 4.03]]]) {
+        const c = { n: 0, over: 0, inSolid: 0, died: 0, worst: 0 }; let at = null; const n = Math.ceil(N15 / 2);
+        for (let guard = 0; c.n < n && guard < n * 20; guard++) {
+          const vx = x + (rnd() - 0.5) * 0.6, vz = z + (rnd() - 0.5) * 0.6; if (Math.abs(lvl.groundHeight(vx, vz, y + 0.4) - y) > 0.05 || !__G.physics.bodyFits(new V3(vx, y + 0.03, vz), RAD, PLAYER.stepUp, PLAYER.height, false)) continue;
+          c.n++; clear(); Lv.debugT(t0); g.match.time = 180 - t0; tick(); put(vx, y + 0.01, vz); g.match.time = 180 - t0; V.grounded = true; for (let i = 0; i < 3; i++) tick(); V.pos.set(vx, y, vz); V.vel.set(0, 0, 0);
+          const w = drifting(vx + b[0] + (rnd() - 0.5) * 0.4, y + b[1], vz + b[2] + (rnd() - 0.5) * 0.4, 2.1, b[3] + (rnd() - 0.5) * 0.5), pp = V.pos.clone(); let worst = 0, ins = false;
+          for (let i = 0; i < 9.4 / DT && V.alive; i++) { stop(); pp.copy(V.pos); tick(); const m = Math.hypot(V.pos.x - pp.x, V.pos.z - pp.z); if (m > worst) { worst = m; if (m > c.worst) { c.worst = m; at = [r2(i * DT), ...pp.toArray().map(r2)]; } } ins = ins || middleIn(); }
+          w.dead = true; if (worst > cap) c.over++; if (ins) c.inSolid++; if (!V.alive) c.died++;
+        }
+        c.worst = r2(c.worst); R(`walls ${hz} Hz: a kid standing at ${nm}, a bubble drifting at it: no frame over (run + drift) dt + 0.02 m, its middle in no wall`, c.n === n && !c.over && !c.inSolid && !c.died, { ...c, cap: r2(cap), at });
+      }
+      Lv.debugT(12); tick();
+    }
+    // ---- and it stays a wall where walls stand beside it: a lane as wide as `W` (two solid boxes set up on the open spot), a bubble
+    // in it that fills it, a kid pressing into it for 3 s from either side, along either wall or the middle, straight or into the
+    // wall as well; open behind the kid, and closed 1 m behind it (the bubble's drift pins it there)
+    if (want('walls')) {
+      const yaw = Math.atan2(DX, DZ), box = () => lvl.addDynamic({ tag: 'test-wall' }), WL = [box(), box(), box()], park = () => WL.forEach((b, i) => { lvl.moveDynamic(b, new V3(1e4 + i * 10, -50, 1e4), new V3(0.1, 0.1, 0.1), 0); b.solid = false; });
+      const set = (b, l, h, hl, hh) => { b.solid = true; lvl.moveDynamic(b, new V3(cx + DX * l - DZ * h, gy + 2, cz + DZ * l + DX * h), new V3(hh, 2.2, hl), yaw); };
+      for (const hz of HZS) for (const form of ['kid', 'squid', 'kid with a Dash Pellet every 0.5 s', 'kid rolling its Twinfires']) {
+        const dash = form.includes('Dash'), roll = form.includes('roll'); if (dash) V.setSub('dash'); V.setWeapon(roll ? 'twins' : w0);
+        DT = 1 / hz; let n = 0, through = 0, over = 0, inS = 0, mxw = 0; const bad = [], cap = (PLAYER.runSpeed * (form === 'squid' ? 2 : dash || roll ? 6 : 1) + 1.4) * DT + 0.02 + PLAYER.runSpeed * DT;
+        for (const W of [1.2, 1.8, 2.6, 3.4]) for (const r of [2.1, 1.2]) for (const from of [1, -1]) for (const lat of [-1, 0, 1]) for (const lean of [0, 0.6]) for (const drift of [0, 1.4]) for (const shut of drift ? [false, true] : [false]) for (const o of [0, 0.4]) {
+          const RR = Math.sqrt(r * r - (0.8 - 0.85 * r) ** 2) + RAD; if (W / 2 - RAD + o > RR - 0.1) continue;   // (o: the bubble's middle that far across; it still fills the lane)
+          const half = W / 2, hs = lat * (half - RAD - 0.002), l0 = -from * (r + RAD + 0.15); n++;
+          park(); clear(); put(cx + DX * l0 - DZ * hs, gy + 0.02, cz + DZ * l0 + DX * hs);
+          for (const [i, k] of [[0, 1], [1, -1]]) set(WL[i], 0, k * (half + 0.3), 9, 0.3); if (shut) set(WL[2], l0 - from * (1 + RAD + 0.3), 0, 0.3, half);
+          for (let i = 0; i < 4; i++) tick(); V.pos.set(cx + DX * l0 - DZ * hs, gy + 0.002, cz + DZ * l0 + DX * hs); V.vel.set(0, 0, 0);
+          const w = mk(cx - DZ * o, gy + 0.85 * r, cz + DX * o, r); w.vel.set(-from * DX * drift, 0, -from * DZ * drift); const pp = V.pos.clone(); let past = -9, worst = 0, ins = false;
+          const lx = DX * from * Math.cos(lean) - DZ * (lat || 1) * Math.sin(lean), lz = DZ * from * Math.cos(lean) + DX * (lat || 1) * Math.sin(lean);
+          for (let i = 0; i < 3 / DT; i++) { stop(); it.move.set(lx, 0, lz); it.squid = form === 'squid'; if (dash) { it.sub = Math.floor(i * DT / 0.25) % 2 === 0; V.ink = 100; } if (roll) { it.fire = i > 3; it.jump = Math.floor(i * DT / 0.1) % 3 === 1; V.ink = 100; } w.life = 60; pp.copy(V.pos); tick(); worst = Math.max(worst, Math.hypot(V.pos.x - pp.x, V.pos.z - pp.z)); ins = ins || middleIn(); past = Math.max(past, from * ((V.pos.x - w.pos.x) * DX + (V.pos.z - w.pos.z) * DZ)); }
+          w.dead = true; mxw = Math.max(mxw, worst); if (past > 0) through++; if (ins) inS++; if (worst > cap) over++;
+          if (past > 0 || ins || worst > cap) bad.push({ W, r, o, from, lat, lean, drift, shut, past: r2(past), worst: r2(worst), ins });
+        }
+        R(`walls ${hz} Hz: a ${form} pressing for 3 s into a bubble that fills a walled lane (1.2 to 3.4 m wide): never past its middle, let alone out on the far side`, !through && !inS && !over, { n, through, inSolid: inS, over, worst: r2(mxw), cap: r2(cap), bad: bad.slice(0, 8) });
+      }
+      park();
     }
     clear(); put(cx, gy + 0.05, cz); V.setWeapon(w0); V.setSub(sub0); script = null; DT = 1 / 60; stop();
     V.bot.update = () => { V.intent.move.set(0, 0, 0); };
