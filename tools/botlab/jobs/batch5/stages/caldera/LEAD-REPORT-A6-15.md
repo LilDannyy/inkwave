@@ -21,8 +21,8 @@ Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-crown`, branch `b5-caldera
    | the reviewers' own (section a) | 9 of 5040 | 0 | 516 |
    | the same, the walk to the middle stopped once the kid is off the top (`g1-stay-*`) | **0 of 5040** | 0 | 533 |
 
-   - **Still not the letter of the order.** It allows the north flat only "under the kid's own steps", and 389 of the 2520 STANDING kids were
-     carried out over it by the bubble (that, or the kid's own walk, for the 2520 who walk: 144). They stand on Organ B's dry top, alive.
+   - **Still not the letter of the order.** It allows the north flat only "under the kid's own steps", and 376 of the 2520 STANDING kids were
+     carried out over it by the bubble (that, or the kid's own walk, for the 2520 who walk: 157). They stand on Organ B's dry top, alive.
    - I did not shut the flat: a drop of up to 0.5 m onto dry floor is what pushOk allows everywhere, so that is a new rule, not a mend.
    - The rise is clean at the crown (0 through it, 0 feet under the deck), so ruling 21's fallback is still not in.
 3. **Single Electron runs here** that were missing (swap 5.6 GB, level 1):
