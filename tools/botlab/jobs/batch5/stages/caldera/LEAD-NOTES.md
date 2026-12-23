@@ -1833,3 +1833,52 @@ What keeps (1) to (3) harmless is A6.21 itself: the boss's hand keeps the real f
 Owed to the Mac mini (paused): section 6 of `LEAD-REPORT-A6-23.md` (sub-dash whole on testbox, sub-dash `boss`
 on caldera, net-sub-dash, askcost.mjs on a quiet machine) plus Electron boss-push `only=rolls`; they add to
 section 4 of `LEAD-REPORT-A6-21.md`. Still out: A6.22 (its builder is done, its review runs).
+
+
+## The smoke at 502f0079 is clean; A6.22 came back: ACCEPTED, merged here; rulings 52 and 53 (the lead, 2026-12-24, 08:35)
+**The boss-side smoke at 502f0079** (plain node, logs `.botlab/b5-scratch/lead-merged/s7/`), 0 FAIL lines: sub-dash
+`boss` 4/4 (worst 0.45 m on both rows), boss-push 'rolls' 7/7 and every default part 39/39, bosslava-trace 14/14,
+Boss matches with Dash Pellet squads on seeds 24, 31, 39, 119 and blade 4, 21, 42: 0 lava deaths each, lava-spret
+24/24, lava-leap 3/3, mitts-flight 2/2.
+
+**A6.22** (the last bubble round, ruling 48): builder done:true at d41f8c09; review PASS: no blocker, no major,
+four minors; "neither half of it nor a24a2d8a's file is better on anything I measured".
+- **The code** (d61e3fb5): `src/game/bubbleHold.js` +35 −13 and nothing else under src/. (a) `lift()`: a kerb under
+  the rim of the foot that the body did not step onto no longer ends the function; the floor below is asked all
+  the same. (b) `aside()`: where the wall's own way is too far or does not fit, a ring search (0.02 m steps, 16
+  directions, the far end looked at first) takes the nearest spot within what is left of SLIDE; every spot passes
+  A6.20's checks (`settle()`: it fits, the same floor, pushOk).
+- **The stone**: the review's three cases reproduce on a24a2d8a's file and none hangs now. Builder, the lead's six
+  seeds at 60, 30 and 120 Hz (11,610 paired trials): over 0.1 s in the air 8 to 4, all 4 up on a static kerb or
+  coping and there before too. Reviewer, 8190 trials of its own a tree (12 seeds, three rates, three new ways of
+  moving, the height probe looking 3 m down): 23 to 17, none new; no standing body and no squid is left.
+- **Never through**: out at a far side 293 before and 293 now, none new; the largest rise of any row's depth
+  0.097 m; my-wall.js on caldera and Halyard at three rates identical to before; steps 0 through.
+- **Nothing else moved**: the lookout's fall and rise identical; part 'stone' 3/8 on the old file, 8/8 now; whole
+  bubble-push caldera 85/85 at 60 and at 30 Hz, Halyard 82/82; Turf War hashes identical to d878dfe0; the four
+  usual cost scenes at most +0.12 ms over d878dfe0; Electron caldera `hz=60;n=40` 85/85, no console errors.
+
+**Ruling 52 (A6.22).** Accepted as built, both halves. The two points the builder asked about: (1) the walking kid
+up on the static kerb (race5, 0.117 s) is ruling 47 a's cause in other words: accepted, batch 6. (2) The one trial
+0.22 m deeper between two drifting bubbles: accepted; the review shows such single trials come from the bubble's
+bob not being paired between the trees (identical over 40 fixed phases in the cases it re-ran).
+**Ruling 53 (what the bubble rounds leave; batch 6, no further round by ruling 48).**
+(1) A MOVING kid (pressing, sliding round the bubble, or walking) at a STATIC kerb or coping beside a sinking stone
+still hangs beside it: 17 of 8190, up to 1.65 s and 0.50 m (race7~ from (16.511, -0.75), age 3 s, 60 Hz); one of
+them (race4~ from (23.576, 3.751), pressing, 60 Hz) stays at y 0 with no floor within 3 m for 1.43 s. All 17 are
+on a24a2d8a's file too. Mend: ruling 47 a worded for any moving kid: a held grounded body with no floor under it
+at its new height goes back to its mark's height; with no floor under the mark either it is no longer grounded
+and falls. The race4~ trial as a fixed test.
+(2) The ring search's bound does not cover spots that fit but are refused: 1.37 ms for four bodies in a scene
+built with an artificial pushOk (the builder's dearest real scene 0.78 ms; in the counted logs no search had a
+spot refused). Mend: end the search after about 6 refusals.
+(3) Test page only: sink-p.js does not pair the bubble's bob between trees (set `w.ph` from the trial's number,
+as `review-tools/a6-22-review/rev-ens.js` does).
+(4) Two single trials move over the one-frame bound now and not before, two others the other way (17 on both
+trees): not traced; run them at fixed phases first (placed/walk/kid/22, race5 from (-23.919, -1.139), 30 Hz;
+placed/mix/kid/12, race7 from (-16.582, -0.157), 120 Hz).
+The ONE complete "owed to the Mac mini" list for A6.15, A6.19, A6.20 and A6.22: section 5 of
+`LEAD-REPORT-A6-22.md` (with four must-FAIL runs: bubbleHold.js from a24a2d8a, 65da4611, d878dfe0, eeda2456).
+The two reviewers' verdicts and scripts are in `review-tools/a6-22-review/` and `review-tools/a6-23-review/`.
+**With this merge every round of review 6 is in: A6.13 to A6.23.** Left before the badge comes off: the smoke and
+the Electron sanity set at this head, then the final record on the Mac mini (paused by the user).

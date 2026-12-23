@@ -32,7 +32,7 @@
 //            nobody hanging in the air over 0.15 s between a bubble and a wall. And in the FALL (A6.19, ruling 37; lava t 66 to 72), a
 //            kid standing or pressing into the bubble: its feet at most 0.05 m over the sinking deck, no frame over the bound. Off by the open north flat (onto Organ B) is counted, not a fault; the walker stops there
 //   stone  — (caldera; A6.20, ruling 40) a kid or a squid at the shore side of a Pumice stone that sinks, standing or pressing, a bubble at rest
-//            beside it (eight fixed trials, four bobs of the bubble each): its feet never over 0.05 m above the floor for longer than 0.1 s, no
+//            beside it, or walking about on it (A6.22, ruling 46) (twelve fixed trials, four bobs of the bubble each): its feet never over 0.05 m above the floor for longer than 0.1 s, no
 //            death the same moves without the bubble do not have, nobody out at the bubble's far side, nobody's middle in a solid
 //   walls  — (caldera) two corners, a bubble drifting at a kid: no frame over the bound, its middle in no wall; on any stage, a
 //            lane between two walls with a bubble that fills it: 3 s of pressing (a run, a swim, Dash Pellets, Twinfire rolls) never
@@ -399,20 +399,23 @@
     if (want('stone') && !(Lv && g.mapDef?.id === 'caldera')) R('stone: no sinking stones on this stage: skipped', true);
     if (want('stone') && Lv && g.mapDef?.id === 'caldera') {
       const { GroundHit } = await import('./src/game/physics.js'), GH = new GroundHit();
-      // (stone, lava clock at the start, x, z, a squid?, its bubbles: dx, dz, the middle over the feet, r). Each stone is gone at t 76.1
+      // (stone, lava clock at the start, x, z, a squid?, its bubbles: dx, dz, the middle over the feet, r; the walk's first way). Each stone is gone at t 76.1. The last
+      // standing one, the last pressing one and the walking ones (the first hangs at 60 Hz, the second at 30, near (21.84, 0.15)): A6.22 (ruling 46), a kerb within a step of the foot, a kerb's corner under the body
       const TR = {
         standing: [['race5', 73.2, -23.172, -0.861, 0, [[0.612, -2.391, 0.824, 2.1]]], ['race7', 71.45, -16.48, 2.236, 0, [[-2.047, 1.047, 0.578, 2.1]]], ['race1~', 72.5, 20.244, 12.039, 0, [[-1.823, -1.682, 0.6, 2.1]]],
-          ['race7~', 71.85, 16.574, -0.235, 1, [[1.392, -1.471, 0.519, 2.1], [1.789, 1.97, 0.762, 2.1]]], ['race1', 71.17, -19.942, -13.238, 1, [[1.201, 0.493, 0.544, 0.9]]]],
-        'pressing into the bubble': [['race7~', 72.34, 16.419, -2.198, 0, [[1.818, -1.148, 0.541, 2.1]]], ['race1', 73.1, -19.997, -12.869, 0, [[1.176, 2.003, 0.572, 2.1]]], ['race6', 72.62, -21.069, 2.319, 0, [[1.085, -0.564, 0.58, 0.9]]]],
+          ['race7~', 71.85, 16.574, -0.235, 1, [[1.392, -1.471, 0.519, 2.1], [1.789, 1.97, 0.762, 2.1]]], ['race1', 71.17, -19.942, -13.238, 1, [[1.201, 0.493, 0.544, 0.9]]], ['race5', 71.536, -23.615, -2.752, 0, [[2.277, -0.491, 0.437, 2.1]]]],
+        'pressing into the bubble': [['race7~', 72.34, 16.419, -2.198, 0, [[1.818, -1.148, 0.541, 2.1]]], ['race1', 73.1, -19.997, -12.869, 0, [[1.176, 2.003, 0.572, 2.1]]], ['race6', 72.62, -21.069, 2.319, 0, [[1.085, -0.564, 0.58, 0.9]]], ['race1~', 71.46, 19.109, 13.664, 0, [[-0.439, -2.251, 1.463, 2.1], [2.253, -0.317, 0.229, 0.9]]]],
+        'walking about on it': [['race5~', 71.362, 23.855, 1.239, 0, [[-0.06, 2.73, 0.501, 0.9], [-1.243, -0.041, 0.741, 0.9]], 1.535], ['race5~', 71.372, 23.902, 1.612, 0, [[-0.115, 2.241, 0.501, 0.9], [-1.337, -0.441, 0.741, 0.9]], 1.021]],
       };
       for (const hz of HZS) for (const [how, list] of Object.entries(TR)) {
         DT = 1 / hz; const c = { n: 0, set: 0, held: 0, hung: 0, air: 0, airFor: 0, died: 0, through: 0, inSolid: 0, deep: -9 }, bad = [];
-        const one = ([id, t0, x, z, sq, bs], ph, rep) => {
+        const one = ([id, t0, x, z, sq, bs, wa], ph, rep) => {
           clear(); Lv.debugT(t0); g.match.time = 180 - t0; tick(); const Q = Lv.riders.find((q) => q.r.id === id), y = lvl.groundHeight(x, z, Q.top + 0.4), q = { set: Q.solid && Math.abs(y - Q.top) < 0.05, rec: [], run: 0, air: 0, deep: -9 };
           put(x, y + 0.01, z); g.match.time = 180 - t0; V.grounded = true; V.invuln = 0; it.squid = !!sq; for (let i = 0; i < 2; i++) tick();
-          const y0 = V.pos.y, h0 = V._bub?.held || 0, ws = rep ? [] : bs.map(([dx, dz, h, r]) => { const w = drifting(x + dx, y0 + h, z + dz, r, 0); w.vel.set(0, 0, 0); w.ph = ph; w._x = -dx; w._z = -dz; return w; }); let row = 0;
+          const y0 = V.pos.y, h0 = V._bub?.held || 0, ws = rep ? [] : bs.map(([dx, dz, h, r]) => { const w = drifting(x + dx, y0 + h, z + dz, r, 0); w.vel.set(0, 0, 0); w.ph = ph; w._x = -dx; w._z = -dz; return w; }); let row = 0, off = false;
           for (let i = 0; i < (77 - t0) / DT; i++) {
-            stop(); it.squid = !!sq; if (rep) { if (rep[i]) it.move.set(rep[i][0], 0, rep[i][1]); } else if (how[0] === 'p') { const w = ws[0], dx = w.pos.x - V.pos.x, dz = w.pos.z - V.pos.z, l = Math.hypot(dx, dz); if (!w.dead && l > 0.1) it.move.set(dx / l, 0, dz / l); }
+            stop(); it.squid = !!sq; if (rep) { if (rep[i]) it.move.set(rep[i][0], 0, rep[i][1]); } else if (how[0] === 'p') { const w = ws.reduce((b, w) => w.pos.distanceTo(V.pos) < b.pos.distanceTo(V.pos) ? w : b), dx = w.pos.x - V.pos.x, dz = w.pos.z - V.pos.z, l = Math.hypot(dx, dz); if (!w.dead && l > 0.1) it.move.set(dx / l, 0, dz / l); }
+            else if (how[0] === 'w' && !off) { const a = wa + Math.floor(i * DT / 0.7) * 2.4, rx = Q.r.x - V.pos.x, rz = Q.r.z - V.pos.z, l = Math.hypot(rx, rz); if (l > 1.1) it.move.set(rx / l, 0, rz / l); else it.move.set(Math.cos(a), 0, Math.sin(a)); off = l > 2.6; }
             q.rec.push([it.move.x, it.move.z]); tick(); if (!V.alive) { q.died = r2(t0 + i * DT); break; }
             if (middleIn()) q.ins = r2(t0 + i * DT);
             const f = V.grounded ? __G.physics.groundProbe(V.pos.x, V.pos.y, V.pos.z, 0.05, 0.8, PLAYER.footRadius, GH, !!sq) : null, h = f?.hit ? V.pos.y - f.y : 0; row = h > 0.05 ? row + 1 : 0; q.run = Math.max(q.run, row); if (h > q.air) { q.air = h; q.at = [r2(t0 + i * DT), ...V.pos.toArray().map(r2), r2(f.y)]; }
