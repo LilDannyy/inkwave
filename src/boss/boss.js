@@ -311,7 +311,8 @@ export class Boss {
     } else {
       if (back) k = 3; E.wx = E.wz = 0;
       // held: what it walked into the boss since the last frame is taken back; where that spot is refused, its whole step (it
-      // stood there)
+      // stood there). [b5-caldera] fix round A6.18, ruling 29: that whole step (E.x, E.z below) is not asked of the stage: it is
+      // the spot the body stood on by itself one frame before, by the rim of its foot at times, and no push onto a refused one
       const w = seen ? Math.min(-((x0 - E.x) * ux + (z0 - E.z) * uz), near) : 0, most = this._pushV(x0, z0, ux, uz, s, c) * dt;
       if (w > 1e-5 && vn < -0.01) {   // (it walks; an idle one the collision set right is left where it is)
         // (against the push's last move: under what would throw it back)
