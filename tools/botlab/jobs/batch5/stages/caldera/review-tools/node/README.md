@@ -15,6 +15,8 @@ Battle takes 10-25 s. `boss-push.js only=hook,ease` at c726edee gives the same c
     SEED=n MODE=turf ROOT=<repo> node --import ./hook.mjs player.mjs              # a real PlayerController on scripted keys, 60 Mitts presses, hashed: compare two trees
     [MODE=turf] SEED=n SUB=dash [WEAPON=] [ROWS=60] ROOT=<repo> node --import ./hook.mjs dashm.mjs   # bots' dashes asked / taken, ground and air; lava deaths and the dash before each
     SEED=n ROOT=<repo> node --import ./hook.mjs dashfly.mjs                       # 3000 bodies thrown into an air dash the old check takes: who dies, what airLanding says
+    [MAP=] [MODE=turf] SEED=n SUB=dash [WEAPON=] [V=1] [ROWS=60] ROOT=<repo> node --import ./hook.mjs dashq.mjs   # dashm + 938f088a's answer beside the tree's own for every ground ask, the reckoned landing against the real one, downs by the boss's attack (the line of bossHazards.js that dealt it), its health
+    [CLOCK=100] [N=2000] [V=1] SEED=n ROOT=<repo> node --import ./hook.mjs dashground.mjs   # bodies made to dash at the living boss's flank and off edges
     SEED=n MODE=turf ROOT=<repo> node --import ./hook.mjs dashp.mjs               # player.mjs with 60 Dash Pellet presses
     ROOT=<repo> node --import ./hook.mjs latch2.mjs                               # BossBrain._walk itself on every refused pose of caldera; POSE=x,z: one place, every heading
     (page.mjs too takes SEED=, WEAPON= and SUB=: the whole squad's)
