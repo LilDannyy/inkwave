@@ -35,7 +35,7 @@ const _pvOut = new THREE.Vector3(), _pp = new THREE.Vector3();
 // kid's room), and the points where two of them cross, in the boss's frame [ahead, aside]
 const PUSH_C = FLOOR_BODY.map((b) => ({ z: b.z, r: b.r + 0.75 })), NOTCH = [];
 PUSH_C.forEach((p, i) => { for (let j = i + 1; j < PUSH_C.length; j++) { const q = PUSH_C[j], l = q.z - p.z, t = (l * l + p.r * p.r - q.r * q.r) / (2 * l), h2 = p.r * p.r - t * t; if (h2 > 0) for (const sg of [1, -1]) NOTCH.push([p.z + t, sg * Math.sqrt(h2), i, j]); } });
-const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, CONTACT = 0.04, PASS_BY = 1.6;   // s a body the push moved is not sent the opposite way; m (_otherWay)
+const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, CONTACT = 0.04, PASS_BY = 1.6, LONG_T = 0.48;   // s a body the push moved is not sent the opposite way; m (_otherWay)
 const PUSH_R2 = Math.max(...PUSH_C.map((p) => Math.abs(p.z) + p.r)) ** 2;
 const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.sin((i * Math.PI) / 48)]), PASS = [4, 2, 4, 1, 3, 2];   // (every 3.75 degrees)
 const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w2 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24), _ct = new Float64Array(24);
@@ -336,11 +336,13 @@ export class Boss {
   // the nearest way is refused: the quickest other straight way out, the boss's own motion counted. Past a
   // right angle (over to the far side of the boss) only for a body more than DEEP in it: one that merely touches the boss
   // is never drawn through it, but for less than PASS_BY m by a boss that walks or charges past it (a charge that brushed a kid by a wall
-  // rode it along for 17 m instead of leaving it behind). Not back the way it came; rather not against the kid's own walk, nor along with the boss's
+  // rode it along for 17 m instead of leaving it behind), and, while the boss stands, never by a way over LONG_T s (a kid
+  // brushing it was led 4.4 m along the inside of it, 1.36 m deep: 0.55 s). Not back the way it came; rather not against the kid's own walk, nor along with the boss's
   // walk beside it (it passes the kid, it does not drag it along the edge)
   _otherWay(a, S, ux, uz, near, recent, s, c, dt, E, W, tMax, only = 0) {
     const x0 = a.pos.x, z0 = a.pos.z, v = a.vel, av = Math.hypot(v.x, v.z), bv = Math.hypot(this.vel.x, this.vel.z);
     const beside = bv > 0.5 && ux * this.vel.x + uz * this.vel.z < 0.5 * bv, side = -uz * (v.x - this.vel.x) + ux * (v.z - this.vel.z) >= 0 ? 1 : -1;
+    const stands = bv < 0.5 && Math.abs(this._yawV) < 0.3;
     // (every 15 degrees: 0 as they are, 1 the ones between; 2-5 as if the boss stood still from now on, a quarter of the
     // steps each. only: that pass; -1: 0, 1 and 2)
     for (let pass = Math.max(0, only), end = only < 0 ? 2 : pass; pass <= end; pass++) {
@@ -350,7 +352,7 @@ export class Boss {
         const co = TURN[i][0], si = TURN[i][1] * sg, kx = ux * co - uz * si, kz = uz * co + ux * si;
         if (recent && kx * E.mx + kz * E.mz < -0.4) continue;
         const sp = this._pushV(x0, z0, kx, kz, s, c); let q = this._exitT(x0, z0, kx, kz, sp);
-        if (q >= tMax || (i > 26 && near <= DEEP && q * sp > PASS_BY)) continue;
+        if (q >= tMax || (near <= DEEP && ((q > LONG_T && stands) || (i > 26 && q * sp > PASS_BY)))) continue;
         const t = q;
         if (sg !== side) q += 0.02;
         if (i > 26 && near <= DEEP) q += 0.15;
