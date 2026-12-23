@@ -1796,3 +1796,40 @@ floor (A6.21). Neither A6.21's builder nor its review ran that page; the lead's 
   beside the boss lands where its check said, within 0.5 m, as before A6.21: the check flies the line as the hand
   will leave it; what the boss does is not changed by one bit; round **A6.23**; fallback: src/ untouched and the
   row made to say what is true, the rest to batch 6).
+
+
+## A6.23 came back: ACCEPTED, merged here; ruling 51 (the lead, 2026-12-24, 07:50)
+Builder done:true at 8748fc22 (the MEND, not the fallback); review PASS: no blocker, no major, three minors.
+- **The code** (54f5f0b3): `src/game/kits/dash.js` +7 lines and nothing else under src/ (`src/boss` byte-identical
+  to 7a51ea1a). After its own push step the bot's flight check asks the boss's own `_keepLine` with a stand-in
+  body: one code, not two. A stage whose `pushOk` the boss does not ask is not asked here either.
+- **The cause was as read**: of the ring's 163 dashes taken, `_keepLine` turned six by 7.5 to 30 degrees in the
+  dash's first frame; those six are 0.45 m off now (four of them were 1.1 to 3.4 m off and hidden from the old row).
+- **The test** (6fe39bc9): sub-dash `boss` has a fourth row (the boss by the crown's lip; every dash the hand
+  turned or cut within 0.5 m of the check's landing): 2/4 on 7a51ea1a's src (worst 0.77 m and 5.01 m), 4/4 at the
+  head in node and in one Electron run each by builder and reviewer.
+- **The boss is the same**: mine0, mine, rv and far.mjs hashed frame by frame, 0 lines differ (builder's seeds and
+  the reviewer's own 7301 to 7303); whole Boss matches on Calamari, Treehills, Kelpline, Bluestone hash-identical
+  (`_keepLine` asked 0 times there) and Highmark without a dash kit; boss-push 'rolls' 7/7, default 39/39;
+  bosslava-trace 14/14 on three seeds.
+- **The reviewer's own ring** (27,480 ground asks a tree; standing, walking, turning, charging boss; 43 poses):
+  0 dashes in the lava on either tree; a changed line with the boss on its nearest way: over 0.5 m off 895 of 904
+  before, 7 of 675 after; taken dashes that in truth were clearly turned or stopped short: 373 before, 36 after.
+- **The bots**: 17 matches (builder) and 13 (reviewer), 0 squad lava deaths on both trees; ground dashes asked /
+  taken 832 / 622 on both (builder), 644 / 450 then 643 / 449 (reviewer): they do not dash less.
+- **Cost** of one check beside the boss: about +0.1 ms (0.22 to 0.31 ms mean before, 0.28 to 0.40 after; highest
+  max 0.785 ms); clear of the boss no change.
+
+**Ruling 51 (A6.23).** Accepted as built. The three minors are all older than the round or need boss.js, and go
+to batch 6: (1) the check assumes the boss keeps moving: where its own pose rule stops it in mid-dash a kept line
+lands 0.5 to 1.9 m off, dry (7 scenes in `review-a6-23.json`, issue 1; fix: in `bossPush` stop carrying the boss
+on where `nav.poseOk` refuses, or accept as unforeseeable). (2) Where the boss pushes a body another way than its
+nearest (`_otherWay`), the landing is still misjudged: 46 of 104 over 0.5 m (241 of 243 before), worst about 6 to
+7 m, none in the lava; 19 dashes refused at 7a51ea1a are now taken, all dry, one 5.43 m off (boss (1.91, -10.74,
+2.51) turning, start (3.53, -13.18), 18 degrees); fix: let the check ask `_pushOne` with the stand-in, the boss's
+place as an argument (a change to boss.js). (3) Dashes that run off an edge clear of the boss land up to 4.4 m
+from the check's landing on every tree (42 of 316 in the reviewer's charge ring): cause not looked for.
+What keeps (1) to (3) harmless is A6.21 itself: the boss's hand keeps the real flight on its floor.
+Owed to the Mac mini (paused): section 6 of `LEAD-REPORT-A6-23.md` (sub-dash whole on testbox, sub-dash `boss`
+on caldera, net-sub-dash, askcost.mjs on a quiet machine) plus Electron boss-push `only=rolls`; they add to
+section 4 of `LEAD-REPORT-A6-21.md`. Still out: A6.22 (its builder is done, its review runs).
