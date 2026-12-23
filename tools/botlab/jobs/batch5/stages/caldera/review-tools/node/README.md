@@ -13,5 +13,9 @@ Battle takes 10-25 s. `boss-push.js only=hook,ease` at c726edee gives the same c
     SEED=n ROOT=<repo> node --import ./hook.mjs stuck.mjs <map>                    # bots stuck over 5 s, and whether the push had a part
     MODE=turf SEED=n [WEAPON=] [SPECIAL=] ROOT=<repo> node --import ./hook.mjs deaths2.mjs   # deaths in the lava as JSON (boss or turf), P1's leaps, lunges, zips
     SEED=n MODE=turf ROOT=<repo> node --import ./hook.mjs player.mjs              # a real PlayerController on scripted keys, 60 Mitts presses, hashed: compare two trees
+    [MODE=turf] SEED=n SUB=dash [WEAPON=] [ROWS=60] ROOT=<repo> node --import ./hook.mjs dashm.mjs   # bots' dashes asked / taken, ground and air; lava deaths and the dash before each
+    SEED=n ROOT=<repo> node --import ./hook.mjs dashfly.mjs                       # 3000 bodies thrown into an air dash the old check takes: who dies, what airLanding says
+    SEED=n MODE=turf ROOT=<repo> node --import ./hook.mjs dashp.mjs               # player.mjs with 60 Dash Pellet presses
+    ROOT=<repo> node --import ./hook.mjs latch2.mjs                               # BossBrain._walk itself on every refused pose of caldera; POSE=x,z: one place, every heading
     (page.mjs too takes SEED=, WEAPON= and SUB=: the whole squad's)
 Not a replacement for the Electron gate: no real frame loop, no HUD, no net.

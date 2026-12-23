@@ -1,3 +1,66 @@
+# A6.13 — Highmark Foundry, the final branch: the boss's turn loop, the air Dash Pellet — builder report (Opus, 2026-12-23)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-final`, branch `b5-caldera-final` (pushed to `fork`), started from 512a944f. **Item 1: 70fcd47f. Item 2: 4dfdcfcc. A new section in tests/sub-dash.js: 3479d02f.**
+Scratch: `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-13/`: trees `base` (458cba1b), `mid` (512a944f), `one` (item 1 alone), `new` (both items); `runs/` a file a match, `logs/`, `h/` the scripts. The new ones are in `review-tools/node/` (README).
+
+**Verdict I would give myself:** both items done and proved. **For the lead: "0 squad lava deaths" still does not hold with the Dash Pellet.** The air dash was the rarer fault. What is left, 7 deaths in 180 Boss matches with a full Dash Pellet squad, comes from dashes begun on the ground (section 3).
+
+## 1. The boss's turn loop — DONE (`src/boss/bossBrain.js:132-150`)
+- **The mend goes one step further than the patch.** The patch keeps the side; mine keeps the heading it picked and turns exactly onto it. So the turn always ends, after half a turn at most (1.8 s in phase 3, 2.5 s in phase 1), at any frame rate.
+- **What clears it:** it holds only from one frame to the next, at the same place. After a move, a roar (phase change) or a frame in which the branch was not entered, the heading is picked anew. A brain rebuilt on a host migration has none.
+
+| proof | 458cba1b | mine |
+|---|---|---|
+| a. boss-wedge, turn case (`PAGE_ARGS=only=turn`), node, seeds 1 and 2 | FAIL, 4 of 4 poses stand, 238 to 240 swaps in 4 s | PASS: walks off after 1.87, 1.87, 3.75, 3.68 s |
+| b. the 40 poses, 12 s each | 40 stand | 1 stands: (-20.63, -22.38), the known one |
+| b. every refused pose, 3 phases, 60 and 120 Hz (63,623 each) | 2307 to 2474 loop | 0 loop |
+| c. probe-bosscamp, 60 seeds | not run | 7/7 in all 60, worst idle 7 s |
+| c. boss-check on caldera, 20 seeds | 6/6 in all; walks 110 m, 16.8 moves, 18 of 20 use both halves, worst idle 7 s | 6/6 in all; 111 m, 16.6 moves, 18 of 20, 7 s |
+| d. Electron, once each | not run | turn case 2/2; probe-bosscamp 7/7 (idle 4 s); boss-check 6/6 (idle 3 s) |
+
+- **The second pose's yaw:** 94 of the 180 refused headings (of 2048 tried) loop there at 458cba1b. The case uses 5.7 and 6.0. Its times, 3.7 s of 4, are the tightest; they came out the same on both seeds and in Electron.
+- **b, two changes to the investigator's scripts.** Their scene let the match clock run out, so from the 15th pose on the "before" boss stood because the match was over; I hold the clock, and it is still 40 of 40. Their latch.mjs copied the rule; `latch2.mjs` calls the real `_walk`.
+- **Other stages:** `roamAfter` is set in caldera's layout.js:632 only, and the branch asks for it first. boss-check on calamari, treehills and kelpline, 5 seeds each, item 1 alone against 512a944f: the whole output is the same, byte for byte, in 15 of 15. (Some of its lines fail there, 'home ground' and 'it roams'; the same before and after.)
+- **e. Why the branch is entered more often: partly found**, from the investigator's own logs (60 rounds a tree).
+  - Of the 29 spells over 0.5 s with the new boss code, 18 are at the two corner no-go spots (20.5, 25.5) and its twin; with the old code, 2 of 9. The boss is also there about twice as often (46 of 1788 samples against 27 of 1789).
+  - It is not bossBrain's change of this round, the sweep's aim: 1 of those 29 spells follows a sweep.
+  - So it comes from the new push in boss.js. My guess, not proved: squidkids beside the boss are no longer shoved away, so it goes for them in those corners more often.
+
+## 2. The air Dash Pellet — DONE (`src/game/kits/dash.js:495` and `airLanding`, :497 on)
+- After the old check, a dash begun in the air is now flown to the floor in the body's own steps: the dash, then endSpeed with the air's drag, walls and landing rule as in actor.js, all from the same constants. The floor under it after the dash, at the landing and 0.75 m past it is asked what the ground dash's line is asked: is there any, no more than 2 m down, dry 1.5 s after the body is there. 44 lines, a little over your 40.
+- **Ground dashes and players:** the line is `return a.grounded || airLanding(...)`, and only `botAct`, which a brain calls, asks `landing()`.
+  `dashp.mjs`, a real player with 60 presses: the output with its per-frame hash of all actors is the same before and after (turf seed 1: 18 ground and 38 air dashes; Boss seed 2: 20 and 40).
+
+**The three seeds:**
+
+| seed | what it is |
+|---|---|
+| 5022 (Mitts) | **this fault.** At 458cba1b the seed plays out otherwise and nobody dies, because A6.12 changed Mitts. It dies at 512a944f as the reviewer saw (0.97, 1.98, 14.67) to (5.70, 15.23); with the mend, no lava death |
+| 41 (Cutlass), 115 (Mitts) | **another fault: dashes from the ground.** The boss's push turns the dash along its body (`offRoll`, boss.js): 41 asked for (0.92, 0.39) and went (0.55, 0.83); 115 asked for (-0.21, 0.98) and went (0.75, 0.65). The checked line is not the one it flies |
+
+**The same seeds, 458cba1b against mine, node:**
+
+| matches | ground dashes asked / taken | air asked / taken | lava deaths before | after |
+|---|---|---|---|---|
+| Boss, default weapons, 120 | 5536 / 3972, then 5616 / 3975 | 574 / 480, then 575 / 478 | 6: 0 air, 4 ground dash (Tako 2, Kelp 24, Fizz 31, Squiddo 119; all brush), 2 P1 with Mitts, no dash's fault (20, 113) | 4: 0 air, 4 ground dash (Kelp 24, Fizz 31, Squiddo 119; Marlo, bow, 39) |
+| Boss, Cutlass, 60 | 3496 / 2560, then 3553 / 2594 | 428 / 373, then 425 / 369 | 4: **1 air (Riptide 12)**, 3 ground dash (Moxie 4, Tako 21, Marlo 42) | 3: 0 air, the same 3 ground dashes |
+| Turf War, 40 | 898 / 466, then 918 / 461 | 198 / 142, then 209 / 141 | 0 | 0 |
+
+- Bots dash as before: about 84 % of the air dashes asked for are taken, before and after. Refused is asked less taken.
+- **In play the fault is rare** (1 air death in 180 Boss matches before, 0 after), so this table alone proves little. The directed run does: 3000 bodies thrown into an air dash that the old check takes, the stick let go (`logs/fly2-caldera.txt`): 18 die. The new check refuses all 18 and none of the 2785 it takes dies. It also refuses 197 that would have lived.
+- The landing it reckons is the real one to the millimetre in more than half of the throws. In the directed run 246 of 2895 were off by more than 0.15 m, some by metres. I did not trace those; none of them died after a yes.
+- **Electron:** tests/sub-dash.js, all sections, RESULT 48/48 (not 7/7: that must be one section). Its new section `air` (2/2, run alone): refused where the dash flies past a deck's end, taken on a longer deck, and it comes down where the check says. It was added after the 48/48 run, with no change under src/.
+- check-maps: caldera 1807 pieces, ok. No console errors in any Electron run.
+
+## 3. Open
+1. **Ground dashes still kill bots in the lava**: 7 in 180 Boss matches with a full Dash Pellet squad, before and after. Not mine to touch in this round. Two causes:
+   - **the boss's push bends the dash** (seeds 24, 31, 39, 4, 21, 42, and 41, 115): `landing()` does not know the boss's body is in the way;
+   - **a ground dash that runs off an edge flies past its line too** (seeds 2 and 119; 5.7 m against 5.25 m looked at). `airLanding` could answer this one: it already follows a body off an edge, it would need the ground start.
+2. A Mitts bot on a wall whose dash would go into the wall is sent straight off it instead (`use()`), a way `landing()` was not asked about. Read in the code, not seen in a match.
+3. The flight is reckoned with the stick let go. A bot that steers sideways after the dash lands elsewhere; there the brain's own air guard has to answer.
+4. Item 1e is a guess in its last step. No run was made for it.
+5. The whole boss-wedge test was not run, as ordered; only its turn case.
+
 # A6.12 — Highmark Foundry, the final branch: a brain-driven P1 counts as a bot for the Mitts — builder report (Opus, 2026-12-23)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-final`, branch `b5-caldera-final` (pushed to `fork`), started from 04bad593. **Code c002276b (`src/game/kits/mitts.js`, the only file under src/); two page tests b6247d8b.** "Before" is 458cba1b's tree, "after" is c002276b's, both unpacked under

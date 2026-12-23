@@ -1,0 +1,11 @@
+// latch2.mjs: the REAL BossBrain._walk of ROOT on every refused pose of caldera's floor (0.25 m, 64 headings), 3 phases, 60 and 120 Hz: how long till a heading its nav takes
+const { world, G } = await import('./world.mjs'); const root = process.env.ROOT;
+const { BossNav } = await import(root + '/src/boss/bossNav.js'), { BossBrain } = await import(root + '/src/boss/bossBrain.js');
+await world('caldera'); const nav = new BossNav(G.level); nav.level ||= G.level;
+const sim = (x, z, y, ph, hz) => { const b = { pos: { x, y: 1.2, z }, yaw: y, phase: ph, nav, bt: 10 }, br = Object.create(BossBrain.prototype); br.b = b; let fell = false; br._pickGoal = () => { fell = true; throw 0; };
+  let turned = 0, y0 = y; for (let n = 0; n < 9 * hz; n++) { if (nav.turnOk(b.pos.x, b.pos.z, b.yaw)) return [n / hz, turned]; b.bt += 1 / hz; try { br._walk(1 / hz, null); } catch (e) { if (e !== 0) throw e; } if (fell) return [-1, turned]; turned += Math.abs(b.yaw - y0); y0 = b.yaw; } return [Infinity, turned]; };
+if (process.env.POSE) { const [x, z] = process.env.POSE.split(',').map(Number), L = []; let ref = 0; for (let h = 0; h < 2048; h++) { const y = (h / 2048) * Math.PI * 2; if (nav.turnOk(x, z, y)) continue; ref++; const r = sim(x, z, y, 3, 60)[0]; if (r === Infinity) L.push(+y.toFixed(4)); } console.log('DONE', x, z, 'refused', ref, 'of 2048, loop', L.length, L.join(' ').slice(0, 600)); process.exit(0); }
+const B = G.level.bounds, R = {};
+for (let z = B.minZ + .12; z < B.maxZ; z += .25) for (let x = B.minX + .12; x < B.maxX; x += .25) { if (nav.floorClear(x, z) < 1.5 || nav.wallClear(x, z) < .5) continue; const q = nav.xz(nav.nearestPlan(x, z)); if (Math.hypot(q[0] - x, q[1] - z) > 3) continue;
+  for (let h = 0; h < 64; h++) { const y = h * Math.PI / 32 + .01; if (nav.turnOk(x, z, y)) continue; for (const ph of [1, 2, 3]) for (const hz of [60, 120]) { const [r, tu] = sim(x, z, y, ph, hz), o = (R[`ph${ph} ${hz}Hz`] ||= { n: 0, loop: 0, none: 0, maxS: 0, maxTurn: 0 }); o.n++; if (r === Infinity) o.loop++; else if (r < 0) o.none++; else { o.maxS = Math.max(o.maxS, +r.toFixed(2)); o.maxTurn = Math.max(o.maxTurn, +tu.toFixed(3)); } } } }
+for (const k in R) console.log(k, JSON.stringify(R[k])); console.log('DONE'); process.exit(0);
