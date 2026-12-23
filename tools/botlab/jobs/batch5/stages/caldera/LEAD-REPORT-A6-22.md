@@ -24,7 +24,7 @@ Differences from the prototype: a spot refused by floor or pushOk does not end t
 |---|---|
 | (a) the rise | In the crown rows at 60 and 30 Hz the body was "up" in every frame the deck rose (220,704 times). With the body not up, the floor under its middle was at most 0.0001 m higher (1,339 times), and a real lip came 19 times. The guard against a risen floor never had to act; I kept it because the downward probe ignores a block it starts inside. All 40 crown rows pass |
 | (b) which way the search goes | **No preference is needed, by the numbers.** Three first directions (away from the bubble, +x, the wall's way) on 2,400 trials gave the same result in every row. The search is rare: 3 to 5 times in 1,200 trials, always solved at 0.02 m. I kept "away from the bubble": it costs nothing and breaks a tie the right way |
-| (b) depth into a bubble | Trial against trial, the largest rise in any row is 0.057 m; one bubble at rest at most 0.25 m, the same before and after. See "two trials" below |
+| (b) depth into a bubble | Trial against trial, the largest rise in any row is 0.057 m; one bubble at rest at most 0.41 m, the same before and after (one trial at 30 Hz, seed 31337; 0.18 to 0.25 m in the other runs). See "two trials" below |
 | the cost | below |
 | a static step | Kid: 1 frame, as before. Squid: 0.293 m, up to 109 frames at 60 Hz, as before; at 120 Hz 197 frames, before 222. 0 through at 60, 30 and 120 Hz |
 | online | **By reading only:** the new code runs only inside `lift`, which is skipped when `netTp` changed; a remote body is not held here |
@@ -81,7 +81,7 @@ The standing trial hangs at 30 Hz only, on the old file too.
 | my-fall.js, 60, 30, 120 Hz | identical to before: the lookout 0; the failing Organ A and B rows are the old ones |
 | Turf War without a Bubble Blower, seeds 17 and 23, both stages | four hashes identical to d878dfe0 |
 
-The mend's file was compared with a copy that only adds counters in the twelve A6.20 runs, the crown count and the traces; all else ran the real file.
+The twelve A6.20 runs, the comparison of search directions, the crown count and the traces ran on a copy of the file that only adds counters; all else ran the real file.
 
 ## 5. Owed to the Mac mini (A6.15, A6.19, A6.20 and A6.22 together; nothing is queued by me)
 This list replaces the ones in the three older reports. At the release head, from the repo root, with `BOTLAB_OUT` and `SLOTS=3` set; a log without a RESULT line is a failure:
