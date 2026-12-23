@@ -3,7 +3,7 @@
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-crown`, branch `b5-caldera-a6-15`. **Code and tests at 6377d891** (ed4ee5ca + 6377d891). Under `src/` only `src/game/bubbleHold.js`.
 "Before" is d878dfe0's tree. Scratch and logs: `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-19/` (`runs/`). My pages: `review-tools/a6-19/`.
 
-**On the sinking lookout the fault is gone for every standing, walking and pressing kid tried.** Two small things are left, neither from the sinking floor:
+**On the sinking lookout the fault is gone for every standing, walking and pressing kid tried.** (Corrected in A6.20: on a Pumice stone sinking beside the shore it was NOT gone, section 3.) Two other things are left, neither from the sinking floor:
 - a kid who HOPS and lands against a bubble still counts as grounded a little early, at most 0.15 m up (section 2);
 - a body wedged between a bubble and the face of a STATIC step, where it does not fit lower, stays up to 0.29 m over the low floor while pressed there. The same before (section 3).
 
@@ -32,7 +32,7 @@ It takes a bubble whose middle is LOW, beside the lookout, reaching in between t
 | point | answer |
 |---|---|
 | the floor under the mark, not the raw spot | The probe is at the mark's own x, z. Kid and squid pressing off a step of 0.2 to 1 m into a bubble against its low side, 216 cases each at 60 and 30 Hz: 0 through, and the same depths as before. **Left over:** in 10 kid and 22 squid cases at 60 Hz the feet stay over 0.05 m above the low floor, some for over 1.5 s (kid 0.15 m, squid 0.29 m at most), nearly as before (9 to 10 and 22). In the cases I traced the body does not fit lower there (the step's corner is under it), and walls come before the bubble, so I refuse the drop |
-| a sinking Pumice stone | The kid goes down with it. Pressing, 40 trials at 60 Hz: up to 1.8 s in the air before. After: 0 at 30 Hz; at 60 Hz one trial (0.18 s, 0.36 m), where the bubble's own push eases a kid off the static kerb beside the stone, not the hold. Standing: one frame of 0.10 m on the stone's boulder, the same before. All 40 die in the lava in every row, with or without a bubble |
+| a sinking Pumice stone | **Corrected in A6.20 (this row said the kid goes down with it: not beside the shore).** In open stone it does. At the shore side the lower body meets the rock by a few cm, `lift()` refused the lower height, and a held kid or squid stayed in the air. `sink.js`, pressing, 40 trials a run, longest unbroken time over 0.05 m at 65da4611: 60 Hz seed 5 0.05 s, **88 1.87 s, 407 1.92 s**, 9917 0.02 s; 30 Hz seed 5 0, **1234 1.73 s, 407 1.77 s**, 9917 0; up to 0.45 m (seeds 88 and 1234: 2 of 40 trials each). My "0 at 30 Hz, one trial at 60 Hz" was seed 5 only. A standing kid too, with one bubble at rest: the reviewer's my-park.js and my-age.js, 26 of 1800 and 15 of 1800 over 0.1 s, up to 2.1 s; in A6.20's nine runs 86 of 8100. The seed 5 trial (0.18 s in all) is the bubble's push at a static kerb, as I wrote. Mended in A6.20 |
 | on a climb, in the air | Not touched: it needs `grounded` now, `grounded` at the mark, and no climb |
 | the rise | The upward branch keeps its old condition. Feet under the deck: 0.01 m at most, as before |
 | 30, 60, 120 Hz | Section 2 |
@@ -108,5 +108,6 @@ The lookout trials can show the few deaths of the trial's own walk into the lake
 ## Open
 1. The hop landing against a bubble (section 2).
 2. A body wedged at a static step's face (section 3).
+   **Corrected in A6.20:** not only at a static step: a held body at the shore side of a SINKING stone hung up to 0.45 m over it for up to 2.1 s (section 3, the stone row). Mended in A6.20, `LEAD-REPORT-A6-20.md`.
 3. Two bubbles from two sides can shake a standing kid to and fro (section 4), before and after.
 4. In Electron this round ran only the one ordered call; the online tests and the other pages have not run on this code.
