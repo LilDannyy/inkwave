@@ -4,7 +4,33 @@ Branch `b5-caldera-boss2`. The first builder's code head was e961311c, the secon
 traces, what was built, the gates, readings of the rulings the lead should confirm, found not mine, not done.
 
 ## The third builder's part (2026-12-23), over what is below. **Code head e7aa2308**
-(the gate at this head is JOB-72: running)
+**The gate ran whole at this head (JOB-72, Electron). Three of its 30 traced matches fail a line, so it is not clean:** one is the test's own P1 (next section), two are the push's, both small, both on calamari.
+JOB-70 (at c1db6967) and JOB-71 (at 987028e6) are the same gate at the heads before.
+
+| gate, JOB-72 at e7aa2308 | result |
+|---|---|
+| boss-push caldera: old scenes + mac / 'ease' / prop 6303 x400 / hold | 9/9; 16/16 + 10/10; 0 lava deaths the control lacks; 9/9 |
+| `only=hook,ease` calamari, treehills, kelpline | 15/15, 15/15, 15/15 |
+| bosslava-trace: caldera x20, calamari x4, treehills x3, kelpline x3 | **27 of 30** |
+| ... in a solid by the push; pressed; over the bound; push to and fro; bad moves | 0; 0; 0; 0; 0 (157 044 moves, the longest 0.294 m; 1 seam) |
+| ... **squad lava deaths** | **2: FAILS** (tr-3, both P1 with Mitts; JOB-71 had 1, tr-12, P1 with Mitts) |
+| ... **spells over 0.5 s** | **1: FAILS** (calamari-1, Kelp, 32 frames, 0.53 s) |
+| ... **net to and fro** | **1: FAILS** (calamari-2, P1, 0.05 m deep, 0.10 m to and fro) |
+| the push's cost, 8 bodies | median 0.105-0.495 ms, p95 0.135-0.55. The worst set-up is at the 0.5 limit |
+| probe-bosscamp x5; boss-check caldera x5, calamari x2, treehills x2, kelpline x2 | 7/7 x5; 6/6 x5, 6/6 x2, 4/6 x2, 5/6 x2: the standing lines |
+| Boss matches DIAG=1: caldera x3, the others x1 | 0 lava, 0 water, 0 stuck over 5 s, console 0 |
+| lava-bots edges, faces, 30 Hz | 7/7, 0 escape deaths |
+
+| the same gate before | what failed |
+|---|---|
+| JOB-70, c1db6967 | 'ease' edge4 (mended in e7aa2308); its 30 traces and 6 matches were clean; boss-check kelpline x10: nine 5/6, one 4/6 |
+| JOB-71, 987028e6 | tr-12, P1's Mitts leap; one kelpline bot stuck 5.25 s (below) |
+
+**The two of calamari, traced, not mended.**
+- Kelp, t 24.0, (-27.9, -10.5): the boss walks it against a wall. `ways.mjs` at that pose: every way out runs through the boss, 3.86 m the shortest (0.44-0.61 s, with the boss's motion counted). It was sent the way it was walking, two frames longer than the limit allows.
+  I tried ranking ways over 0.4 s by their time alone, and CONTACT 0.05 for 0.04. 'ease' passed 12 of 12 runs and calamari 70 of 70 traces, but on treehills a squid swimming at a sweeping boss went from under 0.5 s to 0.72-0.78 s (hold, 5/6). **Not taken**; e7aa2308 stands.
+- P1, t 15.9, (-31.1, -7.1): in contact by a wall, held while under 0.04 m, slid on when over it, its own step back between. The same as Dash seed 417 below. CONTACT 0.05 does not cure it (caldera seed 503 does it there).
+- How often: e7aa2308 in node, no spell over 0.5 s in 320 traced matches, a to and fro of this kind in 1 (two more, kelpline 325 and calamari 567, are a squid standing up in a prop's gap: the collision's throw); Electron 1 and 1 in 30.
 
 **Fact I: the lava deaths are a Mitts leap of the test's own P1, not the push's.** (Shown on 12 node deaths. The two Electron ones left no trail: fact I's was P1 with Mitts, going in 2.2 m from seed 4's; of JOB-59's I know only that it was one.) The node harness had a hole: `match.mjs` did not load what `src/main.js` imports for its side effects (`game/kits/index.js`, the specials with a file of their
 own), so in every node match before this day a Mitts kid never leapt, a blade never lunged and a dash sub did nothing. (The Electron runs had them all.) With them loaded (76739994) and `node/deaths.mjs`, 120 seeded Highmark matches with a Mitts squad gave
@@ -40,6 +66,9 @@ way along the INSIDE of the boss, 1.36 m deep. A body no deeper than 0.3 m is no
 
    A way over 0.3 s long is now given up for one behind the body that is less than half as long, once in 0.5 s; it stands for the frame it turns round in. The same scene after it: 0.29 m deep at most, out behind. The bound and the to-and-fro lines hold.
 
+**Open**: the two above; the Mitts line (the lead has a fix in the merged branch, JOB-90); no net test was run (nothing new on the wire). The older node matches (JOBS 50-59) had no kit weapons, so only those of this part count for kits. My job numbers beyond 59 (70-79) come from the lead's
+commit f7c57e18 on the job branch.
+
 **Checks at e7aa2308, plain node with the kits loaded, this Mac**
 | check | result |
 |---|---|
@@ -50,7 +79,7 @@ way along the INSIDE of the boss, 1.36 m deep. A body no deeper than 0.3 m is no
 | traced matches, seeds 301-340 a stage | 159 of 160 (kelpline-325: the props at (20, -19), below) |
 | traced Highmark matches with the whole squad on Mitts x30, blade x20, Twinfires x20, Dash Pellet x20 | 29, 20, 20, 19. Mitts: P1's leap, above. Dash (seed 417): below |
 
-Left: Dash seed 417, a squid between the walking boss and the lava at (-11.3, -31.1), 0.02-0.1 m deep, goes 0.10-0.14 m to and fro for 3 frames. One in the 250 matches; not mended.
+Left: Dash seed 417, a squid between the walking boss and the lava at (-11.3, -31.1), 0.02-0.1 m deep, goes 0.10-0.14 m to and fro for 3 frames. Not mended.
 
 ## The second builder's part (2026-12-23), over what is below. **Code head c1db6967**; the last full gate is JOB-59 at b5a0cbfa, one small commit before it
 **Not finished: the whole gate has not run at c1db6967, and at b5a0cbfa three things in it did not pass** (below). My job numbers (50-59) are used up, and this Mac's swap

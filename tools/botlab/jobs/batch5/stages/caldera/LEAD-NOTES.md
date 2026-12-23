@@ -1322,6 +1322,29 @@ over 0.45 m in one frame; the 16 logs are 0 bytes with exit 0, so it read "no la
 JOB-70, or a later gate at the final code head, passes every line that A to D do not set aside; B and C are answered
 in the report with their numbers; the report's section is complete. Then stop: no further polish of the push.
 
+### Ruling E (the lead, 2026-12-23, 14:35), after JOB-72 at e7aa2308: A6.5 STOPS HERE
+I read `results/JOB-72.raw.txt` and your part of LEAD-REPORT-A6-3.md.
+- **JOB-72 is the round's gate, and e7aa2308 is the round's last code.** On Highmark (20 traced matches): 0 bodies put in
+  a solid by the push, 0 pressed, 0 over the bound, 0 to and fro, 0 shaken, 0 spells over 0.5 s, the longest push
+  0.294 m; boss-push: old scenes 9/9, prop 2/2, ease 16/16 + 10/10, calamari / treehills / kelpline 15/15 each, hold
+  9/9, cost 9/9; probe-bosscamp 7/7 x5; boss-check caldera 6/6 x5; six plain matches with nothing stuck and console 0.
+- **What is left is accepted and is not to be chased:** tr-calamari-1's one spell (Kelp, 0.53 s, 2.03 m deep) and
+  tr-calamari-2's one turn-round (P1, t 15.88). Ruling A's ceiling now holds for the traced matches too: at most 2 such
+  events in 30 traced matches, and no spell over 0.65 s. The Dash squid at (-11.3, -31.1) (seed 417, 3 frames of
+  0.10 to 0.14 m) and caldera's shaken edge2 (0.52 s) fall under the same ceiling. All of them go on the batch 6 list
+  as "the eased push's rare half-second cases", with your trails.
+- **Change nothing more in `src/`.** If a mend is half-made in your tree, leave it out of the branch (keep it as a
+  patch file under review-tools/ if it is worth keeping, and say so). Queue no further gate.
+- **The Mitts lava deaths are P1 under `?autopilot`** (your fact I: `kits/mitts.js` jump() reads a brain-driven P1 as a
+  player). Accepted as found, not yours; the lead has it mended at the merged tree. JOB-59's one lava death (not a
+  Mitts bot, by its weapon table: brush, roller, shooter or spinner) has no trail and stays unexplained: say so in one
+  line; the merged tree's gates print who dies in the lava.
+- **boss-check "it roams" / "home ground" on kelpline and treehills, and the Kelpline bot stuck 5.25 s at
+  (12.8, 0, 8.4):** older than the round by your 60 and 80 seeds (ruling C is answered). Batch 6.
+- The gate at the MERGED tree (the looks + the bubbles + this branch at e7aa2308 = b5-caldera-final 458cba1b) is the
+  lead's JOB-90, running now. Nothing for you to queue.
+**So: finish the report with JOB-72's lines and the list above, commit, push, and return done = true.**
+
 ## The final branch (the lead, 2026-12-23, 14:45): b5-caldera-final, the boss branch merged, ruling E, section A6.12
 This worktree (`/Users/danielosling/Desktop/1/st-b5-caldera-final`, branch `b5-caldera-final`) is the final Highmark
 branch. 458cba1b = b5-caldera-art 597c0c9c (the looks, the bubbles, new-stages) + b5-caldera-boss2 at code e7aa2308.
