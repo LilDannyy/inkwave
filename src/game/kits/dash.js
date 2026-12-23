@@ -503,6 +503,9 @@ function landing(b, a, yaw, L) {
 // [b5-caldera] fix round A6.16: a dash begun on the ground is flown too, 0.75 m of its run-out with it. One that keeps to its floor
 // and clear of the boss is the line looked at above: that answer stands. One that runs off an edge (off) comes down past the
 // line and is asked what an air dash is asked. A landing on an off-limits roof is refused (it slides the body off, anywhere)
+// (the lead, ruling 35: on EVERY stage, on purpose: it is the floor rule a bot's ground dash always had, and a sea takes a body
+// as the lava does; Halyard's bots take about one air dash fewer in three matches for it. The flight is flown with the stick
+// let go: a brain that steers after the dash ends elsewhere, up to some metres, dry in every case seen)
 const _fp = new V3(), _fc = makeContacts(), _fg = new GroundHit(), AIR_LAND = { x: 0, y: 0, z: 0, t: 0, off: false, met: false, why: '' };   // (AIR_LAND: the last flight's landing, for tests)
 function airLanding(b, a, sx, sz, L) {
   const P = PLAYER, D = S(), SM = G.match?.stage, ph = G.physics, F = 1 / 60, T = D.dashTime, v0 = L / (0.7 * T), E = Math.min(D.endSpeed, 0.4 * v0);

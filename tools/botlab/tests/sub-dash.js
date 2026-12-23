@@ -719,6 +719,7 @@
     }
     // MAP=caldera MODE=boss PAGE_ARGS=boss: HULLBREAKER stands on the south causeway (seed 71403: a bot beside it, asked along (0.08, 1), was turned along its body
     // into the lava) and, 3 m off it all round, a bot asks for a dash every 15 degrees: what it takes never ends in the lava, and past the body comes to where the check said
+    if (!G.boss && want.has('boss')) R('PAGE_ARGS names the boss section but this match has no boss: run it as MAP=caldera MODE=boss PAGE_ARGS=boss', false);   // (the lead, A6.16's review: it passed silently)
     if (G.boss && run('boss')) {
       const BS = G.boss, B = mates[0], hold = BS.brain.update, T = m.time, S = { asked: 0, took: 0, met: 0, wet: [], worst: 0 }; let first = null;
       BS.brain.update = (dt) => { BS.bt += dt; BS.vel.set(0, 0, 0); BS.turn = 0; }; BS.move = null; BS.hz.moves.length = 0;
