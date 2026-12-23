@@ -1,0 +1,35 @@
+--- src/game/bubbleHold.js	2026-12-23 12:26:47
++++ /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/accept6-play-engine/tree-fix/src/game/bubbleHold.js	2026-12-23 15:14:36
+@@ -79,6 +79,8 @@
+ 
+ // rule (a): the body's way since the last mark, in pieces of ≤ STEP, held at every enemy bubble's rim; sliding along it is
+ // free. last: the end of its frame (no mark stands until the next)
++// (reviewer's trial: the floor under a grounded body may be rising: an organ)
++const floorAt = (p) => { const y = G.level ? G.level.groundHeight(p.x, p.z, p.y + PLAYER.stepUp) : p.y; return Number.isFinite(y) && y - p.y < PLAYER.stepUp ? y : p.y; };
+ export function holdOut(a, last = false) {
+   const m = a._bub, W = G.specials?.world;
+   if (!m) return;
+@@ -104,7 +106,7 @@
+     // the rim's spot is one the stage refuses (off the floor, lava) where the body's own was not: back to where it stood
+     if (hit === 1 && (a.grounded && _q.distanceTo(_raw) > len * 1.02 || S && S.pushOk(a, _raw.x, _raw.z) && !S.pushOk(a, _q.x, _q.z))) hit = 2;   // (nor ever farther than the step itself: two bubbles)
+     if (hit === 2) {
+-      _q.set(_p.x, a.grounded || a.climbing ? _p.y : _raw.y, _p.z);   // (in the air it still falls, if that is clear)
++      _q.set(_p.x, a.climbing ? _p.y : a.grounded ? Math.max(_p.y, floorAt(_p)) : _raw.y, _p.z);   // (in the air it still falls, if that is clear)
+       if (_q.y !== _p.y) for (const w of W) if (walls(w, a.team)) { if (!w.over?.has(a) && dist(w, _q) < Math.min(w.r - SLACK, dist(w, _p)) - EPS) { _q.y = _p.y; a.vel.y = 0; break; } }
+     }
+     if (hit) held = true;
+@@ -144,12 +146,14 @@
+   if (cap <= 0) return;
+   // straight out, else 45° to either side, else along either tangent: the first the stage takes; of a pair, the way the
+   // body already moves (standing still: always the same one, so it never dithers between the two)
++  const fits = (x, y, z) => G.physics.bodyFits(_a.set(x, y, z), PLAYER.radius, PLAYER.stepUp, PLAYER.height, false, 0.02), fit = !e.remote && G.physics && fits(e.pos.x, e.pos.y, e.pos.z);
+   for (const t of TURN) {
+     let best = -Infinity, bx = 0, bz = 0, bs = 0;
+     for (const k of t ? [1, -1] : [1]) {
+       const c = Math.cos(t), sn = Math.sin(t) * k, ux = nx * c - nz * sn, uz = nz * c + nx * sn;
+       const s = Math.min(cap, Math.sqrt(R * R - dh * dh * (1 - c * c)) - dh * c), x = e.pos.x + ux * s, z = e.pos.z + uz * s;
+       if (S && !S.pushOk(e, x, z)) continue;
++      if (fit && !fits(x, e.pos.y, z)) continue;
+       const score = ux * e.vel.x + uz * e.vel.z;
+       if (score > best) { best = score; bx = x; bz = z; bs = s; }
+     }
