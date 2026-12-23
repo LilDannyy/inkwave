@@ -1,7 +1,53 @@
 # A6.4 and A6.5: the boss's push, eased and never into a solid, on all four boss stages (builder report, Opus, 2026-12-22)
 
-Branch `b5-caldera-boss2`. The first builder's code head was e961311c; the second's is c1db6967. Sections: what A6.4 left, the tools, the
+Branch `b5-caldera-boss2`. The first builder's code head was e961311c, the second's c1db6967, **the third's e7aa2308**. Sections: what A6.4 left, the tools, the
 traces, what was built, the gates, readings of the rulings the lead should confirm, found not mine, not done.
+
+## The third builder's part (2026-12-23), over what is below. **Code head e7aa2308**
+(the gate at this head is JOB-72: running)
+
+**Fact I: the lava deaths are a Mitts leap of the test's own P1, not the push's.** (Shown on 12 node deaths. The two Electron ones left no trail: fact I's was P1 with Mitts, going in 2.2 m from seed 4's; of JOB-59's I know only that it was one.) The node harness had a hole: `match.mjs` did not load what `src/main.js` imports for its side effects (`game/kits/index.js`, the specials with a file of their
+own), so in every node match before this day a Mitts kid never leapt, a blade never lunged and a dash sub did nothing. (The Electron runs had them all.) With them loaded (76739994) and `node/deaths.mjs`, 120 seeded Highmark matches with a Mitts squad gave
+**12 lava deaths, all 12 of them P1**, and all by the same thing: P1 presses jump while it fires, and the frame after it is in a Mitts leap over the lake; the push's part in those frames is 0.
+| seed 4 | body | velocity | |
+|---|---|---|---|
+| t 145.05 | (-13.22, 0, 7.57) on the floor | (-2.2, 0, -4.9) | jump pressed, firing |
+| t 145.07 | (-13.27, 0, 7.52) in the air | (-9.7, 5.3, -3.6) | leaping |
+| t 145.55 | (-17.98, -0.45, 5.77) | | in the lava; fact I's was at (-20.15, -0.56, 5.72) |
+
+The cause: under `?autopilot` (every test match) P1 is an actor with `isBot: false` that a bot brain drives. `kits/mitts.js` jump() reads fire + jump of anybody who is not `isBot` as a PLAYER's leap, so P1's hop in a duel
+becomes a leap nobody asked `botFlightOk` about. No bot of a real match can do it (they are `isBot`), and a player's own leap is their own. **The mend is two words in kits/mitts.js (not my file):** lines 667 and 671, `a.isBot` to `a.isBot || a.bot`.
+Tried in a copy: the same 120 seeds, **0 deaths** (12 without it). Until it is in, about one plain test match in a hundred on Highmark can show such a death. The gate script now patches its own copy of match.cjs (`match-lava.py`) to print who died in the lava, where, and the last 100 frames.
+
+**The squid launches (Moxie, Marlo) are solved too: they are super jumps.** JOB-49's trails show the squid standing still with no stick for the charge, then 0.89, 0.72, 0.67, 0.63 m a frame up: `_updateSuperJump`'s own rise, where the velocity is
+the step over dt (53.9, 43.7, 40.3, 37.7 m/s). A super jump in a node match reads 55.0, 44.5, 41.0, 38.7. It flies through what stands over it by design. `launch.mjs` left super jumps out, so it could never show one. Not a fault.
+
+**boss-check on kelpline: its rate is the old one.** 60 seeds each in node (kits not loaded): 4/6 or worse in 17 of 60 at c726edee, 16 of 60 at c1db6967; the idle line (JOB-59's failure) fails in 1 of 60 before the round and 0 of 60 after.
+
+**Two mends in boss.js.**
+1. (987028e6) With the kits loaded, one of 12 traced Mitts matches (seed 401) failed ruling 13: Squiddo, 0.55 s. It walked along the boss while the boss stood throwing barrels, was 0.3 m in with its nearest way shut, and was led by a 4.4 m
+way along the INSIDE of the boss, 1.36 m deep. A body no deeper than 0.3 m is now never sent by a way over 0.48 s (3.8 m) while the boss stands; it stays at the rim (`LONG_T`, `_otherWay`). The first form of it, for a moving boss too, failed the unshaken 'ease' at 'edge4' and was dropped.
+
+2. (e7aa2308) JOB-70, the gate at c1db6967, failed one 'ease' run at 'edge4' (0.52 s), the class of item 4 of the second builder's list ("a way of about 4 m right through the boss"). `ways.mjs` shows it is not a way that has to be long:
+   | frame | depth | |
+   |---|---|---|
+   | 48 | 0.04 | nearest way (+x) shut by the lava; a slide along the rim (-z) looks 0.6 m long and is taken |
+   | 54 | 0.16 | the boss has turned: that way is 0.67 s long now. Back (+z) is open and takes 0.24 s, and is barred: "never the opposite way within 0.1 s", and a body on a way moves every frame |
+   | 60-92 | 0.67 to 1.4 | 6 m through the boss, over 0.3 m deep for 37 frames |
+
+   A way over 0.3 s long is now given up for one behind the body that is less than half as long, once in 0.5 s; it stands for the frame it turns round in. The same scene after it: 0.29 m deep at most, out behind. The bound and the to-and-fro lines hold.
+
+**Checks at e7aa2308, plain node with the kits loaded, this Mac**
+| check | result |
+|---|---|
+| boss-push 'ease', unshaken, four stages | 14/14, 14/14, 14/14, 25/25 |
+| the same, spots shaken, seeds 11-14: treehills, calamari, kelpline | **168 of 168 lines** (calamari failed 3 lines in JOB-70 at c1db6967 and at 987028e6) |
+| caldera 60 Hz, edges and block, seeds 21-28 | 63 of 64 lines (left: edge2, a squid swimming at a standing boss, 0.52 s) |
+| old scenes; prop 6303 x400; hold caldera; hold treehills | 9/9; 0 lava deaths the control lacks; 9/9, 0.38 s at most; 6/6 |
+| traced matches, seeds 301-340 a stage | 159 of 160 (kelpline-325: the props at (20, -19), below) |
+| traced Highmark matches with the whole squad on Mitts x30, blade x20, Twinfires x20, Dash Pellet x20 | 29, 20, 20, 19. Mitts: P1's leap, above. Dash (seed 417): below |
+
+Left: Dash seed 417, a squid between the walking boss and the lava at (-11.3, -31.1), 0.02-0.1 m deep, goes 0.10-0.14 m to and fro for 3 frames. One in the 250 matches; not mended.
 
 ## The second builder's part (2026-12-23), over what is below. **Code head c1db6967**; the last full gate is JOB-59 at b5a0cbfa, one small commit before it
 **Not finished: the whole gate has not run at c1db6967, and at b5a0cbfa three things in it did not pass** (below). My job numbers (50-59) are used up, and this Mac's swap
