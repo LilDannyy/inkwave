@@ -5,7 +5,7 @@
   const HZ = +(opt.hz || 60), DT = 1 / HZ, RAD = PLAYER.radius, r2 = (v) => Math.round(v * 1000) / 1000, lvl = __G.level, Lv = g.match.lava, ph = __G.physics;
   let seed = +(opt.seed || 5); const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   g.debug.freeze(); const acts = g.match.actors, me = g.match.local, bots = acts.filter((a) => a.bot && a !== me); me.bot = null; me.invuln = 1e6;
-  for (const b of bots) { b.bot.update = () => { const it = b.intent; it.move.copy(b._mv || new V3()); it.fire = !!b._f; it.squid = it.jump = it.sub = it.special = false; }; b.invuln = 1e6; }
+  for (const b of bots) { b.bot.update = () => { const it = b.intent; it.move.copy(b._mv || new V3()); it.fire = !!b._f; it.squid = !!b._sq; it.jump = it.sub = it.special = false; }; b.invuln = 1e6; }
   const tick = () => { g._skipRender = true; try { g._frame(DT); } finally { g._skipRender = false; } };
   const E = bots.find((b) => b.team !== me.team), V = bots.find((b) => b.team !== E.team); for (const b of acts) if (b !== V && b !== E) { const p = lvl.spawnPads[b.team]; b.pos.set(p.x, p.y + 0.1, p.z); }
   const clear = () => { for (const w of __G.specials.world) if (w.kind === 'bubble') w.dead = true; if (E.specialActive) E.specialActive.done = true; };
@@ -29,8 +29,8 @@
   for (const form of ['kid', 'squid']) { const c = { n: 0, stepped: 0, deep: -9, through: 0, air: 0, drop: 0 }, bad = [];
     for (const H of [0.2, 0.3, 0.4, 0.44, 0.6, 1]) for (const r of [0.9, 1.4, 2.1]) for (const mid of [0.2, 0.5, 0.85]) for (const lean of [0, 0.5]) for (const gap of [0.0, 0.3]) { clear(); const top = P[1] + H; B.solid = true; lvl.moveDynamic(B, new V3(P[0] - 1, P[1] + H / 2, P[2]), new V3(1, H / 2, 1.6), 0); if (Lv) { Lv.debugT(5); } g.match.time = 175; tick();
       put(V, P[0] - 0.05, top, P[2]); g.match.time = 175; V.invuln = 1e6; const by = P[1] + r * mid; const f = top - by, rz = f > 0 ? f : Math.min(0, f + 0.8); const hh = Math.sqrt(Math.max(0, r * r - rz * rz)); const w = mk(P[0] - 0.05 + RAD + hh + 0.02 + gap, by, P[2], r); c.n++; const wx = w.pos.x; let dp = -9, past = -9;
-      const dist = () => { const f2 = V.pos.y - w.pos.y, q = f2 > 0 ? f2 : Math.min(0, f2 + 0.8); return r - Math.hypot(Math.max(0, Math.hypot(V.pos.x - w.pos.x, V.pos.z - w.pos.z) - RAD), q); }; const d00 = dist();
-      for (let i = 0; i < 2 * HZ; i++) { w.life = 60; w.pos.x = wx; w.pos.z = P[2]; if (mid < 0.8) w.pos.y = by; V._mv.set(Math.cos(lean), 0, Math.sin(lean)); V.intent.squid = form === 'squid'; tick(); dp = Math.max(dp, dist()); if (Math.abs(V.pos.z - P[2]) < 0.4) past = Math.max(past, V.pos.x - wx); if (V.grounded) c.air = Math.max(c.air, r2(over())); }
+      const dist = () => { const f2 = V.pos.y - w.pos.y, q = f2 > 0 ? f2 : Math.min(0, f2 + 0.8); return r - Math.hypot(Math.max(0, Math.hypot(V.pos.x - w.pos.x, V.pos.z - w.pos.z) - RAD), q); }; const d00 = dist(); let row = 0;
+      for (let i = 0; i < 2 * HZ; i++) { w.life = 60; w.pos.x = wx; w.pos.z = P[2]; if (mid < 0.8) w.pos.y = by; V._mv.set(Math.cos(lean), 0, Math.sin(lean)); V._sq = form === 'squid'; tick(); if (V.form === 'squid') c.sq = (c.sq || 0) + 1; dp = Math.max(dp, dist()); if (Math.abs(V.pos.z - P[2]) < 0.4) past = Math.max(past, V.pos.x - wx); const hv = V.grounded ? over() : 0; if (V.grounded) c.air = Math.max(c.air, r2(hv)); row = hv > 0.05 ? row + 1 : 0; c.airRow = Math.max(c.airRow || 0, row); if (row === 1) c.airCases = (c.airCases || 0) + 1; }
       c.deep = Math.max(c.deep, r2(dp)); if (past > 0 && dp > 0.2) { c.through++; bad.push([H, r, mid, lean, gap, r2(dp), r2(past)]); } }
     c.bad = bad.slice(0, 6); R(`step ${HZ} Hz ${form}`, !c.through, c); }
   park(); return out;
