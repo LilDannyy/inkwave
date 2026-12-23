@@ -28,7 +28,7 @@
 //   crown  — (caldera) both Organ L lookouts at LOW, in the rise, at HIGH, a kid standing or walking back to the middle, a bubble
 //            let go beside it (n=80 a row, seed=7) or really blown from Organ B (n / 2): 0 lava deaths, 0 bodies through the
 //            crown, 0 in a pipe, and no standing kid shaken to
-//            and fro (over 5 frames that undo the one before). Off by the open north flat (onto Organ B) is counted, not a fault; the walker stops there
+//            and fro (over 5 frames that undo the one before), no feet over 0.03 m under the rising deck. Off by the open north flat (onto Organ B) is counted, not a fault; the walker stops there
 //   walls  — (caldera) two corners, a bubble drifting at a kid: no frame over the bound, its middle in no wall; on any stage, a
 //            lane between two walls with a bubble that fills it: 3 s of pressing (a run, a swim, Dash Pellets, Twinfire rolls) never
 //            gets a body past its middle
@@ -330,7 +330,7 @@
       const disc = (x, z, r) => { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r; return [x + Math.cos(a) * d, z + Math.sin(a) * d]; };
       const kill0 = E.pos.clone(), upd0 = E.bot.update;
       for (const [t0, nm] of [[5, 'LOW'], [34, 'the rise'], [48, 'HIGH']]) for (const back of [false, true]) for (const blown of [false, true]) {
-        const n = blown ? Math.ceil(N15 / 2) : N15, c = { n: 0, died: 0, crown: 0, inSolid: 0, north: 0, rescued: 0, blown: 0, worst: 0, top: 0, shook: 0 }, bad = [];
+        const n = blown ? Math.ceil(N15 / 2) : N15, c = { n: 0, died: 0, crown: 0, inSolid: 0, north: 0, rescued: 0, blown: 0, worst: 0, top: 0, shook: 0, under: 0 }, bad = [];
         for (let guard = 0; c.n < n && guard < n * 40; guard++) {
           const s = c.n % 2 ? 1 : -1, tt = blown && t0 === 34 ? 31 : t0; at(tt);
           const [x, z] = disc(s * HX * -1, s * HZ0 * -1, 1.75), y = onTop(x, z); if (y === null) continue;
@@ -355,6 +355,7 @@
             if (middleIn()) { c.inSolid++; bad.push(['in a solid', r2(bore), ...say, ...V.pos.toArray().map(r2)]); break; }
             if ((Lv.stats?.rescues || 0) > res0) { c.rescued++; break; }   // (the stub's top is a roof: the stage takes a kid held on it off, actor.js _roofHeldStep)
             if (!off && (off = side(s))) { if (off === 'crown') { c.crown++; bad.push(['crown', r2(bore), ...say, ...V.pos.toArray().map(r2)]); } else c.north++; }
+            if (!off) c.under = Math.max(c.under, lvl.groundHeight(-s * HX, -s * HZ0, 9) - V.pos.y);   // (its feet under the deck)
             const mx = V.pos.x - pp.x, mz = V.pos.z - pp.z; if (!off) c.worst = Math.max(c.worst, Math.hypot(mx, mz));
             if (!back && deck && !off) { if (Math.hypot(mx, mz) > 0.03 && mx * lx + mz * lz < -0.0003) turns++; lx = mx; lz = mz; }   // (to and fro, frame after frame; not the stub's roof: its slide is the stage's)
             if (w && w.dead && (blown || bore > 9.1)) break;
@@ -362,8 +363,8 @@
           if (turns > 5) { c.shook++; bad.push(['shook', turns, ...say]); }
           if (w) c.blown++; if (blown) { me0.intent.fire = false; if (me0.specialActive) me0.specialActive.done = true; me0.bot.update = () => { me0.intent.move.set(0, 0, 0); me0.intent.fire = false; }; }
         }
-        c.worst = r2(c.worst);
-        R(`crown ${hz} Hz: ${blown ? 'a bubble blown from Organ B' : 'a bubble let go by it'} at a kid on the lookout (both), ${back ? 'walking back to the middle' : 'standing'}, ${nm}: nobody in the lava, nobody through the crown, nobody in a pipe, no standing kid shaken to and fro`, c.n === n && c.blown === n && !c.died && !c.crown && !c.inSolid && !c.shook, { ...c, bad: bad.slice(0, 8) });
+        c.worst = r2(c.worst); c.under = r2(c.under);
+        R(`crown ${hz} Hz: ${blown ? 'a bubble blown from Organ B' : 'a bubble let go by it'} at a kid on the lookout (both), ${back ? 'walking back to the middle' : 'standing'}, ${nm}: nobody in the lava, nobody through the crown, nobody in a pipe, no standing kid shaken to and fro, nobody's feet under the deck`, c.n === n && c.blown === n && !c.died && !c.crown && !c.inSolid && !c.shook && c.under <= 0.03, { ...c, bad: bad.slice(0, 8) });
       }
       me0.bot.update = upd0; me0.pos.copy(kill0); V.invuln = 1e6; clear(); Lv.debugT(12); tick();
     }
