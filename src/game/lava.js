@@ -1173,11 +1173,12 @@ export class StageLava {
   // ([b5-caldera] fix round A5: superJumpLanding's two rules as methods, shared with returnSpot) will a landing at p at
   // stage time t1 be lost — the spot under the lava (or on a stone that won't be there) then, or the floor it comes down on?
   // [b5-caldera] fix round A6.14 (ruling 20): on a rider, by the rider: an Organ's top is always over the lava, a stone counts
-  // by whether it is up at touchdown and 1.5 s on, whatever its top is now (it was judged only within 0.6 m of its top now: a
+  // by whether it is up at touchdown and 3 s on (A6.17), whatever its top is now (it was judged only within 0.6 m of its top now: a
   // take-off spot left in the air by the sinking stone read dry). In the region, a spot with no floor within 2 m under it is lost
   _landLost(p, t1) {
     const D = this._deckOf(p);
-    if (D) return !!D.r.sink && !(this._stoneUpAt(D, t1) && this._stoneUpAt(D, t1 + 1.5));
+    // [b5-caldera] fix round A6.17 (ruling 27): 3 s on, not 1.5 (a kid coming out of a flight needs the time to step off)
+    if (D) return !!D.r.sink && !(this._stoneUpAt(D, t1) && this._stoneUpAt(D, t1 + 3));
     const lost = (x, z, y) => this.W.inRegion(x, z) && y < this.maxOver(this.clock.t, t1 + 1.5) + LAVA.kill + 0.05;
     // [b5-caldera] fix round A4 (lava-bots edges at hz=60: a Zipcaster's return — a super jump home to where it was set off —
     // aimed at a spot 2 m up in the air over the Casting Floor, where the bot had set it off mid-hop; the spot itself stood
