@@ -260,7 +260,8 @@
     R('C12 S20: sub and special presses bonk ("Can\'t use your kit while carrying"); no sub thrown, no special', bonks >= 2 && !A[0].specialActive && G.subs.items.filter((it) => it.owner === A[0]).length === 0 && !A[0].specialReady(), { bonks, special: A[0].specialActive?.id });
     // a Mitts carrier's fire + jump is a plain jump; a twins carrier's jump while firing and moving is no dodge roll
     fresh(); A[0].setWeapon('mitts'); carry(A[0], 2, -6); step(0.2);
-    A[0].intent.fire = true; A[0].intent.jump = true; dbg.step(1000 / 60); const vyM = A[0].vel.y; const leap = !!(A[0].weaponRunner.kit && (A[0].weaponRunner.kit.leapT > 0 || A[0].weaponRunner.kit.charge > 0)); idle(A[0]); step(1);
+    if (A[0].bot) A[0].bot.human = true;   // ([b5-caldera] A6.12: a player's press; a body with a brain never leaps on it, carrying or not)
+    A[0].intent.fire = true; A[0].intent.jump = true; dbg.step(1000 / 60); const vyM = A[0].vel.y; const leap = !!(A[0].weaponRunner.kit && (A[0].weaponRunner.kit.leapT > 0 || A[0].weaponRunner.kit.charge > 0)); idle(A[0]); step(1); if (A[0].bot) A[0].bot.human = false;
     fresh(); A[0].setWeapon('twins'); carry(A[0], 2, -6); step(0.2);
     A[0].intent.fire = true; A[0].intent.move.set(1, 0, 0); step(0.1); A[0].intent.jump = true; dbg.step(1000 / 60); const vyT = A[0].vel.y; const rolled = A[0].weaponRunner.dodgeT > 0 || !!A[0].weaponRunner.dodge; idle(A[0]); step(1);
     A[0].setWeapon('shooter');

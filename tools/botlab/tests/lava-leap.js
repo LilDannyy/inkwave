@@ -46,7 +46,7 @@
     it.move.set(0, 0, 0); it.fire = it.jump = it.squid = it.sub = it.special = false;
     for (let i = 0; i < 3; i++) step();
     const k = MITTS.K(r); k.charging = k.leaping = false;
-    kid.isBot = false;   // (the kit's jump hook takes a player's fire + jump; bots leap through their own code)
+    kid.isBot = false; kid.bot.human = true;   // (the kit's jump hook takes a player's fire + jump; bots leap through their own code. `human`: fix round A6.12, a body with a brain counts as a bot there but for this flag, bots.js's stand-in for a player)
     const onIt = () => kid.grounded && kid.ground.hit && (roofBlock ? kid.ground.block === roofBlock.id : !lvl.blocks[kid.ground.block]?.roof);
     const was = onIt();
     let charged = false, rose = false, frames = 0, y0 = kid.pos.y;
@@ -60,7 +60,7 @@
     }
     it.fire = false; it.jump = false; step(2);
     const k2 = MITTS.K(r); if (k2.charging) { k2.charging = false; k2.charge = 0; }
-    kid.isBot = true;
+    kid.isBot = true; kid.bot.human = false;
     rows.push({ label, startedOn: was, framesOn: frames, charged, rose });
     return { was, charged, rose, frames };
   };
