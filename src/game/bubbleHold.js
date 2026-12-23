@@ -15,6 +15,7 @@
 import { G } from '../core/ctx.js';
 import { PLAYER } from '../config.js';
 import * as THREE from 'three';
+import { GroundHit } from './physics.js';   // [b5-caldera]
 
 const RIM = 0.2, STEP = 0.2, JUMP = 3, EPS = 1e-6, SLACK = 0.03, SLIDE = 0.1, WAIST = 0.8;
 const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _raw = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
@@ -30,12 +31,35 @@ function dist(w, p) {
   return Math.hypot(h, rise(w, p.y));
 }
 
+// [b5-caldera] A6.15 (ruling 21): does the body fit at (x, y, z), as the walls judge it (actor.js _resolve: a squid is lower and
+// slips through grates)? Physics.collideBody puts a body that does not out on whichever side is nearer: from between two
+// pipes of the lookout's crown that was the lava's
+const _f = new THREE.Vector3(), _gh = new GroundHit();
+function fits(a, x, y, z) {
+  const sq = a.form === 'squid';
+  return !G.physics || G.physics.bodyFits(_f.set(x, y, z), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, sq);
+}
+
+// is an enemy bubble within a metre of it?
+function beside(a) {
+  const W = G.specials?.world;
+  if (W) for (const w of W) if (walls(w, a.team)) { const R = w.r + PLAYER.radius + 1, x = a.pos.x - w.pos.x, z = a.pos.z - w.pos.z; if (x * x + z * z < R * R) return true; }
+  return false;
+}
+
 // the start of a body's own frame (Actor.update)
 export function holdMark(a) {
   const m = a._bub || (a._bub = { p: new THREE.Vector3(), tp: 0, on: false, eased: 0, held: 0, placed: 2, slid: 0, done: false });
   m.p.copy(a.pos); m.tp = a.netTp || 0; m.on = !a.superJumpState; m.slid = 0;
   if (m.done) { m.eased = 0; m.done = false; }
   if (m.placed > 0) m.placed--;   // (two marks long: a slow frame steps the bodies twice, the bubbles once)
+  // [b5-caldera] A6.15: a floor that rose under it this frame (Organ L; the stage moves before the bodies) took the mark up with
+  // it: that lift is no move of the body's own, and no bubble takes it back (it held a kid down until its feet were 0.73 m
+  // under the deck, and the crown threw it out)
+  if (a.grounded && !a.climbing && G.physics && beside(a)) {
+    const sq = a.form === 'squid', g = G.physics.groundProbe(a.pos.x, a.pos.y, a.pos.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, PLAYER.footRadius, _gh, sq);
+    if (g.hit && g.y > m.p.y) m.p.y = g.y;
+  }
 }
 
 // one piece of the way (≤ STEP), p → q, against bubble w: 0 clear, 1 held (q moved to the rim), 2 back to p. Its way up or
@@ -103,6 +127,7 @@ export function holdOut(a, last = false) {
     }
     // the rim's spot is one the stage refuses (off the floor, lava) where the body's own was not: back to where it stood
     if (hit === 1 && (a.grounded && _q.distanceTo(_raw) > len * 1.02 || S && S.pushOk(a, _raw.x, _raw.z) && !S.pushOk(a, _q.x, _q.z))) hit = 2;   // (nor ever farther than the step itself: two bubbles)
+    if (hit === 1 && !fits(a, _q.x, _q.y, _q.z)) hit = 2;   // [b5-caldera] A6.15 (the rim's spot is in a wall)
     if (hit === 2) {
       _q.set(_p.x, a.grounded || a.climbing ? _p.y : _raw.y, _p.z);   // (in the air it still falls, if that is clear)
       if (_q.y !== _p.y) for (const w of W) if (walls(w, a.team)) { if (!w.over?.has(a) && dist(w, _q) < Math.min(w.r - SLACK, dist(w, _p)) - EPS) { _q.y = _p.y; a.vel.y = 0; break; } }
@@ -113,7 +138,9 @@ export function holdOut(a, last = false) {
   if (held) {
     // (a slide round the rim over more than one piece: never through a wall)
     if (n > 1 && G.physics && !G.physics.los(_a.set(m.p.x, m.p.y + WAIST, m.p.z), _b.set(_p.x, _p.y + WAIST, _p.z))) _p.copy(m.p);
-    a.pos.copy(_p); m.held++;
+    // [b5-caldera] A6.15: back where it no longer fits (a push of somebody else's had pressed it into a wall): the walls' own way out stands
+    if (a.climbing || fits(a, _p.x, _p.y, _p.z) || !fits(a, a.pos.x, a.pos.y, a.pos.z)) a.pos.copy(_p);
+    m.held++;
   }
   m.p.copy(a.pos);
 }
@@ -150,6 +177,7 @@ export function easeOut(w, e, dt) {
       const c = Math.cos(t), sn = Math.sin(t) * k, ux = nx * c - nz * sn, uz = nz * c + nx * sn;
       const s = Math.min(cap, Math.sqrt(R * R - dh * dh * (1 - c * c)) - dh * c), x = e.pos.x + ux * s, z = e.pos.z + uz * s;
       if (S && !S.pushOk(e, x, z)) continue;
+      if (!fits(e, x, e.pos.y, z)) continue;   // [b5-caldera] A6.15 (never into a wall: all refused, it stays)
       const score = ux * e.vel.x + uz * e.vel.z;
       if (score > best) { best = score; bx = x; bz = z; bs = s; }
     }
