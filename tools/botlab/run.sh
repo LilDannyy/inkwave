@@ -36,4 +36,4 @@ if [ "${FRESH:-0}" = "1" ]; then
   trap 'rm -rf "$LOCKS/slot$slot" "$UD"' EXIT
 fi
 cd "$ROOT"
-"$ROOT/node_modules/.bin/electron" --mute-audio "$@" 2>&1 | grep -v "Security Warning\|DevTools\|^$\|GPU stall\|ffmpeg\|Fontconfig\|task_policy\|SharedImageManager\|gpu_memory_buffer"
+"$ROOT/node_modules/.bin/electron" --mute-audio "$@" 2>&1 | grep --line-buffered -v "Security Warning\|DevTools\|^$\|GPU stall\|ffmpeg\|Fontconfig\|task_policy\|SharedImageManager\|gpu_memory_buffer"
