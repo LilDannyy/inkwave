@@ -1,0 +1,17 @@
+// a kid shoved by an enemy kid that walks into it, both on step lips / terraces near lava: who dies, who is stuck together. ROOT = tree
+const ND = '/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/accept6-boss-rest/head/tools/botlab/jobs/batch5/stages/caldera/review-tools/node/';
+const { match } = await import(ND + 'match.mjs'); const { m, frame, G, L } = await match('caldera', { mode: 'turf', duration: 3000 }); const { on } = await import(process.env.ROOT + '/src/core/ctx.js');
+for (let i = 0; i < 1200 && m.state !== 'playing'; i++) frame(1 / 60);
+const T0 = +(process.env.T || 2), Lv = m.lava, S = m.stage, N = +(process.argv[2] || 200), bub = process.argv[3] === 'bubble'; let seed = 77; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+const A = m.local, Bt = m.actors.find((a) => a.team !== A.team); for (const a of m.actors) if (a !== A && a !== Bt) { m.actors.splice(m.actors.indexOf(a), 0); a.alive = false; a.respawnTimer = 1e9; }
+for (const a of [A, Bt]) { a.bot = null; a.isBot = false; } m.controller = null;
+const lips = []; for (let x = -40; x <= 40; x += 0.25) for (let z = -48; z <= 48; z += 0.25) { const g = L.groundHeight(x, z, 40, false); if (!Number.isFinite(g) || g < 0.9 || g > 5) continue; for (let k = 0; k < 8; k++) { const c = Math.cos(k * Math.PI / 4), s = Math.sin(k * Math.PI / 4), h = L.groundHeight(x + c * 0.2, z + s * 0.2, 40, false); if (h - g > 0.45 && h - g < 1.05) { lips.push([x, h, z, g, c, s]); break; } } }
+let dead = 0, how = {}; on('splatted', (e) => { if (e.victim === A) { dead = 1; how[e.cause] = (how[e.cause] || 0) + 1; } });
+const near = lips.filter(([x, h, z]) => { for (let k = 0; k < 16; k++) if (Lv.W.inRegion(x + Math.cos(k * Math.PI / 8) * 1.8, z + Math.sin(k * Math.PI / 8) * 1.8)) return true; return false; });
+const O = { lips: lips.length, near: near.length, n: 0, dead: 0, still: 0, apart: 0, travel: 0, ex: [] }, clear = (a) => { a.vel.set(0, 0, 0); a.form = 'kid'; const I = a.intent; I.move.set(0, 0, 0); I.jump = I.fire = I.squid = I.sub = false; };
+for (let i = 0; i < N; i++) { const [x, h, z, g, c, s] = near[Math.floor(rnd() * near.length)]; const low = rnd() < 0.5; dead = 0; Lv.clock && (Lv.clock.t = T0);
+  for (const a of [A, Bt]) { a.alive = true; a.hp = 100; a.superJumpState = null; clear(a); } A.pos.set(x, h, z); A.grounded = true; const th = Math.atan2(s, c) + (rnd() - 0.5) * 2, w = 0.45; Bt.pos.set(x + Math.cos(th) * w, h, z + Math.sin(th) * w); const gy = L.groundHeight(Bt.pos.x, Bt.pos.z, h + 0.45, false); if (Math.abs(gy - h) > 0.4) continue; Bt.pos.y = gy; Bt.grounded = true;
+  O.n++; let bu = null; if (bub) { G.specials.world.length = 0; }
+  const x0 = A.pos.x, z0 = A.pos.z; for (let f = 0; f < 90 && !dead; f++) { A.hp = Bt.hp = 100; clear.call; A.intent.move.set(0, 0, 0); Bt.intent.move.set(A.pos.x - Bt.pos.x, 0, A.pos.z - Bt.pos.z); const l = Bt.intent.move.length() || 1; Bt.intent.move.multiplyScalar(1 / l); Lv.clock && (Lv.clock.t = T0); frame(1 / 60); }
+  O.dead += dead; const d = Math.hypot(A.pos.x - x0, A.pos.z - z0); O.travel += d; if (d < 0.02) O.still++; if (dead && O.ex.length < 8) O.ex.push([x, h, z, g].map((v) => +v.toFixed(2)).concat(+A.pos.x.toFixed(1), +A.pos.y.toFixed(1), +A.pos.z.toFixed(1))); if (Math.hypot(A.pos.x - Bt.pos.x, A.pos.z - Bt.pos.z) > 0.55) O.apart++; }
+O.travel = +(O.travel / O.n).toFixed(2); console.log('PAIR', JSON.stringify({ ...O, how })); process.exit(0);

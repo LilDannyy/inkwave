@@ -1405,7 +1405,7 @@ Then a read-only review of the diff. The final head for the boss half and the Ma
   2. **A squad bot eased off Kelpline's quay into the sea** (Zest). The push's end circles carry a body ahead of them
      in a turn, and on a stage with no lava module nothing asks whether there is floor. Seeded, 80 matches a stage:
      pushed deaths in the water at the old tree / the merged one: kelpline 16 / 10, calamari 15 / 0, treehills 0 / 0.
-     JOB-91 in Electron: 6 in 8 matches at acadd191, 0 in 8 at 458cba1b. Older than the round, and better now.
+     JOB-91 in Electron: 6 in 8 matches at acadd191, 0 in 8 at 458cba1b. Older than the round, and better now. (CORRECTED 2026-12-24: review 6's boss half found it as frequent as before on 120 seeds a tree, 19 against 18: see the section "Review 6, the boss half came back".)
   3. **The boss stood idle 57 s and 61 s** (2 of 15 probe-bosscamp runs at 458cba1b; 0 of 10 at 32a1e04d; 0 of 15 on the
      boss branch alone). A two-frame turn loop in `BossBrain._walk`'s "claw in a wall" branch (bossBrain.js 128 to 135):
      the way round is picked afresh each frame from the present yaw, and at 3.6 % of the refused poses on this stage it
@@ -1576,3 +1576,71 @@ Bots must still dash and still dodge: dashes asked and taken, the squad's downs 
 ### Then
 The boss half of review 6 starts now at this head (code 34b93868). A6.14, A6.15 and A6.16 are merged into a release
 branch b5-caldera-rc cut from here when they pass; the Mac mini's record is taken at that head.
+
+## Review 6, the boss half came back (the lead, 2026-12-24, 01:25): the push REDO on one major (A6.18), the rest PASS; A6.14 and A6.17 accepted; rulings 27 to 34
+Files: `out/accept6-boss/review-boss-push.json`, `verify-push.json`, `review-boss-rest.json`; the reviewers' scripts in
+`review-tools/accept6-boss/{push,verify-push,rest}/`; logs in
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/accept6-boss-{push,verify-push,rest}/`.
+From here on each round's order is a file of its own (`LEAD-ORDER-A6-17.md`, `LEAD-ORDER-A6-18.md`), so that the
+work branches merge without a conflict in this file. **The release line is this branch, b5-caldera-final** (no
+separate rc branch: the reviewers have left this worktree): the passed rounds are merged here.
+
+### The push on Highmark (first reviewer; verified): REDO on one major
+The eased push is sound for every body that stands, walks, swims, hops or leaps with the Mitts (110 seeded matches,
+5376 directed bodies at 30/60/144 Hz, 2448 more in Electron: 0 over the bound, 0 into a solid, 0 to and fro, 0 squad
+lava deaths, nobody over 0.3 m deep for more than 0.49 s); the fight is still a fight (HP at the end median 11 %
+against 6 % at acadd191, sunk 14 of 40 against 6 of 20, downs 7.5 against 7.2, all six moves); the minute-long stand is
+gone (longest idle 10.07 s once, else 7.1 s). **The major:** `boss.js` `offRoll` bends a Twinfire roll or a Dash Pellet
+for good and the bent roll carries the kid off a lip into the lava against the stick (new in c1db6967; about 6 % of
+rolls at a walking boss from within 1 m of the lava). The order, with rulings 28 (the bent line never leads off its
+floor), 29 (the take-back is exempt, the trace counts every move) and 30 (the cost line is judged by a real match), is
+`LEAD-ORDER-A6-18.md`; round A6.18 runs on branch b5-caldera-a6-18 (worktree st-b5-caldera-roll), `src/boss/boss.js`
+only.
+
+### The other three boss stages, online, outside the boss (second reviewer): PASS, six minors; online NOT run
+- The other stages: boss-push 15/15 on each in Electron; 20 traced matches a stage on its own seeds: 0 bodies put in a
+  solid, 0 over the bound, 0 to and fro, longest push 0.267 m in 313 796 moves; Calamari and Treehills 20/20, Kelpline
+  17/20 (the three are ruling D's props, a kid standing up out of a prop: 53 such throws against 186 at acadd191).
+  boss-check's failing lines are ruling E's, on both trees. The boss still fights on all three (downs 9.1/9.2,
+  9.6/9.9, 12.1/12.4; HP left 19/19, 31/32, 19/18 %).
+- Outside the boss: lava-audit 47 e, bubble-push 57/57 at 60 and 30 Hz, caldera-pocket 8/8, sub-dash 49/49; the sweep
+  of every step lip on Highmark (15 323 spots, 5 levels): spots with every ask refused fell from 5237 to 2643, no spot
+  lost all its answers, 0 yeses onto lava; a kid shoved by a kid at 624 lips: 0 lava deaths. Turf War, Mitts for
+  everybody, Dash Pellet for everybody: 0 lava deaths. Sanity set as before.
+- **Online was not run** (the load on this Mac never fell under 6 in 2.5 hours): no two-client Boss Battle, no
+  net-lava. By reading and by a lag model in node (20 matches at 0.15 s, 20 at 0.3 s with jitter and stalls): 0 lava
+  deaths, 0 spells over 0.5 s on the guest's own screen. **Owed to the Mac mini with the final record:** net-lava
+  (10 times) and the reviewer's page `review-tools/accept6-boss/rest/net-boss.cjs`
+  (`WIPSTAGES=1 CLIENTS=2 Q0=autopilot Q1=autopilot NET=<that file> tools/botlab/run.sh tools/botlab/netpage.cjs`,
+  twice; it has never run: its first run may show faults of the page itself, to be told from the game's).
+
+**Ruling 34 (the six minors).**
+1. The host sees a guest's kid inside the walking boss for 1 to 2 s (older than the round; looks only): batch 6
+   (`netmatch.js` applyRemote: ease the DISPLAYED position of a remote kid out of the boss's circles).
+2. On Highmark a kid can be shut in under the boss for 4 s where no way out is open (Mitts squads, 2 of 40 matches;
+   seed 7412 at about (10, 1.4, 5.2 to 7.6), the boss in a slam at (8.87, 3.63)): inside ruling 7; batch 6
+   (bossBrain: step or turn off a body held over 1 s when a slam or barrage ends; the pose into boss-push 'hold').
+3. Kelpline's push off the quay into the sea is as frequent as before (19 against 18 in 120 seeds a tree), not rarer:
+   the "better now" above is corrected; batch 6 as ruling 17 says, gated on at least 80 seeds a tree.
+4. A Kelpline bot stood 9 s walking into the standing boss (seed 7119; 1 in 120): batch 6 (bots.js: drop the route
+   and steer along the boss's rim after 1 s of being eased back).
+5. **A bot's air Dash Pellet is refused more often on stages with no hazard** (Halyard, Dash Pellet for everybody,
+   24 seeds: air dashes taken 25 of 84 with 458cba1b's dash.js, 17 of 81 at the head; 6 of 24 matches differ):
+   A6.13's `airLanding` asks "no floor" and "more than 2 m down" on every stage. Not ordered and not wanted: on a
+   stage whose module answers no `wet()` a bot's air dash is as it was before A6.13. Mended with A6.16's branch
+   (dash.js is in that round's hands): see what A6.16 did to it first.
+6. One Mitts bot stuck 5.5 s in a Boss Battle at (-4.6, 1.2, -14.4): watched in the final record (match.cjs prints
+   the push's frames in its stuck line: batch 6).
+Also for batch 6, from the first reviewer: the airborne spells (a super jump landing in the boss; a hovering special
+the boss walks under), and the boss turning to and fro for 10 s (seed 90418).
+
+### A6.14 and A6.17 (branch b5-caldera-a6-14): accepted
+The full text is `LEAD-ORDER-A6-17.md` on that branch (it comes in with the merge). In short: A6.14 (a special's
+return and a super jump from a top that moves; the Mitts' cross on the lava) passed its code review at 799f4950 with
+four minors. A6.17 took three of them: **ruling 27** (a return lands on a Pumice stone only if it stays up 3 s after
+touchdown: built, accepted), **ruling 32** (the cross must be seen: built, accepted, the sea's cross unchanged by a
+pixel) and ruling 31 (the Ink Jet hovers by its take-off height), which was WRONG and is withdrawn: **ruling 33**,
+the hover rides with the top its return is on, as A6.14 left it (`specials.js` is 799f4950's again); held at the
+take-off height the jet hung within the 2.5 m of its return place inside which `end()` flies nobody home, and 124 of
+900 kids beside Organ L's rim fell into the lava.
+

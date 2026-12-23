@@ -1,0 +1,12 @@
+43a44,47
+> // (the roll's or dash's own line is kept while the body bends it, and given back once the body is clear: as along a wall)
+> const rollDir = (wr) => (wr.dashT > 0 ? wr.dashDir : wr.dodgeT > 0 ? wr.dodgeDir : wr.dodge ? wr._dodgeDir : null);
+> const keepLine = (wr, E) => { const d = wr && rollDir(wr); if (!d) { E.rl = null; return; } if (!E.rl || E.rl.d !== d || E.rl.sx !== d.x || E.rl.sz !== d.z) E.rl = { d, x: d.x, z: d.z, sx: d.x, sz: d.z }; };
+> const giveLine = (wr, E) => { const q = E.rl; E.rl = null; if (q && wr && rollDir(wr) === q.d && q.d.x === q.sx && q.d.z === q.sz) { q.d.x = q.x; q.d.z = q.z; } };
+231c235,236
+<       if (!n) { E.x = x0; E.z = z0; E.at = this.bt; continue; }
+---
+>       if (!n) { if (E.rl) giveLine(a.weaponRunner, E); E.x = x0; E.z = z0; E.at = this.bt; continue; }
+>       keepLine(a.weaponRunner, E);
+232a238
+>       if (E.rl) { E.rl.sx = E.rl.d.x; E.rl.sz = E.rl.d.z; }

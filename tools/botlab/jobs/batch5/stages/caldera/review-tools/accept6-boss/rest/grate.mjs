@@ -1,0 +1,4 @@
+const ND = '/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/accept6-boss-rest/head/tools/botlab/jobs/batch5/stages/caldera/review-tools/node/';
+await import(ND + 'match.mjs').catch(() => 0); const { world, THREE } = await import(ND + 'world.mjs'); const { L } = await world('kelpline'); const V = new THREE.Vector3();
+for (const [x, z] of [[20.79, -17.75], [25.26, -3.88], [19.65, -17.44], [20.31, -17.28]]) for (const b of L.blocks) { if (L.pointInside(V.set(x, 0.3, z), 0) ) { const R = Object.fromEntries(Object.entries(b).filter(([k, v]) => ['id', 'tag', 'grate', 'kind', 'surf', 'type', 'soft', 'fence'].includes(k))); const ex = L.blocks.filter((q) => q !== b).length; const c = b.c || b.pos || b.center; const lo = b.min, hi = b.max; if (lo && hi && x >= lo.x && x <= hi.x && z >= lo.z && z <= hi.z && 0.3 >= lo.y && 0.3 <= hi.y) console.log(x, z, JSON.stringify(R), Object.keys(b).join()); } }
+process.exit(0);

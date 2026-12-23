@@ -1,0 +1,21 @@
+--- /Users/danielosling/Desktop/1/st-b5-caldera-final/src/boss/boss.js	2026-12-23 13:45:44
++++ /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/accept6-boss-push/fix/src/boss/boss.js	2026-12-23 21:09:20
+@@ -321,6 +321,18 @@
+         const el = Math.hypot(ex, ez), ve = el > 1e-3 ? (v.x * ex + v.z * ez) / el : 0;
+         if (ve > 0) { v.x -= (ve * ex) / el; v.z -= (ve * ez) / el; }
+         if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
++      }
++      // (a roll or a dash writes the velocity anew next frame from its own line: the same rule for the line the body has bent)
++      const wr = a.weaponRunner, D = !wr ? null : wr.dashT > 0 ? wr.dashDir : wr.dodgeT > 0 ? wr.dodgeDir : wr.dodge ? wr._dodgeDir : null, dl = D ? Math.hypot(D.x, D.z) : 0;
++      if (dl > 1e-3) {
++        const V0 = wr.dashT > 0 ? wr.dashV0 : wr.dodgeT > 0 ? a.weapon.rollDist / (0.7 * a.weapon.rollTime) : 12, ask = () => S.pushOk(a, tx, tz, D.x * V0, D.z * V0);
++        if (!ask()) {
++          const m = PLAYER.footRadius + 0.25 * dl * V0; let ex = 0, ez = 0;
++          for (const [qx, qz] of _RING) if (!S.pushOk(a, tx + qx * m, tz + qz * m) || !S.pushOk(a, tx + qx * m * 0.5, tz + qz * m * 0.5)) { ex += qx; ez += qz; }
++          const el = Math.hypot(ex, ez), de = el > 1e-3 ? (D.x * ex + D.z * ez) / el : 0;
++          if (de > 0) { D.x -= (de * ex) / el; D.z -= (de * ez) / el; }
++          if (!ask()) D.set(0, 0, 0);
++        }
+       }
+       const P = (a._bossPush ||= { x: 0, z: 0, bt: -9 });   // for the squad bots' edge guard (pushV): this frame's move as a velocity
+       P.x = (tx - x0) * idt; P.z = (tz - z0) * idt; P.bt = this.bt;
