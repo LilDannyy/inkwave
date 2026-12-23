@@ -1,3 +1,66 @@
+# A6.12 — Highmark Foundry, the final branch: a brain-driven P1 counts as a bot for the Mitts — builder report (Opus, 2026-12-23)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-final`, branch `b5-caldera-final` (pushed to `fork`), started from 04bad593. **Code c002276b (`src/game/kits/mitts.js`, the only file under src/); two page tests b6247d8b.** "Before" is 458cba1b's tree, "after" is c002276b's, both unpacked under
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-12/` (`runs/` a file a match, `summary.txt`, `e-*.txt` the Electron runs, `death41.txt`, `death115.txt`, `player-*.txt`).
+
+**Verdict I would give myself:** item 1 done and proved; item 2 found two more such holes, neither could be shown to kill, so neither is mended. **One thing the lead must know: the gate "0 squad lava deaths" can still fail, by a real bot's Dash Pellet beside the boss** (section 4).
+
+## 1. mitts.js — DONE
+One helper, `mitts.js:49`: `botDriven(a) = a.isBot || !!(a.bot && !a.bot.human)`. `human` is a flag a test puts on a brain that stands in for a player (bots.js:445; tower-match.cjs HUMAN=); such a body keeps the player's leap. Every `isBot` in the file:
+
+| line now | what it is for | decision |
+|---|---|---|
+| 44 `rumble` | the pad of the person at the screen | stays `isBot` |
+| 595 leap preview | the person at the screen | stays `isBot` |
+| 646 let-go backstop on a wall | the body: a brain that did not let go | `botDriven` |
+| 673 jump on a wall while firing: a leap off it | the body, unchecked leap | `botDriven` |
+| 674 jump on a wall: let go | the body (goes with 673) | `botDriven` |
+| 677 fire + jump on the floor: the charge (the fault) | the body, unchecked leap | `botDriven` |
+| 1075 crouch speed 0.05 | the body: the plan assumes the spot | `botDriven` |
+
+## 2. The same hole elsewhere — two found, NOT mended (no death shown)
+None of them asks `isBot`; they ask `a.bot && !a.isLocal`, which leaves P1 out in the same way.
+- **`kits/blade.js:110-111`, the heavy cut's lunge:** a bot does not lunge off a ledge or onto the lava's floor; P1 does. 120 matches with a Cutlass squad at 458cba1b (60 Turf War, 60 Boss): 719 lunges of P1, 0 lava deaths of P1.
+- **`specials.js:1949` (the zip) and `:2055` (the let-go), the Zipline:** `_zipDry` and `_letGoOk` are not asked for P1. 60 Turf War matches, everybody with the Zipline: 55 zips of P1, 0 lava deaths.
+- For information, no body carried by them: `blade.js:59` (which cut the brain gets), `botsKarp.js:1176` `karpShellIn` (P1 may lunge or land on the Roe Shell).
+- No such split in the Dash Pellet, the rolls of the Twinfires and Dualies, the Brolly, Glide, Shaker, the other subs and specials: P1's brain runs the same code there as a bot's.
+
+## 3. Proof
+**Plain node, the same seeds before and after.** Lava deaths:
+
+| matches | seeds | before | after |
+|---|---|---|---|
+| Boss, the squad on Mitts | 1-120 | **12: P1 11 (Mitts, each 0.5 to 0.85 s after a player's leap), Wasabi 1 (Mitts, no leap: section 4)** | **0** |
+| Turf War, all on Mitts | 1-40 | **1: P1 (Mitts, a player's leap)** | **0** |
+| Boss, default squads | 201-240 | 0 | 0 |
+
+- P1's seeds before: 14, 22, 30, 34, 57, 65, 67, 68, 70, 81, 104; Turf War 36.
+- Charges P1 started by fire + jump: 1562 / 753 / 54 before, 0 / 0 / 0 after. In Turf War P1 still leaps by the bots' own code (73 leaps in 40 matches; the seven others 433, about 62 each). In a Boss Battle no Mitts bot leaps at all, before or after, so P1 does not either now.
+- **Not the builder's 12 again:** its tree was e7aa2308 without the merge, so the same seeds play out differently here.
+
+**Electron, through run.sh, one at a time, swap 5.5 to 6.1 GB, level 1:**
+- mitts-flight (caldera, hz=30) RESULT 2/2: 2000 leaps, 781 taken, 0 died. mitts-special RESULT 2/2. lava-bots only=mitts RESULT 9/9: 20 trials, 132 leaps taken, 0 lava deaths. Console errors: none in these.
+- The first try of mitts-special got no slot in 30 minutes; the line above is its second try.
+
+**A real player's leap has not changed by a frame:**
+- By the code: match.js:91, 131 and 166 give a brain only to a bot or under `autopilot`, :98 and :138 a PlayerController only without it. A remote human has `isBot` false and no brain (netmatch `_adopt` gives one only when it makes the body a bot).
+- `player.mjs`, a real match without autopilot, the game's PlayerController on scripted keys, 60 presses of fire + jump (standing, running, onto walls, off them by leap and by jump): the whole output is byte for byte the same before and after, with a hash of every actor's state in every frame.
+  Turf War seed 1: 8134 frames, 56 leaps, 6 clings. Boss seed 2: 8237 frames, 57 leaps, 6 clings.
+- `player-page.js` in Electron on both trees, 24 presses: 24 leaps each, the same hash (bd01edda), the same rows.
+
+**Two page tests changed (b6247d8b), because they press a player's fire + jump on a body that has a brain:** `lava-leap.js` A (its control would have failed) and `bazookarp-rules.js` C13 (it would have passed without testing anything). Both now flag the body `human` for the press. lava-leap RESULT 3/3.
+bazookarp-rules RESULT 118/119: C13 passes; "L8 S52" fails, and fails with the same figures at 458cba1b.
+
+**check-maps:** caldera 1807 pieces, ok.
+
+## 4. Open
+1. **A real bot can still go into the lava on a Dash Pellet dodge beside the boss.** 2 deaths in the 220 seeded Boss matches at 458cba1b: Wasabi (Mitts squad, seed 115, t 165.7, (6.32, 13.9)) and Moxie (Cutlass squad, seed 41, t 12.8, (-6.36, -22.03)). Seed 41 dies the same way at c002276b; seed 115 does not,
+   but only because P1 plays differently and the match goes another way. Both are the same picture: the boss is in its barrage 4 m away, the bot dashes, the boss's push moves it in the dash's first frames, and it comes down short or beside, in the lake. *My reading, not proved:* `dash.js` checks the full 4.5 m landing,
+   and the push takes part of the dash away. Not mine to touch in this round. At this rate the gate fails about once in 100 matches of these kinds; the 40 default matches showed none.
+2. The two holes of section 2 stay open for a test match's P1. The mends are one condition each (`!a.isLocal` to `!a.bot.human` in blade.js, `!a.isLocal` dropped in specials.js); I tried neither in a match.
+3. The Turf War proof is thin by itself: 1 death before against 0 after.
+4. A brain flagged `human` that still thinks for itself (tower-match HUMAN=ride / escort) keeps the unchecked leap. That is what the flag asks for.
+
 # A6.11 — Highmark Foundry, fix round A6: the lids under the rounded edges, the North Head's outer corner — builder report (Opus, 2026-12-23)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from 376aa7a8. **Code head 5eee16bb; one game file changed, `src/fx/floorJoints.js`.** Three columns in the pictures: d1b8feac (before the lids),
