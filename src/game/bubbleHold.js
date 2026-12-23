@@ -51,13 +51,17 @@ function lift(a, m) {
   for (const w of G.specials.world) if (walls(w, a.team)) { const R = w.r + PLAYER.radius + 0.5, x = a.pos.x - w.pos.x, z = a.pos.z - w.pos.z; if (x * x + z * z < R * R) { near = true; break; } }
   if (!near) return;
   const sq = a.form === 'squid', up = a.pos.y > m.p.y + 1e-4, g = G.physics.groundProbe(m.p.x, m.p.y, m.p.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, PLAYER.footRadius, _gh, sq);
-  if (g.hit && g.y > m.p.y) { if (up) m.p.y = g.y; return; }
+  // [b5-caldera] A6.22 (ruling 46 a): a kerb or lip under the rim of its foot that it did not step onto is no floor of its own: the
+  // floor below is asked all the same (a kid stood 0.44 m over a sinking stone). Its own floor risen under its middle still is one
+  const lip = g.hit && g.y > m.p.y + EPS;
+  if (lip && (up || g.center)) { if (up) m.p.y = g.y; return; }
   // [b5-caldera] A6.19 (ruling 37): and DOWN with it, where it stood on one (Organ L in the fall: it held a kid in the air over the
   // sinking deck, up to a step's height, then the kid dropped in one frame). The floor under the MARK, asked as the feet ask
   // (actor.js _resolve), never where the body's own move had led: that may be off a ledge, past the bubble,
   // or (pressing) up on a kerb beside it, no lower than it stood
   if (!m.g) return;
-  if (!g.hit) G.physics.groundProbe(m.p.x, m.p.y, m.p.z, 0.02, PLAYER.stepDown, PLAYER.footRadius, g, sq);
+  if (lip && G.physics.groundProbe(m.p.x, m.p.y, m.p.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, 0, g, sq).hit && g.y > m.p.y + EPS) return;
+  if (lip || !g.hit) G.physics.groundProbe(m.p.x, m.p.y, m.p.z, 0.02, PLAYER.stepDown, PLAYER.footRadius, g, sq);
   if (!sq) { _raw.copy(a.pos); a.pos.copy(m.p); a._railFeet(g, m.p.y - PLAYER.stepDown, m.p.y + 0.02); a.pos.copy(_raw); }   // (it asks at the body's own spot)
   if (!g.hit || g.y >= m.p.y - EPS) return;
   if (fits(a, m.p.x, g.y, m.p.z)) m.p.y = g.y; else aside(a, m, g, sq);
@@ -65,26 +69,44 @@ function lift(a, m) {
 // [b5-caldera] A6.20 (ruling 40): it does not fit down there (a Pumice stone sinking beside the shore, whose rock its lower body
 // meets by a few cm): the wall puts it aside as it does without a bubble, and the mark goes with it. No more than SLIDE a
 // frame in all, onto the same floor, where it fits, never onto a spot the stage refuses (off the stone, lava) from one it allows
+// [b5-caldera] A6.22 (ruling 46 b): the wall's own way is too far (a kerb's far side) or does not fit (at a kerb's corner it goes up, not
+// aside): the nearest spot that will do, of equal ones the one farthest from the nearest bubble's middle
+const RSTEP = 0.02, TURN16 = Math.PI / 8;
 function aside(a, m, g, sq) {
-  const y = g.y, P = G.physics, S = G.match?.stage;
-  P.collideBody(_as.set(m.p.x, y, m.p.z), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, _ct, true, sq, 3, m.p.y);
-  const s = Math.hypot(_as.x - m.p.x, _as.z - m.p.z);
-  if (m.aside + s > SLIDE) return;
-  P.groundProbe(_as.x, y, _as.z, SLIDE, SLIDE, PLAYER.footRadius, g, sq);
-  if (!g.hit || g.y >= m.p.y || !fits(a, _as.x, g.y, _as.z)) return;
+  const y = g.y, left = SLIDE - m.aside + EPS;
+  G.physics.collideBody(_as.set(m.p.x, y, m.p.z), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, _ct, true, sq, 3, m.p.y);
+  const x0 = m.p.x, z0 = m.p.z, s = Math.hypot(_as.x - x0, _as.z - z0);
+  if (s <= left && settle(a, m, g, sq, _as.x, y, _as.z, s) || m.none) return;
+  let th = 0, near = Infinity;
+  for (const w of G.specials.world) if (walls(w, a.team)) { const e = dist(w, m.p) - w.r; if (e < near) { near = e; th = Math.atan2(z0 - w.pos.z, x0 - w.pos.x); } }
+  const n = Math.floor(left / RSTEP), ux = (k) => Math.cos(th + (k & 1 ? 1 : -1) * ((k + 1) >> 1) * TURN16), uz = (k) => Math.sin(th + (k & 1 ? 1 : -1) * ((k + 1) >> 1) * TURN16);
+  let way = 0;   // (the ways where it fits at the far end; none: no spot, and the search is over: 16 looks, not 80)
+  if (n) for (let k = 0; k < 16; k++) if (fits(a, x0 + ux(k) * n * RSTEP, y, z0 + uz(k) * n * RSTEP)) way |= 1 << k;
+  if (way) for (let i = 1; i <= n; i++) for (let k = 0; k < 16; k++) if (way >> k & 1) {
+    const d = i * RSTEP, x = x0 + ux(k) * d, z = z0 + uz(k) * d;
+    if ((i === n || fits(a, x, y, z)) && settle(a, m, g, sq, x, y, z, d)) return;
+  }
+  m.none = true;   // (looked for once a frame)
+}
+// the mark to (x, z), s aside, if there is the same floor (about height y), it fits on it and the stage does not refuse it
+function settle(a, m, g, sq, x, y, z, s) {
+  const S = G.match?.stage;
+  G.physics.groundProbe(x, y, z, SLIDE, SLIDE, PLAYER.footRadius, g, sq);
+  if (!g.hit || g.y >= m.p.y || !fits(a, x, g.y, z)) return false;
   if (S) {
     _raw.copy(a.pos); a.pos.set(m.p.x, y, m.p.z);   // (it asks from the body's own feet)
-    const no = S.pushOk(a, m.p.x, m.p.z) && !S.pushOk(a, _as.x, _as.z);
+    const no = S.pushOk(a, m.p.x, m.p.z) && !S.pushOk(a, x, z);
     a.pos.copy(_raw);
-    if (no) return;
+    if (no) return false;
   }
-  m.aside += s; m.p.set(_as.x, g.y, _as.z);
+  m.aside += s; m.p.set(x, g.y, z);
+  return true;
 }
 
 // the start of a body's own frame (Actor.update)
 export function holdMark(a) {
-  const m = a._bub || (a._bub = { p: new THREE.Vector3(), tp: 0, on: false, eased: 0, held: 0, placed: 2, slid: 0, aside: 0, done: false, ex: 0, ez: 0, et: -9, g: false });   // (ex, ez, et: which way it was eased last, and when; g: it stood on a floor there)
-  m.p.copy(a.pos); m.g = a.grounded; m.tp = a.netTp || 0; m.on = !a.superJumpState; m.slid = 0; m.aside = 0;
+  const m = a._bub || (a._bub = { p: new THREE.Vector3(), tp: 0, on: false, eased: 0, held: 0, placed: 2, slid: 0, aside: 0, none: false, done: false, ex: 0, ez: 0, et: -9, g: false });   // (ex, ez, et: which way it was eased last, and when; g: it stood on a floor there)
+  m.p.copy(a.pos); m.g = a.grounded; m.tp = a.netTp || 0; m.on = !a.superJumpState; m.slid = 0; m.aside = 0; m.none = false;
   if (m.done) { m.eased = 0; m.done = false; }
   if (m.placed > 0) m.placed--;   // (two marks long: a slow frame steps the bodies twice, the bubbles once)
 }
