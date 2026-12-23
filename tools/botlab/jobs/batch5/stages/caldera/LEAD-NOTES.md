@@ -1904,3 +1904,83 @@ boss.js, bossBrain.js, bubbleHold.js, kits/dash.js, kits/mitts.js, lava.js (+325
 what is already known and ruled, given to the reviewers: `caldera-integ/KNOWN-OPEN.md`. The rule for its result:
 a confirmed NEW blocker or major gets one narrow fix round; minors and older things go to batch 6.
 Still owed and NOT run: the final record on the Mac mini (paused by the user); every online test.
+
+
+## The cross-round review came back: nothing new blocks; ruling 54, A6.24 ordered (the lead, 2026-12-24, 10:45)
+Workflow run wf_191c3144-ca4, head 913db8a1 against the tree before A6.13 (512a944f), plain node. Nine findings,
+eight confirmed by the checkers, NONE of them a new blocker or a new major. The eight records and the reviewers'
+scripts are in `review-tools/integ-review/` (the scripts' go.sh files name the scratch folder they ran in,
+`.botlab/b5-scratch/caldera-integ/<axis>/`).
+
+**What the review found sound** (each tested, and two of each reviewer's "sound" items tested again by its checker
+at other seeds and rates):
+- the boss's hand and rolls / dashes with the REAL charge ram: 0 of 4000 presses ended in the lava by the hand
+  after the press (81 of 4000 before review 6); again 0 of 4800 at 30 and 120 Hz; the per-body line (E.lx, E.lz,
+  E.ox, E.oz) never leaks into a later move (9563 `_keepLine` calls, 0 mismatches); A6.23's stand-in body reads
+  no missing field and writes no boss state (3000 checks, 317 fields compared); blade lunge, Mega Stamp, Tidal
+  Slam, super jump landings, Ink Jet returns: 0 deaths by the boss;
+- the bubble's hold against dashes, rolls, Mitts, special returns, super jumps: never through, no pull-back after
+  a teleport (0 of 1400 stale marks), whole matches at 30 and 120 Hz: 1439 holds, 0 through, 0 in the air;
+- the lava clock against dashes and Mitts leaps off moving tops at 30 / 60 / 120 Hz: 0 deaths in 1256 accepted
+  dashes and 256 leaps;
+- other stages: 5 of 7 match pairs identical position by position, the two that differ start at a dash check
+  (ruling 35, wanted); `_keepLine` asked 0 times off Highmark; a guest's roll in the hand of a boss drawn in jerks:
+  lava deaths only with the push 1, 3, 0 of 500 (23, 23, 24 before), each traced to the kid's own roll.
+
+**Ruling 54 (the boss's hand and a Mitts leap; findings BF-1 and BF-2, both OLDER than A6.13, the same counts on
+512a944f).** A leap is judged as a roll or a dash is since rulings 28, 43 and 44: by the WHOLE of what is left of
+it, not by 0.25 s along the floor.
+- BF-1 (major): `_pushOne` asks `_keeps`, which asks pushOk for floor under the next 0.25 s of the velocity (3.5 m
+  at 13 m/s). A leap over a gap always fails that; the part toward the gap is taken out, mitts.js sees over 2.2 m/s
+  of difference, sets `slid` and the leap is gone. Charged beside a WALKING boss and aimed away from it across the
+  lava to dry floor: 57 of 100 cancelled (40 with the stick held away; turning boss 22 and 13; standing 6 and 0;
+  checker's natural.mjs, SEED=7001). The kid lives, drops 3 m off beside the boss and has spent the ink. Proved by
+  ablation: with `_keeps` answering true for a leaping body the cancels go to 0, 0, 1, 0, 0, 0, but deaths only
+  with the push go from 3 to 7 of 600: so the whole flight has to be asked, not nothing.
+- BF-2 (minor): a leap that grazes the boss is bent and comes down in the lava up to a second later (26 of 2700
+  by the hand after release; 4 of 600 charged in place). The same hole A6.18 closed for rolls.
+- Wanted: in a frame the boss has a leaping Mitts kid in hand, the velocity the hand leaves it with is asked for
+  its whole flight to the landing and its run-out, by the kit's own flight model, the lava as it will be. Comes
+  down dry on allowed floor: the velocity stays (a leap away is the kid's own). Does not: the hand takes out what
+  leads there (the part toward the missing floor if THAT flight is dry; else all of the horizontal speed where
+  the floor under the body is dry and allowed), as it does today. A leap the hand never has is the kid's own.
+- This is the LAST round of review 6 (A6.24). If it does not come clean, src/ stays as 913db8a1 has it and both
+  findings go to batch 6 as they stand.
+The lead's reason for a round on an OLDER finding, against the rule written at 09:05: it is in this stage's own
+boss code (the lava is what makes the hand's cut matter, and only Highmark has it), it is the Mitts player's
+escape move, the final record cannot run before the user lifts the Mac mini's pause, and the change is fenced:
+bodies not in a Mitts leap must come out identical frame by frame.
+
+**To batch 6** (added to the carry list; none holds the badge):
+1. BF-3: a bot's Mitts leap check (`flyLeap`) does not know the boss. Unreachable today: `_bossTick` never calls a
+   kit's fight or paint; 6 Boss matches with Mitts squads had 0 leaps. Real the day Boss Battle bots may leap.
+2. A bubble pushes a clinging Mitts kid or a Zipline hang off its wall and it hangs in the air (measured as the
+   true gap: Mitts 29 trials over 0.5 s at the head against 24 before, largest 0.60 m; Zipline 72 against 61,
+   largest 2.28 m, for at most its 1.4 s hang). Older, a little more frequent now; what A6.15 changed for the
+   better: bodies that did not fit went from 164 to 0. Cause: a hang skips `_integrate`, and `fits()` turns the
+   push away. Mend: a cling whose wall is gone lets go.
+3. A bot's Dash Pellet check does not know enemy bubbles (17 ground and 20 air deaths in 1000 built dashes with
+   a bubble put on the line beside the lava; 18 and 20 before; 0 lava deaths in 41 matches).
+4. Carry item 1 is WIDER than written (rulings 47 a, 53 (1)): a kid that hops onto a static step beside an enemy
+   bubble can stand in the air until the bubble pops, with no sinking stone at all: 10 of 4000 over 0.1 s, 8
+   over 1 s; (31.60, 3, 53.10) hangs 8.77 s; a jump frees it; 12 of 4000 before. Cause traced (seed 508): it
+   lands on the 1.2 m step grounded, the hold sets it back to its mark's height 0.841, grounded stays true.
+   The same mend as written there; both cases as fixed tests. No bubble round now (ruling 48).
+5. A bot whose escape flag is on may dash from dry floor onto floor the rise takes half a second later
+   (`_landAhead` gives 0.5 s whatever the flight time): 61 of 1200 forced dashes died (68 before, 0 with the flag
+   off); in 18 Turf matches 297 bot dashes, 0 with the flag on.
+6. `tests/lava.js` row F8b fails now and then on BOTH trees (looped 25 times: seeds 3, 11, 14 at the head, 3 and
+   11 before): half a test artefact (`noProg` is not reset between its cases), half a real older hole in
+   `src/game/bots.js`: when `noProg` passes 2.4 the route is dropped while a hop ask the escape made is pending;
+   that ask goes through as a route hop with no route (`_hopLands` skipped, the 3 m rule skipped, `_hopPath` on
+   with no target, so the in-air lava guard is off for the flight). 4 deaths in 700 built trials; in 8 Turf
+   matches such a hop happened twice and nobody died. Mend: clear `_needJump` where the route is dropped, and
+   reset `noProg` in F8b's setup. **For the Mac mini's record: F8b failing on one seed is this, not a new fault.**
+7. `wet()` tests a sinking stone with a 0.05 m foot where the bots' flight model lands with 0.24 m: 300 of 359
+   rim landings on a stone that would be gone were called dry (the same before); no such ask in 3.2 million
+   look-ahead asks of 6 matches.
+8. OS-1 is carry item 20 (three flights reckoned in one frame; ruling 35), no worse than recorded: in play 186
+   of 45,489 frames had an ask, 11 over 1 ms, none over 2 ms (highest 1.95); built scenes with four bots
+   refused beside the boss reach 4 ms median. The 0.3 s wait after a refusal keeps it from being a steady load.
+Not run by this review either: Electron, the Mac mini, anything online with two real clients; Zipline, Cheer Orb,
+Crab Rig and Surf beside the boss; real sweeps, slams, barrages and frenzies as the boss's motion.

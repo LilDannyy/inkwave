@@ -1,0 +1,25 @@
+// H3b: brain=1: the bot's own brain has it again from the dash on (its real update), an escape begun by itself if it wants one
+// H3: a bot's Dash Pellet taken by the check (landing()) at a random spot by the lava, at any time of the cycle, really flown with the stick let go: does it die, and when. args: n, seed, hz, esc=1 (the brain is on its way out), where=stone|organ|floor|shore, air=1
+(async () => {
+  const g = window.__inkwave, out = [], opt = Object.fromEntries(String(window.__pageArgs || '').split(/[;&]/).filter(Boolean).map((kv) => kv.split('='))), HZ = +(opt.hz || 60);
+  const Lv = g.match.lava, W = Lv.W, L = __G.level, nav = __G.nav, M = W.navMeta, THREE = await import('three'), { SUB_KITS } = await import('./src/game/kits/registry.js'), { on } = await import('./src/core/ctx.js'), K = SUB_KITS.dash, r2 = (v) => +v.toFixed(2);
+  let seed = +(opt.seed || 11); const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const own = new Map(); for (const a of g.match.actors) { if (a.bot) { own.set(a, a.bot.update); a.bot.update = () => {}; } a.intent.move.set(0, 0, 0); a.intent.fire = a.intent.squid = a.intent.jump = a.intent.sub = false; }
+  const a = g.match.actors.find((x) => x.bot && !x.isLocal), b = a.bot; a.setSub('dash'); a.setWeapon('shooter'); for (const o of g.match.actors) if (o !== a) o.invuln = 1e6;
+  const old = (b, a, yaw, L0) => { const sx = Math.sin(yaw), sz = Math.cos(yaw), x0 = a.pos.x, y0 = a.pos.y, z0 = a.pos.z; if (!b._dryLine(x0, y0, z0, x0 + sx * L0, z0 + sz * L0) || !b._fatLos(x0, y0, z0, x0 + sx * L0, y0, z0 + sz * L0)) return false; const ah = b._landAhead(0.25);
+    for (let s = 0.5; s <= L0 + 0.75; s += 0.5) { const gy = L.groundHeight(x0 + sx * s, z0 + sz * s, y0 + 0.6); if (gy === -Infinity || gy < y0 - 2 || Lv.wet(x0 + sx * s, z0 + sz * s, gy, ah)) return false; } return true; };
+  const land = K.landing || old, nodes = nav.nodes.filter((n) => nav.valid[n.id] && (M.kind[n.id] || W.proxAt(n.x, n.z, 0.8) > 0.02)), kinds = ['shore', 'floor', 'rider'], C = {}, bad = []; let n = 0, tries = 0, asks = 0;
+  while (n < +(opt.n || 600) && tries++ < 60000) {
+    const t0 = +(opt.t0 || 22) + rnd() * +(opt.span || 62), q = nodes[(rnd() * nodes.length) | 0], air = opt.air ? 1 : 0; Lv.debugT(t0); const R = M.kind[q.id] === 2 ? Lv.riders[M.rider[q.id]] : null; if (R && !R.solid) continue; const y = R ? R.top : q.y;
+    if (opt.where && !(R ? (R.r.sink ? 'stone' : 'organ') : kinds[M.kind[q.id]]).startsWith(opt.where)) continue;
+    if (Lv.covers(q.x, q.z, y, 0.2) && !R) continue; if (!__G.physics.bodyFits(new THREE.Vector3(q.x, y + 0.02, q.z), 0.38, 0.45, 1.5, false)) continue;
+    if (!a.alive) { a.respawn(); } a.superJumpState = null; a.specialActive = null; a.pos.set(q.x, y + 0.02 + (air ? 0.3 + rnd() * 1.2 : 0), q.z); a.vel.set(0, air ? rnd() * 8 - 4 : 0, 0); a.grounded = !air; a.hp = 100; a.ink = 100; a.form = 'kid'; a.climbing = false; a.invuln = 0; a.netTp = (a.netTp || 0) + 1; const wr = a.weaponRunner; wr.airDashUsed = false; wr.dashT = 0; b._lavaEsc = !!opt.esc; if (!air) { g._frame(1 / HZ); if (!a.alive || !a.grounded) continue; }
+    const yaw = rnd() * 6.2832, LL = a.grounded ? a.sub.dashDist : a.sub.airDashDist; Lv._wb = b; asks++; if (!land(b, a, yaw, LL)) continue; const P = K.AIR_LAND ? { ...K.AIR_LAND } : {};
+    const from = [r2(a.pos.x), r2(a.pos.y), r2(a.pos.z)], ph = Lv.st.phase + (Lv.st.warn ? '-warn' : ''); let died = null, t = 0, tl = null, dashed = false; const un = on('splatted', (e) => { if (e.victim === a && !died) died = { cause: e.cause, t: r2(t), at: [r2(a.pos.x), r2(a.pos.y), r2(a.pos.z)] }; });
+    a._prevIntent.sub = false; b.dashDir = { x: Math.sin(yaw), z: Math.cos(yaw) }; a.intent.sub = true;
+    if (opt.brain) { b.path = null; b._lavaT = 0; } let fr = 0;
+    while (t < (opt.brain ? 6 : 3) && !died && !(tl !== null && t > tl + (opt.brain ? 4 : 1.4))) { g._frame(1 / HZ); a.intent.sub = false; t += 1 / HZ; if (opt.brain && ++fr === 1) delete b.update; if (wr.dashT > 0) dashed = true; else if (dashed && a.grounded && tl === null) tl = t; }
+    un(); if (opt.brain) { b.update = () => {}; a.intent.move.set(0, 0, 0); a.intent.fire = a.intent.squid = a.intent.jump = false; } if (!dashed) { C.noDash = (C.noDash || 0) + 1; continue; } n++; const k = C[ph + ' ' + (R ? (R.r.sink ? 'stone' : 'organ') : kinds[M.kind[q.id]])] ||= { n: 0, dead: 0, deadBeforeLand: 0 }; k.n++; if (died) { k.dead++; if (tl === null) k.deadBeforeLand++; bad.push({ t0: r2(t0), ph, R: R?.r.id, from, yaw: r2(yaw), tl: tl && r2(tl), died, P: P.t !== undefined ? [r2(P.x), r2(P.y), r2(P.z), r2(P.t), P.off] : null }); }
+  }
+  const tot = Object.values(C).reduce((o, k) => (k.n ? (o.n += k.n, o.dead += k.dead, o.air += k.deadBeforeLand) : 0, o), { n: 0, dead: 0, air: 0 }); out.push({ name: 'dashes ' + JSON.stringify(opt), ok: !tot.dead, info: { ...tot, asks } }, { name: 'by phase', ok: true, info: C }, { name: 'bad', ok: !bad.length, info: bad.slice(0, 12) }); return out;
+})()

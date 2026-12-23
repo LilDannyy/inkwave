@@ -1,0 +1,45 @@
+{
+ "axis": "boss-flights",
+ "summary": "All three findings reproduce with the reviewer's numbers, and none is new: every Mitts count is the same on the 512a944f tree. BF-1 stands as an older major, but only beside a WALKING (less often a turning) boss; its standing-boss half comes mostly from the lab's teleport. BF-2 stands as an older minor. BF-3 is true of the code but cannot happen in play, so severity none. Neither KNOWN-OPEN.md nor the rulings from A6.12 on accept a cancelled leap. The clean bill held in the two places I tested (plus a 30 Hz look at H3/H7): 0 lava deaths caused by the hand after the press. The worktree is at d894beee; it differs from 913db8a1 only in LEAD-NOTES.md. The before tree's src is identical to 512a944f. Result file: /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/boss-flights/verify/verify.json",
+ "verdicts": [
+  {
+   "id": "BF-1",
+   "verdict": "confirmed",
+   "severity": "major",
+   "isNew": "no",
+   "known": "",
+   "note": "Repro: away.mjs SEED=3 is 12/60 standing and 33/60 walking on both trees; the SEED=4 log is identical to the reviewer's (66/219, 111/199). OBJECTION TESTED: the lab charges on the spawn pad and teleports the kid 0.02 to 0.3 m into the boss at release. My natural.mjs charges the leap beside the boss with the push on (SEED=7001, 100 leaps a row whose free flight crosses lava and lands dry). Cancelled, stick idle / held away while charging: walking 57 / 40, turning 22 / 13, standing 6 / 0; same counts on the before tree. So the standing half (30 % in the lab) is mostly artificial; the walking half is real. At 30 Hz walking 24 and 22 of 60, at 120 Hz 27 and 20 of 60. CAUSE proved by ablation: with only _keeps answering true for a leaping body, cancels go 57, 40, 22, 13, 6, 0 to 0, 0, 1, 0, 0, 0. Push-only deaths then go from 3 to 7 of 600, so the plain removal is not free. Not accepted anywhere: KNOWN-OPEN item 10 is rolls and dashes; the boss review's line that the push is sound for Mitts leaps speaks of bounds and deaths, not of cut leaps. Limits on the major: a player's own Mitts leap only, on Highmark only, toward lava, with the boss moving; the kid lives and loses the leap and its ink."
+  },
+  {
+   "id": "BF-2",
+   "verdict": "confirmed",
+   "severity": "minor",
+   "isNew": "no",
+   "known": "",
+   "note": "Repro: SEED=21 N=900 stand,walk,turn gives 30 push-only deaths of 2700, 26 by the hand after release, 4 of those still dead when steered back, 181 saved; the death lines are the reviewer's. I ran the same set on the before tree: all three SUM rows are identical. With the leap charged in place, all directions (natural.mjs ANY=1 FAN=180 SEED=7003): 4 of 600 push-only deaths, 63 saved, so rarer in natural play than in the lab. Cause as read in _pushOne: the part into the boss is taken out, then _keeps looks 0.25 s along the floor and never at the landing. I did not re-trace the named trail mitts-stand-215: its id depends on the full KIND list, and my KIND=mitts run gave another scene."
+  },
+  {
+   "id": "BF-3",
+   "verdict": "confirmed",
+   "severity": "none",
+   "isNew": "no",
+   "known": "",
+   "note": "Repro: mbot.mjs N=200 SEED=5 is identical to the reviewer's log (361 leaps, 3 in the lava, 0 with the push off), and the before tree gives the same rows and deaths. Code read: flyLeap has no boss in it; bots.js line 790 returns into _bossTick before the kit paint call at line 1088, and _bossTick has no kit fight or paint call. Mitts jump() also refuses a bot-driven fire + jump. The scene needs the kit's paint called by hand with Math.random and _pathRemaining overridden, so no match reaches it: a note for batch 6, not a defect of this release. I did not re-run the reviewer's 6 whole matches."
+  }
+ ],
+ "spotChecks": [
+  {
+   "what": "H1 (rolls, dualies, ground and air Dash Pellet beside a standing, walking, charging, turning boss with the real ram) on a new seed at 30 and 120 Hz: kinds.mjs SEED=9101 N=150, head only",
+   "result": "Holds. 4800 presses: 18 dead only with the push (10 at 30 Hz, 8 at 120 Hz), all 18 shoved before the press, 0 by the hand after it. 0 NaN."
+  },
+  {
+   "what": "H9 (stale E.lx / E.lz / E.ox / E.oz), which the reviewer argued from the code and did not measure: roll2.mjs, two presses in a row in different directions (twins, dualies, dash; stand, walk, turn; 60 and 30 Hz; SEED=9001 N=120), the pressed line kept by the page and compared with E.ox / E.oz in every _keepLine call",
+   "result": "Holds. 3983 presses, 9563 _keepLine calls, 0 mismatches, no line ever longer than 1. The deaths seen only with the push (42 of 1080 at 60 Hz, 44 of 1080 at 30 Hz) all die too with the push off from the second press on: the first roll was cut or shoved, and the scripted blind second press goes into the lava by itself."
+  },
+  {
+   "what": "Extra look at H3 / H7 at 30 Hz: blade, stamp, slam, super jump landing, Ink Jet return, SEED=9201 N=120 a motion, head only",
+   "result": "Holds. 2400 trials, 0 dead only with the push, 0 NaN; one super jump over 0.3 m deep for more than 0.5 s (known item 14)."
+  }
+ ],
+ "extra": "No new defect found. Two points for a BF-1 fix order: (1) judge it with the leap charged beside the boss, not teleported: cd /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/boss-flights/verify && N=100 SEED=7001 ./go.sh natural.mjs (ablation: NOKEEP=1 N=100 SEED=7001 ./go.sh natural2.mjs). (2) Switching _keeps off for leaps ends the cancels but raises push-only deaths from 3 to 7 of 600, so the whole flight must be judged. Not checked: zipline, Cheer Orb, Crab Rig, Surf, leaps off a wall cling, real sweeps and slams, whole matches, the eight named test pages, Electron, online. Scripts and logs are in the same verify folder."
+}

@@ -1,0 +1,122 @@
+{
+ "axis": "boss-flights",
+ "summary": "I found no new defect from review 6 on this axis: no blocker, one older major, two older minors. All numbers are plain node, MODE=boss, caldera, head 913db8a1 against the 512a944f tree.\n\nSOUND\n- Player rolls and dashes beside the boss, on the ground and in the air. At the head, 0 of 4000 presses ended in the lava because the hand touched the roll or dash after the press. Before review 6 it was 81 of 4000. My trials ran the real charge ram, which the earlier reviewers' harness switched off.\n- The roll and dash bookkeeping per body (E.lx, E.lz, E.ox, E.oz) does not leak into a later move.\n- The A6.23 stand-in body reads no missing field, never threw, and changed no boss state in 3000 checks.\n- A bot's air dash beside the boss: 0 in the lava of 2629 taken.\n- No death caused by the boss in blade lunge, Mega Stamp lunge, Tidal Slam, Ink Jet return or super jump landing.\n\nNOT SOUND\nlineLeft() knows only rolls and dashes. A Sponge Mitts leap in the hand still gets only the general velocity rule, which looks 0.25 s ahead along the floor, although the leap flies about 1.1 s.\n- BF-1 (major): a leap away from the boss across lava is often cancelled by one or two frames of touch.\n- BF-2 (minor): a leap that grazes the boss can be bent into the lava.\n- BF-3 (minor): a bot's leap check does not know the boss. It cannot happen in play today, because bots never leap in a Boss Battle.\n\nBF-1 and BF-2 give the same counts on the before tree. Neither is in KNOWN-OPEN.md; item 10 covers rolls and dashes only. Whether BF-1 is accepted play is the lead's call. If not, one small change in boss.js _keeps covers both. My untuned sketch cut cancelled leaps from 177 to 4 of 418, and leaps the push alone sends into the lava from 30 to 23 of 2700. It also raised deaths in the leap-away set from 5 to 13 of 418, so it needs its own round.\n\nSeven of the eight named pages pass at the head. lava-spret does not work in Boss mode (6/24): the boss kills its test bodies and the lava is held LOW.\n\nOne process note: I ended my own runs with pkill by script name (kinds.mjs, deaths2.mjs, mm.sh) while other reviewers were working. File times show no other deaths2 run at that moment, and no other folder has a kinds.mjs or mm.sh. I believe nobody else's run was hit.",
+ "hypotheses": [
+  {
+   "what": "H1. Player rolls (twins, dualies) and Dash Pellets (ground, air) at a lip beside a standing, walking, charging or turning boss, with the real ram throwing the body: does the hand send them into the lava?",
+   "result": "Sound, and much better than before. SEED=11, 250 trials x 4 motions x 4 kinds = 4000 presses a tree, same scenes. Dead with the push and dry without it: head 12, before 101. Of those, caused by the hand after the press: head 0, before 81 (roll 14, dual 14, dash 28, air 25). All 12 at the head were shoved before the press and die the same with the push off from the press on. At 30 Hz against a charging boss (600 trials) 5 died only with the push, none by the hand after the press. The accepted price shows: e.g. a roll beside a walking boss has median way 2.59 m, before 3.46 m."
+  },
+  {
+   "what": "H2. A jump followed by an air Dash Pellet beside the boss (scripted player)",
+   "result": "1000 trials a tree. Dead only with the push: head 7, before 35. Three of the 7 are counted as by the hand, but only from the start of the hop. Two of them I traced: the hand slows or shifts the hop, and the dash is pressed after the body has left the hand, on the kid's own line."
+  },
+  {
+   "what": "H3. Moves lineLeft() does not know: blade lunge, Mega Stamp lunge, Tidal Slam, plain hop, Kraken jump attack",
+   "result": "Blade, stamp, slam and an idle kid: 0 in the lava of 1000 each, push on or off. Plain hop: 2 of 1000 dead only with the push, both shoved before the jump; same counts on the before tree. Kraken: 4 of 1000 dead only with the push at SEED=11, 2 of them by the hand; 3 of 2700 at SEED=21, none by the hand. On the before tree I stopped the Kraken run after the first of its four motions."
+  },
+  {
+   "what": "H4. A Mitts leap begun or flown in the boss's hand: is it bent into the lava?",
+   "result": "Yes, rarely, and older: finding BF-2. 26 of 2700 leaps by the hand with the stick let go, 4 with the stick steered back. SEED=11: 10 of 1000 dead only with the push on both trees, with every count for this kind equal."
+  },
+  {
+   "what": "H5. A Mitts leap away from the boss, across a gap of lava, while the boss touches the kid: does the hand let it go?",
+   "result": "No: finding BF-1. 177 of 418 leaps ended under 40 % of their free way. SEED=3 gives 12 of 60 (standing) and 33 of 60 (walking) on both trees."
+  },
+  {
+   "what": "H6. A bot's planned Mitts leap knows the boss as a bot's Dash Pellet does since A6.16 / A6.23",
+   "result": "It does not: flyLeap has no boss in it. 361 leaps forced through the kit's own bot.paint beside the boss: 3 in the lava, 0 with the push off; 165 landed over 3 m from the free landing. In play it does not occur: bots.js _bossTick never calls the kit's fight or paint, and 6 whole Mitts matches (seeds 8101 to 8106) had 0 charges and 0 leaps. Finding BF-3."
+  },
+  {
+   "what": "H7. Special returns and super jumps that land where the boss stands, walks, charges or turns",
+   "result": "Super jump onto a lip spot: 0 in the lava of 1000, 682 landed in the hand; 6 stayed over 0.3 m deep for more than 0.5 s (known item 14). Ink Jet ended early beside the boss and flown home: 0 in the lava of 1000, 2 deep over 0.5 s. No NaN in any trial."
+  },
+  {
+   "what": "H8. The stand-in body of A6.23 (kits/dash.js _fb, _fe): missing fields, throws, writes to boss state, also for a body the boss does not have in hand yet",
+   "result": "Sound. 3000 checks (1500 on a body with no _bossEase yet, 1500 in hand or just placed), 3478 _keepLine calls read through a recording proxy. Fields read: pos, grounded, form, weapon, weaponRunner.dashT / dashDur / dashV0 / dashEnd, E.ox, E.oz; none undefined. Only D.x and D.z were written (286 times). 317 boss and body fields compared before and after each check: 0 changed. For later: _fb.weapon is null, so a boss.js change that reads a weapon field on the dash path would throw a TypeError."
+  },
+  {
+   "what": "H9. Stale E.lx / E.lz / E.ox / E.oz from one roll or dash leaking into the next one, or into another kind of move",
+   "result": "Not possible, by the code. E.ox / E.oz are refreshed whenever the new line differs from E.lx / E.lz. A new press is a unit vector (weapons.js _twinDodge, _dualDodge, startDash). A line the hand turned or cut is shorter than 1 (q <= dl x cos, or <= 0.75; offWay only removes a part). So the two can be equal only when the old line was never changed, and then E.ox / E.oz hold the same vector. Only the D branch reads them, so other moves never see them. Not measured separately."
+  },
+  {
+   "what": "H10. A bot's AIR dash beside the boss (A6.13's half of airLanding after A6.23; the A6.23 review's ring counted ground asks)",
+   "result": "Its ring.mjs with KIND=a, SEED2=91, 10 poses a motion: 5208 asked, 2629 taken, 0 in the lava, 0 taken but turned in truth. Landing over 0.5 m from the check: standing 0, walking 0, turning 5, charging 9 (worst 1.95 m, dry): known items 17 to 19."
+  },
+  {
+   "what": "H11. The watched spot (-4.6, 1.2, -14.4): Mitts bots stuck in a Boss Battle",
+   "result": "Not seen. 5 whole matches with Mitts squads (seeds 8101 to 8105): 0 episodes over 2 s. It cannot be a leap the boss keeps cancelling, since bots never leap there (H6)."
+  }
+ ],
+ "findings": [
+  {
+   "id": "BF-1",
+   "title": "One or two frames of the boss's touch cancel a Mitts leap AWAY from it across lava: the kid drops beside the boss and the ink is spent",
+   "severity": "major",
+   "isNew": "no",
+   "evidence": "Leaps within 60 degrees of straight away from the boss, begun in its hand, whose free flight crosses lava and lands dry. SEED=4: 177 of 418 ended under 40 % of the free way (66 of 219 beside a standing boss, 111 of 199 beside a walking one). Median way beside a walking boss is 3.23 m instead of 12.36 m. SEED=3: 12 of 60 and 33 of 60, the same counts on the before tree.\n\nTrail (walking boss, start (-12.79, 3.86)): in the release frame the leap's velocity (-4.7, 12.1) becomes (3.7, 3.7), although it pointed out of the boss. The boss never touches the body again, and it comes down 3.4 m off instead of 14.6 m.\n\nCause: boss.js _pushOne asks _keeps, which asks pushOk whether there is floor under the next 0.25 s of the velocity (about 3.5 m at 13 m/s). A leap over a gap always fails that, so the part toward the gap is taken out, or all of it. mitts.js update() then sees over 2.2 m/s of difference, sets k.slid and never restores the launch speed. A plain hop is slowed but was cancelled in only 1 of 120.\n\nNot in KNOWN-OPEN.md (item 10 is rolls and dashes only). If the lead rules it accepted play it is not a defect. Severity is for a player's own leap; bots do not leap in a Boss Battle.",
+   "repro": "cd /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/boss-flights && N=300 SEED=4 KIND=mitts ./go.sh away.mjs   (both trees: N=60 SEED=3 ./go.sh away.mjs and ROOT=before N=60 SEED=3 ./go.sh away.mjs; one trail: N=4 SEED=3 KIND=mitts MO=walk TRAIL=1 ./go.sh away.mjs)",
+   "fix": "src/boss/boss.js _keeps / _pushOne: for a body in the air with weaponRunner.kit.leaping, leave the velocity alone while it is still the leap's own line (kit.leapV), and judge a bent one by its whole flight to the landing instead of 0.25 s along the floor. My untuned sketch (FIX=1 in lab.mjs, page only) brought 177 cancelled leaps down to 4 of 418, but deaths in this set rose from 5 to 13, so the landing question needs a margin."
+  },
+  {
+   "id": "BF-2",
+   "title": "A Mitts leap that grazes the boss is bent and comes down in the lava up to a second later",
+   "severity": "minor",
+   "isNew": "no",
+   "evidence": "SEED=21, 2700 leaps in all directions from lip cells beside a standing, walking or turning boss, 1637 touched by the hand. 30 died only with the push on. In 26 of them the hand did it after the release, with the stick let go. When the same kid steers back toward its start 0.25 s after the touch, 4 of the 26 still die. The push also saved 181 leaps that die without it.\n\nSEED=11: 10 of 1000 dead only with the push, 8 by the hand; the before tree has the same counts in every Mitts row.\n\nTrail mitts-stand-215: one frame of contact 0.14 m deep, 2.2 m up, turns (5.8, 9.4) into (-3.7, 3.7). The body drifts on untouched for 1 s into the lava at (-6.16, -18.24); the free leap lands dry at (2.13, -10.95).\n\nThis is the same kind of hole A6.18 closed for rolls, which the lead rated major. I rate it minor because it is about 1 % of leaps, steering saves most of them, and the push saves seven times as many as it kills.",
+   "repro": "cd /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/boss-flights && SEED=21 N=900 KIND=mitts MO=stand,walk,turn ./go.sh kinds.mjs   (DEATH lines with BY-THE-HAND; hand1 / hand1steer in the SUM lines; the two-tree comparison is log/k11-head.txt and log/k11-before.txt, SEED=11 N=250)",
+   "fix": "The same place as BF-1: in src/boss/boss.js, when the hand bends a leap, ask the whole remaining flight; where it lands on a refused spot, take the horizontal speed out so the body drops onto the floor it is over. The sketch: 26 to 15 by the hand, 30 to 23 in all."
+  },
+  {
+   "id": "BF-3",
+   "title": "A bot's Mitts leap check does not know the boss (latent: bots never leap in a Boss Battle today)",
+   "severity": "minor",
+   "isNew": "no",
+   "evidence": "src/game/kits/mitts.js flyLeap / botFlightOk fly a planned leap with no boss in it, unlike kits/dash.js airLanding since A6.16. 361 leaps forced through the kit's own bot.paint beside the boss: 3 ended in the lava (0 with the push off), 165 landed over 3 m from the free landing.\n\nIt is unreachable in play now: bots.js _bossTick never calls MAIN_KITS bot fight or paint, and 6 whole Boss matches with Mitts squads had 0 leaps. The review 6 diff does not touch this code (mitts.js changed only in the preview). It would become real the day Boss Battle bots are given the leap.",
+   "repro": "cd /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/boss-flights && N=200 SEED=5 ./go.sh mbot.mjs   (match counters: log/mm.txt)",
+   "fix": "Batch 6, with any order that lets Boss Battle bots leap: in src/game/kits/mitts.js flyLeap ask the boss's body along the flight as kits/dash.js bossPush does, and refuse a leap that meets it."
+  }
+ ],
+ "pagesRun": [
+  {
+   "page": "sub-dash.js boss (MODE=boss)",
+   "result": "RESULT 4/4 (worst 0.45 m on both rows, 0 wet)"
+  },
+  {
+   "page": "boss-push.js only=rolls (MODE=boss)",
+   "result": "RESULT 7/7"
+  },
+  {
+   "page": "bosslava-trace.js (MODE=boss)",
+   "result": "RESULT 14/14 (push 0.022 ms average, 0.173 ms p99)"
+  },
+  {
+   "page": "boss-wedge.js (MODE=boss)",
+   "result": "RESULT 3/3"
+  },
+  {
+   "page": "mitts-flight.js (MODE=turf)",
+   "result": "RESULT 2/2"
+  },
+  {
+   "page": "mitts-special.js (MODE=turf)",
+   "result": "RESULT 2/2"
+  },
+  {
+   "page": "lava-leap.js (MODE=turf)",
+   "result": "RESULT 3/3"
+  },
+  {
+   "page": "lava-spret.js hz=60 (MODE=boss)",
+   "result": "RESULT 6/24. The page does not work in Boss mode: many failing rows show the test body killed by the boss (cause \"boss\"), the stone rows say \"the top is not up\" because Boss Battle holds the lava LOW, and others say \"not standing at the set-off\". I do not count it as a finding; I did not trace every row or run it on the before tree."
+  },
+  {
+   "page": "deaths2.mjs whole Boss matches: Mitts squads seeds 8101-8106, blade squad seed 8111",
+   "result": "0 lava deaths in 7 matches; 0 Mitts leaps"
+  },
+  {
+   "page": "stuck.mjs with Mitts squads, seeds 8101-8105 (my copy stuckm.mjs)",
+   "result": "0 episodes over 2 s"
+  }
+ ],
+ "notRun": "- Zipline: the pull and the let-go beside the boss. Not scripted. From the code, the pull sets its own velocity every frame and ends after 0.15 s stuck.\n- Cheer Orb, Crab Rig and Surf beside the boss. Not scripted. Boss Battle bots set off only the Tidal Slam and the Ink Tempest (bots.js _bossTick), so matches with a set special would show nothing.\n- A real sweep, slam, barrage or frenzy as the boss's motion. I used stand, walk 3.8 m/s, turn 1.75 rad/s and the real charge with its ram.\n- The Mitts' landing smash and landing protection inside the hand: only seen as part of the leap trials, no assertion of their own. Leaps off a wall cling beside the boss: not run.\n- Before tree: my kinds.mjs run there stopped after 36 of 56 rows (through mitts, plus Kraken with a standing boss). Stamp, slam, super jump and Ink Jet have head numbers only, all 0 lava.\n- Rates other than 60 Hz: only rolls and dashes against a charging boss at 30 Hz. The leap findings are 60 Hz only.\n- bossBrain.js A6.13's kept heading: read, not measured by a scene of my own beyond boss-wedge 3/3.\n- No Electron, Mac mini or online run, by the order.\n- The FIX=1 sketch is a page-only experiment: not tuned, not run against boss-push or bosslava-trace."
+}

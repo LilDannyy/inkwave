@@ -1,0 +1,114 @@
+{
+ "axis": "bubble-movers",
+ "summary": "SOUND at 913db8a1: no body was found to pass through a single enemy bubble. No mark pulled a body back after a teleport, rescue, death, super jump or form switch. The five pages named on the axis pass. NO blocker and no major. THREE minors.\n(1) NEW, a real seam between A6.15 and the Mitts' cling / the Zipline's hang. easeOut now refuses the spot in the wall and turns the push away from the wall, but both hangs stay on, so the kid hangs in the air off its wall: Mitts up to 2.7 s, over 0.5 s in 46 of 400 directed trials, 0 of 400 before. The old tree pushed the same kids INTO the wall instead, so do not simply revert.\n(2) OLDER: a bot's Dash Pellet check does not know bubbles. The bubble turns the dash off the checked line, into the lava in 37 of 2000 directed dashes beside lava. In 36 bubble-heavy matches at the head there were 0 lava deaths.\n(3) OLDER, and wider than KNOWN-OPEN item 1: a kid that hops onto ANY static step beside a bubble (no sinking stone; Halyard too) can be left standing in the air, up to 8.8 s and in one case also with the stick let go. 10 of 4000 directed hops; seen once, for about 0.3 s, in 32 matches.\nBoss Battle has no enemy bubbles, so the boss's push and the hold never meet. Nothing here must stop the release. (1) and (3) are small mends for batch 6 unless the lead wants (1) now. The full result is in /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/bubble-movers/review.json (the worktree's HEAD is now d894beee: only LEAD-NOTES.md differs from 913db8a1).",
+ "hypotheses": [
+  {
+   "what": "1a. A dash a bot's check takes, with an enemy bubble in its line (one body, brain off, stick let go after)",
+   "result": "600 ground + 600 air at 60 Hz over the whole stage: 0 through, 0 left where it does not fit, 351 and 437 stopped short, 171 and 257 slid over 0.8 m off the line, 1 death in the lava (0 without the bubble). 150 + 150 at 30 Hz: 0 through, 1 death. By reading, landing() / airLanding() never ask G.specials.world."
+  },
+  {
+   "what": "1b. The same, only lines with lava or no floor within 1.2 m of the side",
+   "result": "1000 ground: 17 die, 0 without the bubble. 1000 air: 20 die, 0 without. Before tree, same trials: 18 and 20. Finding dash-check-blind-to-bubbles."
+  },
+  {
+   "what": "2a. A Mitts leap at a bubble, or with one at its landing",
+   "result": "500 leaps: 0 through, 0 unfit, 0 hanging; 9 die only with the bubble and 8 only without (a leap stopped over lava, play). Before tree the same 9 and 8. 150 at 30 Hz: 0 through."
+  },
+  {
+   "what": "2b. A leap begun while held by a bubble on a sinking stone",
+   "result": "500 leaps: 0 through, 0 unfit. Of 239 leaps away from the bubble, 3 went over 1 m shorter than the same leap from the same spot without it (3 before). 2 hung about 1 s between a bubble and a wall (the same 2 before; the class of KNOWN-OPEN item 5)."
+  },
+  {
+   "what": "2c. A Mitts cling and a Zipline hang with a bubble drifting along the wall",
+   "result": "Finding cling-hangs-in-air: new with A6.15."
+  },
+  {
+   "what": "3a. A super jump landing in or behind a bubble (nodes, both lookouts at all lava phases, stones)",
+   "result": "1800 landings at 60 Hz and 450 at 30 Hz: all landed, 0 deaths, 0 unfit, 0 in a solid, 0 in the air; longest frame 0.159 m at 60 Hz, 0.231 m at 30 Hz."
+  },
+  {
+   "what": "3b. An Ink Jet begun beside a bubble, or its return coming down into one (A6.14 with the hold)",
+   "result": "450 returns (150 each on the lookouts, stones, nodes), 450 flew home; 1 death with the bubble and 1 in the same trial without; 0 unfit, 0 hanging."
+  },
+  {
+   "what": "3c. A stale mark after: a rescue in the body's own frame, a splat in its frame and the respawn, a super jump pressed, one whose mate dies, the form switched every frame, a slam started, a teleport between frames",
+   "result": "120 trials of each, 85 to 100 of each held when it happened: 0 pulled back, longest frame 0.117 m. The form switch leaves a kid for single frames where only the squid fitted: 11 frames (66 before)."
+  },
+  {
+   "what": "3d. Every field of the mark, by reading",
+   "result": "p, g, tp, on, slid, aside, none: set anew in holdMark every frame the body updates itself. eased: cleared after the frame's easeOut (done). ex, ez, et: expire by time (0.5 s). held only counts. placed: set to 2 by holdOut on a flight, a stage-owned body or a netTp change inside the frame. A respawn alone misses that (Actor.update returns before holdMark), so a body respawned inside a bubble is not listed in w.over; easeOut still moves it out and the respawn rows of bubble-push cover it. No harm measured."
+  },
+  {
+   "what": "4. Rolls, Kraken, surf, slam, crab, stamp, Zipline, Ink Jet into bubbles in whole matches with bubbles blown all the time",
+   "result": "32 Turf War matches at the head (4 kit sets, seeds 501 to 508), 11 719 holds, 8900 bubbles: 0 lava deaths, 0 NaN, 0 throws, 0 pulls after a teleport. One pass counted 'through' (seed 503, a zip): it stood inside one bubble that eased it 0.48 m into a second overlapping one, and the zip then ran out along the rim; easeOut asks no other bubble, on both trees by reading. One 0.236 m frame (bound about 0.15) when a held kid stepped up a 0.25 m kerb: the 'never farther than the step itself' test counts the step's height (same line on the before tree)."
+  },
+  {
+   "what": "5a. aside() / settle(): a spot across a wall, on another floor, in a second bubble; two kids with two bubbles on a sinking stone",
+   "result": "250 scenes = 500 bodies at 60 Hz, 300 at 30 Hz: 0 through, 0 unfit, 0 in a solid; 1 body 0.25 s in the air (pressing; 2 before), deepest 0.122 m into a bubble. By reading, the search is at most 0.1 m a frame, less than a body's radius, onto a floor within 0.1 m of the asked height. It does not ask other bubbles; no harm measured."
+  },
+  {
+   "what": "5b. Two bodies put on one spot",
+   "result": "25 of 250 pairs came within 0.05 m of each other (25 before); no unfit body and no death followed from it that the before tree does not have (6 deaths with the bubble only, on both trees, all of kids pressing)."
+  },
+  {
+   "what": "6. Boss Battle: can an enemy bubble exist, does the hold ever touch the boss or a body it pushes",
+   "result": "G.actors holds team 0 only and walls() needs another team, so there is no enemy bubble; the boss is no actor and the hold never reads it. One 120 s match with the whole squad on the Bubble Blower: 17 bubbles, 0 frames with a body of another team, 0 holds, while the boss pushed bodies in 894 body-frames."
+  },
+  {
+   "what": "7. A kid that hops onto a static step beside a bubble (found by the match monitor)",
+   "result": "Finding held-in-air-at-static-step."
+  }
+ ],
+ "pagesRun": [
+  {
+   "page": "caldera-pocket.js",
+   "result": "RESULT 8/8"
+  },
+  {
+   "page": "lava-leap.js",
+   "result": "RESULT 3/3"
+  },
+  {
+   "page": "bubble-push.js only=stone",
+   "result": "RESULT 8/8"
+  },
+  {
+   "page": "lava-spret.js hz=60",
+   "result": "RESULT 24/24"
+  },
+  {
+   "page": "bubble-push.js only=crown,walls",
+   "result": "RESULT 52/52 (60 and 30 Hz)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "cling-hangs-in-air",
+   "title": "A bubble pushes a clinging Mitts kid (or a Zipline hang) off its wall and the kid hangs in the open air",
+   "severity": "minor",
+   "isNew": "yes",
+   "evidence": "A6.15 gave easeOut a fits() question. Beside a wall the straight way and one tangent are refused, so the push turns away from the wall. But a hanging body skips _integrate's collision and gravity, and neither hang asks how far off the wall it is (mitts.js lets go only when a ray of radius + 0.5 m finds no wall; the Zipline's hang asks nothing). 400 trials each, same seed on both trees, a bubble drifting along the wall at 1.3 m/s. Mitts, over 0.15 m off the wall: 86 at the head (46 of them over 0.5 s, longest 2.72 s, farthest 1.26 m), 11 before (none over 0.5 s, longest 0.27 s). Zipline: 58 at the head (42 over 0.5 s, up to 2.22 m, longest 1.3 s), 15 before (11 over 0.5 s, up to 1.74 m). The before tree was worse in another way: it pushed the kid into the wall (163 and 111 of 400 did not fit, 34 and 31 had their middle in a solid) and threw it up to 0.84 m on letting go; at the head 0 and 1 did not fit. Rare in bot play: 5 clings in six all-Mitts matches, none off its wall.",
+   "repro": "cd /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/bubble-movers && ./n.sh head mv-cling-head.log /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/bubble-movers/mv.js caldera 'only=cling;n=400;seed=808'  (then the same with 'before' in place of 'head'; output in runs/mv-cling-head.log)",
+   "fix": "In src/game/bubbleHold.js easeOut: for a body that hangs (weaponRunner.kit.hang, or specialActive.hang > 0) take only a way along the wall, and where the push leads over about 0.1 m off it, let go (MAIN_KITS.mitts.letGo; specialActive.hang = 0) so that it falls as it does when the wall is gone. Not tried."
+  },
+  {
+   "id": "dash-check-blind-to-bubbles",
+   "title": "A bot's Dash Pellet check flies through an enemy bubble; the bubble turns the real dash off its line, at times into the lava",
+   "severity": "minor",
+   "isNew": "no",
+   "evidence": "kits/dash.js landing() and airLanding() ask floor, lava, walls and the boss, never a bubble. The hold slides the dash round the rim; its pushOk test compares the rim's spot only with this step's own spot, so once the line has moved sideways the dash's own next steps lead off the floor. 1000 ground and 1000 air dashes the check takes, with lava or no floor within 1.2 m of the line's side and a bubble in it, stick let go afterwards: 17 and 20 die, 0 and 0 in the same trials without the bubble; before tree 18 and 20. Anywhere on the stage: 1 in 1200. In play: 0 lava deaths in 36 matches at the head with bubbles blown all the time; in the four where dashes were counted, 13 of 96 dashes met a bubble.",
+   "repro": "cd /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/bubble-movers && ./n.sh head mv-dashnear-head.log /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/bubble-movers/mv.js caldera 'only=dash;near=1;n=1000;seed=202;bad=2'  (then the same with 'before'; run head first: it writes the trial list tmp/mv-202-1000-60n.json that the before run replays)",
+   "fix": "In src/game/kits/dash.js landing(): refuse a line that comes within an enemy bubble's reach (its radius + PLAYER.radius, let go, not dead) before L + 0.75 m, unless the body is already inside it; the 30 degree leeway of a dodge then finds the way past. Not tried; count dashes taken before and after."
+  },
+  {
+   "id": "held-in-air-at-static-step",
+   "title": "A kid that hops onto a static step beside a bubble can be left standing in the air (KNOWN-OPEN item 1 is wider than written)",
+   "severity": "minor",
+   "isNew": "no",
+   "evidence": "Same root as item 1 and ruling 53 (1), but no sinking stone is needed and the kid need not move. It lands on the step by ledge assist, the hold sets it back to its mark below and beside the lip, and grounded stays true with no floor under it, so gravity never acts and the next frame repeats it. 4000 hops onto static steps of 0.5 to 1.35 m on Highmark: 10 stand in the air over 0.1 s, 8 of them over 1 s, longest 3.27 s within the 3.5 s trial; 0 without the bubble. Before tree 12, 6 over 1 s. Halyard: 1 of 1500 (1.75 s, 0.75 m up). Of the five head trials still hanging at 3 s, four fall within 0.1 s of letting the stick go; one (from (31.60, 3, 53.10)) stays 8.77 s, until the bubble pops, with no floor within 3 m, also when it presses away; a jump frees it. In 32 matches it was seen once: seed 508, all Mitts, Blotch at (-5.08, 0.841, 20.28), 0.84 m over the floor for about 0.3 s from t 157.53.",
+   "repro": "cd /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/bubble-movers && ./n.sh head mv-lip2-head.log /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/bubble-movers/mv.js caldera 'only=lip;n=4000;seed=606'  (then 'before'); the hanging ones longer: same page with 'only=lipone;from=mv-606-4000-60.json'. The match: SEED=508 TOP=6 TRACE=Blotch:157.3:158.1 SP0=blower SP1=blower W0=mitts W1=mitts ./n.sh head t1.log /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-integ/bubble-movers/fz.mjs",
+   "fix": "In src/game/bubbleHold.js holdOut, the mend ruling 53 (1) already words, for ANY held grounded body and not only beside a stone: no floor under it at the height it is set to, then back to its mark's height; none under the mark either, then grounded = false so that it falls. Add this start and seed 508's as fixed tests. Not tried."
+  }
+ ],
+ "notRun": "Not measured: online (guests, ghost bubbles; no network allowed); a real player at the keys (bodies were scripted with the brain off, or driven by bots); the Bobber, Brolly canopy or a Drip Curtain together with a bubble; the match monitor and the Ink Jet part at 30 Hz; most parts on Halyard (only the step hops ran there). None of the three fixes was built or tried. The leap's glove smash was only covered as the landing of a leap; its damage was not looked at. The match monitor was compared with the before tree only for the all-Mitts set (6 seeds).\n\nRule slip: a wait of mine timed out at about 08:50 and my page mv.js n=20 ran for about two minutes beside my own bubble-push crown,walls run, so two node processes of mine overlapped once; both ended normally. Other sessions' node runs were on the machine during at least part of the work. My matches ran with cwd in the release tree's node folder, as the README asks; git status there is clean."
+}

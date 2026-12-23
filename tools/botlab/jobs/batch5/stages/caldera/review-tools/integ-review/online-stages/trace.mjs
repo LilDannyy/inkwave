@@ -1,0 +1,9 @@
+// the frames round a first difference: MAP MODE SEED SUB WEAPON SPECIAL WHO=<name> F0 F1 ROOT
+const e = process.env, N = '/Users/danielosling/Desktop/1/st-b5-caldera-final/tools/botlab/jobs/batch5/stages/caldera/review-tools/node/';
+const { match } = await import(N + 'match.mjs'); const { m, frame, G, THREE } = await match(e.MAP, { mode: e.MODE || 'turf' }); const { PLAYER } = await import(e.ROOT + '/src/config.js');
+let set = 0; const f3 = (v) => +v.toFixed(3), p = new THREE.Vector3(); let last = null; const D = (w, q) => { const h = Math.max(0, Math.hypot(q.x - w.pos.x, q.z - w.pos.z) - PLAYER.radius), f = q.y - w.pos.y, dy = f > 0 ? f : Math.min(0, f + 0.8); return w.r - Math.hypot(h, dy); };
+for (let i = 0; i <= +e.F1; i++) { frame(1 / 60); if (m.state === 'playing' && !set) { set = 1; for (const a of m.actors) { if (e.SUB) a.setSub(e.SUB); if (e.WEAPON) a.setWeapon(e.WEAPON); if (e.SPECIAL) a.setSpecial(e.SPECIAL); } }
+  const a = m.actors.find((x) => x.name === e.WHO); if (i >= +e.F0) { const sq = a.form === 'squid', fit = G.physics.bodyFits(p.copy(a.pos), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, sq);
+    console.log(e.TAG, i, a.form[0] + (a.grounded ? 'g' : 'a') + (a.climbing ? 'c' : ''), [a.pos.x, a.pos.y, a.pos.z].map(f3).join(), 'step', last ? [a.pos.x - last.x, a.pos.y - last.y, a.pos.z - last.z].map(f3).join() : '', 'v', [a.vel.x, a.vel.y, a.vel.z].map((v) => +v.toFixed(1)).join(), 'fits', fit, 'sp', a.specialActive?.id || '-', a.weaponId, 'bub', G.specials.world.filter((w) => w.kind === 'bubble' && w.team !== a.team).map((w) => (w.held ? 'H' : '') + 'deep ' + f3(D(w, a.pos)) + ' r' + f3(w.r) + ' d' + f3(Math.hypot(w.pos.x - a.pos.x, w.pos.z - a.pos.z))).join(' | '), 'eased', f3(a._bub?.eased || 0)); }
+  last = a.pos.clone(); }
+process.exit(0);

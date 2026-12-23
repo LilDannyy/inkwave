@@ -1,0 +1,17 @@
+// H7: the leap preview (ring / the lava's cross, A6.14 + A6.17) in the last frame of the charge against where a real player's leap comes down, by phase. args n, seed, hz
+(async () => {
+  const g = window.__inkwave, out = [], opt = Object.fromEntries(String(window.__pageArgs || '').split(/[;&]/).filter(Boolean).map((kv) => kv.split('='))), HZ = +(opt.hz || 60);
+  const Lv = g.match.lava, W = Lv.W, L = __G.level, me = g.match.local, nav = __G.nav, { on } = await import('./src/core/ctx.js'), r2 = (v) => +v.toFixed(2), P = (p) => [r2(p.x), r2(p.y), r2(p.z)]; let seed = +(opt.seed || 3); const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const still = (a) => { a.intent.move.set(0, 0, 0); a.intent.fire = a.intent.squid = a.intent.jump = a.intent.sub = false; }; me.bot = null; for (const a of g.match.actors) if (a !== me) { a.bot.update = () => {}; still(a); a.invuln = 1e6; } me.setWeapon('mitts');
+  const nodes = nav.nodes.filter((n) => nav.valid[n.id] && W.navMeta.kind[n.id] !== 1 && W.proxAt(n.x, n.z, 0.8) > 0.02), f = () => g._frame(1 / HZ), C = {}, bad = []; let n = 0, tr = 0;
+  let ring, XL; const find = () => { ring = XL = null; __G.scene.traverse((o) => { if (o.geometry?.type === 'RingGeometry' && o.geometry.parameters.innerRadius === 0.86 && o.geometry.parameters.outerRadius === 1.12) ring = o.parent; if (o.renderOrder === 11 && o.material?.vertexColors && o.material.depthTest === false) XL = o; }); };
+  while (n < +(opt.n || 300) && tr++ < 6000) {
+    const t0 = 28 + rnd() * 54, q = nodes[(rnd() * nodes.length) | 0], R = W.navMeta.kind[q.id] === 2 ? Lv.riders[W.navMeta.rider[q.id]] : null; __G.specials.end(me, 'swap'); me.weaponRunner.reset(); me.superJumpState = null; Lv.debugT(t0); if (R && !R.solid) continue; if (!me.alive) me.respawn(); still(me); me.pos.set(q.x, (R ? R.top : q.y) + 0.02, q.z); me.vel.set(0, 0, 0); me.invuln = 0; me.ink = 100; me.hp = 100; for (let i = 0; i < 3; i++) f(); if (!me.alive || !me.grounded) continue;
+    const yaw = rnd() * 6.2832, pit = -0.5 + rnd() * 0.8, ch = 0.15 + rnd() * 0.6; let died = null, leapt = 0, tl = null, t = 0; const u1 = on('splatted', (e) => { if (e.victim === me && !died) died = { cause: e.cause, at: P(me.pos), t: r2(t) }; }), u2 = on('mitts:leap', (e) => { if (e.actor === me) leapt = 1; });
+    const aim = () => { me.aimYaw = me.yaw = yaw; me.aimPitch = pit; }; aim(); me.intent.fire = true; f(); me.intent.jump = true; let pre = null, ph = null;
+    for (let i = 0; i < ch * HZ; i++) { aim(); f(); } find(); pre = { ring: ring?.visible ? P(ring.position) : null, xl: XL?.visible ? P(XL.position) : null }; ph = Lv.st.phase + (Lv.st.warn ? '-warn' : ''); aim(); still(me);
+    while (t < 3 && !died && !(tl !== null && t > tl + 0.4)) { f(); t += 1 / HZ; if (leapt && me.grounded && t > 0.1 && tl === null) tl = t; } u1(); u2(); if (!leapt || !pre.ring && !pre.xl) continue; n++;
+    const wet = !!died && died.cause === 'lava', k = C[ph] ||= { ringDry: 0, ringWet: 0, crossDry: 0, crossWet: 0 }; k[(pre.xl ? 'cross' : 'ring') + (wet ? 'Wet' : 'Dry')]++; if ((pre.ring && wet)) bad.push({ t0: r2(t0), ph, from: [r2(q.x), r2(q.y), r2(q.z)], R: R?.r.id, yaw: r2(yaw), pit: r2(pit), pre, died, tl: tl && r2(tl) });
+  }
+  out.push({ name: 'preview against the leap, by phase', ok: true, info: C }, { name: 'ring shown, lava met: ' + bad.length + ' of ' + n, ok: !bad.length, info: bad.slice(0, 12) }); return out;
+})()
