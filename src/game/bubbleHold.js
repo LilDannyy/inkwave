@@ -45,19 +45,46 @@ function fits(a, x, y, z) {
 // the lift of the floor under the mark is no move of the body's own, and no bubble takes it back: the mark goes up with it.
 // Organ L in the rise (it held a kid down until its feet were 0.73 m under the deck, and the crown threw it out), or a step
 // a bubble eased it onto (held 0.3 m under a scree's edge, then set on it 0.37 m aside in one frame). A bubble near only
-const _gh = new GroundHit();
+const _gh = new GroundHit(), _as = new THREE.Vector3(), _ct = { groundNormal: new THREE.Vector3(), wallNormal: new THREE.Vector3() };
 function lift(a, m) {
   let near = false;
   for (const w of G.specials.world) if (walls(w, a.team)) { const R = w.r + PLAYER.radius + 0.5, x = a.pos.x - w.pos.x, z = a.pos.z - w.pos.z; if (x * x + z * z < R * R) { near = true; break; } }
   if (!near) return;
-  const sq = a.form === 'squid', g = G.physics.groundProbe(m.p.x, m.p.y, m.p.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, PLAYER.footRadius, _gh, sq);
-  if (g.hit && g.y > m.p.y) m.p.y = g.y;
+  const sq = a.form === 'squid', up = a.pos.y > m.p.y + 1e-4, g = G.physics.groundProbe(m.p.x, m.p.y, m.p.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, PLAYER.footRadius, _gh, sq);
+  if (g.hit && g.y > m.p.y) { if (up) m.p.y = g.y; return; }
+  // [b5-caldera] A6.19 (ruling 37): and DOWN with it, where it stood on one (Organ L in the fall: it held a kid in the air over the
+  // sinking deck, up to a step's height, then the kid dropped in one frame). The floor under the MARK, asked as the feet ask
+  // (actor.js _resolve), never where the body's own move had led: that may be off a ledge, past the bubble,
+  // or (pressing) up on a kerb beside it, no lower than it stood
+  if (!m.g) return;
+  if (!g.hit) G.physics.groundProbe(m.p.x, m.p.y, m.p.z, 0.02, PLAYER.stepDown, PLAYER.footRadius, g, sq);
+  if (!sq) { _raw.copy(a.pos); a.pos.copy(m.p); a._railFeet(g, m.p.y - PLAYER.stepDown, m.p.y + 0.02); a.pos.copy(_raw); }   // (it asks at the body's own spot)
+  if (!g.hit || g.y >= m.p.y - EPS) return;
+  if (fits(a, m.p.x, g.y, m.p.z)) m.p.y = g.y; else aside(a, m, g, sq);
+}
+// [b5-caldera] A6.20 (ruling 40): it does not fit down there (a Pumice stone sinking beside the shore, whose rock its lower body
+// meets by a few cm): the wall puts it aside as it does without a bubble, and the mark goes with it. No more than SLIDE a
+// frame in all, onto the same floor, where it fits, never onto a spot the stage refuses (off the stone, lava) from one it allows
+function aside(a, m, g, sq) {
+  const y = g.y, P = G.physics, S = G.match?.stage;
+  P.collideBody(_as.set(m.p.x, y, m.p.z), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, _ct, true, sq, 3, m.p.y);
+  const s = Math.hypot(_as.x - m.p.x, _as.z - m.p.z);
+  if (m.aside + s > SLIDE) return;
+  P.groundProbe(_as.x, y, _as.z, SLIDE, SLIDE, PLAYER.footRadius, g, sq);
+  if (!g.hit || g.y >= m.p.y || !fits(a, _as.x, g.y, _as.z)) return;
+  if (S) {
+    _raw.copy(a.pos); a.pos.set(m.p.x, y, m.p.z);   // (it asks from the body's own feet)
+    const no = S.pushOk(a, m.p.x, m.p.z) && !S.pushOk(a, _as.x, _as.z);
+    a.pos.copy(_raw);
+    if (no) return;
+  }
+  m.aside += s; m.p.set(_as.x, g.y, _as.z);
 }
 
 // the start of a body's own frame (Actor.update)
 export function holdMark(a) {
-  const m = a._bub || (a._bub = { p: new THREE.Vector3(), tp: 0, on: false, eased: 0, held: 0, placed: 2, slid: 0, done: false, ex: 0, ez: 0, et: -9 });   // (ex, ez, et: which way it was eased last, and when)
-  m.p.copy(a.pos); m.tp = a.netTp || 0; m.on = !a.superJumpState; m.slid = 0;
+  const m = a._bub || (a._bub = { p: new THREE.Vector3(), tp: 0, on: false, eased: 0, held: 0, placed: 2, slid: 0, aside: 0, done: false, ex: 0, ez: 0, et: -9, g: false });   // (ex, ez, et: which way it was eased last, and when; g: it stood on a floor there)
+  m.p.copy(a.pos); m.g = a.grounded; m.tp = a.netTp || 0; m.on = !a.superJumpState; m.slid = 0; m.aside = 0;
   if (m.done) { m.eased = 0; m.done = false; }
   if (m.placed > 0) m.placed--;   // (two marks long: a slow frame steps the bodies twice, the bubbles once)
 }
@@ -110,9 +137,9 @@ export function holdOut(a, last = false) {
   if (last) m.on = false;
   let any = false;
   if (W) for (const w of W) if (walls(w, a.team)) { any = true; break; }
-  if (any && a.grounded && !a.climbing && a.pos.y > m.p.y + 1e-4 && a.pos.y - m.p.y < 0.5 && (a.netTp || 0) === m.tp) lift(a, m);   // [b5-caldera] A6.15
+  if (any && a.grounded && !a.climbing && (m.g || a.pos.y > m.p.y + 1e-4) && a.pos.y - m.p.y < 0.5 && (a.netTp || 0) === m.tp) lift(a, m);   // [b5-caldera] A6.15, A6.19 (down too)
   const dx = a.pos.x - m.p.x, dy = a.pos.y - m.p.y, dz = a.pos.z - m.p.z, L = Math.hypot(dx, dy, dz);
-  if (!any || L < 1e-9 || L > JUMP || (a.netTp || 0) !== m.tp) { if (L > JUMP || (a.netTp || 0) !== m.tp) m.placed = 2; m.p.copy(a.pos); m.tp = a.netTp || 0; return; }
+  if (!any || L < 1e-9 || L > JUMP || (a.netTp || 0) !== m.tp) { if (L > JUMP || (a.netTp || 0) !== m.tp) m.placed = 2; m.p.copy(a.pos); m.g = a.grounded; m.tp = a.netTp || 0; return; }
   const n = Math.max(1, Math.ceil(L / STEP - EPS)), len = L / n, S = G.match?.stage;
   let held = false, ok = false;   // (ok: the body fits at _p, asked already)
   _p.copy(m.p);
@@ -151,7 +178,7 @@ export function holdOut(a, last = false) {
     a.pos.copy(_p);
     m.held++;
   }
-  m.p.copy(a.pos);
+  m.p.copy(a.pos); m.g = a.grounded;
 }
 
 // a bubble let go (Bubble.release, a ghost's too): whoever it is over now is found inside

@@ -13,7 +13,7 @@
 //   MAP=caldera MODE=turf PAGE=tools/botlab/tests/bubble-push.js WATCHDOG=1800000 tools/botlab/run.sh tools/botlab/page.cjs
 // fix round A6.6 (the lead's ruling: a bubble is a WALL to every enemy move, on every stage, and it never throws anybody;
 // src/game/bubbleHold.js). On ANY stage (MAP=halyard too), each at 60 and at 30 frames a second (PAGE_ARGS hz=60 or 30: one
-// only; only=movers,own,dash,climb,land,edges,crown,walls: those parts):
+// only; only=movers,own,dash,climb,land,edges,crown,stone,walls: those parts):
 //   movers — every move that writes a body's velocity or position or is faster than a run, from outside at a full (2.1 m) and
 //            a 0.9 m bubble that stands, drifts at 0.5 or at 1.4 m/s against it: never deeper past the rim than one substep
 //            (0.2 m; read between the frames too), so never out of the far side, and no frame longer than the move's own
@@ -26,10 +26,14 @@
 //            that edge 0.15 m inside a rim: its middle never past the floor; the same along the island's own edge
 // fix round A6.15 (ruling 21: a bubble never puts a body where it does not fit, never takes back the lift of the floor under it):
 //   crown  — (caldera) both Organ L lookouts at LOW, in the rise, at HIGH, a kid standing, walking back to the middle or hopping, a bubble
-//            let go beside it (n=80 a row, seed=7) or really blown from Organ B (n / 2): 0 lava deaths, 0 bodies through the
+//            let go beside it (n=80 a row, seed=7) or really blown from Organ B (in the fall: from beside the lookout; n / 2): 0 lava deaths, 0 bodies through the
 //            crown, 0 in a pipe, and no standing kid shaken to
 //            and fro (over 5 frames that undo the one before), no feet over 0.03 m under the rising deck,
-//            nobody hanging in the air over 0.15 s between a bubble and a wall. Off by the open north flat (onto Organ B) is counted, not a fault; the walker stops there
+//            nobody hanging in the air over 0.15 s between a bubble and a wall. And in the FALL (A6.19, ruling 37; lava t 66 to 72), a
+//            kid standing or pressing into the bubble: its feet at most 0.05 m over the sinking deck, no frame over the bound. Off by the open north flat (onto Organ B) is counted, not a fault; the walker stops there
+//   stone  — (caldera; A6.20, ruling 40) a kid or a squid at the shore side of a Pumice stone that sinks, standing or pressing, a bubble at rest
+//            beside it (eight fixed trials, four bobs of the bubble each): its feet never over 0.05 m above the floor for longer than 0.1 s, no
+//            death the same moves without the bubble do not have, nobody out at the bubble's far side, nobody's middle in a solid
 //   walls  — (caldera) two corners, a bubble drifting at a kid: no frame over the bound, its middle in no wall; on any stage, a
 //            lane between two walls with a bubble that fills it: 3 s of pressing (a run, a swim, Dash Pellets, Twinfire rolls) never
 //            gets a body past its middle
@@ -330,22 +334,35 @@
       const onTop = (x, z, r0) => { const y = lvl.groundHeight(x, z, 9); return __G.physics.bodyFits(new V3(x, y + 0.03, z), RAD, PLAYER.stepUp, PLAYER.height, false) ? y : null; };
       const disc = (x, z, r) => { const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r; return [x + Math.cos(a) * d, z + Math.sin(a) * d]; };
       const kill0 = E.pos.clone(), upd0 = E.bot.update;
-      for (const [t0, nm] of [[5, 'LOW'], [34, 'the rise'], [48, 'HIGH']]) for (const how of ['standing', 'walking back to the middle', 'hopping']) for (const blown of how === 'hopping' ? [false] : [false, true]) {
-        const back = how[0] === 'w', hop = how[0] === 'h';
-        const n = blown ? Math.ceil(N15 / 2) : N15, c = { n: 0, died: 0, crown: 0, inSolid: 0, north: 0, rescued: 0, blown: 0, worst: 0, top: 0, shook: 0, under: 0, hang: 0 }, bad = [];
+      // (known, ruling 41 c: at 30 Hz with seed=332 the row 'hopping, HIGH' fails, hang 1 s: a hopping kid between a bubble and the crown. The same on
+      // d878dfe0, older than these rows; left for batch 6. Other seeds may meet it too)
+      const rows = []; for (const [t0, nm] of [[5, 'LOW'], [34, 'the rise'], [48, 'HIGH']]) for (const how of ['standing', 'walking back to the middle', 'hopping']) for (const blown of how === 'hopping' ? [false] : [false, true]) rows.push([t0, nm, how, blown]);
+      // (A6.19, ruling 37: the deck sinks from about t 70 to 80; each trial starts somewhere in 66 .. 72. It takes a bubble whose middle is
+      // low, beside the lookout, reaching in between the pipes: let go there, or blown from the two spots of open floor beside it, where
+      // the lava stands over its (invulnerable) owner. One blown from Organ B lies too high: it never showed the fault)
+      const BESIDE = [[-7.05, -12.5], [-12.5, -10.5]];
+      for (const how of ['standing', 'pressing into the bubble']) for (const blown of [false, true]) rows.push([66, 'the fall', how, blown]);
+      if (opt.crown === 'fall') rows.splice(0, rows.length - 4);   // (PAGE_ARGS only=crown;crown=fall: these four alone)
+      const { GroundHit } = await import('./src/game/physics.js'), GH = new GroundHit();
+      for (const [t0, nm, how, blown] of rows) {
+        const back = how[0] === 'w', hop = how[0] === 'h', press = how[0] === 'p', fall = t0 === 66, cap = (PLAYER.runSpeed * (press ? 2 : 1) + SPECIALS.blower.drift) * DT + 0.02;
+        const n = blown ? Math.ceil(N15 / 2) : N15, c = { n: 0, died: 0, crown: 0, inSolid: 0, north: 0, rescued: 0, blown: 0, worst: 0, top: 0, shook: 0, under: 0, hang: 0 }, bad = []; if (fall) Object.assign(c, { inAir: 0, air: 0, airFor: 0, over: 0, cap: r2(cap) });
         for (let guard = 0; c.n < n && guard < n * 40; guard++) {
-          const s = c.n % 2 ? 1 : -1, tt = blown && t0 === 34 ? 31 : t0; at(tt);
+          const s = c.n % 2 ? 1 : -1, tt = blown && t0 === 34 ? 31 : fall ? 66 + rnd() * 6 : t0; at(tt);
           const [x, z] = disc(s * HX * -1, s * HZ0 * -1, 1.75), y = onTop(x, z); if (y === null || hop && y - lvl.groundHeight(-s * HX, -s * HZ0, 9) > 0.5) continue;
-          let ex, ez, ey; if (blown) { [ex, ez] = disc(-s * HX, -s * 9.14, 1.12); ey = onTop(ex, ez); if (ey === null || Math.hypot(x - ex, z - ez) < 0.9) continue; }
+          let ex, ez, ey; if (blown && fall) { const q = BESIDE[Math.floor(rnd() * 2)]; ex = s * (q[0] + (rnd() - 0.5) * 0.5); ez = s * (q[1] + (rnd() - 0.5) * 0.5); ey = lvl.groundHeight(ex, ez, 1.8); if (!(ey > 0) || Math.hypot(x - ex, z - ez) < 0.9) continue; } else if (blown) { [ex, ez] = disc(-s * HX, -s * 9.14, 1.12); ey = onTop(ex, ez); if (ey === null || Math.hypot(x - ex, z - ez) < 0.9) continue; }
           c.n++; put(x, y + 0.01, z); g.match.time = 180 - tt; V.grounded = true; V.invuln = 0;   // (put sets the match's clock, and the lava's with it)
           for (let i = 0; i < 2; i++) tick();
           V.pos.set(x, lvl.groundHeight(x, z, y + 0.6), z); V.vel.set(0, 0, 0); V.grounded = true; const y0 = V.pos.y; c.top = Math.max(c.top, r2(y0));
-          let w = null, off = null, bore = 0, turns = 0, lx = 0, lz = 0, hang = 0; const deck = y0 - lvl.groundHeight(-s * HX, -s * HZ0, 9) < 0.5; const res0 = Lv.stats?.rescues || 0, pp = V.pos.clone(), say = [r2(x), r2(y0), r2(z)];
+          let w = null, off = null, bore = 0, air = 0, airF = 0, over = 0, airAt = null, turns = 0, lx = 0, lz = 0, hang = 0; const deck = y0 - lvl.groundHeight(-s * HX, -s * HZ0, 9) < 0.5; const res0 = Lv.stats?.rescues || 0, pp = V.pos.clone(), say = [r2(x), r2(y0), r2(z)];
           if (blown) {
             me0.specialActive = null; me0.superJumpState = null; if (!me0.alive) me0.respawn(); me0.pos.set(ex, ey + 0.01, ez); me0.vel.set(0, 0, 0); me0.netTp = (me0.netTp || 0) + 1; me0.grounded = true; me0.invuln = 1e6;
             const ay = Math.atan2(x - ex, z - ez) + (rnd() - 0.5) * 0.5, ap = Math.atan2(y0 - ey, Math.hypot(x - ex, z - ez)) * 0.8, hold = 0.5 + rnd() * 0.7;
             me0.aimYaw = ay; me0.aimPitch = ap; me0.specialId = 'blower'; me0.special = me0.specialCost(); me0._startSpecial(); let t = 0;
             me0.bot.update = () => { t += 1 / 60; me0.intent.move.set(0, 0, 0); me0.aimYaw = ay; me0.aimPitch = ap; me0.intent.fire = bore > 0.1 && bore < 0.1 + hold; };
+          } else if (fall) {
+            const a = Math.atan2(z + s * HZ0, x + s * HX) + (rnd() - 0.5) * 1.6, d = 2.4 + rnd() * 1.2, bx = -s * HX + Math.cos(a) * d, bz = -s * HZ0 + Math.sin(a) * d;
+            w = drifting(bx, y0 - 2.4 + rnd() * 2, bz, 2.1, Math.atan2(z - bz, x - bx) + (rnd() - 0.5) * 0.6);
           } else {
             const to = rnd() * 6.283, a = to + Math.PI + (rnd() - 0.5) * 1.2, d = rnd() * 2.6, r = rnd() < 0.3 ? 1.2 : 2.1;
             w = drifting(x + Math.cos(a) * d, y0 + r * 0.85 + rnd() * 0.4, z + Math.sin(a) * d, r, to + (rnd() - 0.5) * 1.2);
@@ -353,6 +370,7 @@
           for (let i = 0; i < 11.5 / DT; i++) {
             bore = i * DT; stop(); if (back && !off) { const dx = -s * HX - V.pos.x, dz = -s * HZ0 - V.pos.z, l = Math.hypot(dx, dz); if (l > 0.4) it.move.set(dx / l, 0, dz / l); }
             if (hop) it.jump = bore % 0.9 < 0.05;
+            if (press && !off && w && !w.dead) { const dx = w.pos.x - V.pos.x, dz = w.pos.z - V.pos.z, l = Math.hypot(dx, dz); if (l > 0.1) it.move.set(dx / l, 0, dz / l); }
             pp.copy(V.pos); tick(); if (blown && !w) w = __G.specials.world.find((b) => b.kind === 'bubble' && !b.dead && b.owner === me0) || null;
             if (!V.alive) { c.died++; bad.push(['died', r2(bore), off, ...say, ...pp.toArray().map(r2)]); break; }
             if (middleIn()) { c.inSolid++; bad.push(['in a solid', r2(bore), ...say, ...V.pos.toArray().map(r2)]); break; }
@@ -360,17 +378,57 @@
             if (!off && (off = side(s))) { if (off === 'crown') { c.crown++; bad.push(['crown', r2(bore), ...say, ...V.pos.toArray().map(r2)]); } else c.north++; }
             hang = !V.grounded && V.pos.distanceTo(pp) < 1e-3 ? hang + DT : 0; c.hang = Math.max(c.hang, hang);   // (hanging in the air between a bubble and a wall)
             if (!off) c.under = Math.max(c.under, lvl.groundHeight(-s * HX, -s * HZ0, 9) - V.pos.y);   // (its feet under the deck)
+            if (fall && !off && V.grounded) {   // (its feet over the floor under its own footprint; and a frame over the bound, on the deck: the stub's roof slides a body itself)
+              const f = __G.physics.groundProbe(V.pos.x, V.pos.y, V.pos.z, 0.05, 0.6, PLAYER.footRadius, GH, false), h = f.hit ? V.pos.y - f.y : 0; if (h > 0.05) airF += DT; if (h > air) { air = h; airAt = [r2(bore), ...V.pos.toArray().map(r2), r2(f.y)]; }
+              if (pp.y - lvl.groundHeight(-s * HX, -s * HZ0, 9) < 0.5 && Math.hypot(V.pos.x - pp.x, V.pos.z - pp.z) > cap) over++;
+            }
             const mx = V.pos.x - pp.x, mz = V.pos.z - pp.z; if (!off) c.worst = Math.max(c.worst, Math.hypot(mx, mz));
             if (how[0] === 's' && deck && !off) { if (Math.hypot(mx, mz) > 0.03 && mx * lx + mz * lz < -0.0003) turns++; lx = mx; lz = mz; }   // (to and fro, frame after frame; not the stub's roof: its slide is the stage's)
             if (w && w.dead && (blown || bore > 9.1)) break;
           }
           if (turns > 5) { c.shook++; bad.push(['shook', turns, ...say]); }
+          if (fall) { c.air = Math.max(c.air, r2(air)); c.airFor = Math.max(c.airFor, r2(airF)); if (air > 0.05) { c.inAir++; bad.push(['feet over the deck', r2(air), 'for', r2(airF), 's', ...airAt]); } if (over) { c.over++; bad.push(['over the bound', over, ...say]); } }
           if (w) c.blown++; if (blown) { me0.intent.fire = false; if (me0.specialActive) me0.specialActive.done = true; me0.bot.update = () => { me0.intent.move.set(0, 0, 0); me0.intent.fire = false; }; }
         }
         c.worst = r2(c.worst); c.under = r2(c.under); c.hang = r2(c.hang);
-        R(`crown ${hz} Hz: ${blown ? 'a bubble blown from Organ B' : 'a bubble let go by it'} at a kid on the lookout (both), ${how}, ${nm}: nobody in the lava, nobody through the crown, nobody in a pipe, no standing kid shaken to and fro, nobody's feet under the deck, nobody hanging in the air`, c.n === n && c.blown === n && !c.died && !c.crown && !c.inSolid && !c.shook && c.under <= 0.03 && c.hang <= 0.15, { ...c, bad: bad.slice(0, 8) });
+        R(`crown ${hz} Hz: ${blown ? 'a bubble blown from ' + (fall ? 'beside the lookout' : 'Organ B') : 'a bubble let go by it'} at a kid on the lookout (both), ${how}, ${nm}: nobody in the lava, nobody through the crown, nobody in a pipe, no standing kid shaken to and fro, nobody's feet under the deck, nobody hanging in the air${fall ? ', nobody\'s feet over 0.05 m above the sinking deck, no frame over the bound' : ''}`, c.n === n && c.blown === n && !c.died && !c.crown && !c.inSolid && !c.shook && c.under <= 0.03 && c.hang <= 0.15 && !(c.inAir || c.over), { ...c, bad: bad.slice(0, 8) });
       }
       me0.bot.update = upd0; me0.pos.copy(kill0); V.invuln = 1e6; clear(); Lv.debugT(12); tick();
+    }
+    // ---- a Pumice stone that sinks beside the shore: its rock meets the lower body by a few cm, and the wall puts it aside as it goes down
+    if (want('stone') && !(Lv && g.mapDef?.id === 'caldera')) R('stone: no sinking stones on this stage: skipped', true);
+    if (want('stone') && Lv && g.mapDef?.id === 'caldera') {
+      const { GroundHit } = await import('./src/game/physics.js'), GH = new GroundHit();
+      // (stone, lava clock at the start, x, z, a squid?, its bubbles: dx, dz, the middle over the feet, r). Each stone is gone at t 76.1
+      const TR = {
+        standing: [['race5', 73.2, -23.172, -0.861, 0, [[0.612, -2.391, 0.824, 2.1]]], ['race7', 71.45, -16.48, 2.236, 0, [[-2.047, 1.047, 0.578, 2.1]]], ['race1~', 72.5, 20.244, 12.039, 0, [[-1.823, -1.682, 0.6, 2.1]]],
+          ['race7~', 71.85, 16.574, -0.235, 1, [[1.392, -1.471, 0.519, 2.1], [1.789, 1.97, 0.762, 2.1]]], ['race1', 71.17, -19.942, -13.238, 1, [[1.201, 0.493, 0.544, 0.9]]]],
+        'pressing into the bubble': [['race7~', 72.34, 16.419, -2.198, 0, [[1.818, -1.148, 0.541, 2.1]]], ['race1', 73.1, -19.997, -12.869, 0, [[1.176, 2.003, 0.572, 2.1]]], ['race6', 72.62, -21.069, 2.319, 0, [[1.085, -0.564, 0.58, 0.9]]]],
+      };
+      for (const hz of HZS) for (const [how, list] of Object.entries(TR)) {
+        DT = 1 / hz; const c = { n: 0, set: 0, held: 0, hung: 0, air: 0, airFor: 0, died: 0, through: 0, inSolid: 0, deep: -9 }, bad = [];
+        const one = ([id, t0, x, z, sq, bs], ph, rep) => {
+          clear(); Lv.debugT(t0); g.match.time = 180 - t0; tick(); const Q = Lv.riders.find((q) => q.r.id === id), y = lvl.groundHeight(x, z, Q.top + 0.4), q = { set: Q.solid && Math.abs(y - Q.top) < 0.05, rec: [], run: 0, air: 0, deep: -9 };
+          put(x, y + 0.01, z); g.match.time = 180 - t0; V.grounded = true; V.invuln = 0; it.squid = !!sq; for (let i = 0; i < 2; i++) tick();
+          const y0 = V.pos.y, h0 = V._bub?.held || 0, ws = rep ? [] : bs.map(([dx, dz, h, r]) => { const w = drifting(x + dx, y0 + h, z + dz, r, 0); w.vel.set(0, 0, 0); w.ph = ph; w._x = -dx; w._z = -dz; return w; }); let row = 0;
+          for (let i = 0; i < (77 - t0) / DT; i++) {
+            stop(); it.squid = !!sq; if (rep) { if (rep[i]) it.move.set(rep[i][0], 0, rep[i][1]); } else if (how[0] === 'p') { const w = ws[0], dx = w.pos.x - V.pos.x, dz = w.pos.z - V.pos.z, l = Math.hypot(dx, dz); if (!w.dead && l > 0.1) it.move.set(dx / l, 0, dz / l); }
+            q.rec.push([it.move.x, it.move.z]); tick(); if (!V.alive) { q.died = r2(t0 + i * DT); break; }
+            if (middleIn()) q.ins = r2(t0 + i * DT);
+            const f = V.grounded ? __G.physics.groundProbe(V.pos.x, V.pos.y, V.pos.z, 0.05, 0.8, PLAYER.footRadius, GH, !!sq) : null, h = f?.hit ? V.pos.y - f.y : 0; row = h > 0.05 ? row + 1 : 0; q.run = Math.max(q.run, row); if (h > q.air) { q.air = h; q.at = [r2(t0 + i * DT), ...V.pos.toArray().map(r2), r2(f.y)]; }
+            for (const w of ws) if (!w.dead) { const d = depth(w, V.pos); q.deep = Math.max(q.deep, d); if (d > 0.2 && (V.pos.x - w.pos.x) * w._x + (V.pos.z - w.pos.z) * w._z < 0) q.thru = true; }
+          }
+          q.held = (V._bub?.held || 0) - h0; for (const w of ws) w.dead = true; return q;
+        };
+        for (const T of list) for (const ph of [0, 1.57, 3.14, 4.71]) {
+          const q = one(T, ph), say = [T[0], T[2], T[3], T[4] ? 'squid' : 'kid', 'bob', ph]; c.n++; if (q.set) c.set++; if (q.held) c.held++; c.air = Math.max(c.air, r2(q.air)); c.airFor = Math.max(c.airFor, r2(q.run * DT)); c.deep = Math.max(c.deep, r2(q.deep));
+          if (q.run * DT > 0.1 + 1e-6) { c.hung++; bad.push(['feet over the floor', r2(q.air), 'for', r2(q.run * DT), 's', ...say, ...q.at]); }
+          if (q.thru) { c.through++; bad.push(['through', ...say]); } if (q.ins) { c.inSolid++; bad.push(['in a solid', q.ins, ...say]); }
+          if (q.died && !one(T, ph, q.rec).died) { c.died++; bad.push(['died', q.died, ...say]); }
+        }
+        R(`stone ${hz} Hz: a bubble at rest beside a kid or a squid at the shore side of a sinking stone, ${how}: down with the stone (feet over 0.05 m above it for 0.1 s at most), no death the bubble makes, nobody through it, nobody in a solid`, c.set === c.n && c.held > 0 && !c.hung && !c.died && !c.through && !c.inSolid, { ...c, bad: bad.slice(0, 8) });
+      }
+      V.invuln = 1e6; clear(); Lv.debugT(12); tick();
     }
     // ---- beside walls: two corners of Highmark, where a body was thrown up to 1.29 m in a frame
     if (want('walls') && !(Lv && g.mapDef?.id === 'caldera')) R('walls: Highmark\'s two corners: not on this stage: skipped', true);

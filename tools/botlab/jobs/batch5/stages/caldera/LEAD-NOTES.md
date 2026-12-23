@@ -1735,3 +1735,22 @@ The orders and rulings of these rounds are files of their own beside this one (s
   a bubble and the crown at HIGH, bubble-push `hz=30;seed=332`).
 The merged tree's plain-node smoke at c006159e (before this merge): bubble-push crown and walls 23/23, whole
 caldera 140/140, Halyard 81/81, lava-spret 24/24, sub-dash 'boss' 3/3, lava-leap 3/3, mitts-flight 2/2.
+
+
+## A6.19 and A6.20 came back and are merged; A6.22 ordered (the lead, 2026-12-24, 06:10)
+- `LEAD-ORDER-A6-22.md` (branch b5-caldera-a6-15, merged here at 838dc08d): **A6.19 (6377d891) and A6.20
+  (a24a2d8a) ACCEPTED as built**; under src/ only bubbleHold.js (`lift`, the new `aside`). A body an enemy bubble
+  holds follows its floor down: on the lookout (A6.19) and beside the shore on a sinking Pumice stone (A6.20:
+  the wall puts it aside as without a bubble). In the air over 0.1 s: builder 86 to 7 of 8100, reviewer 58 to 5 of
+  6030; still a wall (0 through on caldera and Halyard at 60/30/120 Hz); bubble-push caldera 84/84 at 60 and 30 Hz,
+  Halyard 82/82; hashes identical to d878dfe0. The review's REDO was for two OLDER cases: a standing kid beside a
+  kerb within a step's height (the first probe returns early), and a kerb's corner under the lower body (the wall
+  pushes it up, not aside). **Rulings 45** (A6.20 accepted; the 0.117 s trial at a static coping and the built
+  dearest cost scene accepted), **46** (never left at a height with no floor: the lip does not end `lift()`, and
+  the nearest spot that fits within SLIDE; round **A6.22**), **47** (batch 6: a pressing kid half up a static
+  kerb, up to 2.58 s; a squid at a static step's face; a bubble's push onto a stone in its last seconds; going
+  under behind a bubble is play), **48** (A6.22 is the last bubble round before the record).
+- The merged tree's plain-node smoke at edd830cf (before this merge), 0 FAIL lines: sub-dash 'boss' 3/3, boss-push
+  'rolls' 6/6 and every default part 38/38, Boss matches with Dash Pellet squads on seeds 24, 31, 39, 119 and
+  blade 4, 21, 42: 0 lava deaths each, bubble-push crown and walls 23/23, lava-spret 24/24, lava-leap 3/3,
+  mitts-flight 2/2.

@@ -1,0 +1,5 @@
+cd /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-19-review
+( SEED=201 ./n.sh before new-rows-on-old /Users/danielosling/Desktop/1/st-b5-caldera-crown/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-15/page-turf.mjs /Users/danielosling/Desktop/1/st-b5-caldera-crown/tools/botlab/tests/bubble-push.js caldera "only=crown;crown=fall;seed=919"
+for m in caldera halyard; do SEED=29 MAPID=$m ./n.sh before hash-b-$m-29 /Users/danielosling/Desktop/1/st-b5-caldera-crown/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-15/hash.mjs; done ) &
+( SEED=201 ./n.sh after new-rows-on-new /Users/danielosling/Desktop/1/st-b5-caldera-crown/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-15/page-turf.mjs /Users/danielosling/Desktop/1/st-b5-caldera-crown/tools/botlab/tests/bubble-push.js caldera "only=crown;crown=fall;seed=919"
+for m in caldera halyard; do SEED=29 MAPID=$m ./n.sh after hash-a-$m-29 /Users/danielosling/Desktop/1/st-b5-caldera-crown/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-15/hash.mjs; done ) & wait

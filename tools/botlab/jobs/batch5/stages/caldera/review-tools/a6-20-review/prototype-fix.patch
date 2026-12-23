@@ -1,0 +1,35 @@
+--- head/src/game/bubbleHold.js	2026-12-24 05:08:54
++++ fix2/src/game/bubbleHold.js	2026-12-24 05:48:40
+@@ -51,13 +51,14 @@
+   for (const w of G.specials.world) if (walls(w, a.team)) { const R = w.r + PLAYER.radius + 0.5, x = a.pos.x - w.pos.x, z = a.pos.z - w.pos.z; if (x * x + z * z < R * R) { near = true; break; } }
+   if (!near) return;
+   const sq = a.form === 'squid', up = a.pos.y > m.p.y + 1e-4, g = G.physics.groundProbe(m.p.x, m.p.y, m.p.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, PLAYER.footRadius, _gh, sq);
+-  if (g.hit && g.y > m.p.y) { if (up) m.p.y = g.y; return; }
++  const lip = g.hit && g.y > m.p.y + EPS;
++  if (lip && up) { m.p.y = g.y; return; }
+   // [b5-caldera] A6.19 (ruling 37): and DOWN with it, where it stood on one (Organ L in the fall: it held a kid in the air over the
+   // sinking deck, up to a step's height, then the kid dropped in one frame). The floor under the MARK, asked as the feet ask
+   // (actor.js _resolve), never where the body's own move had led: that may be off a ledge, past the bubble,
+   // or (pressing) up on a kerb beside it, no lower than it stood
+   if (!m.g) return;
+-  if (!g.hit) G.physics.groundProbe(m.p.x, m.p.y, m.p.z, 0.02, PLAYER.stepDown, PLAYER.footRadius, g, sq);
++  if (lip || !g.hit) G.physics.groundProbe(m.p.x, m.p.y, m.p.z, 0.02, PLAYER.stepDown, PLAYER.footRadius, g, sq);
+   if (!sq) { _raw.copy(a.pos); a.pos.copy(m.p); a._railFeet(g, m.p.y - PLAYER.stepDown, m.p.y + 0.02); a.pos.copy(_raw); }   // (it asks at the body's own spot)
+   if (!g.hit || g.y >= m.p.y - EPS) return;
+   if (fits(a, m.p.x, g.y, m.p.z)) m.p.y = g.y; else aside(a, m, g, sq);
+@@ -68,8 +69,13 @@
+ function aside(a, m, g, sq) {
+   const y = g.y, P = G.physics, S = G.match?.stage;
+   P.collideBody(_as.set(m.p.x, y, m.p.z), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, _ct, true, sq, 3, m.p.y);
+-  const s = Math.hypot(_as.x - m.p.x, _as.z - m.p.z);
+-  if (m.aside + s > SLIDE) return;
++  let s = Math.hypot(_as.x - m.p.x, _as.z - m.p.z);
++  // (the corner of a kerb under the body's lower end: the walls push it UP there, not aside, or to the kerb's far side: the nearest spot that fits)
++  if (m.aside + s > SLIDE || !fits(a, _as.x, y, _as.z)) {
++    s = 0;
++    for (let d = 0.02; d <= SLIDE - m.aside + EPS && !s; d += 0.02) for (let k = 0; k < 16; k++) { const x = m.p.x + Math.cos(k * Math.PI / 8) * d, z = m.p.z + Math.sin(k * Math.PI / 8) * d; if (fits(a, x, y, z)) { _as.x = x; _as.z = z; s = d; break; } }
++    if (!s) return;
++  }
+   P.groundProbe(_as.x, y, _as.z, SLIDE, SLIDE, PLAYER.footRadius, g, sq);
+   if (!g.hit || g.y >= m.p.y || !fits(a, _as.x, g.y, _as.z)) return;
+   if (S) {
