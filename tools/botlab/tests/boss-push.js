@@ -458,8 +458,9 @@
     // under `shovedBefore`, no fault. A roll or a dash the boss had in hand and that ends in the lava is one. The three scenes of A6.18's review by name. Then review 6's 8 scenes by name (adv3.mjs SEED=7201: at 938f088a all
     // 8 die, without the push none), and a roll along a lip beside the boss: it goes on along the lip, it does not stop there.
     async function ROLLS_() {
-      // KNOWN OLDER SEEDS (ruling 44, batch 6; the same at 938f088a and 6e40815d): the to-and-fro line fails at 30 Hz on seed=6181;n=60 (one roll at a charging boss) and at
-      // 60 Hz on seed=44801;n=12 (one dash at a charging boss); the deep line fails at 30 Hz on seed=44802 (one body the turning boss comes over, 0.63 s)
+      // KNOWN OLDER SEEDS (ruling 44, batch 6): a red line on these says nothing new, the same scenes are red at 6e40815d (its boss.js under this test).
+      // to and fro: seed=6181;n=60 at 30 Hz (a roll at a charging boss), seed=44801;n=12 at 60 Hz (a dash at one). Over 0.3 m deep for over 0.5 s:
+      // seed=44802 at 30 Hz (a roll, a charge, 0.63 s) and, with the dualies, at 144 Hz (a walk; 0.53 s there, 0.56 s since A6.21), seed=44801;n=12 at 30 Hz (dualies, a charge, 0.53 s)
       const seed = +(arg('seed') || [6180])[0], N = +(arg('n') || [25])[0], w0 = me.weaponId, s0 = me.sub?.id ?? me.subId, bot0 = me.bot; let h = seed;
       const rnd = () => { h |= 0; h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       const wet = (x, z) => { const g = L.groundHeight(x, z, 2.5); return !(g > 0.6) || Lv.covers(x, z, g, 0); }, dry = (x, z) => { const g = L.groundHeight(x, z, 2.5); return g > 0.9 && g < 2 && !Lv.covers(x, z, g, 0) && !L.pointInside(_p.set(x, g + 0.6, z), 0); };
