@@ -7,6 +7,8 @@
 //       leap and dash step; Actor._finishFrame holds what moved the body any other way (an Ink Jet, a zip, a slam …).
 //   (b) found INSIDE (let go over a body, drifted over it, a respawn or a super jump landing in it) — easeOut: out again no
 //       faster than a run plus the bubble's drift, never onto a spot the stage refuses (stageMods pushOk).
+//   (c) never where the body does not FIT (A6.15, ruling 21), nor under the floor that carries it: the walls and the floor come
+//       before the bubble. Where nothing both fits and is allowed the body stays, the bubble over it if it must.
 // "Found inside" (bubble.over) is over RIM (0.2 m, one substep) deep when the bubble is let go, or when the body is put down
 // somewhere: it may leave by any side, until it is out. Anybody else is outside, however far a bubble drifting at a corner or
 // a wedge between two pressed itself over the body: no own move takes it deeper than it is.
@@ -15,6 +17,7 @@
 import { G } from '../core/ctx.js';
 import { PLAYER } from '../config.js';
 import * as THREE from 'three';
+import { GroundHit } from './physics.js';   // [b5-caldera]
 
 const RIM = 0.2, STEP = 0.2, JUMP = 3, EPS = 1e-6, SLACK = 0.03, SLIDE = 0.1, WAIST = 0.8;
 const _p = new THREE.Vector3(), _q = new THREE.Vector3(), _raw = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3();
@@ -39,19 +42,24 @@ function fits(a, x, y, z) {
   return !G.physics || G.physics.bodyFits(_f.set(x, y, z), PLAYER.radius, sq ? PLAYER.squidBodyLift : PLAYER.stepUp, sq ? PLAYER.squidHeight : PLAYER.height, sq);
 }
 
+// the lift of the floor under the mark is no move of the body's own, and no bubble takes it back: the mark goes up with it.
+// Organ L in the rise (it held a kid down until its feet were 0.73 m under the deck, and the crown threw it out), or a step
+// a bubble eased it onto (held 0.3 m under a scree's edge, then set on it 0.37 m aside in one frame). A bubble near only
+const _gh = new GroundHit();
+function lift(a, m) {
+  let near = false;
+  for (const w of G.specials.world) if (walls(w, a.team)) { const R = w.r + PLAYER.radius + 0.5, x = a.pos.x - w.pos.x, z = a.pos.z - w.pos.z; if (x * x + z * z < R * R) { near = true; break; } }
+  if (!near) return;
+  const sq = a.form === 'squid', g = G.physics.groundProbe(m.p.x, m.p.y, m.p.z, sq ? PLAYER.squidStepUp : PLAYER.stepUp, 0.02, PLAYER.footRadius, _gh, sq);
+  if (g.hit && g.y > m.p.y) m.p.y = g.y;
+}
+
 // the start of a body's own frame (Actor.update)
 export function holdMark(a) {
-  const m = a._bub || (a._bub = { p: new THREE.Vector3(), tp: 0, on: false, eased: 0, held: 0, placed: 2, slid: 0, done: false });
+  const m = a._bub || (a._bub = { p: new THREE.Vector3(), tp: 0, on: false, eased: 0, held: 0, placed: 2, slid: 0, done: false, ex: 0, ez: 0, et: -9 });   // (ex, ez, et: which way it was eased last, and when)
   m.p.copy(a.pos); m.tp = a.netTp || 0; m.on = !a.superJumpState; m.slid = 0;
   if (m.done) { m.eased = 0; m.done = false; }
   if (m.placed > 0) m.placed--;   // (two marks long: a slow frame steps the bodies twice, the bubbles once)
-  // [b5-caldera] A6.15: a floor that rose under it this frame (Organ L; the stage moves before the bodies) took the mark up with
-  // it: that lift is no move of the body's own, and no bubble takes it back (it held a kid down until its feet were 0.73 m
-  // under the deck, and the crown threw it out)
-  if (a.grounded && !a.climbing) {
-    const b = G.level?.blocks[a.ground.block], top = b?.dynamic && b.solid ? b.center.y + b.half.y : -Infinity;   // (a moving block stands upright: Level.moveDynamic)
-    if (top > m.p.y && top - m.p.y <= (a.form === 'squid' ? PLAYER.squidStepUp : PLAYER.stepUp)) m.p.y = top;
-  }
 }
 
 // one piece of the way (≤ STEP), p → q, against bubble w: 0 clear, 1 held (q moved to the rim), 2 back to p. Its way up or
@@ -102,6 +110,7 @@ export function holdOut(a, last = false) {
   if (last) m.on = false;
   let any = false;
   if (W) for (const w of W) if (walls(w, a.team)) { any = true; break; }
+  if (any && a.grounded && !a.climbing && a.pos.y > m.p.y + 1e-4 && a.pos.y - m.p.y < 0.5 && (a.netTp || 0) === m.tp) lift(a, m);   // [b5-caldera] A6.15
   const dx = a.pos.x - m.p.x, dy = a.pos.y - m.p.y, dz = a.pos.z - m.p.z, L = Math.hypot(dx, dy, dz);
   if (!any || L < 1e-9 || L > JUMP || (a.netTp || 0) !== m.tp) { if (L > JUMP || (a.netTp || 0) !== m.tp) m.placed = 2; m.p.copy(a.pos); m.tp = a.netTp || 0; return; }
   const n = Math.max(1, Math.ceil(L / STEP - EPS)), len = L / n, S = G.match?.stage;
@@ -147,7 +156,7 @@ export function letGo(w) {
 }
 
 // rule (b): bubble w's own push (Bubble.update, once a frame, after everyone moved)
-const TURN = [0, Math.PI / 4, Math.PI / 2];
+const TURN = [0, Math.PI / 4, Math.PI / 2], REST = 0.5;
 export function easeOut(w, e, dt) {
   const d = w.r - dist(w, e.pos), dash = e.weaponRunner?.dashT > 0, deep = d > (dash ? 0 : RIM);   // (a dash: until it is right out)
   if (!deep) w.over.delete(e); else if (d > RIM && e._bub?.placed > 0) w.over.add(e);
@@ -167,18 +176,21 @@ export function easeOut(w, e, dt) {
   // straight out, else 45° to either side, else along either tangent: the first the stage takes; of a pair, the way the
   // body already moves (standing still: always the same one, so it never dithers between the two)
   for (const t of TURN) {
-    let best = -Infinity, bx = 0, bz = 0, bs = 0;
+    let best = -Infinity, bx = 0, bz = 0, bs = 0, bu = 0, bw = 0;
     for (const k of t ? [1, -1] : [1]) {
       const c = Math.cos(t), sn = Math.sin(t) * k, ux = nx * c - nz * sn, uz = nz * c + nx * sn;
+      // [b5-caldera] A6.15: not back the way it was just eased (in a pocket of the crown one side, then the other, fits: the body
+      // shook 0.12 m to and fro every frame): there it rests
+      if (t && m && G.time - m.et < REST && ux * m.ex + uz * m.ez < -0.2) continue;
       const s = Math.min(cap, Math.sqrt(R * R - dh * dh * (1 - c * c)) - dh * c), x = e.pos.x + ux * s, z = e.pos.z + uz * s;
       if (!fits(e, x, e.pos.y, z)) continue;   // [b5-caldera] A6.15 (never into a wall: all refused, it stays)
       if (S && !S.pushOk(e, x, z)) continue;
       const score = ux * e.vel.x + uz * e.vel.z;
-      if (score > best) { best = score; bx = x; bz = z; bs = s; }
+      if (score > best) { best = score; bx = x; bz = z; bs = s; bu = ux; bw = uz; }
     }
     if (best === -Infinity) continue;
     e.pos.x = bx; e.pos.z = bz;
-    if (m) m.eased += bs;
+    if (m) { m.eased += bs; m.ex = bu; m.ez = bw; m.et = G.time; }
     const vn = e.vel.x * nx + e.vel.z * nz;
     if (vn < 0) { e.vel.x -= nx * vn; e.vel.z -= nz * vn; }
     return;
