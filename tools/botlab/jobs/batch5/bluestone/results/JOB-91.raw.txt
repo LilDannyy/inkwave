@@ -1,0 +1,74 @@
+JOB-91 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 17:01:15
+branch botlab-b5-bluestone, ran at 85df0d5f, exit code 0, wall time 54min
+(a written-up JOB-91.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-91 (the rates of JOB-90's findings) load { 3.88 5.66 7.41 } | M2 458cba1b, M1 32a1e04d, OLD acadd191 | 2026-12-23 16:06
+== lb-m2-1: RESULT 5/5  console errors: none
+== lb-m1-1: RESULT 5/5  console errors: none
+== lb-m2-2: RESULT 5/5  console errors: none
+== lb-m1-2: RESULT 5/5  console errors: none
+== lb-m2-3: RESULT 5/5  console errors: none
+== lb-m1-3: RESULT 5/5  console errors: none
+== lb-m2-4: RESULT 5/5  console errors: none
+== lb-m1-4: RESULT 5/5  console errors: none
+== lb-m2-5: RESULT 5/5  console errors: none
+== lb-m1-5: RESULT 3/5  console errors: none
+FAIL edges (dry 1.2 m edges over the Casting Floor, the Spillway, the heads: a rise, then a fall): 20 trials × 6 bots — no crew bot dies in the lava during an escape (every death counted; fight deaths: the gate below)  {"lavaDeaths":1,"escapeDeaths":1,"fightDeaths":0,"botTrials":120,"alive":[6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6,6],"other":[["Nori","brush",72.07]],"escapes":2426,"deaths":[{"tri
+FAIL the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (120 here: 1)  {"botTrials":120,"esc":1,"fight":0,"list":[["edges",11,"Nori","spinner","fight",null,"escape",63.1,[-19.1,0.94,-10.42],"stood on floor this move takes (last at [62.4,-20.38,1.25,-10.52]), no 0.5 s on dry since"]]}
+== bc-m2-1: RESULT 7/7  console errors: none
+== bc-m1-1: RESULT 7/7  console errors: none
+== bc-m2-2: RESULT 7/7  console errors: none
+== bc-m1-2: RESULT 7/7  console errors: none
+== bc-m2-3: RESULT 7/7  console errors: none
+== bc-m1-3: RESULT 6/7  console errors: none
+FAIL it never stands idle 10 s or more (outside a move)  {"maxIdle_s":13,"idleAt":{"t":54,"pos":[-12.31,1.2,-28.44],"yaw":2.1,"goal":[2.25,1.25],"path":4,"pi":1,"stuckT":0,"turning":null,"wedge":{"x":-12.31,"z":-28.44,"tryT":3.62,"back":0},"detour":null,"cross":{"t":49.55,"goal":"…","from":-1},"toL":15.8,"state":null,"stunned":false,"target":null,"wp":null,"tl":{"dir":-1,"until":64.83,"free":tru
+== bc-m2-4: RESULT 7/7  console errors: none
+== bc-m1-4: RESULT 7/7  console errors: none
+== bc-m2-5: RESULT 6/7  console errors: none
+FAIL it never stands idle 10 s or more (outside a move)  {"maxIdle_s":61,"idleAt":{"t":149,"pos":[-0.92,1.2,24.82],"yaw":5.74,"goal":[-1.25,-0.75],"path":null,"pi":1,"stuckT":0,"turning":null,"wedge":{"x":2.27,"z":19.63,"tryT":0.17,"back":0},"detour":null,"cross":{"t":82.22,"goal":"…","from":1},"toL":16.2,"state":null,"stunned":false,"target":null,"wp":null,"tl":null,"tw":0,"speed":0,"goalT":-3.
+== bc-m1-5: RESULT 7/7  console errors: none
+== bc-m2-6: RESULT 7/7  console errors: none
+== bc-m1-6: RESULT 7/7  console errors: none
+== bc-m2-7: RESULT 7/7  console errors: none
+== bc-m1-7: RESULT 7/7  console errors: none
+== bc-m2-8: RESULT 7/7  console errors: none
+== bc-m1-8: RESULT 7/7  console errors: none
+== bc-m2-9: RESULT 7/7  console errors: none
+== bc-m1-9: RESULT 7/7  console errors: none
+== bc-m2-10: RESULT 7/7  console errors: none
+== bc-m1-10: RESULT 7/7  console errors: none
+== mk-m2-1: == kelpline [boss 180s]: HULLBREAKER 10% HP left (max 93600, phase 3) | squad downs 15 | damage by weapon {"brolly":6484,"mitts":15844,"shooter":20102,"brush":4492,"blade":6768,"charger":5878,"roller"
+== mk-m2-2: == kelpline [boss 180s]: HULLBREAKER 28% HP left (max 93600, phase 3) | squad downs 15 | damage by weapon {"bucket":9350,"mitts":17424,"spinner":1179,"twins":20983,"roller":10112,"charger":5113,"brush
+== mk-m2-3: == kelpline [boss 180s]: HULLBREAKER 39% HP left (max 93600, phase 2) | squad downs 8 | damage by weapon {"charger":7392,"brolly":12588,"blaster":11328,"brush":6847,"blade":7577,"shooter":11446} 
+== mk-m2-4: == kelpline [boss 180s]: HULLBREAKER 17% HP left (max 93600, phase 3) | squad downs 10 | damage by weapon {"mitts":17860,"spinner":6065,"bow":8173,"charger":6470,"shooter":16515,"bucket":18980,"brush"
+== mk-m2-5: == kelpline [boss 180s]: HULLBREAKER 25% HP left (max 93600, phase 3) | squad downs 17 | damage by weapon {"mitts":30913,"blade":10953,"charger":14727,"brolly":3734,"twins":9813} 
+== mk-m2-6: == kelpline [boss 180s]: HULLBREAKER 31% HP left (max 93600, phase 3) | squad downs 8 | damage by weapon {"bucket":8681,"roller":6913,"shooter":19814,"brush":2738,"brolly":4796,"mitts":13345,"charger"
+== mk-m2-7: == kelpline [boss 180s]: HULLBREAKER SUNK (max 93600, phase 3) | squad downs 9 | damage by weapon {"charger":12055,"shooter":29869,"bucket":15064,"bow":8019,"blaster":17821,"blade":5437,"brolly":5335}
+== mk-m2-8: == kelpline [boss 180s]: HULLBREAKER SUNK (max 93600, phase 3) | squad downs 16 | damage by weapon {"charger":4057,"shooter":21805,"bucket":22499,"blaster":15708,"brolly":5067,"twins":15566,"roller":8
+== mk-old-1: == kelpline [boss 180s]: HULLBREAKER 34% HP left (max 93600, phase 2) | squad downs 19 | damage by weapon {"twins":14963,"spinner":8821,"roller":7055,"brolly":11608,"bow":10023,"charger":9600} 
+== mk-old-2: == kelpline [boss 180s]: HULLBREAKER 35% HP left (max 93600, phase 2) | squad downs 17 | damage by weapon {"brush":1623,"charger":12692,"bucket":8305,"bow":4011,"shooter":13453,"mitts":16764,"blade":4
+== mk-old-3: == kelpline [boss 180s]: HULLBREAKER 27% HP left (max 93600, phase 3) | squad downs 14 | damage by weapon {"mitts":33248,"blaster":6951,"spinner":3604,"blade":12395,"bow":11735} 
+== mk-old-4: == kelpline [boss 180s]: HULLBREAKER 38% HP left (max 93600, phase 2) | squad downs 15 | damage by weapon {"spinner":2140,"blaster":5358,"brush":6030,"brolly":8578,"shooter":14274,"mitts":21527} 
+== mk-old-5: == kelpline [boss 180s]: HULLBREAKER 41% HP left (max 93600, phase 2) | squad downs 25 | damage by weapon {"mitts":10299,"blaster":7713,"roller":6997,"bow":6763,"shooter":10641,"charger":6693,"brolly"
+== mk-old-6: == kelpline [boss 180s]: HULLBREAKER 4% HP left (max 93600, phase 3) | squad downs 17 | damage by weapon {"twins":22129,"mitts":15972,"brush":4683,"shooter":18486,"blade":7230,"bucket":3355,"charger":
+== mk-old-7: == kelpline [boss 180s]: HULLBREAKER 17% HP left (max 93600, phase 3) | squad downs 11 | damage by weapon {"charger":7792,"bucket":28331,"twins":8785,"blaster":8755,"brolly":6047,"mitts":12721,"bow":5
+== mk-old-8: == kelpline [boss 180s]: HULLBREAKER 41% HP left (max 93600, phase 2) | squad downs 15 | damage by weapon {"blade":1947,"blaster":10381,"brush":5064,"shooter":12543,"roller":6681,"twins":12461,"bow":6
+### done load { 13.17 15.18 12.24 } | 17:01
+
+## last 15 lines of job.log
+== mk-old-6: == kelpline [boss 180s]: HULLBREAKER 4% HP left (max 93600, phase 3) | squad downs 17 | damage by weapon {"twins":22129,"mitts":15972,"brush":4683,"shooter":18486,"blade":7230,"bucket":3355,"charger":
+   stuck 0.8% (2.8% counting holds on purpose) | splats 17 (water 1) | specials 0 | super jumps 13 | turf 11.9/3.2 | sim 180s in 54s (wall 54s) | {"cpuSimMs":1.69}
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+grep: maximum repetition exceeds 255
+== mk-old-7: == kelpline [boss 180s]: HULLBREAKER 17% HP left (max 93600, phase 3) | squad downs 11 | damage by weapon {"charger":7792,"bucket":28331,"twins":8785,"blaster":8755,"brolly":6047,"mitts":12721,"bow":5
+   stuck 0.8% (0.8% counting holds on purpose) | splats 11 (water 0) | specials 0 | super jumps 13 | turf 14/4.6 | sim 180s in 42s (wall 42s) | {"cpuSimMs":0.98}
+   STUCK episodes over 5 s: 1 | ISSUELOG stuck-bot entries this match: 1 [{"mode":"boss","stage":"kelpline","world":"kelpline","duration":5.25,"pos":[18.1,0,10.1],"botMode":"boss","role":null,"path":null,"next":null,"edgeIn":null,"goal":[20.5,2.6,9.5],"noProg"
+grep: maximum repetition exceeds 255
+== mk-old-8: == kelpline [boss 180s]: HULLBREAKER 41% HP left (max 93600, phase 2) | squad downs 15 | damage by weapon {"blade":1947,"blaster":10381,"brush":5064,"shooter":12543,"roller":6681,"twins":12461,"bow":6
+   stuck 0.3% (1.2% counting holds on purpose) | splats 15 (water 3) | specials 0 | super jumps 7 | turf 9.2/4.1 | sim 180s in 35s (wall 35s) | {"cpuSimMs":0.68}
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+grep: maximum repetition exceeds 255
+-- water deaths: M2 0 in 8, OLD 6 in 8
+
+### done load { 13.17 15.18 12.24 } | 17:01
