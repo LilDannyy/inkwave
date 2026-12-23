@@ -166,6 +166,13 @@ A hit on a ghost device (curtain, beacon, Waddle, Torpedo …) goes to its owner
 it until it blows — go on two channels: `kind:'sp'` and, `[b5-int1]`, `kind:'spTeam'`; team fire used to be sent as a
 negative `sp` amount and was dropped, so a teammate on another screen could never set off your bubble.
 `tools/botlab/tests/net-blower-team.cjs`.)
+`[b5-caldera]` The bubble's owner also says what became of it, in the special's own records: `[3, gid, 'r', size]` when
+enemy fire shrank it (at most 10 a second, only on a change; let go, a bubble only shrinks, so a ghost takes the smaller
+of the two sizes), `[3, gid, 't']` when its time is up (a ghost waits for it, 3 s at most: its launch record `[2, 'bu', …]`
+ends in 1), `[3, gid, 'x']` when it blew. They count only from the client that owns the bubble's squidkid. An owner who
+leaves a Practice takes their bubbles along; in a match the host adopts them. An older client passes over `'r'`, `'t'`
+and the 1 and shows the bubble at its launch size for its own 9 s, as before.
+(`tools/botlab/tests/net-bubble-size.cjs`.)
 The built-in subs (subs.js) add an update record `[3, gid, …]` from the owner: a Lurk Mine tripped (it pops up on every
 screen — it's invisible to the other team until then, on theirs too), a Skitter Bomb stopping to wind up (ghost Skitters
 never trigger themselves), a Hop Beacon's jumps left, a Drip Curtain's ink after hits (its decay runs everywhere); a

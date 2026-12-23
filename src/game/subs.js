@@ -33,6 +33,7 @@ import { getSubDef } from './character-weapons.js';
 import { getPlasticMaterial, getInkMaterial } from './character-mats.js';
 import { MAIN_KITS, SUB_KITS, KIT_GHOSTS, netRec, netId, netHurt, netMuted, subKindsOf } from './kits/registry.js';
 import { StatusFx } from './statusFx.js';
+import { holdOut } from './bubbleHold.js';   // [b5-caldera]
 import { DEPLOY, rayCapsule, devBody, devKind, DEV_R } from './deployables.js';   // [b5-deploy] devices can be shot; the tower crushes them
 const r2 = (x) => Math.round(x * 100) / 100;
 
@@ -1093,9 +1094,10 @@ export class SubSystem {
       if (vn * side < 0) a.vel.addScaledVector(it.n, -vn);
     }
     // [b5-sub-dash] kit walls for players (SPEC §0.5 blockActor): a launched Brolly canopy, and while dashing the Roe
-    // Shell and enemy bubbles — here, so they run in every dash substep too
+    // Shell — here, so they run in every dash substep too
     for (const k in SUB_KITS) SUB_KITS[k].blockActor?.(a);
     for (const k in MAIN_KITS) MAIN_KITS[k].blockActor?.(a);
+    holdOut(a);   // [b5-caldera] fix round A6.6: enemy Bubble Blower bubbles, for every step of every move
   }
 
   _destroy(it) {

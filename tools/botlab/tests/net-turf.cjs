@@ -1,14 +1,14 @@
 // Regression: a normal online Turf War still runs start → results → lobby, with the host's bot count honoured (and
 // split to even the teams), the relay room locked while it runs (a late joiner is turned away: 'Match in progress').
 //   CLIENTS=2 Q0=autopilot Q1=autopilot NET=tools/botlab/tests/net-turf.cjs tools/botlab/run.sh tools/botlab/netpage.cjs
-// NET_ARGS: 'bots=<n>' (default 3), 'map=<id>' (default kelpline)
+// NET_ARGS: 'bots=<n>' (default 3), 'map=<id>' (default kelpline), 'secs=<match length>' (default 60)
 module.exports = async ({ clients, R, wait, say, open, close, relay, args }) => {
   const [A, B] = clients;
   const opt = Object.fromEntries((args || '').split(/[;&]/).filter(Boolean).map((kv) => kv.split('=')));
-  const BOTS = +(opt.bots ?? 3), MAP = opt.map || 'kelpline';
+  const BOTS = +(opt.bots ?? 3), MAP = opt.map || 'kelpline', SECS = +(opt.secs ?? 60);
   const J = async (c, code) => JSON.parse(await c.js(`JSON.stringify(${code})`));
   const code = await A.js(`__G.net.create('Hosty')`);
-  await A.js(`__G.net.setSettings({ mode: 'turf', map: ${JSON.stringify(MAP)}, time: 'sunset', duration: 60, botCount: ${BOTS} }); 1`);
+  await A.js(`__G.net.setSettings({ mode: 'turf', map: ${JSON.stringify(MAP)}, time: 'sunset', duration: ${SECS}, botCount: ${BOTS} }); 1`);
   await B.js(`__G.net.join(${JSON.stringify(code)}, 'Guesty').then(() => 1)`);
   await A.until(`__G.net.lobby.players.length === 2`, 15000);
   const plan = await J(A, `__G.net.botPlan()`);
@@ -30,7 +30,7 @@ module.exports = async ({ clients, R, wait, say, open, close, relay, args }) => 
   R('…a late joiner is turned away: Match in progress', err === 'Match in progress', { err });
   close(2);
   say('playing the minute out…');
-  for (const c of [A, B]) await c.until(`__G.match && __G.match.state === 'results'`, 150000, 500);
+  for (const c of [A, B]) await c.until(`__G.match && __G.match.state === 'results'`, 90000 + SECS * 1000, 500);
   const res = [await J(A, `__G.match.result && __G.match.result.winner`), await J(B, `__G.match.result && __G.match.result.winner`)];
   R('results on both screens, the same winner', res[0] === res[1] && (res[0] === 0 || res[0] === 1), { res });
   for (const c of [A, B]) await c.until(`__G.net.state === 'lobby' && __G.mode === 'menu'`, 40000, 500);

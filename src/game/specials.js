@@ -21,6 +21,7 @@ import { SPECIAL_ICONS } from '../ui/ui-icons.js';
 import { KIT_GHOSTS, SUB_KITS, netRec, netId, netHurt, netMuted, ghostMute } from './kits/registry.js';   // ([b5-sub-glide] SUB_KITS: the Stamp's smash)
 import { teamKnown } from './botSight.js';
 import { joinChain, shareShield, shieldNet, chainPrompt } from './sp-bubble.js';   // [b5-sprules] the Bubble Guard chain
+import { holdOut, easeOut, letGo } from './bubbleHold.js';   // [b5-caldera] the bubble as a wall
 import { sjFlightDur } from './jumpMarks.js';   // [b5-caldera] fix round A5 (the return's flight time: _homeWatch)
 
 // world props for the big specials (kraken, speaker, missile, jetpack, crab) — optional until they exist
@@ -41,6 +42,8 @@ const WAIL_STEPS = [1.3, 1.0, 0.75, 0.5, -0.8, -1.05];
 // ---- online (see SpecialSystem.netGhost): the owner records its special as ['k', nid, 'sp', data] —
 //   [0, index in SPECIAL_ORDER] start · [1, reason] end · [2, kind, gid, …] a world object (missile, twister, speaker,
 //   bubble, thrown stamp, shell, orb) · [3, gid, what] a world object's event · [4, what, …] a running special's moment
+//   [b5-caldera] a bubble's: [3, gid, 'x'] blown up · [3, gid, 'r', size] shrunk by enemy fire · [3, gid, 't'] its time is up;
+//   its [2, 'bu', …] ends in 1: its owner will say when it ends. An older client passes over 'r', 't' and the 1
 // Everyone else plays it on that player as a ghost: the props / transformation / held things, visual-only (paint muted,
 // hits dropped); continuous damage (tornado, sound beam) is each client's own, on its own players.
 const r2 = (x) => Math.round(x * 100) / 100;
@@ -302,13 +305,14 @@ export class SpecialSystem {
 
   // ---------------------------------------------------------------------------------------------- online
   // a remote player's special, from its owner's records (see the note at the top)
-  netGhost(a, d) {
+  // (own: the record came from a's own client. [b5-caldera] A6.8: a bubble's records count from nobody else)
+  netGhost(a, d, own = true) {
     if (!Array.isArray(d)) return;
     switch (d[0]) {
       case 0: { const id = SPECIAL_ORDER[d[1]]; if (id && SPECIALS[id]) this._startGhost(a, id); break; }
       case 1: if (a.specialActive?.ghost) this.end(a, d[1] || 'net'); break;
-      case 2: this._ghostObj(a, d); break;
-      case 3: { const w = this.world.find((x) => x.ghost && x.gid === d[1] && !x.dead); if (w) w.netEvent?.(d); break; }
+      case 2: if (own || d[1] !== 'bu') this._ghostObj(a, d); break;
+      case 3: { const w = this.world.find((x) => x.ghost && x.gid === d[1] && !x.dead); if (w && (w.kind !== 'bubble' || (own && w.owner === a))) w.netEvent?.(d); break; }
       case 4: { const s = a.specialActive; if (s?.ghost) { if (d[1] === 'rh') { if (s.jumpBack) this._homeSet(a, s, V(d, 2)); } else GHOST[s.kind]?.event?.call(this, a, s, d); } break; }   // [b5-caldera] fix round A5: 'rh' (_homeWatch)
       case 5: shieldNet(this, a, d); break;   // [b5-sprules] a Bubble Guard passed on to a (sp-bubble.js)
     }
@@ -350,7 +354,7 @@ export class SpecialSystem {
       case 'mi': w = new Missile(this, a, V(d, 3)); break;
       case 'tw': w = new Twister(this, a, V(d, 3), V(d, 6)); break;
       case 'sk': w = new Speaker(this, a, V(d, 3), V(d, 6)); break;
-      case 'bu': w = new Bubble(this, a); w.pos.copy(V(d, 3)); w.r = d[6]; w.release(V(d, 7)); break;
+      case 'bu': w = new Bubble(this, a); w.pos.copy(V(d, 3)); w.r = clamp(+d[6] || 0, SPECIALS.blower.rMin * 0.75, SPECIALS.blower.rMax); w.told = d[10] === 1; w.release(V(d, 7)); break;
       case 'ts': w = new ThrownStamp(this, a, V(d, 3), V(d, 6)); break;
       case 'sh': w = new Shell(this, a, V(d, 3), V(d, 6)); break;
       case 'or': w = new Orb(this, a, V(d, 3), V(d, 6)); break;
@@ -364,6 +368,19 @@ export class SpecialSystem {
     const w = this.world.find((x) => !x.ghost && x.gid === gid && !x.dead);
     if (w && w.kind === 'bubble') this._bubbleHit(w, dmg < 0 ? w.team : 1 - w.team, Math.abs(dmg), null);
   }
+  // [b5-caldera] A6.8: a player left. Their squidkid plays on as a bot of ours (netmatch _adopt): their bubbles are ours to
+  // shrink, blow up and end, after what their old owner still said about them (queued: its records not played here yet)
+  adoptBubbles(a, queued) {
+    // (played as on every other screen: a is still its old owner's meanwhile, or a queued blast would hurt a second time —
+    // its owner's screen sent those hits when it blew; shouldApplyHit drops a remote attacker's)
+    const was = a.remote; a.remote = true;
+    try {
+      for (const e of queued || []) if (e[1] === 'k' && e[2] === a.nid && e[3] === 'sp' && e.own && Array.isArray(e[4]) && (e[4][0] === 3 || e[4][1] === 'bu')) ghostMute({ ghost: true }, () => this.netGhost(a, e[4]));
+    } finally { a.remote = was; }
+    for (const w of this.world) if (w.kind === 'bubble' && w.owner === a && w.ghost && !w.dead) { w.ghost = false; w.sentR = w.r; }
+  }
+  // … or they are out of the match (Practice, a humans-only stage): their bubbles go with them, on every screen
+  dropBubbles(a) { for (const w of this.world) if (w.kind === 'bubble' && w.owner === a && !w.dead) ghostMute({ ghost: true }, () => w._pop()); }
   // transformation specials: a "wearing off" jingle ~2 s before the time runs out (loud for you, positional for others)
   _endCue(a, s) {
     if (s.endCued || !s.dur || !TRANSFORMS.has(s.kind) || s.dur - s.t > ENDING_CUE) return;
@@ -1126,6 +1143,7 @@ class Bubble {
     this.held = false;
     this.vel.set(dir.x, 0, dir.z).normalize().multiplyScalar(SPECIALS.blower.drift);
     this.vel.y = 0.25;
+    letGo(this);   // [b5-caldera]
     if (near(this.pos)) play('bubble_release', { pos: this.pos, volume: 0.7 });
   }
   update(dt) {
@@ -1143,31 +1161,19 @@ class Bubble {
       if (g > -Infinity && this.pos.y - this.r * 0.85 < g) { this.pos.y = g + this.r * 0.85; this.vel.y = Math.max(0, this.vel.y); }
       const w = G.physics.raycast(_v, _v2.copy(this.vel).normalize(), this.r * 0.8 + this.vel.length() * dt, _hit, true);
       if (w.hit && Math.abs(w.normal.y) < 0.6) { this.pos.copy(_v); this.vel.set(0, this.vel.y, 0); }
-      // enemies can't pass through
-      for (const e of G.actors) {
-        if (e.team === this.team || !e.alive) continue;
-        _v.set(e.pos.x - this.pos.x, 0, e.pos.z - this.pos.z);
-        const dy = e.pos.y + 0.8 - this.pos.y;
-        const R = Math.sqrt(Math.max(0, this.r * this.r - dy * dy)) + PLAYER.radius;
-        const dh = _v.length();
-        if (dh < R && dh > 1e-3) {
-          // [b5-caldera] fix round A6.1 (LEAD-NOTES A6.1, the one-frame throw): an enemy inside a bubble (one released over
-          // it at up to 2.1 m, or one pressed into a wall it drifts against) was set on its surface in ONE frame, up to
-          // 2.5 m, whatever lay there (A6.1's tracer: 0.5-0.86 m frames with no body near; off a coping, into the lava).
-          // Now no faster than a walk plus the bubble's drift, over as many frames as it takes, and never onto a spot the
-          // stage refuses (stageMods pushOk: the lava — no floor under the feet there, or lava on it): it then stays put
-          const S = G.match?.stage, s = Math.min(R - dh, (PLAYER.runSpeed + Math.hypot(this.vel.x, this.vel.z)) * dt);
-          const px = e.pos.x + (_v.x / dh) * s, pz = e.pos.z + (_v.z / dh) * s;
-          if (S && !S.pushOk(e, px, pz)) continue;
-          e.pos.x = px; e.pos.z = pz;
-          const vn = (e.vel.x * _v.x + e.vel.z * _v.z) / dh;
-          if (vn < 0) { e.vel.x -= (_v.x / dh) * vn; e.vel.z -= (_v.z / dh) * vn; }
-        }
-      }
-      if (this.life <= 0) { this._pop(); return false; }
+      // enemies can't pass through: held at the rim in their own moves; one found inside is eased out (bubbleHold.js)
+      // [b5-caldera] fix rounds A6.1 / A6.6 (it was set on the bubble's surface in ONE frame, up to 2.5 m, off a coping too)
+      for (const e of G.actors) if (e.team !== this.team && e.alive) easeOut(this, e, dt);
+      // [b5-caldera] A6.8, online: the owner's copy says what size it is (only when that changes, at most 10 times a second: as
+      // subs.js's Drip Curtain does) and when its time is up. A ghost waits for that word (told; 3 s at the most, as a
+      // Drainbow's): a frame rate under 24 fps slows this clock down, so two screens' clocks can be seconds apart
+      if (!this.ghost && this.gid && this.r !== this.sentR && G.time - (this.sentT ?? -9) > 0.1) { this.sentR = this.r; this.sentT = G.time; rec(this.owner, [3, this.gid, 'r', r2(this.r)]); }
+      if (this.life <= (this.ghost && this.told ? -3 : 0)) { if (!this.ghost && this.gid) rec(this.owner, [3, this.gid, 't']); this._pop(); return false; }
     }
+    // (the look of a ghost eases to the size it was told over a few frames; the wall is that size at once)
+    this.rv = this.ghost && this.rv ? this.rv + (this.r - this.rv) * (1 - Math.exp(-25 * dt)) : this.r;
     const wob = 1 + Math.sin(this.t * 6 + this.ph) * 0.025;
-    this.mesh.scale.set(this.r * wob, this.r / wob, this.r * wob);
+    this.mesh.scale.set(this.rv * wob, this.rv / wob, this.rv * wob);
     this.mesh.position.copy(this.pos);
     u.uAlpha.value = this.life < 1 ? 0.4 + 0.6 * Math.abs(Math.sin(this.t * 16)) : 1;
     return !this.dead;
@@ -1177,8 +1183,13 @@ class Bubble {
     paint(this.owner, _v.copy(this.pos).setY(this.pos.y - this.r * 0.5), this.r * 0.6, this.team);
     if (near(this.pos)) { play('bubble_pop', { pos: this.pos, volume: 0.7 }); G.fx?.burst(this.pos, UP, this.owner.color, { count: 10, speed: 3, size: 0.08 }); }
   }
-  // online: the owner's copy says when it blows
-  netEvent(d) { if (d[2] === 'x') this.explode(null); }
+  // online: the owner's copy says when it blows, how big it is, when its time is up. Let go, a bubble only ever shrinks
+  // (it grows only while it is being blown, before any other screen has it): the smallest size told is the newest one
+  netEvent(d) {
+    if (d[2] === 'x') this.explode(null);
+    else if (d[2] === 't') this._pop();
+    else if (d[2] === 'r' && Number.isFinite(d[3])) this.r = Math.min(this.r, Math.max(SPECIALS.blower.rMin * 0.75, d[3]));
+  }
   explode(by) {
     if (this.dead) return;
     this.dead = true;
@@ -1632,7 +1643,8 @@ const IMPL = {
     // let go of the bubble (online: it appears on everyone else's screen now, already blown)
     let(a, b, f) {
       b.release(f);
-      if (b.gid) rec(a, [2, 'bu', b.gid, ...v3(b.pos), r2(b.r), r2(f.x), r2(f.y), r2(f.z)]);
+      b.sentR = b.r;
+      if (b.gid) rec(a, [2, 'bu', b.gid, ...v3(b.pos), r2(b.r), r2(f.x), r2(f.y), r2(f.z), 1]);
     },
     end(a, s) {
       if (s.cur) { IMPL.blower.let(a, s.cur, this._fwd(a, _v2)); s.cur = null; }
@@ -1988,6 +2000,7 @@ const IMPL = {
         _zb.copy(a.pos);
         a.pos.addScaledVector(a.vel, h);
         a._resolve(false, py, false);
+        holdOut(a);   // [b5-caldera] (an enemy bubble stops the zip as a wall does: z.stuck)
         if (a.pos.distanceTo(_zb) < step * 0.3) z.stuck += h; else z.stuck = 0;
       }
       s.faceYaw = Math.atan2(a.vel.x, a.vel.z);
@@ -2298,5 +2311,5 @@ export function specialNetApply(a, v) {
   else if (s.kind === 'booyah') { s.netCharge = true; s.charge = (v & 63) / 63; }
 }
 
-KIT_GHOSTS.sp = { ghost: (a, d) => G.specials?.netGhost(a, d), netHurt: (gid, dmg) => G.specials?.netHurtObj(gid, dmg) };
+KIT_GHOSTS.sp = { ghost: (a, d, own) => G.specials?.netGhost(a, d, own), netHurt: (gid, dmg) => G.specials?.netHurtObj(gid, dmg) };
 KIT_GHOSTS.spTeam = { netHurt: (gid, dmg) => G.specials?.netHurtObj(gid, -Math.abs(dmg)) };   // [b5-int1] (team fire on a bubble: _bubbleHit)

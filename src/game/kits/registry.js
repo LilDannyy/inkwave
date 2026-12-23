@@ -83,7 +83,7 @@ import { SPECIALS } from '../../config.js';   // [b5-beta1] (subKindsOf: a Bomb 
 //   blockedWhy?(actor, sub) → string   the reason line under "CAN'T USE" ('sub:cantuse' { reason })
 //   lockMain?(runner) → bool           the sub locks the main weapon now: a charge / stream / wind-up is dropped (runner
 //                                      dropCharge) the frame it starts, fire is masked, runner.mainLocked dims the reticle
-//   blockActor?(actor)                 as MAIN_KITS (the dash: the Roe Shell and enemy bubbles, while dashing)
+//   blockActor?(actor)                 as MAIN_KITS (the dash: the Roe Shell, while dashing)
 //   botAct?(brain, dt, it, move, busy, bossTh?) → { yaw, pitch } | null   the kit's own bot moves, for every bot, last
 //                                      before the think's _tail (turf think; Boss Battle's with bossTh, its telegraphs at
 //                                      the bot). A press: set brain._bombAim (and, the dash, brain.dashDir); an aim

@@ -164,10 +164,12 @@ export class Transport {
         if (o.t === 'welcome') { this.id = o.id; this._startPing(); done(resolve, o); }
         this.onControl?.(o);
       };
+      const late = [];
       ws.onmessage = !SIM ? handle : (ev) => {
         const t = Math.max(performance.now() + SIM.lag + Math.random() * SIM.jit + (Math.random() < SIM.spike ? 250 : 0), SIM.last);
         SIM.last = t;
-        setTimeout(() => { if (this.ws === ws) handle(ev); }, t - performance.now());
+        late.push(ev);   // (first in, first out: whole-ms timers could hand over two that were due together the wrong way round)
+        setTimeout(() => { const e = late.shift(); if (this.ws === ws) handle(e); }, t - performance.now());
       };
       ws.onclose = (ev) => {
         this._stopPing();

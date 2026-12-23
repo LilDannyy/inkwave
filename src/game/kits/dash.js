@@ -451,22 +451,21 @@ function why(a) {
   if (!a.grounded && !a.climbing && !(k && k.mitts && k.cling) && r.airDashUsed) return 'Air dash used';
   return '';
 }
-// the Roe Shell (G.objTargets.spheres) and enemy Bubble Blower bubbles while dashing: put the body at its surface along
-// the horizontal from its centre and take away the inward part of the velocity (the bubble's own push, specials.js
-// Bubble.update, runs once a frame; this runs every substep, so a dash can't cross a bubble's thin top or bottom)
-// [b5-caldera] fix round A6.1: a bubble already over the body when the dash starts (deeper in than one substep's 0.2 m can
-// go: one let go over it, pushed out only at a walk now) doesn't set it on its surface in one substep (up to 2.5 m): it
-// only takes back the substep's own way in, and Bubble.update goes on pushing
+// the Roe Shell (G.objTargets.spheres) while dashing: put the body at its surface along the horizontal from its centre and
+// take away the inward part of the velocity, every substep.
+// [b5-caldera] fix round A6.6: enemy Bubble Blower bubbles are held for every move in one place now (bubbleHold.js, called by
+// subs.blockActor right after this, so in every dash substep too). For a dash: from OUTSIDE it never crosses one; one that
+// STARTS inside a bubble let go over the body may leave by any side (the bubble was dropped on it) but moves no farther
+// than its own dash
 const _sph = [];
-function pushOut(a, c, r, bubble = false) {
+function pushOut(a, c, r) {
   const dy = a.pos.y + 0.8 - c.y;
   if (Math.abs(dy) >= r) return;
   const R = Math.sqrt(r * r - dy * dy) + PLAYER.radius, hx = a.pos.x - c.x, hz = a.pos.z - c.z, dh = Math.hypot(hx, hz);
   if (dh >= R) return;
   let nx, nz;
   if (dh > 1e-4) { nx = hx / dh; nz = hz / dh; } else { const D = a.weaponRunner.dashDir; nx = -D.x; nz = -D.z; }
-  const vn = a.vel.x * nx + a.vel.z * nz, v = Math.hypot(a.vel.x, a.vel.z);
-  const s = bubble && R - dh > 0.21 ? Math.min(R - dh, vn < 0 ? (0.2 * -vn) / v : 0) : R - dh;
+  const vn = a.vel.x * nx + a.vel.z * nz, s = R - dh;
   a.pos.x += nx * s; a.pos.z += nz * s;
   if (vn < 0) { a.vel.x -= nx * vn; a.vel.z -= nz * vn; }
 }
@@ -475,7 +474,6 @@ function blockActor(a) {
   _sph.length = 0;
   G.objTargets?.spheres?.(_sph);
   for (const s of _sph) if (s && s.solid !== false && s.c) pushOut(a, s.c, s.r);
-  for (const w of G.specials?.world || []) if (w.kind === 'bubble' && !w.dead && !w.held && w.team !== a.team) pushOut(a, w.pos, w.r, true);
 }
 
 // ================================================================================================= bots (SPEC D7)

@@ -740,7 +740,10 @@ const _fp = new THREE.Vector3(), _fc = makeContacts(), _fg = new GroundHit(), _F
 export const MITTS_BOT = { checked: 0, ok: 0, refUnder: 0, refLand: 0, refRun: 0, refSlide: 0, refNone: 0, relRef: 0, taken: 0 };   // (counts: lava-bots mitts)
 function botFlightOk(a, k, c, count = true) {
   const SM = G.match?.stage;
-  if (!SM) return true;
+  // (fix round A6.6: nor a stage whose module takes no floor — no `wet` hook: Bluestone's eras, the pipes. Every wet() below
+  // answers no there; what was left of the check, 'refNone' — down below the sea's surface or 4 s without coming to rest —
+  // is asked on no stage without a module either, Halyard's sea among them: landingOk's nav node under the landing has that)
+  if (!SM || !SM.h.wet.length) return true;
   if (count) MITTS_BOT.checked++;
   const want = k.botWant;
   k.botWant = Math.max(0, c);   // (leapVelocity reads the bot's yaw / pitch while botWant ≥ 0)
@@ -825,14 +828,21 @@ function botLeap(r, k, c, yaw, pitch, kind = 'ground') {
   return true;
 }
 // at release: does the leap still come down where the bot planned (it may have been nudged while crouching)?
-function botReleaseOk(a, k) {
-  predictLeap(a.pos, leapVelocity(a, k, k.charge, _bv), _bp, null);
+function botReleaseOk(a, k, c = k.charge) {   // (c, fix round A6.6: the charge it leaves with; the brain asked with the frame before's, 4 % of a full one short at 60 fps)
+  predictLeap(a.pos, leapVelocity(a, k, c, _bv), _bp, null);
   return (k.botKind === 'wall' ? _bp.kind === 'wall' && !SUB_KITS.bobber?.webHit?.(a.team, _bp.pos.x, _bp.pos.y, _bp.pos.z, W().landRadius) && !wallOverHazard(_bp.pos) : landingOk(a, _bp))   // ([b5-int3] a wall landing smashes too)
-    && botFlightOk(a, k, k.charge, false);   // [b5-caldera] fix round A5.2: and its flight as the body flies it, the lava as it will be
+    && botFlightOk(a, k, c, false);   // [b5-caldera] fix round A5.2: and its flight as the body flies it, the lava as it will be
 }
 // [b5-caldera] fix round A5.2: the release check is made in the bot's own update (bot.fight / bot.paint, while charging),
 // where the stage reads the ground with that bot's eyes (lava.js wet); update() uses it that frame, else asks again
-function botRelease(a, k) { k.relOk = botReleaseOk(a, k); k.relT = G.time; }
+// (fix round A6.6: only in the frame update() will ask for it — the charge after this frame's dt has reached what the bot wants,
+// update()'s own `go`; it was asked in every frame of the crouch, about 27 flights, and 26 answers were thrown away. Should
+// the two ever differ by a frame, update() asks for itself, as it does whenever the brain did not)
+function botRelease(a, k, dt) {
+  const w = W(), T = k.chargeT + dt, maxC = clamp((a.ink - w.leapInkMin) / (w.leapInkMax - w.leapInkMin), 0, 1);
+  if (Math.min(maxC, T / w.leapChargeTime) < Math.min(k.botWant, maxC) - 1e-3 && T <= w.leapChargeTime + 0.6) return;
+  k.relOk = botReleaseOk(a, k, Math.min(maxC, T / w.leapChargeTime)); k.relT = G.time;
+}
 // [b5-caldera] fix round 3: a wall to cling to only where the floor under it isn't one a stage hazard takes (the lava): its
 // let-go drops the kid there (lava-bots: a bot clinging over the Slump bay dropped into the lake)
 function wallOverHazard(p) {
@@ -908,7 +918,7 @@ const bot = {
     const { a, w, dist, dt, move, target: t } = ctx;
     const r = a.weaponRunner, k = K(r), B = botState(brain);
     B.leapCd -= dt; B.wallCd -= dt; B.escapeCd -= dt;
-    if (k.charging && k.botWant >= 0) botRelease(a, k);   // [b5-caldera] fix round A5.2
+    if (k.charging && k.botWant >= 0) botRelease(a, k, dt);   // [b5-caldera] fix round A5.2
     if (k.charging || k.leaping) return false;
     const inReach = dist < w.range * 1.05;
     if (k.cling) {
@@ -964,7 +974,7 @@ const bot = {
     const { a, dt, move, needPaint, inkFrac, wantMove } = ctx;
     const r = a.weaponRunner, k = K(r), B = botState(brain);
     B.travelCd -= dt;
-    if (k.charging && k.botWant >= 0) botRelease(a, k);   // [b5-caldera] fix round A5.2
+    if (k.charging && k.botWant >= 0) botRelease(a, k, dt);   // [b5-caldera] fix round A5.2
     if (k.charging || k.leaping) return false;
     if (k.cling) { if (k.botHold <= 0 || inkFrac < 0.15) botLetGo(brain, a, r, k); return inkFrac > 0.1; }   // [b5-caldera] botLetGo   // hang a moment, ink the wall + the ground below
     // cover ground: a long pounce along the path (paints the landing), with plenty of ink and a long way to go
