@@ -1,10 +1,10 @@
 #!/bin/bash
 # kind: tests
 # timeout: 4
-# [b5-bluestone] JOB-96 (A6.15): THE GATE of the crown round at b5-caldera-a6-15 94dcbfce (pinned): bubble-push whole on Halyard and
+# [b5-bluestone] JOB-98 (A6.15): THE GATE of the crown round at b5-caldera-a6-15 cc3a52a9 (pinned): bubble-push whole on Halyard and
 # Highmark at 60 and 30 Hz; its new parts on eeda2456's bubbleHold.js (they must fail); the reviewers' two lookout trials in Electron;
 # caldera-pocket, sub-dash, sp-rules, lava-audit 47 e; net-bubble-roll, net-bubble-size, net-blower-team (their own local relay, one at a time)
-H=94dcbfce; O=eeda2456
+H=cc3a52a9; O=eeda2456
 set -u
 J="$JOB_OUT"; RP="$PWD"; mkdir -p "$J/t"
 R=tools/botlab/run.sh; TS=tools/botlab/tests; RV=tools/botlab/jobs/batch5/stages/caldera/review-tools/accept6-play
