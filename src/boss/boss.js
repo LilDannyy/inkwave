@@ -44,13 +44,13 @@ const offWay = (d, ux, uz) => { const n = d ? d.x * ux + d.z * uz : 0; if (n < 0
 const offRoll = (wr, ux, uz) => { if (!wr) return; if (wr.dodgeT > 0) offWay(wr.dodgeDir, ux, uz); if (wr.dodge) offWay(wr._dodgeDir, ux, uz); if (wr.dashT > 0) offWay(wr.dashDir, ux, uz); };
 // [b5-caldera] fix round A6.18: the line a roll or a dash is on (weapons.js writes the velocity anew from it every frame), and
 // how far a whole one (length 1) still carries the body: what is left of the profile there (dashVelocity and dodgeVelocity:
-// v0 (1 - 0.6 u); dodgeVel: V (1 - u²)), then 0.25 s at its last speed (the A6.3 rule)
+// v0 (1 - 0.6 u); dodgeVel: V (1 - u²)), then what its last speed carries it: on the ground the brake, 0.5 m, in the air 0.25 s of it
 const lineOf = (wr) => !wr ? null : wr.dashT > 0 ? wr.dashDir : wr.dodgeT > 0 ? wr.dodgeDir : wr.dodge ? wr._dodgeDir : null;
 const lineLeft = (a) => {
   const wr = a.weaponRunner, w = a.weapon;
   if (!(wr.dashT > 0 || wr.dodgeT > 0)) { const T = wr.dodge.dur, u = Math.min(1, wr.dodge.t / T); return 1.5 * w.rollDist * (2 / 3 - u + (u * u * u) / 3) + 0.24; }   // (dualies: planted after it; 0.24 m: its frames' own steps)
   const dash = wr.dashT > 0, t = dash ? wr.dashT : wr.dodgeT, T = dash ? wr.dashDur : w.rollTime, v0 = dash ? wr.dashV0 : w.rollDist / (0.7 * T);
-  return v0 * t * (0.4 + (0.3 * t) / T) + 0.25 * (dash ? wr.dashEnd : 0.4 * v0);
+  return v0 * t * (0.4 + (0.3 * t) / T) + (a.grounded ? 0.5 : 0.25 * (dash ? wr.dashEnd : 0.4 * v0));
 };
 
 export class Boss {
