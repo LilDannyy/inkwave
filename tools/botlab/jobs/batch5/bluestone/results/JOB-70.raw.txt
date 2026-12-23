@@ -1,0 +1,498 @@
+JOB-70 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 11:16:47
+branch botlab-b5-bluestone, ran at 05875f02, exit code 0, wall time 121min
+(a written-up JOB-70.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-70 (A6.5) load { 4.86 5.45 5.97 } | b5-caldera-boss2 c1db6967 (pinned) | 2026-12-23 09:15
+== tr-1: RESULT 12/12  console errors: none
+== tr-2: RESULT 12/12  console errors: none
+== tr-3: RESULT 12/12  console errors: none
+== tr-4: RESULT 12/12  console errors: none
+== tr-5: RESULT 12/12  console errors: none
+== tr-6: RESULT 12/12  console errors: none
+== tr-7: RESULT 12/12  console errors: none
+== tr-8: RESULT 12/12  console errors: none
+== tr-9: RESULT 12/12  console errors: none
+== tr-10: RESULT 12/12  console errors: none
+== tr-11: RESULT 12/12  console errors: none
+== tr-12: RESULT 12/12  console errors: none
+== tr-13: RESULT 12/12  console errors: none
+== tr-14: RESULT 12/12  console errors: none
+== tr-15: RESULT 12/12  console errors: none
+== tr-16: RESULT 12/12  console errors: none
+== tr-17: RESULT 12/12  console errors: none
+== tr-18: RESULT 12/12  console errors: none
+== tr-19: RESULT 12/12  console errors: none
+== tr-20: RESULT 12/12  console errors: none
+== tr-calamari-1: RESULT 11/11  console errors: none
+== tr-calamari-2: RESULT 11/11  console errors: none
+== tr-calamari-3: RESULT 11/11  console errors: none
+== tr-calamari-4: RESULT 11/11  console errors: none
+== tr-treehills-1: RESULT 11/11  console errors: none
+== tr-treehills-2: RESULT 11/11  console errors: none
+== tr-treehills-3: RESULT 11/11  console errors: none
+== tr-kelpline-1: RESULT 11/11  console errors: none
+== tr-kelpline-2: RESULT 11/11  console errors: none
+== tr-kelpline-3: RESULT 11/11  console errors: none
+== mb-caldera-1: == caldera [boss 180s]: HULLBREAKER 40% HP left (max 93600, phase 2) | squad downs 3 | damage by weapon {"charger":3251,"blade":6217,"brolly
+== mb-caldera-2: == caldera [boss 180s]: HULLBREAKER 9% HP left (max 93600, phase 3) | squad downs 13 | damage by weapon {"shooter":24271,"mitts":14961,"spin
+== mb-caldera-3: == caldera [boss 180s]: HULLBREAKER 17% HP left (max 93600, phase 3) | squad downs 7 | damage by weapon {"shooter":21636,"mitts":14721,"spin
+== mb-calamari-1: == calamari [boss 180s]: HULLBREAKER 47% HP left (max 93600, phase 2) | squad downs 13 | damage by weapon {"blade":5074,"roller":4696,"broll
+== mb-treehills-1: == treehills [boss 180s]: HULLBREAKER 25% HP left (max 93600, phase 3) | squad downs 4 | damage by weapon {"mitts":22101,"spinner":5629,"bow
+== mb-kelpline-1: == kelpline [boss 180s]: HULLBREAKER 11% HP left (max 93600, phase 3) | squad downs 18 | damage by weapon {"twins":13320,"spinner":2379,"sho
+== push: RESULT 9/9  console errors: none
+== prop: RESULT 2/2  console errors: none
+== ease-open-edge: RESULT 15/16  console errors: none
+== ease-block: RESULT 10/10  console errors: none
+== ease-calamari: RESULT 15/15  console errors: none
+== ease-treehills: RESULT 15/15  console errors: none
+== ease-kelpline: RESULT 15/15  console errors: none
+== hold: RESULT 9/9  console errors: none
+== cost: RESULT 9/9  console errors: none
+== bc-1: RESULT 7/7  console errors: none
+== bc-2: RESULT 7/7  console errors: none
+== bc-3: RESULT 7/7  console errors: none
+== bc-4: RESULT 7/7  console errors: none
+== bc-5: RESULT 7/7  console errors: none
+== chk-caldera-1: RESULT 6/6  console errors: none
+== chk-caldera-2: RESULT 6/6  console errors: none
+== chk-caldera-3: RESULT 6/6  console errors: none
+== chk-caldera-4: RESULT 6/6  console errors: none
+== chk-caldera-5: RESULT 6/6  console errors: none
+== chk-calamari-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":19,"cells4m":5,"trail":[[-1.3,-1.4],[-4.8,-2.6],[-1.2,-2.8],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.
+== chk-calamari-2: RESULT 6/6  console errors: none
+== chk-treehills-1: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":13,"cells4m":3,"trail":[[-5.8,11.2],[-11.3,0.2],[-11.3,0.2],[-11.3,-0.4],[-11.3,-0.4],[-11.3,-0.4],[-11.3,-0.4],[-11.3,-0.4],[-11.3,-0.4],
+== chk-treehills-2: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":13,"cells4m":3,"trail":[[-5.4,11.1],[-11.3,0.2],[-11.3,0.2],[-11.3,0.2],[-11.3,0.2],[-11.3,0.2],[-11.3,0.2],[-11.5,-0.3],[-11.5,-0.3],[-11
+== chk-kelpline-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":20,"cells4m":6,"trail":[[20.3,-14.3],[17.4,-11.1],[14.6,-6.7],[12.9,-5.7],[12.9,-5.7],[6.4,-0.3],[6.4,-0.3],[6.4,-0.3],[6.4,-0.3],[6.4,-0.
+== chk-kelpline-2: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":1,"cells4m":1,"trail":[[19.4,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5
+== chk-kelpline-3: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":2,"cells4m":1,"trail":[[19.3,-13.9],[18.8,-13.9],[18.8,-13.9],[18.8,-13.9],[18.8,-13.9],[18.8,-13.9],[18.7,-14],[18.7,-14],[18.7,-14],[18.
+== chk-kelpline-4: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":2,"trail":[[20.3,-14.3],[16.1,-21.3],[16.1,-21.3],[15.8,-21.3],[15.8,-21.3],[15.8,-21.3],[15.8,-21.3],[14.9,-21.5],[14.9,-21.
+== chk-kelpline-5: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":4,"cells4m":3,"trail":[[20.3,-14.3],[18.1,-11.9],[18.1,-11.9],[18.1,-11.9],[18.1,-11.9],[18.1,-11.9],[18.1,-11.9],[17.8,-11.7],[17.8,-11.7
+== chk-kelpline-6: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":15,"cells4m":6,"trail":[[20.2,-14.2],[16.4,-9.9],[15.3,-7.4],[15.3,-7.4],[15.3,-7.4],[12,-5.6],[11.1,-5.1],[11.1,-5.1],[11.1,-5.1],[10.7,-
+== chk-kelpline-7: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":8,"cells4m":3,"trail":[[20.3,-14.3],[18.3,-12.2],[18.3,-12.2],[17.9,-14.5],[19.5,-14.8],[19.5,-14.8],[19.5,-14.8],[19.5,-14.8],[19.8,-14.8
+== chk-kelpline-8: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":13,"cells4m":3,"trail":[[20.3,-14.4],[19.4,-16.6],[19.4,-16.6],[19.4,-16.6],[20.6,-16.3],[23.3,-10.1],[23.8,-9.8],[24,-9.7],[24.4,-8.8],[2
+== chk-kelpline-9: RESULT 4/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":3,"trail":[[18.9,-14],[15.9,-9.6],[15,-8.1],[14.8,-7.7],[14.8,-7.7],[14.8,-7.7],[14.8,-7.7],[14.5,-7.1],[14.3,-7],[14.3,-7],[
+FAIL it plays its moves (charges included)  {"played":{"barrage":16,"slam":3},"stuns":0,"hp":0.65,"dead":false}
+== chk-kelpline-10: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":11,"cells4m":3,"trail":[[20.3,-14.3],[19,-16.4],[19.2,-16.9],[19.8,-18.4],[20.2,-17.5],[21.4,-15.2],[21.5,-15.2],[21.6,-15],[21.3,-14.3],[
+== lavabots: RESULT 7/7  console errors: none
+### done load { 6.17 6.18 6.52 } | 11:16
+
+## last 15 lines of job.log
+== chk-kelpline-7: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":8,"cells4m":3,"trail":[[20.3,-14.3],[18.3,-12.2],[18.3,-12.2],[17.9,-14.5],[19.5,-14.8],[19.5,-14.8],[19.5,-14.8],[19.5,-14.8],[19.8,-14.8
+== chk-kelpline-8: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":13,"cells4m":3,"trail":[[20.3,-14.4],[19.4,-16.6],[19.4,-16.6],[19.4,-16.6],[20.6,-16.3],[23.3,-10.1],[23.8,-9.8],[24,-9.7],[24.4,-8.8],[2
+== chk-kelpline-9: RESULT 4/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":3,"trail":[[18.9,-14],[15.9,-9.6],[15,-8.1],[14.8,-7.7],[14.8,-7.7],[14.8,-7.7],[14.8,-7.7],[14.5,-7.1],[14.3,-7],[14.3,-7],[
+FAIL it plays its moves (charges included)  {"played":{"barrage":16,"slam":3},"stuns":0,"hp":0.65,"dead":false}
+== chk-kelpline-10: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":11,"cells4m":3,"trail":[[20.3,-14.3],[19,-16.4],[19.2,-16.9],[19.8,-18.4],[20.2,-17.5],[21.4,-15.2],[21.5,-15.2],[21.6,-15],[21.3,-14.3],[
+== lavabots: RESULT 7/7  console errors: none
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (240 here: 1)  {"botTrials":240,"esc":0,"fight":0,"list":[]}
+
+======== 5. plain node: seeded traces 301-340, ease at shaken spots jit 11-14, squids launched up a face   [load 6.10] 10:52
+
+### done load { 6.17 6.18 6.52 } | 11:16
+
+## fails-trace.txt
+
+## launch.txt
+
+## matches.txt
+== mb-caldera-1: == caldera [boss 180s]: HULLBREAKER 40% HP left (max 93600, phase 2) | squad downs 3 | damage by weapon {"charger":3251,"blade":6217,"brolly
+   stuck 0% (0% counting holds on purpose) | splats 3 (water 0) | specials 0 | super jumps 2 | turf 20.5/9.7 | sim 180s in 52s (wall 52s) | {"cpuSimMs":3.99}
+   splats by cause {"boss":3}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-caldera-2: == caldera [boss 180s]: HULLBREAKER 9% HP left (max 93600, phase 3) | squad downs 13 | damage by weapon {"shooter":24271,"mitts":14961,"spin
+   stuck 0% (0% counting holds on purpose) | splats 13 (water 0) | specials 1 | super jumps 7 | turf 18.8/9.8 | sim 180s in 54s (wall 54s) | {"cpuSimMs":1.12}
+   splats by cause {"boss":13}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-caldera-3: == caldera [boss 180s]: HULLBREAKER 17% HP left (max 93600, phase 3) | squad downs 7 | damage by weapon {"shooter":21636,"mitts":14721,"spin
+   stuck 0.1% (0.1% counting holds on purpose) | splats 7 (water 0) | specials 0 | super jumps 3 | turf 25.2/6.5 | sim 180s in 44s (wall 44s) | {"cpuSimMs":1.65}
+   splats by cause {"boss":7}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-calamari-1: == calamari [boss 180s]: HULLBREAKER 47% HP left (max 93600, phase 2) | squad downs 13 | damage by weapon {"blade":5074,"roller":4696,"broll
+   stuck 0.4% (0.4% counting holds on purpose) | splats 13 (water 0) | specials 0 | super jumps 15 | turf 12.4/3.3 | sim 180s in 34s (wall 34s) | {"cpuSimMs":1.35}
+   splats by cause {"boss":13}
+   DIAG: 2 stuck episode(s) of 2 s or more
+   stuck {"t":15,"name":"Coral","w":"brolly","mode":"boss","role":"-","pos":[-27.9,0,-9.9],"path":true,"hold":false,"pod":"-","dur":2}
+   stuck {"t":79.3,"name":"Blotch","w":"shooter","mode":"boss","role":"-","pos":[-18.2,0,-18.9],"path":true,"hold":false,"pod":"-","dur":2}
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-treehills-1: == treehills [boss 180s]: HULLBREAKER 25% HP left (max 93600, phase 3) | squad downs 4 | damage by weapon {"mitts":22101,"spinner":5629,"bow
+   stuck 0% (0% counting holds on purpose) | splats 4 (water 0) | specials 0 | super jumps 4 | turf 9.6/6.4 | sim 180s in 47s (wall 47s) | {"cpuSimMs":4.07}
+   splats by cause {"boss":4}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-kelpline-1: == kelpline [boss 180s]: HULLBREAKER 11% HP left (max 93600, phase 3) | squad downs 18 | damage by weapon {"twins":13320,"spinner":2379,"sho
+   stuck 0.1% (0.1% counting holds on purpose) | splats 18 (water 0) | specials 0 | super jumps 20 | turf 7.9/3.5 | sim 180s in 44s (wall 44s) | {"cpuSimMs":0.67}
+   splats by cause {"boss":18}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+
+## node-matches.txt
+SUMMARY kelpline:       37 of 40 with every line passed; squad lava deaths in        0
+SUMMARY calamari:       40 of 40 with every line passed; squad lava deaths in        0
+SUMMARY treehills:       40 of 40 with every line passed; squad lava deaths in        0
+SUMMARY caldera:       40 of 40 with every line passed; squad lava deaths in        0
+== n-kelpline-301: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 1}
+       net {"t": 55.28, "who": "Blotch", "move": "walk", "before": [-0.029, -0.113], "now": [-0.195, 0.228], "push": [0.093, 0.096], "depth": 0.313, "at": [19.54, 0, -16.89]}
+             -9 depth 0.034 own [-0.07, 0, -0.086] push [0.033, -0.007] sg solid [0, 0] 19.76 0 -16.99
+             -8 depth 0.25 own [-0.236, 0, 0.093] push [0.088, 0.1] kg solid [0, 0] 19.62 0 -16.79
+             -7 depth 0.154 own [0.024, 0, -0.017] push [0.088, 0.1] sg solid [0, 0] 19.73 0 -16.71
+             -6 depth 0.052 own [0.023, 0, -0.039] push [0.058, 0.067] sg solid [0, 0] 19.81 0 -16.68
+             -5 depth 0 own [0.025, 0, -0.055] push [0, 0] sg solid None 19.83 0 -16.74
+             -4 depth 0 own [0.002, 0, -0.078] push [0, 0] sg solid None 19.84 0 -16.82
+             -3 depth 0 own [-0.031, 0, -0.091] push [0, 0] sg solid None 19.81 0 -16.91
+             -2 depth 0.026 own [-0.069, 0, -0.09] push [0.025, -0.006] sg solid [0, 0] 19.76 0 -17
+             -1 depth 0.034 own [-0.061, 0, -0.104] push [0.033, -0.009] sg solid [0, 0] 19.73 0 -17.11
+             0 depth 0.313 own [-0.288, 0, 0.132] push [0.093, 0.096] kg solid [0, 0.001] 19.54 0 -16.89
+== n-kelpline-327: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 2}
+       net {"t": 137.6, "who": "Wasabi", "move": "barrage/rec", "before": [0.176, 0.035], "now": [-0.288, -0.579], "push": [0.049, -0.124], "depth": 0.817, "at": [19.94, 0, -19.17]}
+             -9 depth 0 own [0.131, 0, -0.031] push [0, 0] sg solid None 19.57 0 -17.8
+             -8 depth 0 own [0.135, 0, -0.071] push [0, 0] sg solid None 19.71 0 -17.87
+             -7 depth 0 own [0.116, 0, -0.061] push [0, 0] sg solid None 19.82 0 -17.93
+             -6 depth 0 own [0.097, 0, -0.051] push [0, 0] sg solid None 19.92 0 -17.98
+             -5 depth 0.787 own [-0.474, 0, -0.645] push [0.097, -0.091] kg solid [0, 0] 19.54 0 -18.72
+             -4 depth 0.837 own [0.079, 0, -0.084] push [0.083, 0.105] sg solid [0, 0] 19.71 0 -18.7
+             -3 depth 0.683 own [0.084, 0, -0.044] push [0.089, 0.099] sg solid [0, 0] 19.88 0 -18.64
+             -2 depth 0.555 own [0.078, 0, -0.081] push [0.095, 0.093] sg solid [0, 0] 20.05 0 -18.63
+             -1 depth 0.402 own [0.076, 0, -0.053] push [0.1, 0.088] sg solid [0, 0] 20.23 0 -18.59
+             0 depth 0.817 own [-0.336, 0, -0.455] push [0.049, -0.124] kg solid [0, 0] 19.94 0 -19.17
+       net {"t": 137.62, "who": "Wasabi", "move": "barrage/rec", "before": [-0.288, -0.579], "now": [0.152, 0.012], "push": [0.117, 0.063], "depth": 0.841, "at": [20.09, 0, -19.16]}
+             -9 depth 0 own [0.135, 0, -0.071] push [0, 0] sg solid None 19.71 0 -17.87
+             -8 depth 0 own [0.116, 0, -0.061] push [0, 0] sg solid None 19.82 0 -17.93
+             -7 depth 0 own [0.097, 0, -0.051] push [0, 0] sg solid None 19.92 0 -17.98
+             -6 depth 0.787 own [-0.474, 0, -0.645] push [0.097, -0.091] kg solid [0, 0] 19.54 0 -18.72
+             -5 depth 0.837 own [0.079, 0, -0.084] push [0.083, 0.105] sg solid [0, 0] 19.71 0 -18.7
+             -4 depth 0.683 own [0.084, 0, -0.044] push [0.089, 0.099] sg solid [0, 0] 19.88 0 -18.64
+             -3 depth 0.555 own [0.078, 0, -0.081] push [0.095, 0.093] sg solid [0, 0] 20.05 0 -18.63
+             -2 depth 0.402 own [0.076, 0, -0.053] push [0.1, 0.088] sg solid [0, 0] 20.23 0 -18.59
+             -1 depth 0.817 own [-0.336, 0, -0.455] push [0.049, -0.124] kg solid [0, 0] 19.94 0 -19.17
+             0 depth 0.841 own [0.035, 0, -0.051] push [0.117, 0.063] sg solid [0, 0] 20.09 0 -19.16
+== n-kelpline-333: RESULT 10/11  
+FAIL no body shaken: its net move to and fro (it turns round between two frames running, both o {'n': 3}
+       net {"t": 65.3, "who": "Inky Vee", "move": "walk", "before": [0.034, 0.106], "now": [-0.433, -0.547], "push": [0.088, -0.1], "depth": 0.287, "at": [20.35, 0, -19.5]}
+             -9 depth 0.015 own [0.005, 0, 0.034] push [0.012, -0.008] sg solid [0, 0] 20.49 0 -19.57
+             -8 depth 0.02 own [0.007, 0, 0.047] push [0.017, -0.011] sg solid [0, 0] 20.52 0 -19.53
+             -7 depth 0.024 own [0.009, 0, 0.06] push [0.021, -0.013] sg solid [0, 0] 20.54 0 -19.49
+             -6 depth 0.028 own [0.01, 0, 0.073] push [0.024, -0.014] sg solid [0, 0] 20.58 0 -19.43
+             -5 depth 0.031 own [0.012, 0, 0.086] push [0.027, -0.014] sg solid [0, 0] 20.62 0 -19.35
+             -4 depth 0.033 own [0.012, 0, 0.098] push [0.03, -0.014] sg solid [0, 0] 20.66 0 -19.27
+             -3 depth 0.034 own [0.012, 0, 0.111] push [0.031, -0.013] sg solid [0, 0] 20.7 0 -19.17
+             -2 depth 0.034 own [0.011, 0, 0.125] push [0.032, -0.011] sg solid [0, 0] 20.75 0 -19.06
+             -1 depth 0.022 own [0.013, 0, 0.113] push [0.021, -0.006] sg solid [0, 0] 20.78 0 -18.95
+             0 depth 0.287 own [-0.521, 0, -0.448] push [0.088, -0.1] kg solid [0, 0] 20.35 0 -19.5
+       net {"t": 65.52, "who": "Inky Vee", "move": "walk", "before": [0.032, 0.116], "now": [-0.499, -0.604], "push": [0.089, -0.099], "depth": 0.343, "at": [20.31, 0, -19.46]}
+             -9 depth 0 own [0.016, 0, 0.042] push [0, 0] sg solid None 20.51 0 -19.54
+             -8 depth 0.034 own [-0.004, 0, 0.062] push [0.029, -0.018] sg solid [0, 0] 20.54 0 -19.5
+             -7 depth 0.027 own [0.01, 0, 0.068] push [0.023, -0.013] sg solid [0, 0] 20.57 0 -19.44
+             -6 depth 0.03 own [0.011, 0, 0.081] push [0.026, -0.014] sg solid [0, 0] 20.61 0 -19.38
+             -5 depth 0.032 own [0.012, 0, 0.093] push [0.029, -0.014] sg solid [0, 0] 20.65 0 -19.3
+             -4 depth 0.033 own [0.012, 0, 0.106] push [0.031, -0.013] sg solid [0, 0] 20.69 0 -19.2
+             -3 depth 0.034 own [0.011, 0, 0.12] push [0.032, -0.012] sg solid [0, 0] 20.73 0 -19.1
+             -2 depth 0.034 own [0.009, 0, 0.134] push [0.032, -0.01] sg solid [0, 0] 20.77 0 -18.97
+             -1 depth 0.023 own [0.01, 0, 0.122] push [0.022, -0.006] sg solid [0, 0] 20.81 0 -18.86
+             0 depth 0.343 own [-0.588, 0, -0.504] push [0.089, -0.099] kg solid [0, 0] 20.31 0 -19.46
+       net {"t": 65.72, "who": "Inky Vee", "move": "walk", "before": [0.035, 0.104], "now": [-0.391, -0.555], "push": [0.11, -0.124], "depth": 0.272, "at": [20.38, 0, -19.53]}
+             -9 depth 0 own [0.017, 0, 0.022] push [0, 0] sg solid None 20.49 0 -19.58
+             -8 depth 0.013 own [0.01, 0, 0.043] push [0.011, -0.007] sg solid [0, 0] 20.51 0 -19.54
+             -7 depth 0.024 own [0.009, 0, 0.058] push [0.02, -0.012] sg solid [0, 0] 20.54 0 -19.5
+             -6 depth 0.027 own [0.01, 0, 0.071] push [0.024, -0.014] sg solid [0, 0] 20.57 0 -19.44
+             -5 depth 0.03 own [0.012, 0, 0.084] push [0.027, -0.014] sg solid [0, 0] 20.61 0 -19.37
+             -4 depth 0.032 own [0.012, 0, 0.096] push [0.029, -0.014] sg solid [0, 0] 20.65 0 -19.29
+             -3 depth 0.034 own [0.012, 0, 0.109] push [0.031, -0.013] sg solid [0, 0] 20.69 0 -19.19
+             -2 depth 0.034 own [0.012, 0, 0.123] push [0.032, -0.012] sg solid [0, 0] 20.74 0 -19.08
+             -1 depth 0.021 own [0.014, 0, 0.11] push [0.02, -0.006] sg solid [0, 0] 20.77 0 -18.98
+             0 depth 0.272 own [-0.501, 0, -0.431] push [0.11, -0.124] kg solid [0, 0] 20.38 0 -19.53
+
+## node-shaken.txt
+SHAKEN treehills: 0 ease lines fail, 48 pass
+SHAKEN calamari: 3 ease lines fail, 45 pass
+SHAKEN kelpline: 0 ease lines fail, 48 pass
+SHAKEN caldera: 2 ease lines fail, 94 pass
+-- j-calamari-11.log
+FAIL ease (block2, 144 Hz) 393 {'spell': 1} move 0.17 deep 0.51 noway 0
+     round [0.43, 1.59] 5 walk roll 0.6 {'spell': [105, 0.37, 0.32, 0.51]}
+          91 2 0.99 0.95 push [-0.07, -0.02] net [-0.07, -0.02] -  0 0 2.72 0 -5.37
+          92 2 0.95 0.91 push [-0.07, -0.02] net [-0.07, -0.02] -  0 0 2.65 0 -5.39
+          93 2 0.9 0.86 push [-0.07, -0.02] net [-0.07, -0.03] -  0 0 2.57 0 -5.42
+          94 2 0.86 0.82 push [-0.07, -0.02] net [-0.07, -0.03] -  0 0 2.5 0 -5.44
+          95 2 0.82 0.79 push [-0.07, -0.02] net [-0.07, -0.03] -  0 0 2.43 0 -5.47
+          96 2 0.78 0.75 push [-0.07, -0.02] net [-0.07, -0.03] -  0 0 2.36 0 -5.49
+          97 2 0.74 0.72 push [-0.07, -0.02] net [-0.07, -0.03] -  0 0 2.29 0 -5.52
+          98 2 0.7 0.69 push [-0.07, -0.02] net [-0.07, -0.03] -  0 0 2.21 0 -5.55
+          99 2 0.67 0.66 push [-0.07, -0.02] net [-0.07, -0.03] -  0 0 2.14 0 -5.58
+          100 2 0.64 0.63 push [-0.07, -0.02] net [-0.07, -0.03] open  0 0 2.07 0 -5.61
+          101 2 0.61 0.6 push [-0.07, -0.02] net [-0.07, -0.03] -  0 0 2 0 -5.64
+          102 2 0.58 0.57 push [-0.07, -0.02] net [-0.07, -0.04] -  0 0 1.93 0 -5.67
+          103 1 0.54 0.49 push [0.01, -0.06] net [0.01, -0.07] open  0 0 1.94 0 -5.74
+          104 1 0.46 0.4 push [0.01, -0.06] net [0.02, -0.07] -  0 0 1.96 0 -5.81
+          105 1 0.37 0.32 push [0.01, -0.05] net [0.02, -0.07] -  0 0 1.98 0 -5.89
+          106 1 0.29 0.23 push [0.01, -0.05] net [0.03, -0.07] open  0 0 2.01 0 -5.96
+          107 1 0.2 0.14 push [0.01, -0.05] net [0.04, -0.07] open  0 0 2.05 0 -6.02
+          108 1 0.12 0.07 push [-0.01, -0.05] net [0.02, -0.07] open  0 0 2.07 0 -6.09
+          109 1 0.08 0.02 push [-0.05, -0.05] net [-0.02, -0.06] -  0 0 2.05 0 -6.15
+          110 1 0.03 0 push [-0.02, -0.02] net [0, -0.04] -  0 0 2.06 0 -6.19
+          111 1 0.02 0 push [-0.01, -0.01] net [0.02, -0.03] -  0 0 2.07 0 -6.22
+          112 0 0.03 0.01 push [-0.03, 0] net [0, 0] -  0 0 2.07 0 -6.22
+          113 2 0.04 0 push [-0.06, 0.01] net [-0.04, 0.01] -  0 0 2.03 0 -6.21
+          114 1 0.01 0 push [-0.01, -0.01] net [0, -0.01] -  0 0.01 2.02 0 -6.23
+          115 1 0.02 0 push [-0.01, -0.01] net [-0.01, -0.01] -  0 0.01 2.01 0 -6.23
+          116 0 0.02 0.01 push [-0.01, -0.01] net [0, 0] -  0 0.01 2.01 0 -6.23
+PASS ease (block3, 30 Hz): 393 {} move 0.34 deep 0.43 noway 0
+PASS ease (block3, 60 Hz): 905 {} move 0.4 deep 0.47 noway 0
+PASS ease (block3, 144 Hz) 393 {} move 0.17 deep 0.43 noway 0
+RESULT 13/14
+-- j-calamari-12.log
+FAIL ease (block2, 144 Hz) 393 {'spell': 1} move 0.16 deep 0.6 noway 0
+     round [0.43, 1.59] 4.97 walk roll 0.6 {'spell': [102, 1.36, 1.31, 0.51]}
+          88 2 1.94 1.95 push [-0.08, -0.01] net [-0.08, -0.01] -  0 0 2.33 0 -4.51
+          89 2 1.94 1.94 push [-0.08, -0.01] net [-0.08, -0.01] -  0 0 2.25 0 -4.52
+          90 2 1.93 1.94 push [-0.08, -0.01] net [-0.08, -0.01] -  0 0 2.17 0 -4.53
+          91 2 1.92 1.93 push [-0.08, -0.01] net [-0.08, -0.01] -  0 0 2.09 0 -4.54
+          92 2 1.91 1.9 push [-0.08, -0.01] net [-0.08, -0.02] -  0 0 2.01 0 -4.55
+          93 2 1.89 1.87 push [-0.08, -0.01] net [-0.08, -0.02] -  0 0 1.92 0 -4.57
+          94 2 1.85 1.82 push [-0.08, -0.01] net [-0.08, -0.02] -  0 0 1.85 0 -4.6
+          95 2 1.81 1.77 push [-0.08, -0.01] net [-0.08, -0.03] -  0 0 1.77 0 -4.62
+          96 2 1.76 1.71 push [-0.08, -0.01] net [-0.08, -0.03] -  0 0 1.69 0 -4.65
+          97 2 1.7 1.66 push [-0.08, -0.01] net [-0.07, -0.03] -  0 0 1.62 0 -4.69
+          98 2 1.64 1.59 push [-0.08, -0.01] net [-0.08, -0.04] -  0 0 1.54 0 -4.72
+          99 2 1.58 1.53 push [-0.08, -0.01] net [-0.08, -0.04] -  0 0 1.47 0 -4.76
+          100 2 1.51 1.46 push [-0.08, -0.01] net [-0.08, -0.04] -  0 0 1.39 0 -4.81
+          101 2 1.44 1.38 push [-0.08, -0.01] net [-0.07, -0.05] -  0 0 1.32 0 -4.85
+          102 2 1.36 1.31 push [-0.08, -0.01] net [-0.07, -0.05] -  0 0 1.24 0 -4.9
+          103 2 1.29 1.24 push [-0.08, -0.01] net [-0.07, -0.05] -  0 0 1.17 0 -4.95
+          104 2 1.22 1.16 push [-0.08, -0.01] net [-0.07, -0.05] -  0 0 1.09 0 -5
+          105 2 1.14 1.09 push [-0.08, -0.01] net [-0.07, -0.05] -  0 0 1.02 0 -5.05
+          106 2 1.07 1.01 push [-0.08, -0.01] net [-0.07, -0.05] -  0 0 0.94 0 -5.1
+          107 2 0.99 0.94 push [-0.08, -0.01] net [-0.07, -0.05] open  0 0 0.87 0 -5.15
+          108 2 0.92 0.86 push [-0.08, -0.01] net [-0.07, -0.05] -  0 0 0.8 0 -5.2
+          109 2 0.84 0.79 push [-0.08, -0.01] net [-0.07, -0.05] open  0 0 0.72 0 -5.25
+          110 2 0.77 0.71 push [-0.08, -0.01] net [-0.07, -0.05] -  0 0 0.65 0 -5.3
+          111 2 0.69 0.64 push [-0.08, -0.01] net [-0.07, -0.05] open  0 0 0.57 0 -5.35
+          112 2 0.62 0.56 push [-0.08, -0.01] net [-0.07, -0.05] open  0 0 0.5 0 -5.4
+          113 2 0.54 0.49 push [-0.08, -0.01] net [-0.07, -0.05] open  0 0 0.43 0 -5.45
+PASS ease (block3, 30 Hz): 393 {} move 0.34 deep 0.43 noway 0
+PASS ease (block3, 60 Hz): 905 {} move 0.39 deep 0.47 noway 0
+PASS ease (block3, 144 Hz) 393 {} move 0.17 deep 0.43 noway 0
+RESULT 13/14
+-- j-calamari-14.log
+FAIL ease (block2, 144 Hz) 393 {'spell': 1} move 0.17 deep 0.53 noway 0
+     round [0.43, 1.59] 4.99 walk roll 0.6 {'spell': [102, 0.47, 0.45, 0.51]}
+          88 2 0.94 0.89 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 2.87 0 -5.51
+          89 2 0.89 0.85 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 2.8 0 -5.54
+          90 2 0.85 0.8 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 2.72 0 -5.56
+          91 2 0.8 0.76 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 2.65 0 -5.59
+          92 2 0.76 0.72 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 2.58 0 -5.61
+          93 2 0.72 0.69 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 2.51 0 -5.64
+          94 2 0.68 0.66 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 2.44 0 -5.66
+          95 2 0.65 0.63 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 2.36 0 -5.69
+          96 2 0.62 0.6 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 2.29 0 -5.71
+          97 2 0.59 0.58 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 2.22 0 -5.74
+          98 2 0.56 0.55 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 2.15 0 -5.76
+          99 2 0.54 0.53 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 2.08 0 -5.79
+          100 2 0.52 0.5 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 2 0 -5.81
+          101 2 0.49 0.48 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 1.93 0 -5.84
+          102 2 0.47 0.45 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 1.86 0 -5.86
+          103 2 0.44 0.42 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 1.79 0 -5.89
+          104 2 0.41 0.39 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 1.71 0 -5.91
+          105 2 0.38 0.35 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 1.64 0 -5.94
+          106 2 0.35 0.32 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 1.57 0 -5.96
+          107 2 0.32 0.29 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 1.5 0 -5.99
+          108 2 0.28 0.25 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 1.43 0 -6.01
+          109 2 0.25 0.21 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 1.36 0 -6.04
+          110 2 0.21 0.18 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 1.28 0 -6.06
+          111 2 0.17 0.14 push [-0.07, -0.03] net [-0.07, -0.02] -  0 0 1.21 0 -6.09
+          112 2 0.13 0.1 push [-0.07, -0.03] net [-0.07, -0.03] -  0 0 1.14 0 -6.11
+          113 2 0.1 0.06 push [-0.07, -0.03] net [-0.07, -0.02] open  0 0 1.07 0 -6.14
+PASS ease (block3, 30 Hz): 393 {} move 0.35 deep 0.43 noway 0
+PASS ease (block3, 60 Hz): 905 {} move 0.4 deep 0.47 noway 0
+PASS ease (block3, 144 Hz) 393 {} move 0.17 deep 0.43 noway 0
+RESULT 13/14
+-- j-caldera-11.log
+FAIL ease (edge, 60 Hz): a 924 {'netFro': 1} move 0.4 deep 0.4 noway 0
+     round [3.33, 1.13] 0.26 walk roll 0.6 {'netFro': [21, 0.18, 0.05, 0.14]}
+          7 2 0.14 0.03 push [-0.02, 0.19] net [0.04, 0.2] -  0 0 4.91 1.2 18.59
+          8 2 0.04 0 push [-0.01, 0.07] net [0.05, 0.08] -  0 0 4.96 1.2 18.66
+          9 0 0.01 0.01 push [0, 0] net [0.05, 0.01] -  0 0 5.02 1.2 18.67
+          10 0 0.02 0.02 push [0, 0] net [0.05, 0] -  0 0 5.07 1.2 18.67
+          11 0 0.03 0.03 push [0, 0] net [0.05, 0] -  0 0 5.11 1.2 18.68
+          12 0 0.04 0.04 push [0, 0] net [0.05, 0] -  0 0 5.16 1.2 18.68
+          13 2 0.05 0.07 push [-0.11, 0.13] net [-0.07, 0.13] -  0 0 5.09 1.2 18.81
+          14 2 0.08 0.09 push [-0.11, 0.13] net [-0.09, 0.15] -  0 0 5.01 1.2 18.96
+          15 2 0.11 0.1 push [-0.11, 0.13] net [-0.09, 0.15] -  0 0 4.92 1.2 19.11
+          16 2 0.13 0.11 push [-0.11, 0.13] net [-0.09, 0.15] -  0 0 4.83 1.2 19.26
+          17 2 0.14 0.12 push [-0.11, 0.13] net [-0.09, 0.14] -  0 0 4.74 1.2 19.4
+          18 2 0.15 0.11 push [-0.11, 0.13] net [-0.09, 0.14] -  0 0 4.65 1.2 19.54
+          19 2 0.09 0.05 push [-0.09, 0.1] net [-0.07, 0.12] open  0 0 4.58 1.2 19.66
+          20 1 0.32 0.18 push [0.07, 0.11] net [-0.03, -0.14] open  0 0 4.54 1.2 19.52
+          21 1 0.18 0.05 push [0.07, 0.11] net [0.1, 0.09] open  0 0 4.65 1.2 19.62
+          22 1 0.05 0 push [0.03, 0.04] net [0.06, 0.02] open  0 0 4.71 1.2 19.64
+          23 -1 0 0 push [0, 0] net [0.03, -0.02] -  0 0 4.74 1.2 19.62
+          24 -1 0 0 push [0, 0] net [0.03, -0.02] -  0 0 4.77 1.2 19.6
+          25 -1 0 0 push [0, 0] net [0.03, -0.02] -  0 0 4.8 1.2 19.58
+          26 -1 0 0 push [0, 0] net [0.03, -0.02] -  0 0 4.82 1.2 19.57
+          27 -1 0 0 push [0, 0] net [0.03, -0.02] -  0 0 4.85 1.2 19.55
+          28 -1 0 0 push [0, 0] net [0.03, -0.02] -  0 0 4.87 1.2 19.53
+          29 -1 0 0 push [0, 0] net [0.02, -0.01] -  0 0 4.9 1.2 19.52
+          30 -1 0 0 push [0, 0] net [0.02, -0.01] -  0 0 4.92 1.2 19.51
+          31 -1 0 0 push [0, 0] net [0.02, -0.01] -  0 0 4.94 1.2 19.49
+          32 -1 0 0 push [0, 0] net [0.02, -0.01] -  0 0 4.96 1.2 19.48
+PASS ease (edge, 144 Hz):  372 {} move 0.17 deep 0.35 noway 0
+PASS ease (edge2, 30 Hz):  292 {} move 0.4 deep 0.42 noway 0
+PASS ease (edge2, 60 Hz):  684 {} move 0.4 deep 0.5 noway 0
+PASS ease (edge2, 144 Hz): 292 {} move 0.17 deep 0.54 noway 0
+PASS ease (edge3, 30 Hz):  292 {} move 0.36 deep 0.25 noway 0
+PASS ease (edge3, 60 Hz):  684 {} move 0.39 deep 0.3 noway 0
+PASS ease (edge3, 144 Hz): 292 {} move 0.17 deep 0.31 noway 0
+-- j-caldera-13.log
+FAIL ease (edge4, 144 Hz): 313 {'spell': 1} move 0.16 deep 0.51 noway 0
+     round [-3.96, -1.66] 3.14 stand roll 0 {'spell': [138, 0.36, 0.31, 0.51]}
+          124 2 1.2 1.15 push [-0.05, -0.02] net [-0.06, 0.02] open  0 0 2.35 1.2 14.52
+          125 2 1.13 1.08 push [-0.05, -0.02] net [-0.06, 0.02] open  0 0 2.28 1.2 14.55
+          126 2 1.07 1.02 push [-0.05, -0.02] net [-0.06, 0.02] open  0 0 2.22 1.2 14.57
+          127 2 1 0.95 push [-0.05, -0.02] net [-0.06, 0.02] open  0 0 2.15 1.2 14.59
+          128 2 0.94 0.88 push [-0.05, -0.02] net [-0.06, 0.03] open  0 0 2.09 1.2 14.62
+          129 2 0.87 0.82 push [-0.05, -0.02] net [-0.06, 0.03] open  0 0 2.03 1.2 14.64
+          130 2 0.81 0.76 push [-0.05, -0.02] net [-0.06, 0.03] open  0 0 1.96 1.2 14.67
+          131 2 0.75 0.69 push [-0.05, -0.02] net [-0.06, 0.03] open  0 0 1.9 1.2 14.69
+
+## push.txt
+== push: RESULT 9/9  console errors: none
+== prop: RESULT 2/2  console errors: none
+== ease-open-edge: RESULT 15/16  console errors: none
+== ease-block: RESULT 10/10  console errors: none
+== ease-calamari: RESULT 15/15  console errors: none
+== ease-treehills: RESULT 15/15  console errors: none
+== ease-kelpline: RESULT 15/15  console errors: none
+== hold: RESULT 9/9  console errors: none
+== cost: RESULT 9/9  console errors: none
+-- ease-open-edge
+FAIL ease (edge4, 60 Hz):  689 {'spell': 1} move 0.4 deep 0.6 noway 0
+     round [-0.43, -1.59] 3.14 turn- kid 0.6 {'spell': [96, 0.99, 0.87, 0.52]}
+          82 2 1.01 1.08 push [0, -0.13] net [0, -0.17] -  0 0 4.35 1.2 17.89
+          83 2 1.08 1.16 push [0, -0.13] net [0, -0.14] -  0 0 4.35 1.2 17.75
+          84 2 1.16 1.23 push [0, -0.13] net [-0.01, -0.12] -  0 0 4.34 1.2 17.63
+          85 2 1.25 1.3 push [0, -0.13] net [-0.02, -0.14] -  0 0 4.32 1.2 17.49
+          86 2 1.31 1.35 push [0, -0.13] net [-0.01, -0.13] -  0 0 4.3 1.2 17.37
+          87 2 1.36 1.38 push [0, -0.13] net [-0.02, -0.13] -  0 0 4.29 1.2 17.23
+          88 2 1.39 1.39 push [0, -0.13] net [-0.01, -0.12] -  0 0 4.28 1.2 17.11
+          89 2 1.4 1.38 push [0, -0.13] net [-0.01, -0.13] -  0 0 4.27 1.2 16.97
+          90 2 1.38 1.34 push [0, -0.13] net [-0.01, -0.14] -  0 0 4.26 1.2 16.83
+          91 2 1.35 1.29 push [0, -0.13] net [-0.01, -0.12] -  0 0 4.25 1.2 16.71
+          92 2 1.3 1.22 push [0, -0.13] net [-0.01, -0.13] -  0 0 4.24 1.2 16.57
+          93 2 1.23 1.14 push [0, -0.13] net [-0.02, -0.14] -  0 0 4.22 1.2 16.43
+          94 2 1.15 1.05 push [0, -0.13] net [-0.03, -0.14] -  0 0 4.2 1.2 16.29
+          95 2 1.07 0.97 push [0, -0.13] net [-0.04, -0.14] -  0 0 4.15 1.2 16.15
+          96 2 0.99 0.87 push [0, -0.13] net [-0.06, -0.14] open  0 0 4.09 1.2 16.01
+          97 2 0.9 0.78 push [0, -0.13] net [-0.07, -0.14] open  0 0 4.02 1.2 15.87
+          98 2 0.8 0.67 push [0, -0.13] net [-0.09, -0.14] open  0 0 3.93 1.2 15.72
+          99 2 0.69 0.56 push [0, -0.13] net [-0.1, -0.14] open  0 0 3.83 1.2 15.59
+          100 2 0.58 0.45 push [0, -0.13] net [-0.1, -0.13] open  0 0 3.73 1.2 15.45
+          101 2 0.47 0.34 push [0, -0.13] net [-0.1, -0.12] open  0 0 3.63 1.2 15.33
+          102 2 0.35 0.22 push [0, -0.13] net [-0.1, -0.13] open  0 0 3.52 1.2 15.2
+          103 2 0.22 0.09 push [0, -0.13] net [-0.1, -0.13] open  0 0 3.42 1.2 15.07
+          104 2 0.09 0 push [0, -0.09] net [-0.1, -0.09] open  0 0 3.32 1.2 14.99
+          105 1 0.02 0 push [0, -0.02] net [-0.1, 0.01] open  0 0 3.22 1.2 15
+          106 1 0.02 0 push [0, -0.02] net [-0.1, 0.01] open  0 0 3.12 1.2 15.01
+          107 1 0.02 0 push [0, -0.02] net [-0.1, 0.02] open  0 0 3.03 1.2 15.03
+PASS ease (edge4, 144 Hz): 313 {} move 0.16 deep 0.41 noway 0
+RESULT 15/16
+-- ease-block
+-- ease-calamari
+-- ease-treehills
+-- ease-kelpline
+PASS hold (open, 60 Hz): a k 80 at [0, 17] floor 10 m wide | longest over 0.3 m deep {'slam/kid': 0.03, 'slam/swim': 0.03, 'sweep/kid': 0.03, 'sweep/swim': 0.03, 'frenzy/kid': 0.03, 'frenzy/swim': 0.03, 'stun/kid': 0.03, 'stun/swim': 0.03} | over 0.5 s [] []
+PASS hold (edge, 60 Hz): a k 80 at [4.6, 17.5] floor 10 m wide | longest over 0.3 m deep {'slam/kid': 0.05, 'slam/swim': 0.07, 'sweep/kid': 0.15, 'sweep/swim': 0.07, 'frenzy/kid': 0.05, 'frenzy/swim': 0.07, 'stun/kid': 0.05, 'stun/swim': 0.07} | over 0.5 s [] []
+PASS hold (edge2, 60 Hz): a  88 at [-8.25, -22.79] floor 3.9 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.08, 'sweep/kid': 0.17, 'sweep/swim': 0.3, 'frenzy/kid': 0.08, 'frenzy/swim': 0.08, 'stun/kid': 0.08, 'stun/swim': 0.08} | over 0.5 s [] []
+PASS hold (edge3, 60 Hz): a  80 at [-5.21, 22.75] floor 5.1 m wide | longest over 0.3 m deep {'slam/kid': 0.03, 'slam/swim': 0.03, 'sweep/kid': 0.03, 'sweep/swim': 0.03, 'frenzy/kid': 0.03, 'frenzy/swim': 0.03, 'stun/kid': 0.03, 'stun/swim': 0.03} | over 0.5 s [] []
+PASS hold (edge4, 60 Hz): a  80 at [4.75, 19.79] floor 9.9 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.08, 'sweep/kid': 0.08, 'sweep/swim': 0.08, 'frenzy/kid': 0.08, 'frenzy/swim': 0.08, 'stun/kid': 0.08, 'stun/swim': 0.08} | over 0.5 s [] []
+PASS hold (block, 60 Hz): a  88 at [5.5, 3] floor 4.9 m wide | longest over 0.3 m deep {'slam/kid': 0.13, 'slam/swim': 0.13, 'sweep/kid': 0.13, 'sweep/swim': 0.13, 'frenzy/kid': 0.13, 'frenzy/swim': 0.33, 'stun/kid': 0.13, 'stun/swim': 0.13} | over 0.5 s [] []
+PASS hold (block2, 60 Hz): a 88 at [-0.78, -5.5] floor 9.1 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.08, 'sweep/kid': 0.08, 'sweep/swim': 0.08, 'frenzy/kid': 0.22, 'frenzy/swim': 0.25, 'stun/kid': 0.08, 'stun/swim': 0.08} | over 0.5 s [] []
+PASS hold (block3, 60 Hz): a 88 at [-12.25, -22.79] floor 2.5 m wide | longest over 0.3 m deep {'slam/kid': 0.12, 'slam/swim': 0.18, 'sweep/kid': 0.33, 'sweep/swim': 0.27, 'frenzy/kid': 0.12, 'frenzy/swim': 0.18, 'stun/kid': 0.12, 'stun/swim': 0.18} | over 0.5 s [] []
+PASS push cost: north causeway, east edge, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.13,"p95":0.2,"max":0.25,"did":[1,1,1,1,2,1,2,2]}
+PASS push cost: north causeway, east edge, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.105,"p95":0.145,"max":0.155,"did":[1,1,1,2,2,2,2,2]}
+PASS push cost: north causeway, east edge, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.26,"p95":0.33,"max":0.52,"did":[1,1,1,2,2,2,2,2]}
+PASS push cost: Pour Floor's block, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.195,"p95":0.27,"max":0.335,"did":[1,1,1,2,2,1,2,1]}
+PASS push cost: Pour Floor's block, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.175,"p95":0.27,"max":0.31,"did":[2,1,1,2,2,2,2,2]}
+PASS push cost: Pour Floor's block, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.495,"p95":0.545,"max":0.625,"did":[2,1,1,2,2,2,2,2]}
+PASS push cost: north causeway, west edge, across it, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.13,"p95":0.195,"max":0.2,"did":[1,1,1,1,1,1,1,2]}
+PASS push cost: north causeway, west edge, across it, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.11,"p95":0.13,"max":0.145,"did":[2,1,1,1,1,2,2,1]}
+PASS push cost: north causeway, west edge, across it, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.29,"p95":0.35,"max":0.45,"did":[2,1,1,2,1,2,2,2]}
+PASS prop: seed 6303, placements 0-399 (230 edge cells): 0 lava deaths with the boss's body that the control (body off) does not have  {"seed":6303,"from":0,"count":400,"edges":230,"ran":400,"skipped":[],"by":{"walk":{"n":61,"pushed":53,"onLava":0,"ctlLava":0},"turn":{"n":57,"pushed":44,"onLava":0,"ctlLava":0},"charge":{"n":54,"pushed":12,"onLava":0,"ctlLava":0},"sweep":{"n":57,"pushed":44,"onLava
+
+## rest.txt
+== bc-1: RESULT 7/7  console errors: none
+== bc-2: RESULT 7/7  console errors: none
+== bc-3: RESULT 7/7  console errors: none
+== bc-4: RESULT 7/7  console errors: none
+== bc-5: RESULT 7/7  console errors: none
+== chk-caldera-1: RESULT 6/6  console errors: none
+== chk-caldera-2: RESULT 6/6  console errors: none
+== chk-caldera-3: RESULT 6/6  console errors: none
+== chk-caldera-4: RESULT 6/6  console errors: none
+== chk-caldera-5: RESULT 6/6  console errors: none
+== chk-calamari-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":19,"cells4m":5,"trail":[[-1.3,-1.4],[-4.8,-2.6],[-1.2,-2.8],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.2],[-2,7.
+== chk-calamari-2: RESULT 6/6  console errors: none
+== chk-treehills-1: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":13,"cells4m":3,"trail":[[-5.8,11.2],[-11.3,0.2],[-11.3,0.2],[-11.3,-0.4],[-11.3,-0.4],[-11.3,-0.4],[-11.3,-0.4],[-11.3,-0.4],[-11.3,-0.4],
+== chk-treehills-2: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":13,"cells4m":3,"trail":[[-5.4,11.1],[-11.3,0.2],[-11.3,0.2],[-11.3,0.2],[-11.3,0.2],[-11.3,0.2],[-11.3,0.2],[-11.5,-0.3],[-11.5,-0.3],[-11
+== chk-kelpline-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":20,"cells4m":6,"trail":[[20.3,-14.3],[17.4,-11.1],[14.6,-6.7],[12.9,-5.7],[12.9,-5.7],[6.4,-0.3],[6.4,-0.3],[6.4,-0.3],[6.4,-0.3],[6.4,-0.
+== chk-kelpline-2: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":1,"cells4m":1,"trail":[[19.4,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5],[19.1,-14.5
+== chk-kelpline-3: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":2,"cells4m":1,"trail":[[19.3,-13.9],[18.8,-13.9],[18.8,-13.9],[18.8,-13.9],[18.8,-13.9],[18.8,-13.9],[18.7,-14],[18.7,-14],[18.7,-14],[18.
+== chk-kelpline-4: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":2,"trail":[[20.3,-14.3],[16.1,-21.3],[16.1,-21.3],[15.8,-21.3],[15.8,-21.3],[15.8,-21.3],[15.8,-21.3],[14.9,-21.5],[14.9,-21.
+== chk-kelpline-5: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":4,"cells4m":3,"trail":[[20.3,-14.3],[18.1,-11.9],[18.1,-11.9],[18.1,-11.9],[18.1,-11.9],[18.1,-11.9],[18.1,-11.9],[17.8,-11.7],[17.8,-11.7
+== chk-kelpline-6: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":15,"cells4m":6,"trail":[[20.2,-14.2],[16.4,-9.9],[15.3,-7.4],[15.3,-7.4],[15.3,-7.4],[12,-5.6],[11.1,-5.1],[11.1,-5.1],[11.1,-5.1],[10.7,-
+== chk-kelpline-7: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":8,"cells4m":3,"trail":[[20.3,-14.3],[18.3,-12.2],[18.3,-12.2],[17.9,-14.5],[19.5,-14.8],[19.5,-14.8],[19.5,-14.8],[19.5,-14.8],[19.8,-14.8
+== chk-kelpline-8: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":13,"cells4m":3,"trail":[[20.3,-14.4],[19.4,-16.6],[19.4,-16.6],[19.4,-16.6],[20.6,-16.3],[23.3,-10.1],[23.8,-9.8],[24,-9.7],[24.4,-8.8],[2
+== chk-kelpline-9: RESULT 4/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":3,"trail":[[18.9,-14],[15.9,-9.6],[15,-8.1],[14.8,-7.7],[14.8,-7.7],[14.8,-7.7],[14.8,-7.7],[14.5,-7.1],[14.3,-7],[14.3,-7],[
+FAIL it plays its moves (charges included)  {"played":{"barrage":16,"slam":3},"stuns":0,"hp":0.65,"dead":false}
+== chk-kelpline-10: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":11,"cells4m":3,"trail":[[20.3,-14.3],[19,-16.4],[19.2,-16.9],[19.8,-18.4],[20.2,-17.5],[21.4,-15.2],[21.5,-15.2],[21.6,-15],[21.3,-14.3],[
+== lavabots: RESULT 7/7  console errors: none
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (240 here: 1)  {"botTrials":240,"esc":0,"fight":0,"list":[]}
+
+## totals.txt
+TOTALS tr-[0-9]* 20 runs {'lava deaths': 0, 'inside by the push': 0, 'inside, own move': 0, 'pressed': 0, 'bad': 0, 'seams': 3, 'moved': 84773, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 0, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..failing': 0, 'spells': 12, 'over 0.2 s': 2, 'drops': 17} longest push 0.243
+TOTALS tr-calamari* 4 runs {'lava deaths': 0, 'inside by the push': 0, 'inside, own move': 8, 'pressed': 0, 'moved': 21290, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 0, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..failing': 0, 'spells': 11, 'over 0.2 s': 6, 'drops': 4} longest push 0.186
+TOTALS tr-treehills* 3 runs {'lava deaths': 0, 'inside by the push': 0, 'inside, own move': 3, 'pressed': 0, 'moved': 10257, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 0, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..failing': 0, 'spells': 2, 'over 0.2 s': 1, 'drops': 23} longest push 0.183
+TOTALS tr-kelpline* 3 runs {'lava deaths': 0, 'inside by the push': 0, 'inside, own move': 32, 'pressed': 0, 'moved': 29333, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 2, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..failing': 0, 'spells': 3, 'over 0.2 s': 1, 'drops': 29} longest push 0.177
