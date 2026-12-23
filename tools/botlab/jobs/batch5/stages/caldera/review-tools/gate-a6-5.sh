@@ -2,7 +2,7 @@
 # kind: tests
 # timeout: 4
 # [b5-bluestone] JOB-NN (Highmark A6.5, the boss's push): THE GATE at the final code head, Electron (as JOB-57)
-NAME="JOB-NN (A6.5)"; H=b805ebb9
+NAME="JOB-NN (A6.5)"; H=e7aa2308
 set -u
 J="$JOB_OUT"; RP="$PWD"; mkdir -p "$J/t"
 R=tools/botlab/run.sh; TS=tools/botlab/tests; RT=tools/botlab/jobs/batch5/stages/caldera/review-tools; ND=$RT/node; BC=tools/botlab/jobs/stretch/boss-check.js
