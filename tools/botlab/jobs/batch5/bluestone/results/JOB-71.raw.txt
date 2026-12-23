@@ -1,0 +1,206 @@
+JOB-71 raw results — automatic, by the Mac mini's b5-runner, 2026-12-23 12:50:15
+branch botlab-b5-bluestone, ran at 96e5d11c, exit code 0, wall time 92min
+(a written-up JOB-71.txt may follow when a helper session is awake)
+
+## job.log (RESULT / FAIL / summary lines)
+### JOB-71 (A6.5) load { 4.35 5.62 6.28 } | b5-caldera-boss2 b805ebb9 (pinned) | 2026-12-23 11:18
+== tr-1: RESULT 12/12  console errors: none
+== tr-2: RESULT 12/12  console errors: none
+== tr-3: RESULT 12/12  console errors: none
+== tr-4: RESULT 12/12  console errors: none
+== tr-5: RESULT 12/12  console errors: none
+== tr-6: RESULT 12/12  console errors: none
+== tr-7: RESULT 12/12  console errors: none
+== tr-8: RESULT 12/12  console errors: none
+== tr-9: RESULT 12/12  console errors: none
+== tr-10: RESULT 12/12  console errors: none
+== tr-11: RESULT 12/12  console errors: none
+== tr-12: RESULT 11/12  console errors: none
+== tr-13: RESULT 12/12  console errors: none
+== tr-14: RESULT 12/12  console errors: none
+== tr-15: RESULT 12/12  console errors: none
+== tr-16: RESULT 12/12  console errors: none
+== tr-17: RESULT 12/12  console errors: none
+== tr-18: RESULT 12/12  console errors: none
+== tr-19: RESULT 12/12  console errors: none
+== tr-20: RESULT 12/12  console errors: none
+== tr-calamari-1: RESULT 11/11  console errors: none
+== tr-calamari-2: RESULT 11/11  console errors: none
+== tr-calamari-3: RESULT 11/11  console errors: none
+== tr-calamari-4: RESULT 11/11  console errors: none
+== tr-treehills-1: RESULT 11/11  console errors: none
+== tr-treehills-2: RESULT 11/11  console errors: none
+== tr-treehills-3: RESULT 11/11  console errors: none
+== tr-kelpline-1: RESULT 11/11  console errors: none
+== tr-kelpline-2: RESULT 11/11  console errors: none
+== tr-kelpline-3: RESULT 11/11  console errors: none
+== mb-caldera-1: == caldera [boss 180s]: HULLBREAKER 35% HP left (max 93600, phase 2) | squad downs 6 | damage by weapon {"bow":22889,"blade":3550,"mitts":11784,"brolly":10321,"roller":7311,"spinner":4742} 
+== mb-caldera-2: == caldera [boss 180s]: HULLBREAKER SUNK (max 93600, phase 3) | squad downs 9 | damage by weapon {"twins":36528,"brolly":3778,"blaster":12470,"spinner":5616,"shooter":19601,"bucket":12313,"brush":3293} 
+== mb-caldera-3: == caldera [boss 180s]: HULLBREAKER 9% HP left (max 93600, phase 3) | squad downs 12 | damage by weapon {"brush":1384,"bow":8821,"blade":10173,"roller":10194,"shooter":17914,"bucket":16319,"mitts":20030} 
+== mb-calamari-1: == calamari [boss 180s]: HULLBREAKER 32% HP left (max 93600, phase 3) | squad downs 12 | damage by weapon {"brolly":5635,"shooter":12790,"spinner":2880,"blade":7294,"brush":4235,"charger":13186,"bow":7788,"blaster":9725} 
+== mb-treehills-1: == treehills [boss 180s]: HULLBREAKER 8% HP left (max 93600, phase 3) | squad downs 11 | damage by weapon {"bucket":14494,"shooter":30593,"blaster":14317,"brolly":4328,"blade":4862,"charger":5710,"bow":12036} 
+== mb-kelpline-1: == kelpline [boss 180s]: HULLBREAKER 18% HP left (max 93600, phase 3) | squad downs 8 | damage by weapon {"mitts":10310,"brush":3370,"twins":6548,"bucket":23976,"shooter":16920,"blaster":10756,"brolly":4476} 
+== push: RESULT 9/9  console errors: none
+== prop: RESULT 2/2  console errors: none
+== ease-open-edge: RESULT 16/16  console errors: none
+== ease-block: RESULT 10/10  console errors: none
+== ease-calamari: RESULT 15/15  console errors: none
+== ease-treehills: RESULT 15/15  console errors: none
+== ease-kelpline: RESULT 15/15  console errors: none
+== hold: RESULT 9/9  console errors: none
+== cost: RESULT 9/9  console errors: none
+== bc-1: RESULT 7/7  console errors: none
+== bc-2: RESULT 7/7  console errors: none
+== bc-3: RESULT 7/7  console errors: none
+== bc-4: RESULT 7/7  console errors: none
+== bc-5: RESULT 7/7  console errors: none
+== chk-caldera-1: RESULT 6/6  console errors: none
+== chk-caldera-2: RESULT 6/6  console errors: none
+== chk-caldera-3: RESULT 6/6  console errors: none
+== chk-caldera-4: RESULT 6/6  console errors: none
+== chk-caldera-5: RESULT 6/6  console errors: none
+== chk-calamari-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":37,"cells4m":6,"trail":[[-0.1,-0.3],[13,-5.5],[15.2,-4.7],[15.6,-4.5],[6.5,5.6],[4.8,7.3],[4.8,7.3],[4.7,7.3],[4.7,7.3],[4.7,7.3],[4.7,7.3
+== chk-calamari-2: RESULT 6/6  console errors: none
+== chk-treehills-1: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":12,"cells4m":3,"trail":[[-5.4,11.1],[-6.8,8],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,0.9],[-11.3,0.9],[-11.3,0.9],[-11.3,
+== chk-treehills-2: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":4,"trail":[[-6.5,10],[-9.8,4],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,
+== chk-kelpline-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":5,"trail":[[20.2,-14.2],[16.3,-9.9],[16.3,-9.9],[14.2,-7.4],[14.2,-7.4],[14.1,-7.3],[13.9,-7],[13.7,-6.8],[13.7,-6.8],[13.7,-
+== chk-kelpline-2: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":27,"cells4m":5,"trail":[[20.3,-14.3],[19.5,-14.4],[18.6,-12.8],[18.6,-12.8],[19,-13.6],[24.7,-11.8],[19.4,-16.4],[17.9,-20.4],[17.9,-20.4]
+== lavabots: RESULT 7/7  console errors: none
+### done load { 5.72 6.49 7.32 } | 12:50
+
+## last 15 lines of job.log
+== chk-calamari-2: RESULT 6/6  console errors: none
+== chk-treehills-1: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":12,"cells4m":3,"trail":[[-5.4,11.1],[-6.8,8],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,0.9],[-11.3,0.9],[-11.3,0.9],[-11.3,
+== chk-treehills-2: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":4,"trail":[[-6.5,10],[-9.8,4],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,
+== chk-kelpline-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":5,"trail":[[20.2,-14.2],[16.3,-9.9],[16.3,-9.9],[14.2,-7.4],[14.2,-7.4],[14.1,-7.3],[13.9,-7],[13.7,-6.8],[13.7,-6.8],[13.7,-
+== chk-kelpline-2: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":27,"cells4m":5,"trail":[[20.3,-14.3],[19.5,-14.4],[18.6,-12.8],[18.6,-12.8],[19,-13.6],[24.7,-11.8],[19.4,-16.4],[17.9,-20.4],[17.9,-20.4]
+== lavabots: RESULT 7/7  console errors: none
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (240 here: 1)  {"botTrials":240,"esc":0,"fight":0,"list":[]}
+
+### done load { 5.72 6.49 7.32 } | 12:50
+
+## fails-trace.txt
+== tr-12: RESULT 11/12  console errors: none
+FAIL no squad death in the lava (Boss Battle holds it LOW) {'simT': 155.3}
+       lava {"kind": "lava", "who": "P1", "kit": "mitts", "t": 123.75, "at": [-14.39, -0.46, -10.75]}
+
+## matches.txt
+== mb-caldera-1: == caldera [boss 180s]: HULLBREAKER 35% HP left (max 93600, phase 2) | squad downs 6 | damage by weapon {"bow":22889,"blade":3550,"mitts":11784,"brolly":10321,"roller":7311,"spinner":4742} 
+   stuck 0% (0% counting holds on purpose) | splats 6 (water 0) | specials 1 | super jumps 3 | turf 23.5/6.9 | sim 180s in 56s (wall 56s) | {"cpuSimMs":4.49}
+   splats by cause {"boss":6}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-caldera-2: == caldera [boss 180s]: HULLBREAKER SUNK (max 93600, phase 3) | squad downs 9 | damage by weapon {"twins":36528,"brolly":3778,"blaster":12470,"spinner":5616,"shooter":19601,"bucket":12313,"brush":3293} 
+   stuck 0.1% (0.1% counting holds on purpose) | splats 9 (water 0) | specials 0 | super jumps 4 | turf 20.8/9.5 | sim 177.5s in 58s (wall 58s) | {"cpuSimMs":1.98}
+   splats by cause {"boss":9}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-caldera-3: == caldera [boss 180s]: HULLBREAKER 9% HP left (max 93600, phase 3) | squad downs 12 | damage by weapon {"brush":1384,"bow":8821,"blade":10173,"roller":10194,"shooter":17914,"bucket":16319,"mitts":20030} 
+   stuck 0.2% (0.2% counting holds on purpose) | splats 12 (water 0) | specials 0 | super jumps 6 | turf 16.9/10.3 | sim 180s in 46s (wall 46s) | {"cpuSimMs":0.83}
+   splats by cause {"boss":12}
+   DIAG: 1 stuck episode(s) of 2 s or more
+   stuck {"t":143.8,"name":"Sprinkle","w":"bow","mode":"refill","role":"-","pos":[6.5,0,-21.7],"path":true,"hold":false,"pod":"-","dur":2.5}
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-calamari-1: == calamari [boss 180s]: HULLBREAKER 32% HP left (max 93600, phase 3) | squad downs 12 | damage by weapon {"brolly":5635,"shooter":12790,"spinner":2880,"blade":7294,"brush":4235,"charger":13186,"bow":7788,"blaster":9725} 
+   stuck 0.2% (0.2% counting holds on purpose) | splats 12 (water 0) | specials 0 | super jumps 11 | turf 19.8/6.4 | sim 180s in 37s (wall 37s) | {"cpuSimMs":1.54}
+   splats by cause {"boss":12}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-treehills-1: == treehills [boss 180s]: HULLBREAKER 8% HP left (max 93600, phase 3) | squad downs 11 | damage by weapon {"bucket":14494,"shooter":30593,"blaster":14317,"brolly":4328,"blade":4862,"charger":5710,"bow":12036} 
+   stuck 0.3% (0.3% counting holds on purpose) | splats 11 (water 0) | specials 0 | super jumps 14 | turf 14.2/5.2 | sim 180s in 44s (wall 44s) | {"cpuSimMs":2.37}
+   splats by cause {"boss":11}
+   DIAG: 0 stuck episode(s) of 2 s or more
+   STUCK episodes over 5 s: 0 | ISSUELOG stuck-bot entries this match: 0
+CONSOLE 0 unique warning/error line(s)
+== mb-kelpline-1: == kelpline [boss 180s]: HULLBREAKER 18% HP left (max 93600, phase 3) | squad downs 8 | damage by weapon {"mitts":10310,"brush":3370,"twins":6548,"bucket":23976,"shooter":16920,"blaster":10756,"brolly":4476} 
+   stuck 0.7% (0.7% counting holds on purpose) | splats 8 (water 0) | specials 0 | super jumps 7 | turf 13.8/3.3 | sim 180s in 40s (wall 40s) | {"cpuSimMs":1.07}
+   splats by cause {"boss":8}
+   DIAG: 2 stuck episode(s) of 2 s or more
+   stuck {"t":83.5,"name":"Zest","w":"bucket","mode":"boss","role":"-","pos":[12.4,0,8.2],"path":true,"hold":false,"pod":"-","dur":5.75}
+   stuck {"t":160.8,"name":"P1","w":"mitts","mode":"boss","role":"-","pos":[2.6,1.2,0.5],"path":true,"hold":false,"pod":"-","dur":2}
+   STUCK episodes over 5 s: 1 | ISSUELOG stuck-bot entries this match: 1 [{"mode":"boss","stage":"kelpline","world":"kelpline","duration":5.25,"pos":[12.8,0,8.4],"botMode":"boss","role":null,"path":null,"next":null,"edgeIn":null,"goal":[12.5,0,8.3],"noProg":0,"carry":false,"pipe":false,"climbing":false}]
+CONSOLE 0 unique warning/error line(s)
+
+## push.txt
+== push: RESULT 9/9  console errors: none
+== prop: RESULT 2/2  console errors: none
+== ease-open-edge: RESULT 16/16  console errors: none
+== ease-block: RESULT 10/10  console errors: none
+== ease-calamari: RESULT 15/15  console errors: none
+== ease-treehills: RESULT 15/15  console errors: none
+== ease-kelpline: RESULT 15/15  console errors: none
+== hold: RESULT 9/9  console errors: none
+== cost: RESULT 9/9  console errors: none
+-- ease-open-edge
+-- ease-block
+-- ease-calamari
+-- ease-treehills
+-- ease-kelpline
+PASS hold (open, 60 Hz): a k 80 at [0, 17] floor 10 m wide | longest over 0.3 m deep {'slam/kid': 0.03, 'slam/swim': 0.03, 'sweep/kid': 0.03, 'sweep/swim': 0.03, 'frenzy/kid': 0.03, 'frenzy/swim': 0.03, 'stun/kid': 0.03, 'stun/swim': 0.03} | over 0.5 s [] []
+PASS hold (edge, 60 Hz): a k 80 at [4.6, 17.5] floor 10 m wide | longest over 0.3 m deep {'slam/kid': 0.05, 'slam/swim': 0.07, 'sweep/kid': 0.05, 'sweep/swim': 0.07, 'frenzy/kid': 0.05, 'frenzy/swim': 0.07, 'stun/kid': 0.05, 'stun/swim': 0.07} | over 0.5 s [] []
+PASS hold (edge2, 60 Hz): a  88 at [-8.25, -22.79] floor 3.9 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.08, 'sweep/kid': 0.3, 'sweep/swim': 0.3, 'frenzy/kid': 0.08, 'frenzy/swim': 0.08, 'stun/kid': 0.08, 'stun/swim': 0.08} | over 0.5 s [] []
+PASS hold (edge3, 60 Hz): a  80 at [-5.21, 22.75] floor 5.1 m wide | longest over 0.3 m deep {'slam/kid': 0.03, 'slam/swim': 0.03, 'sweep/kid': 0.03, 'sweep/swim': 0.03, 'frenzy/kid': 0.03, 'frenzy/swim': 0.03, 'stun/kid': 0.03, 'stun/swim': 0.03} | over 0.5 s [] []
+PASS hold (edge4, 60 Hz): a  80 at [4.75, 19.79] floor 9.9 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.08, 'sweep/kid': 0.08, 'sweep/swim': 0.08, 'frenzy/kid': 0.08, 'frenzy/swim': 0.08, 'stun/kid': 0.08, 'stun/swim': 0.08} | over 0.5 s [] []
+PASS hold (block, 60 Hz): a  88 at [5.5, 3] floor 4.9 m wide | longest over 0.3 m deep {'slam/kid': 0.13, 'slam/swim': 0.13, 'sweep/kid': 0.13, 'sweep/swim': 0.22, 'frenzy/kid': 0.13, 'frenzy/swim': 0.3, 'stun/kid': 0.13, 'stun/swim': 0.13} | over 0.5 s [] []
+PASS hold (block2, 60 Hz): a 88 at [-0.78, -5.5] floor 9.1 m wide | longest over 0.3 m deep {'slam/kid': 0.08, 'slam/swim': 0.08, 'sweep/kid': 0.08, 'sweep/swim': 0.08, 'frenzy/kid': 0.22, 'frenzy/swim': 0.27, 'stun/kid': 0.08, 'stun/swim': 0.08} | over 0.5 s [] []
+PASS hold (block3, 60 Hz): a 88 at [-12.25, -22.79] floor 2.5 m wide | longest over 0.3 m deep {'slam/kid': 0.12, 'slam/swim': 0.18, 'sweep/kid': 0.13, 'sweep/swim': 0.23, 'frenzy/kid': 0.12, 'frenzy/swim': 0.18, 'stun/kid': 0.12, 'stun/swim': 0.18} | over 0.5 s [] []
+PASS push cost: north causeway, east edge, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.13,"p95":0.185,"max":0.23,"did":[1,1,1,1,2,1,2,2]}
+PASS push cost: north causeway, east edge, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.1,"p95":0.135,"max":0.15,"did":[1,1,1,2,2,2,2,2]}
+PASS push cost: north causeway, east edge, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.25,"p95":0.305,"max":0.33,"did":[1,1,1,2,2,2,2,2]}
+PASS push cost: Pour Floor's block, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.19,"p95":0.26,"max":0.315,"did":[1,1,1,2,2,1,2,1]}
+PASS push cost: Pour Floor's block, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.17,"p95":0.27,"max":0.285,"did":[2,1,1,2,2,2,2,2]}
+PASS push cost: Pour Floor's block, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.475,"p95":0.545,"max":0.585,"did":[2,1,1,2,2,2,2,2]}
+PASS push cost: north causeway, west edge, across it, 8 bodies at the rim, walking at it: median under 0.5 ms  {"median":0.125,"p95":0.185,"max":0.19,"did":[1,1,1,1,1,1,1,2]}
+PASS push cost: north causeway, west edge, across it, 8 bodies 0.8 m deep, idle: median under 0.5 ms  {"median":0.1,"p95":0.13,"max":0.14,"did":[2,1,1,1,1,2,2,1]}
+PASS push cost: north causeway, west edge, across it, 8 bodies 1.6 m deep, walking: median under 0.5 ms  {"median":0.27,"p95":0.33,"max":0.44,"did":[2,1,1,2,1,2,2,2]}
+PASS prop: seed 6303, placements 0-399 (230 edge cells): 0 lava deaths with the boss's body that the control (body off) does not have  {"seed":6303,"from":0,"count":400,"edges":230,"ran":400,"skipped":[],"by":{"walk":{"n":61,"pushed":53,"onLava":0,"ctlLava":0},"turn":{"n":57,"pushed":44,"onLava":0,"ctlLava":0},"charge":{"n":54,"pushed":11,"onLava":0,"ctlLava":0},"sweep":{"n":57,"pushed":44,"onLava
+
+## rest.txt
+== bc-1: RESULT 7/7  console errors: none
+== bc-2: RESULT 7/7  console errors: none
+== bc-3: RESULT 7/7  console errors: none
+== bc-4: RESULT 7/7  console errors: none
+== bc-5: RESULT 7/7  console errors: none
+== chk-caldera-1: RESULT 6/6  console errors: none
+== chk-caldera-2: RESULT 6/6  console errors: none
+== chk-caldera-3: RESULT 6/6  console errors: none
+== chk-caldera-4: RESULT 6/6  console errors: none
+== chk-caldera-5: RESULT 6/6  console errors: none
+== chk-calamari-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":37,"cells4m":6,"trail":[[-0.1,-0.3],[13,-5.5],[15.2,-4.7],[15.6,-4.5],[6.5,5.6],[4.8,7.3],[4.8,7.3],[4.7,7.3],[4.7,7.3],[4.7,7.3],[4.7,7.3
+== chk-calamari-2: RESULT 6/6  console errors: none
+== chk-treehills-1: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":12,"cells4m":3,"trail":[[-5.4,11.1],[-6.8,8],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,1],[-11.3,0.9],[-11.3,0.9],[-11.3,0.9],[-11.3,
+== chk-treehills-2: RESULT 4/6  console errors: none
+FAIL home ground (plannable area for the boss)  {"area_m2":115,"floorY":0,"box":[-12.8,1.8,-2.3,15.8],"cells":{"floor":4095,"wall":2647,"drop":3046.5,"pad":9.5}}
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":4,"trail":[[-6.5,10],[-9.8,4],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,2.2],[-10,
+== chk-kelpline-1: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":10,"cells4m":5,"trail":[[20.2,-14.2],[16.3,-9.9],[16.3,-9.9],[14.2,-7.4],[14.2,-7.4],[14.1,-7.3],[13.9,-7],[13.7,-6.8],[13.7,-6.8],[13.7,-
+== chk-kelpline-2: RESULT 5/6  console errors: none
+FAIL it roams (distance walked, 4 m cells visited)  {"dist_m":27,"cells4m":5,"trail":[[20.3,-14.3],[19.5,-14.4],[18.6,-12.8],[18.6,-12.8],[19,-13.6],[24.7,-11.8],[19.4,-16.4],[17.9,-20.4],[17.9,-20.4]
+== lavabots: RESULT 7/7  console errors: none
+PASS the gate: 0 escape deaths, ≤ ceil(bot-trials / 360) fight deaths (240 here: 1)  {"botTrials":240,"esc":0,"fight":0,"list":[]}
+
+## totals.txt
+TOTALS tr-[0-9]* 20 runs {'lava deaths': 1, 'inside by the push': 0, 'inside, own move': 0, 'pressed': 0, 'bad': 0, 'seams': 4, 'moved': 82703, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 4, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..failing': 0, 'spells': 19, 'over 0.2 s': 5, 'drops': 35} longest push 0.252
+TOTALS tr-calamari* 4 runs {'lava deaths': 0, 'inside by the push': 0, 'inside, own move': 5, 'pressed': 0, 'moved': 28255, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 1, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..failing': 0, 'spells': 5, 'over 0.2 s': 1, 'drops': 9} longest push 0.19
+TOTALS tr-treehills* 3 runs {'lava deaths': 0, 'inside by the push': 0, 'inside, own move': 3, 'pressed': 0, 'moved': 11691, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 2, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..failing': 0, 'spells': 3, 'over 0.2 s': 0, 'drops': 26} longest push 0.189
+TOTALS tr-kelpline* 3 runs {'lava deaths': 0, 'inside by the push': 0, 'inside, own move': 19, 'pressed': 0, 'moved': 24791, 'over the bound': 0, 'to and fro': 0, 'shaken': 0, 'turned once': 0, 'spells over 0.5 s': 0, '..with a frame not refused': 0, '..failing': 0, 'spells': 3, 'over 0.2 s': 0, 'drops': 29} longest push 0.186
