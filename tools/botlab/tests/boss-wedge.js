@@ -1,7 +1,7 @@
 // [b5-caldera] fix round A5.1: HULLBREAKER never wedges at the south causeway's neck (and its twin, the stage is a 180° turn).
 //   MAP=caldera MODE=boss PAGE=tools/botlab/tests/boss-wedge.js WATCHDOG=900000 tools/botlab/run.sh tools/botlab/page.cjs
 //   (default: the squad held at its pad, so the boss walks its own goals — the gate; PAGE_ARGS=live: the bots play on,
-//   information only: a fight may hold it at the spot)
+//   information only: a fight may hold it at the spot; PAGE_ARGS=only=turn: the turn case alone, half a minute)
 // boss-check run 4 at 48751cec: 97 s within 6 m of (-4.8, -24.4), camps 9, back-outs 7. Traced: from there its path's
 // corner (-4.25, -24.25) is within 1.1 m and was skipped; the straight line to the next waypoint (-1.75, -21.25) puts its
 // belly 0.17 m over the lava's edge at the first step (F0: floor clearance 1.33 < 1.5), every retry, back-out and re-path
@@ -9,11 +9,14 @@
 // the spot and its twin (3 x 3 spots 0.6-0.8 m apart, 8 headings), its walk's state cleared, 20 s each: gated, it is
 // 6 m away inside 15 s from every state where a pose fits (a spot where none fits at any heading is no state it can be in:
 // listed apart).
+// [b5-caldera] fix round A6.13, the turn case: the boss in a heading its nav refuses turned one frame one way and the next
+// frame back, for ever (57 and 61 s on the Mac mini: JOB-90, JOB-91). It is put down in those two poses and the first one's
+// half-turn twin, phase 3, no path: it starts a move or is 0.3 m away within 4 s (at 458cba1b it stands in all of them).
 (async () => {
   const g = window.__inkwave, m = g.match, dbg = g.debug, out = [];
   const R = (name, ok, info) => out.push({ name, ok: !!ok, info: info === undefined ? undefined : JSON.parse(JSON.stringify(info)) });
   const boss = __G.boss; if (!boss || !boss.brain) { R('boss', false); return out; }
-  const args = String(window.__pageArgs || ''), live = /live/.test(args);
+  const args = String(window.__pageArgs || ''), live = /live/.test(args), only = (/only=(\w+)/.exec(args) || [])[1];
   dbg.freeze();
   const nav = boss.nav, Bn = boss.brain, r2 = (v) => +(+v).toFixed(2);
   const step = (s) => { const n = Math.max(1, Math.round(s * 60)); for (let i = 0; i < n; i++) dbg.step(1000 / 60); };
@@ -37,6 +40,20 @@
     }
     return { away, spell, maxStill, backs: Bn._backs || 0, camps: Bn._camps || 0, at12 };
   };
+  if (g.mapDef?.id === 'caldera' && (!only || only === 'turn')) {
+    // (JOB-91 gave no yaw for the second place: two headings of it that looped. Their goals as the Mac mini logged them)
+    const PI = Math.PI, P = [[3.39, -23.95, -9.75, [-13.75, 1.75]], [-3.39, 23.95, -9.75 + PI, [13.75, -1.75]], [-0.92, 24.82, 5.7, [-1.25, -0.75]], [-0.92, 24.82, 6.0, [-1.25, -0.75]]];
+    const hp0 = boss.hp, ph0 = boss.phase, res = [];
+    for (const [x, z, yaw, goal] of P) {
+      clearWalk(); Bn._uw = null; Bn.cool = 0; Bn.goal = goal.slice(); Bn.pendingPhase = 0; boss.move = null; boss.phase = 3; boss.hp = boss.maxHp * 0.3; boss.pos.x = x; boss.pos.z = z; boss.yaw = yaw;
+      const refused = !nav.turnOk(x, z, yaw); let t = 0, by = null, flips = 0, last = 0;
+      while (t < 4 && !by) { const y0 = boss.yaw; step(1 / 60); t += 1 / 60; const sg = Math.sign(boss.yaw - y0); if (sg && last && sg !== last) flips++; if (sg) last = sg; if (boss.move) by = 'move ' + boss.move.id; else if (Math.hypot(boss.pos.x - x, boss.pos.z - z) > 0.3) by = 'walk'; }
+      res.push({ at: [x, z, r2(yaw)], refused, by, s: r2(t), flips });
+    }
+    boss.move = null; boss.phase = ph0; boss.hp = hp0; clearWalk();
+    R('turn: in a heading its nav refuses, it turns out one way: a move started or 0.3 m away within 4 s, from each pose the Mac mini saw it stand in', res.every((q) => q.refused && q.by), res);
+  }
+  if (only === 'turn') return out;
   const rows = [], unfit = []; let n = 0, stay15 = 0, worstSpell = 0, backsAll = 0;
   if (g.mapDef?.id !== 'caldera') { R('(not Highmark Foundry: nothing to check)', true); return out; }
   for (const sg of [1, -1]) for (const x0 of [-5.6, -4.8, -4.0]) for (const z0 of [-24.8, -24.2, -23.6]) for (let k = 0; k < 8; k++) {

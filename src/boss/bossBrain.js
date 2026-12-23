@@ -129,9 +129,20 @@ export class BossBrain {
     // only a move's end leaves (a charge, a sweep) — it first turns, through, to the nearest heading that rule takes (in
     // 1/32 turns either way), and walks on from there (boss-check: wedged so at the Lower Surge Steps' foot it stood 87 s)
     if (b.nav.level?.layout?.boss?.roamAfter > 0 && !this._tl?.free && !nav.turnOk(b.pos.x, b.pos.z, b.yaw)) {   // (not while it turns through: below)
-      let dir = 0;
-      for (let k = 1; k <= 16 && !dir; k++) for (const sg of [1, -1]) if (nav.turnOk(b.pos.x, b.pos.z, b.yaw + (sg * k * Math.PI) / 16)) { dir = sg; break; }
-      if (dir) { b.yaw += dir * TURN[ph] * dt; this.speed = 0; this.stuckT = 0; this._unwedgeT = (this._unwedgeT || 0) + dt; return; }
+      // [b5-caldera] fix round A6.13: the heading, once picked, is kept until it is taken. Picked afresh every frame from the
+      // yaw of that frame, the way round could swap sides each time: it stood 57 and 61 s (Mac mini, JOB-90 / 91; 3.6 % of the
+      // refused poses). Kept only from one frame to the next: after anything else in between (a move, a roar, another
+      // place) it is picked anew; a new brain (a host migration) has none
+      let U = this._uw;
+      if (!U || b.bt - U.t > dt + 1e-6 || U.x !== b.pos.x || U.z !== b.pos.z) {
+        U = this._uw = null;
+        for (let k = 1; k <= 16 && !U; k++) for (const sg of [1, -1]) { const to = b.yaw + (sg * k * Math.PI) / 16; if (nav.turnOk(b.pos.x, b.pos.z, to)) { U = this._uw = { to, x: b.pos.x, z: b.pos.z, t: 0 }; break; } }
+      }
+      if (U) {
+        const d = U.to - b.yaw, s = TURN[ph] * dt;
+        b.yaw = Math.abs(d) <= s ? U.to : b.yaw + Math.sign(d) * s;
+        U.t = b.bt; this.speed = 0; this.stuckT = 0; this._unwedgeT = (this._unwedgeT || 0) + dt; return;
+      }
     }
     if (!this.goal || this.goalT <= 0 || (this.path && this.pi >= this.path.length && this.goalT < 1.5)) this._pickGoal(t);
     let want = b.yaw, go = false;
