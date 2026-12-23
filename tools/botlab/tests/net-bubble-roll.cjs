@@ -22,7 +22,9 @@ module.exports = async ({ clients, R, wait, say, open }) => {
     window.__on = false; window.__s = []; const a = __G.match.actors.find((x) => x.nid === ${nidA}), g = window.__inkwave, f = g._frame.bind(g);
     window.__depth = () => { const w = __G.specials.world.find((x) => x.kind === 'bubble' && !x.dead && !x.held); return w ? w.r - Math.hypot(Math.max(0, Math.hypot(a.pos.x - w.pos.x, a.pos.z - w.pos.z) - PLAYER.radius), Math.min(0, a.pos.y + 0.8 - w.pos.y)) : null; };
     g._frame = (...q) => { const o = f(...q); if (window.__on) { const d = window.__depth(); if (d !== null) window.__s.push(+d.toFixed(3)); } return o; }; return 1; })()`);
-  await A.js(`__G.match.local.setWeapon('twins'); 1`);
+  // (the autopilot's brain has its special full from the first frame and may have set it off before it was stilled above: a Zooka
+  // then holds A's trigger for 8 s, and the first press at the bubble is a jump, not a roll. A6.15: ended, and none left)
+  await A.js(`(() => { const me = __G.match.local; if (me.specialActive) __G.specials.end(me, 'time'); me.special = 0; me.setWeapon('twins'); return 1; })()`);
   const S = await J(A, `(() => { const L = __G.level; for (const n of [...__G.nav.nodes].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))) for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, dx = Math.cos(an), dz = Math.sin(an); let ok = true;
     for (let l = -0.5; l <= 10 && ok; l += 0.7) for (let h = -2.4; h <= 2.4 && ok; h += 0.6) ok = Math.abs(L.groundHeight(n.x + dx * l - dz * h, n.z + dz * l + dx * h, n.y + 5) - n.y) < 0.08; if (ok) return { x: n.x, y: n.y, z: n.z, dx, dz }; } return null; })()`);
   R('a flat open lane', !!S, S); if (!S) return;
