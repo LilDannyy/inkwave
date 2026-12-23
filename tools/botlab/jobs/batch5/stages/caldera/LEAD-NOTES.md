@@ -1882,3 +1882,25 @@ The ONE complete "owed to the Mac mini" list for A6.15, A6.19, A6.20 and A6.22: 
 The two reviewers' verdicts and scripts are in `review-tools/a6-22-review/` and `review-tools/a6-23-review/`.
 **With this merge every round of review 6 is in: A6.13 to A6.23.** Left before the badge comes off: the smoke and
 the Electron sanity set at this head, then the final record on the Mac mini (paused by the user).
+
+
+## The smoke and the sanity set at 913db8a1: clean; a cross-round review ordered (the lead, 2026-12-24, 09:05)
+With every round of review 6 in (A6.13 to A6.23), on this MacBook, one run at a time:
+- **Bubble side**, plain node (logs `.botlab/b5-scratch/lead-merged/s8/`), 0 FAIL lines: bubble-push 'stone' 8/8,
+  the whole file on caldera 85/85 at 60 Hz and 85/85 at 30 Hz, Halyard 82/82, lava-spret 24/24, sub-dash `boss` 4/4.
+- **Boss side**, plain node (`s9/` and, for the rows the swap rule skipped at 08:47, `s10/`), 0 FAIL lines:
+  sub-dash `boss` 4/4, boss-push 'rolls' 7/7 and every default part 39/39, bosslava-trace 14/14 (the push 0.04 ms
+  average, 0.218 ms p99 with five other node runs on the machine), Boss matches with Dash Pellet squads on seeds
+  24, 31, 39, 119 and blade 4, 21, 42: 0 lava deaths each, lava-spret 24/24, lava-leap 3/3, mitts-flight 2/2.
+- **Electron sanity set** (`.botlab/b5-scratch/lead-sanity/sanity-913db8a1.txt`): check-maps caldera 1807 pieces ok
+  (its exit 1 is Halyard's 25.7 degree ramp alone, older), stage-mods 36/36, world-build 5/5, beta-content 9/9,
+  console errors none.
+**A cross-round review** (read-only, plain node, four reviewers each followed by a checker that tries to refute
+its findings; workflow run wf_191c3144-ca4; scratch `.botlab/b5-scratch/caldera-integ/`) looks at where the rounds
+MEET, because A6.21 against A6.16 was missed by both rounds' builders and reviewers: the boss's hand against every
+mover but a bot's dash; the bubble's hold against every other mover; the lava clock against the flights planned
+ahead; online by reading, the other stages, the summed cost of a frame. What the rounds changed under src/ in all:
+boss.js, bossBrain.js, bubbleHold.js, kits/dash.js, kits/mitts.js, lava.js (+325 lines since 512a944f). The list of
+what is already known and ruled, given to the reviewers: `caldera-integ/KNOWN-OPEN.md`. The rule for its result:
+a confirmed NEW blocker or major gets one narrow fix round; minors and older things go to batch 6.
+Still owed and NOT run: the final record on the Mac mini (paused by the user); every online test.
