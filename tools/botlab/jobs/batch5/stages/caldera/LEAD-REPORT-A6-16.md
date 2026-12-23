@@ -50,6 +50,7 @@ Scratch: `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/cald
 |---|---|---|---|---|---|
 | 300 Boss, caldera | 11020 | 700 (turned over 30° or stopped 525, wet 122, shoved off its floor 53) and 1 roof | 85 (77 wet, 8 roof) | **0** | **0** |
 | 40 Turf War, caldera | 449 | 0 | 13 (10 wet, 3 roof) | **0** | **0** |
+| 20 Turf War, Halyard | 165 | 0 | 1 (wet) | **0** | **0** |
 
 - In the 300 Boss matches 300 asks found no line where the old check had one. In 136 the bot took another of its three lines instead.
 
@@ -75,7 +76,7 @@ Scratch: `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/cald
 
 **f. Directed runs**
 - Air, `dashfly.mjs`, 3000 throws: 19 die, all 19 refused, none dies after a yes. It also refuses 415 that would have lived (197 in A6.13's run); I put the rise down to the roof rule but did not split it out.
-- Ground, `dashground.mjs` (new), 4000 dashes at the living boss's flank and off edges, all taken by the old check: 22 die, all 22 refused, none dies after a yes (`logs/dg1.txt`, `dg2.txt`, `dg-v2-11.txt`).
+- Ground, `dashground.mjs` (new), 4000 dashes at the living boss's flank and off edges, all taken by the old check: 21 die, all 21 refused, none dies after a yes (`logs/dg1.txt`, `dg2.txt`, `dg-v2-11.txt`).
 
 **g. Tests**, `tests/sub-dash.js`, two new sections
 - `ground` (testbox): refused where the dash flies past the step below, taken on a longer step, and it comes down where the check said.
@@ -85,7 +86,7 @@ Scratch: `/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/cald
 
 ## 3. Open
 1. **Refusing "turned over 30°" is a choice, not a safety need.** It is 525 of the 700 refusals by the boss's body, and in the directed runs none of the dashes refused for that died. It follows your line that no bot is sent where it did not ask to go. Loosening it is one number in `turned`.
-2. The push is reckoned by its nearest way out only. Where the boss must take another way (a wall, or no floor), the body ends elsewhere: 7 of 220 dashes past the boss were over 1.2 m off in the builder's seeds, the worst 5.6 m. None ended wet.
+2. The push is reckoned by its nearest way out only. Where the boss must take another way (a wall, or no floor), the body ends elsewhere: in the 300 matches 12 of 499 dashes past the boss were over 1.2 m off (some of that is the bot's own steering), the worst 5.6 m. None ended wet.
 3. The flight is reckoned with the stick let go. A bot that steers in the air after running off an edge lands elsewhere, and its own air guard answers there. No death seen.
 4. The spawn barrier is still not reckoned, as the review advised.
 5. One reckoned flight cost 1.3 ms in node with this Mac heavily loaded (load about 60); not measured on a quiet machine. It runs only on asks the old check takes, at most three at a time.
