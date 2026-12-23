@@ -42,6 +42,16 @@ const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w
 
 const offWay = (d, ux, uz) => { const n = d ? d.x * ux + d.z * uz : 0; if (n < 0) { d.x -= n * ux; d.z -= n * uz; } };   // the part of d against (ux, uz) taken out
 const offRoll = (wr, ux, uz) => { if (!wr) return; if (wr.dodgeT > 0) offWay(wr.dodgeDir, ux, uz); if (wr.dodge) offWay(wr._dodgeDir, ux, uz); if (wr.dashT > 0) offWay(wr.dashDir, ux, uz); };
+// [b5-caldera] fix round A6.18: the line a roll or a dash is on (weapons.js writes the velocity anew from it every frame), and
+// how far a whole one (length 1) still carries the body: what is left of the profile there (dashVelocity and dodgeVelocity:
+// v0 (1 - 0.6 u); dodgeVel: V (1 - u²)), then what its last speed carries it: on the ground the brake, 0.5 m, in the air 0.25 s of it
+const lineOf = (wr) => !wr ? null : wr.dashT > 0 ? wr.dashDir : wr.dodgeT > 0 ? wr.dodgeDir : wr.dodge ? wr._dodgeDir : null;
+const lineLeft = (a) => {
+  const wr = a.weaponRunner, w = a.weapon;
+  if (!(wr.dashT > 0 || wr.dodgeT > 0)) { const T = wr.dodge.dur, u = Math.min(1, wr.dodge.t / T); return 1.5 * w.rollDist * (2 / 3 - u + (u * u * u) / 3) + 0.24; }   // (dualies: planted after it; 0.24 m: its frames' own steps)
+  const dash = wr.dashT > 0, t = dash ? wr.dashT : wr.dodgeT, T = dash ? wr.dashDur : w.rollTime, v0 = dash ? wr.dashV0 : w.rollDist / (0.7 * T);
+  return v0 * t * (0.4 + (0.3 * t) / T) + (a.grounded ? 0.5 : 0.25 * (dash ? wr.dashEnd : 0.4 * v0));
+};
 
 export class Boss {
   constructor(match, { maxHp, difficulty = 'normal', sim = true }) {
@@ -222,7 +232,7 @@ export class Boss {
     for (const a of G.actors) {
       i++;
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
-      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false });   // where it was left and when, its way, its last move
+      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false, lx: 9, lz: 9, ox: 0, oz: 0 });   // where it was left and when, its way, its last move, [b5-caldera] A6.18: its roll line (bent; pressed)
       const x0 = a.pos.x, z0 = a.pos.z, dx = x0 - this.pos.x, dz = z0 - this.pos.z;
       const n = dx * dx + dz * dz < PUSH_R2 ? this._wayOut(x0, z0, s, c, _way) : null;
       const seen = this.bt - E.at < 0.1 && Math.hypot(x0 - E.x, z0 - E.z) < 1.5;   // (put somewhere else since: a respawn, a jump: a new start)
@@ -236,7 +246,7 @@ export class Boss {
     this._heldN = heldN;
   }
   _pushOne(a, S, ux, uz, near, seen, s, c, dt, idt, E, turn) {
-    const x0 = a.pos.x, z0 = a.pos.z, v = a.vel;
+    const x0 = a.pos.x, z0 = a.pos.z, v = a.vel, D = S && lineOf(a.weaponRunner), Dx = D ? D.x : 0, Dz = D ? D.z : 0;   // [b5-caldera] A6.18 (D)
     // in the air over no floor (a jump across the lava past the boss): the push has no floor to keep it on and lets it be
     if (S && !a.grounded && !S.pushOk(a, x0, z0)) { E.k = 0; return; }
     // the velocity into the boss
@@ -301,7 +311,8 @@ export class Boss {
     } else {
       if (back) k = 3; E.wx = E.wz = 0;
       // held: what it walked into the boss since the last frame is taken back; where that spot is refused, its whole step (it
-      // stood there)
+      // stood there). [b5-caldera] fix round A6.18, ruling 29: that whole step (E.x, E.z below) is not asked of the stage: it is
+      // the spot the body stood on by itself one frame before, by the rim of its foot at times, and no push onto a refused one
       const w = seen ? Math.min(-((x0 - E.x) * ux + (z0 - E.z) * uz), near) : 0, most = this._pushV(x0, z0, ux, uz, s, c) * dt;
       if (w > 1e-5 && vn < -0.01) {   // (it walks; an idle one the collision set right is left where it is)
         // (against the push's last move: under what would throw it back)
@@ -322,9 +333,29 @@ export class Boss {
         if (ve > 0) { v.x -= (ve * ex) / el; v.z -= (ve * ez) / el; }
         if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
       }
+      // [b5-caldera] fix round A6.18 (ruling 28): the same for the line of a roll or a dash, once the boss has bent it. (E.lx, E.lz:
+      // the bent line as the push left it; E.ox, E.oz: as the kid pressed it. A line the boss never turned is the kid's own)
+      const bent = D && Dx === E.lx && Dz === E.lz;
+      if (D && !bent) { E.ox = Dx; E.oz = Dz; }
+      if (bent || (D && (D.x !== Dx || D.z !== Dz))) { this._keepLine(a, S, D, tx, tz, ux, uz, E); E.lx = D.x; E.lz = D.z; } else E.lx = E.lz = 9;
       const P = (a._bossPush ||= { x: 0, z: 0, bt: -9 });   // for the squad bots' edge guard (pushV): this frame's move as a velocity
       P.x = (tx - x0) * idt; P.z = (tz - z0) * idt; P.bt = this.bt;
     }
+  }
+  // [b5-caldera] fix round A6.18: a roll or a dash the boss has bent never leads off its floor. The whole of what is left of it is
+  // asked, for once it is clear of the boss nothing looks at it again. Where it leads onto a spot the stage refuses, the part of it
+  // toward the missing floor is taken out: it goes on along the lip, up to 45 degrees off, and no farther that way than the kid's
+  // own press would have gone; into the boss by up to 20 degrees (it follows the boss's round side through between it and the lip:
+  // else a roll along a lip stopped beside the boss). Where that is not enough it is cut short: it ends at the lip, or where it is
+  _keepLine(a, S, D, x, z, ux, uz, E) {
+    const L = lineLeft(a) * 4, dx = D.x, dz = D.z, dl = Math.hypot(dx, dz), ask = (kx, kz) => S.pushOk(a, x, z, kx * L, kz * L);   // (pushOk looks 0.25 s ahead, + the foot)
+    if (dl < 1e-3 || ask(dx, dz)) return;
+    for (let i = 2; i <= 12; i += 2) for (let sg = 1; sg >= -1; sg -= 2) {
+      const co = TURN[i][0], si = TURN[i][1] * sg, kx = (dx * co - dz * si) / dl, kz = (dz * co + dx * si) / dl, q = Math.min(dl * co, E.ox * kx + E.oz * kz);
+      if (q > 0.05 && kx * ux + kz * uz > -0.35 && ask(kx * q, kz * q)) { D.x = kx * q; D.z = kz * q; return; }
+    }
+    let q = 0.75; while (q > 0 && !ask(dx * q, dz * q)) q -= 0.25;
+    D.x = dx * q; D.z = dz * q;
   }
   // (with the rest of its way only where it turns that way by more than a little: the way alone has been asked)
   _keeps(a, S, x, z, rx, rz) { const v = a.vel; return S.pushOk(a, x, z, v.x, v.z) && ((!rx && !rz) || v.x * v.x + v.z * v.z < 0.25 || S.pushOk(a, x, z, v.x + rx, v.z + rz)); }

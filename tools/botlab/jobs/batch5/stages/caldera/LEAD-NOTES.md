@@ -1714,3 +1714,24 @@ caldera as two calls (hz=60, hz=30) with WATCHDOG=1800000.
 resolving script stopped on its own check and the shell went on; this commit takes them out. No other file was
 touched by it.)
 
+
+## A6.18 came back and is merged; A6.19 came back; A6.20 and A6.21 ordered (the lead, 2026-12-24, 04:20)
+The orders and rulings of these rounds are files of their own beside this one (so the branches merge cleanly):
+- `LEAD-ORDER-A6-21.md` (branch b5-caldera-a6-18): **A6.18 ACCEPTED as built at 6e40815d** (code 8cc3140a; under
+  src/ only boss.js: `lineOf`, `lineLeft`, `_keepLine`). No roll or dash the boss has BENT ends in the lava any
+  more (reviewer: push-only deaths 401 to 21 in 25,830 presses, the 21 all the kid's own roll or a walk-off; a real
+  pad 36 to 0; builders: 73 to 0, 60 to 0). Nothing else changed (other boss stages hash-identical; the fight the
+  same). The review's REDO was for ONE older hole: a roll the boss SHOVES without bending its line (3 in 12,390).
+  **Rulings 42** (proof b met: the trial's own walk-offs), **43** (bent OR shoved: while the push has a body in
+  hand its roll's line never leads off its floor; the price, a kid's own roll at a lip in the boss's hand going
+  along the lip, is accepted; round **A6.21**, one line), **44** (batch 6: pushOk tells a dry drop from the lava;
+  a way out in every frame for a body deep in a turning boss; one to-and-fro of a dash at a charging boss on seeds
+  6181 and 44801).
+- `LEAD-ORDER-A6-20.md` (branch b5-caldera-a6-15, NOT merged yet): **A6.19**: the lookout half is mended and
+  accepted (ruling 39: 594 trials in the fall, 0 in the air; before 48 and 45 of 234); the review's REDO was for a
+  held body BESIDE THE SHORE on a sinking Pumice stone (up to 0.45 m, 2.1 s; 26 of 1800, 30 before the round).
+  **Ruling 40** (the wall puts it aside as without a bubble, at most 0.1 m a frame, the same floor, never through
+  the bubble; round **A6.20**), **41** (batch 6: two bubbles shaking a standing kid; a hopper hanging 1 s between
+  a bubble and the crown at HIGH, bubble-push `hz=30;seed=332`).
+The merged tree's plain-node smoke at c006159e (before this merge): bubble-push crown and walls 23/23, whole
+caldera 140/140, Halyard 81/81, lava-spret 24/24, sub-dash 'boss' 3/3, lava-leap 3/3, mitts-flight 2/2.

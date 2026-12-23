@@ -1,4 +1,6 @@
 // [b5-caldera] fix round A6.5: ms a frame of HULLBREAKER's whole push (boss.js _pushActors) with 8 bodies round it at Highmark's edges.
+// Information since fix round A6.18 (ruling 30): the push's cost is judged in a real match (tests/bosslava-trace.js); this extreme
+// set-up, eight bodies at once, has a ceiling of 0.8 ms.
 //   MAP=caldera MODE=boss PAGE=tools/botlab/jobs/batch5/stages/caldera/review-tools/push-cost.js tools/botlab/run.sh tools/botlab/page.cjs
 (async () => {
   const g = window.__inkwave, G = window.__G, m = g.match, boss = G.boss, out = [];
@@ -23,7 +25,7 @@
       }
       if (k >= 40) t.push(sum / 20);
     }
-    out.push({ name: `push cost: ${name}, 8 bodies ${n}: median under 0.5 ms`, ok: q(t, 0.5) < 0.5, info: { median: r3(q(t, 0.5)), p95: r3(q(t, 0.95)), max: r3(q(t, 0.999)), did: m.actors.map((a) => a._bossEase?.k) } });
+    out.push({ name: `push cost: ${name}, 8 bodies ${n}: median under 0.8 ms (information: a ceiling)`, ok: q(t, 0.5) < 0.8, info: { median: r3(q(t, 0.5)), p95: r3(q(t, 0.95)), max: r3(q(t, 0.999)), did: m.actors.map((a) => a._bossEase?.k) } });
   }
   return out;
 })();
