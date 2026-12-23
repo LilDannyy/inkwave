@@ -1,6 +1,6 @@
 // [b5-caldera] fix round A5.1: HULLBREAKER's body never moves anybody off their floor into a stage hazard or over an edge.
 //   MAP=caldera MODE=boss PAGE=tools/botlab/tests/boss-push.js tools/botlab/run.sh tools/botlab/page.cjs
-//   (PAGE_ARGS='only=east,south,shore,mid,ram,collar,hook,mac,ease'; 'prop' only when named: fix round A6.3, below; on any
+//   (PAGE_ARGS='only=east,south,shore,mid,ram,collar,hook,mac,ease,rolls'; 'prop' only when named: fix round A6.3, below; on any
 //   other boss stage only 'hook' and 'ease' run)
 // The boss's brain is replaced by a scripted walk (no moves, no hazards) so the push itself is what is measured: the local
 // player is parked and the body walks past it and into it, at a walk (3 m/s) and a charge (14 m/s), at several offsets.
@@ -13,6 +13,7 @@
 //        so it is never left inside the body's push circle by more than 0.05 m after a frame) — the rule did not switch the
 //        push off.
 // ease   fix rounds A6.4, A6.5: a body in the boss is eased out, at 30 / 60 / 144 Hz, on every boss stage (its own block below).
+// rolls  fix round A6.18: one Twinfire roll or Dash Pellet at the boss by the lava, a body with no brain (its own block below).
 // collar the Socket Collar's jump edge (review 5, a squad bot hopping 5.25-8.25 s at (-7.9, 1.3, -11.2) toward the node
 //        (-8.25, 2.3, -11.5) on Organ L's base, inside a pipe's reach): no valid nav node within 0.35 m of it or its twin,
 //        and a bot there (and at the twin) with a goal past the Organ is 2.5 m on within 5 s (3 weapons each).
@@ -177,7 +178,7 @@
     } else ok = ok && info.hooks === 0;
     R('hook: stageMods pushOk — no module answering: true (the push as ever); Highmark: on the causeway true, over the lava / past the edge false', ok, info);
   }
-  if (want('ease')) await EASE_();
+  if (want('ease') || (cal && want('rolls'))) await EASE_();
   brain.update = real;
   if (cal && want('collar')) {
     const N = G.nav, rows = [];
@@ -221,7 +222,7 @@
   //              a tree the boss can stand by (picked by a seeded walk over its ground, 7 m apart)
   // Parts: found an idle kid put 0.1-2.2 m deep in each push circle and in each overlap of two, the boss standing / walking
   //              3.8 m/s / turning 1.75 rad/s either way (so its arm comes back at a body just eased out) / charging 16 m/s
-  //        walk  a kid holding the stick at the boss, a squid swimming at it in its own ink, a kid hopping at it, one doing two Twinfire rolls at it, from just
+  //        walk  a kid holding the stick at the boss, a squid swimming at it in its own ink, a kid hopping at it, one doing two Twinfire rolls at it, one dashing at it twice, from just
   //              outside its outline and from 0.6 m in, the boss standing (as in a slam, a frenzy's rest, the stun), turning, walking
   //        hold  (not by default: 'part=hold') the kid with the stick at the boss and the squid swimming at it for the whole of each
   //              move the boss stands in, set off by its real brain in phase 3 (slam, sweep, frenzy, and the 3.3 s stun): the
@@ -235,16 +236,20 @@
   //   grew    deeper than the frame before (over 0.05 m, 'mid's line) though the nearest way has been open since it came in
   //   sinks   out, then over 0.05 m deep two frames running though the nearest way has been open since it came in (walked into
   //           from outside)
+  //   (a dash goes 0.49 m in its first frame and is a few frames easing out of that: the frame it is pressed in is no `grew`, and it `sinks`
+  //   when it is over 0.05 m deep for 0.1 s running. The frame a roll or a dash is pressed in and the next, its step in and the push's way
+  //   back, are no `netFro`: the kid's own)
   //   late    its nearest way open in every frame and not out within depth / EASE + 0.15 s
   //   held    not moved, over 0.05 m deep, though a straight way out is open (36 ways looked at; for a body no deeper than 0.3 m
   //           those on its own side: one that touches the boss is not drawn through it; at most 3.9 m long, 0.5 s) in 8 looks running (0.16 s)
   //   moved   nowhere to go, idle, and still moved more than 0.02 m in a frame
   //   spell   more than 0.3 m deep for over 0.5 s after a way out opened (a straight one of at most 3.9 m, what the easing goes in
   //           0.5 s: one right through the boss may be longer); an idle body PUT deep in it: + 0.15 s
-  //   spot    left on a spot the stage refused; lava: in the lava (idle bodies). (Off a pier into the sea on the stages that answer
+  //   spot    left on a spot the stage refused; lava: in the lava (idle bodies; one that moves itself: fix round A6.18, when the same
+  //           scene with the push switched off leaves it dry). (Off a pier into the sea on the stages that answer
   //           no pushOk: listed, as ever)
   async function EASE_() {
-    const EASE = (await import('./src/config.js')).BOSS_PUSH_EASE || 8, nav = boss.nav, C0 = FLOOR_BODY.map((b) => [b.z, b.r + 0.75]), _p = new V3(), args = String(window.__pageArgs || '');
+    const CF = await import('./src/config.js'), EASE = CF.BOSS_PUSH_EASE || 8, DASH = CF.SUBS.dash, nav = boss.nav, C0 = FLOOR_BODY.map((b) => [b.z, b.r + 0.75]), _p = new V3(), args = String(window.__pageArgs || '');
     const arg = (k) => (new RegExp(k + '=([\\w,]+)').exec(args) || [])[1]?.split(',') || null, siteArg = arg('site'), partArg = arg('part'), HZS = (arg('hz') || ['30', '60', '144']).map(Number);
     const fr = (dt) => { if (m.state === 'playing' && m.time < 120) m.time = 150; const k = g._skipRender; g._skipRender = true; g._frame(dt); g._skipRender = k; };
     const fy = cal ? 1.2 : nav.floorY;
@@ -302,6 +307,7 @@
     const push0 = boss._pushActors, S0 = S?.pushOk; let Fs = [], asks = null, prevC = null;
     if (S) S.pushOk = function (a, x, z, vx, vz) { const v = S0.call(this, a, x, z, vx, vz); if (asks && a === me) asks.push([x, z, !!v]); return v; };
     boss._pushActors = function (dt) {
+      if (noPush) return;
       const C = C0.map(([z]) => world(z, 0)), x0 = me.pos.x, y0 = me.pos.y, z0 = me.pos.z, sq = me.form === 'squid', n = nearest(...local(x0, z0)), at = C.map(([x, z], i) => Math.hypot(x0 - x, z0 - z) < C0[i][1]);
       const s = Math.sin(boss.yaw), c = Math.cos(boss.yaw), nx = n[1] * s + n[2] * c, nz = n[1] * c - n[2] * s, came = (ux, uz) => { let ap = 0; if (prevC) C.forEach(([x, z], i) => { const dx = x - prevC[i][0], dz = z - prevC[i][1]; if (at[i] && Math.hypot(dx, dz) < 0.6) ap = Math.max(ap, dx * ux + dz * uz); }); return ap; };
       const open = n[0] > 0 && me.grounded && wayOpen(x0, y0, z0, nx, nz, sq, 0.35 + (came(nx, nz) / dt) * 0.25), p0 = n[0] > 0 ? pen(x0, y0, z0, sq) : 0;
@@ -324,9 +330,10 @@
       }
       return [K, yaw];
     };
-    const one = (site, K, yaw, P, mo, inp, hz) => {
-      const dt = 1 / hz; mot = motions.stand; pose = false;
-      if (jit) { [K, yaw] = shake(K, yaw, P); boss.bt += Math.abs(jr()) * 0.2; }
+    let noPush = false;   // [A6.18] the control: the same scene, the boss's push a no-op
+    const one = (site, K, yaw, P, mo, inp, hz, ctl = false) => {
+      const dt = 1 / hz; mot = motions.stand; pose = false; noPush = ctl;
+      if (jit && !ctl) { [K, yaw] = shake(K, yaw, P); boss.bt += Math.abs(jr()) * 0.2; }
       if (!me.alive) me.respawn();
       me.hp = PLAYER.hp; me.invuln = 99; me.form = 'kid'; me.climbing = false; me.superJumpState = null; me.vel.set(0, 0, 0); me.jumpBuffer = 0;
       const it = me.intent; const still = () => { it.move.set(0, 0, 0); it.fire = it.squid = it.sub = it.jump = it.special = false; }; still();
@@ -344,32 +351,32 @@
         else brain._start({ id: mo, face: yaw }, me);
         real_ = true;
       }
-      const own = inp === 'kid' || inp === 'swim' || inp === 'hop' || inp === 'roll', w0 = me.weaponId; let rolls = 0;
-      if (inp === 'roll') me.setWeapon('twins');
-      me.bot && (me.bot.update = function () { still(); if (inp === 'hop' || inp === 'jump') it.jump = Math.floor(G.time * 3) % 2 === 0; if (inp === 'swim') it.squid = true; if (own) { const dx = boss.pos.x - me.pos.x, dz = boss.pos.z - me.pos.z, l = Math.hypot(dx, dz) || 1; it.move.set(dx / l, 0, dz / l); if (inp === 'roll' && rolls < 2 && me.weaponRunner.dodgeT <= 0) { rolls++; me.weaponRunner.dodgeDir.set(dx / l, 0, dz / l); me.weaponRunner.dodgeT = me.weapon.rollTime; } } });
+      const own = inp === 'kid' || inp === 'swim' || inp === 'hop' || inp === 'roll' || inp === 'dash', w0 = me.weaponId; let rolls = 0, pressN = -9;
+      if (inp === 'roll') me.setWeapon('twins'); me.weaponRunner.endDodge();
+      me.bot && (me.bot.update = function () { still(); if (inp === 'hop' || inp === 'jump') it.jump = Math.floor(G.time * 3) % 2 === 0; if (inp === 'swim') it.squid = true; if (own) { const dx = boss.pos.x - me.pos.x, dz = boss.pos.z - me.pos.z, l = Math.hypot(dx, dz) || 1; it.move.set(dx / l, 0, dz / l); if (inp === 'roll' && rolls < 2 && me.weaponRunner.dodgeT <= 0) { rolls++; pressN = n; me.weaponRunner.dodgeDir.set(dx / l, 0, dz / l); me.weaponRunner.dodgeT = me.weapon.rollTime; } if (inp === 'dash' && rolls < 2 && !(me.weaponRunner.dashT > 0)) { rolls++; pressN = n; me.weaponRunner.startDash(dx / l, dz / l, DASH.dashDist, DASH.dashTime, DASH.endSpeed, false); } } });
       if (inp === 'swim') G.paint.sample = () => me.team + 1;
       const d0 = nearest(P.w, P.u)[0], r = { site, in: P.in, at: [r2(P.w), r2(P.u)], K: K.map(r2), mo, inp, yaw: r2(yaw), hz, d0: r2(d0), far: 0, fro: 0, netFro: 0, solid: 0, grew: 0, sinks: 0, late: 0, held: 0, moved: 0, spell: 0, spot: 0, lava: 0, out: null, max: 0, over: 0, deepT: 0, noWay: 0 };
       let last = null, clean = true, wasOut = d0 === 0, sank = 0, inT = 0, px = me.pos.x, pz = me.pos.z, lastN = null, ox = px, oz = pz, pairs = 0, openRun = 0, sp = 0, spOpen = null, n = 0, stop = false; const trail = [], say = (k, F, x) => { r[k]++; r.first ||= n; (r.when ||= {})[k] ||= [n, r2(F.d0), r2(F.d1), x]; };
       const T = setPiece ? 6 : mo.startsWith('turn') ? 1.8 : 1.4;
       for (let f = 0; f < T * hz && !stop; f++) {
         Fs = []; fr(dt); if (setPiece && !boss.move) stop = true;
-        if (!me.alive || (Lv && Lv.under(me.pos))) { if (Lv) { if (!own) { r.lava++; r.when ||= { lava: [n] }; } } else r.sea = 1; break; }
+        if (!me.alive || (Lv && Lv.under(me.pos))) { if (Lv) { if (!own) { r.lava++; r.when ||= { lava: [n] }; } else r.ownLava = 1; } else r.sea = 1; break; }
         for (const F of Fs) {
           n++; const t = n * F.dt, net = [F.x - px, F.z - pz], nl = Math.hypot(net[0], net[1]); px = F.x; pz = F.z;
           if (!r.when || n < r.first + 12) { trail.push([n, F.k, r2(F.d0), r2(F.d1), 'push', F.m.map(r2), 'net', net.map(r2), F.open ? 'open' : '-', F.g ? '' : 'air', r2(F.p0), r2(F.p1), r2(F.x), r2(F.y), r2(F.z)]); if (trail.length > 32) trail.shift(); }
           r.max = Math.max(r.max, r2(F.len)); r.over = Math.max(r.over, r2(F.len - F.bound));
           if (F.len > F.bound + 0.02) say('far', F, r2(F.len - F.bound));
           if (last && last.len > 0.1 && F.len > 0.1 && (last.m[0] * F.m[0] + last.m[1] * F.m[1]) / (last.len * F.len) < -0.5) say('fro', F);
-          if (lastN && nl > 0.1 && lastN[2] > 0.1 && (lastN[0] * net[0] + lastN[1] * net[1]) / (nl * lastN[2]) < -0.5 && F.d0 > 0 && ++pairs >= (own ? 3 : 1)) say('netFro', F, r2(nl));
+          if (lastN && nl > 0.1 && lastN[2] > 0.1 && (lastN[0] * net[0] + lastN[1] * net[1]) / (nl * lastN[2]) < -0.5 && F.d0 > 0 && n > pressN + 2 && ++pairs >= (own ? 3 : 1)) say('netFro', F, r2(nl));
           lastN = [...net, nl];
           if (F.p1 > F.p0 + 0.02 || (F.len > 1e-6 && !F.sq && L.pointInside(_p.set(F.x, F.y + PLAYER.stepUp + 0.05, F.z), 0) && !L.pointInside(_p.set(F.x0, F.y + PLAYER.stepUp + 0.05, F.z0), 0))) say('solid', F, [r2(F.p0), r2(F.p1)]);
           if (!F.spot && Math.hypot(F.x - ox, F.z - oz) > 1e-6) say('spot', F); ox = F.x; oz = F.z;
           if (F.d0 > 1e-6) {
             if (!F.open) clean = false;
             inT += F.dt;
-            if (clean && !wasOut && F.d1 > 0.05 && F.d1 > (last ? last.d1 : inp === 'roll' ? d0 + 0.21 : d0) + 0.01) say('grew', F);   // (a roll set off inside: its first 0.2 m came before the push first saw it)
+            if (clean && !wasOut && (inp !== 'dash' || n > pressN + 1) && F.d1 > 0.05 && F.d1 > (last ? last.d1 : inp === 'roll' ? d0 + 0.21 : d0) + 0.01) say('grew', F);   // (a roll set off inside: its first 0.2 m came before the push first saw it)
             if (clean && !wasOut && !own && inT > d0 / EASE + 0.15 && F.d1 > 0.01) say('late', F, r2(inT));
-            if (wasOut && clean && F.d1 > 0.05) { if (++sank >= 2) say('sinks', F); } else sank = 0;
+            if (wasOut && clean && F.d1 > 0.05) { if (++sank >= (inp === 'dash' ? 0.1 / F.dt : 2)) say('sinks', F); } else sank = 0;
             // held?
             const stay = F.len < 0.02 && F.d1 > 0.05;
             if ((stay || F.d1 > 0.3) && F.g && n % Math.max(1, Math.round(0.02 / F.dt)) === 0) { const o = F.open || anyOpen(F); if (o && F.d1 > 0.3 && spOpen === null) spOpen = sp; if (!o) r.noWay++; if (o && stay) { if (++openRun >= 8) say('held', F); } else openRun = 0; if (!o && !own && nl > 0.02 && F.len > 1e-6 && F.k === 0) say('moved', F, r2(nl)); } else if (!stay) openRun = 0;
@@ -381,6 +388,7 @@
       }
       G.paint.sample = sample0; mot = motions.stand; pose = false; if (inp === 'roll') me.setWeapon(w0);
       if (setPiece) { real_ = false; boss.move = null; boss.stunned = false; for (const q of [...boss.hz.moves]) boss.hz.moves.splice(boss.hz.moves.indexOf(q), 1); }
+      if (r.ownLava && !ctl) { if (!one(site, K, yaw, P, mo, inp, hz, true).ownLava) { r.lava++; (r.when ||= {}).lava = [n]; } noPush = false; }   // [A6.18] its own way into the lava, or the push's?
       if (r.when) r.trail = trail; return r;
     };
     // ---- the sites
@@ -408,7 +416,8 @@
     spots((x, z) => { const e = ring(x, z, 0.5, inside); return e > 0 && e < 4; }, cal ? 2 : 3).forEach((K, i) => sites.push(['block' + (cal || i ? i + (cal ? 2 : 1) : ''), K, byPose(K, places, 60)]));
     if (!cal) R('ease: this stage has a solid within reach of the boss\'s ground', sites.some((s) => s[0].startsWith('block')), sites.map((s) => [s[0], s[1].map(r2)]));
     const KEYS = ['far', 'fro', 'netFro', 'solid', 'grew', 'sinks', 'late', 'held', 'moved', 'spell', 'spot', 'lava'];
-    for (const [site, K, PL] of sites) for (const hz of HZS) {
+    if (cal && want('rolls')) await ROLLS_();
+    if (want('ease')) for (const [site, K, PL] of sites) for (const hz of HZS) {
       if (siteArg && !siteArg.some((s) => site.startsWith(s))) continue;
       if (partArg && partArg.includes('hold')) {
         // (how wide the floor is at the spot: the narrowest of 8 lines through it, floor to floor's end)
@@ -421,7 +430,7 @@
       }
       const rows = [], wants = (p) => !partArg || partArg.includes(p), thin = hz === 60 ? 1 : 3;
       if (wants('found')) for (const mo of Object.keys(motions)) PL.forEach(([yaw, P], i) => { if (i % thin === 0) rows.push(one(site, K, yaw, P, mo, 'idle', hz)); });
-      if (wants('walk')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['kid', 'swim', 'hop', 'roll']) for (const mo of ['stand', 'turn', 'turn-', 'walk']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
+      if (wants('walk')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['kid', 'swim', 'hop', 'roll', 'dash']) for (const mo of ['stand', 'turn', 'turn-', 'walk']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
       if (wants('air') && site.startsWith('block')) { const W = byPose(K, around, hz === 60 ? 24 : 12); for (const inp of ['jump', 'fall']) for (const mo of ['walk', 'turn', 'turn-', 'charge']) for (const [yaw, P] of W) rows.push(one(site, K, yaw, P, mo, inp, hz)); }
       const bad = rows.filter((r) => r.when), runsWith = {}; for (const k of KEYS) runsWith[k] = rows.filter((r) => r[k]).length;
       const by = {}; for (const r of rows) { const b = (by[r.inp + '/' + r.mo] ||= { n: 0, bad: 0, deepT: 0, outMax: 0, stay: 0 }); b.n++; if (r.when) b.bad++; b.deepT = Math.max(b.deepT, r.deepT); if (r.out === null) b.stay++; else b.outMax = Math.max(b.outMax, r.out); }
@@ -429,6 +438,98 @@
       R(`ease (${site}, ${hz} Hz): a body in the boss is eased out, never thrown, never into a solid, never to and fro; walked into from outside it does not sink in; it walks into the boss nowhere; held only where every way is refused`, bad.length === 0 && rows.length > 0, { n: rows.length, at: K.map(r2), runsWith, intoTheSea: rows.filter((r) => r.sea).map((r) => [r.at, r.yaw, r.mo, r.inp]), longestMove: Math.max(...rows.map((r) => r.max)), mostOverTheBound: Math.max(...rows.map((r) => r.over)), longestDeep: Math.max(...rows.map((r) => r.deepT)), noWayAt: rows.filter((r) => r.noWay * 0.02 > 0.2).map((r) => [r.at, r.yaw, r.mo, r.inp, r2(r.noWay * 0.02)]).slice(0, 12), by, bad: show.slice(0, 8) });
     }
     boss._pushActors = push0; if (S) S.pushOk = S0; brain.update = upd0; if (me.bot) me.bot.update = upd;
+
+    // [b5-caldera] fix round A6.18 (ruling 28): the boss may turn a roll or a dash as a wall does, never off its floor. A body with
+    // NO brain (me.bot null: the autopilot's writes the stick), ONE press of a Twinfire roll or a Dash Pellet through the real
+    // buttons, within 60 degrees of the boss, from 0.1 to 3 m outside its outline, starting within 1 m of the lava or on a lip;
+    // the boss stands, walks at it at 3.8 m/s, charges (14-17 m/s), turns (1.75 and 3.5 rad/s); the stick then held at the boss
+    // ('boss') or let go ('free'). PAGE_ARGS 'only=rolls;hz=30,60,144;seed=6180;n=25' (n scenes for each of the 16 kinds and each rate).
+    // A lava death counts when the same scene with the push switched off has none. Then review 6's 8 scenes by name (adv3.mjs SEED=7201: at 938f088a all
+    // 8 die, without the push none), and a roll along a lip beside the boss: it goes on along the lip, it does not stop there.
+    async function ROLLS_() {
+      const seed = +(arg('seed') || [6180])[0], N = +(arg('n') || [25])[0], w0 = me.weaponId, s0 = me.sub?.id ?? me.subId, bot0 = me.bot; let h = seed;
+      const rnd = () => { h |= 0; h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const wet = (x, z) => { const g = L.groundHeight(x, z, 2.5); return !(g > 0.6) || Lv.covers(x, z, g, 0); }, dry = (x, z) => { const g = L.groundHeight(x, z, 2.5); return g > 0.9 && g < 2 && !Lv.covers(x, z, g, 0) && !L.pointInside(_p.set(x, g + 0.6, z), 0); };
+      const ring8 = (x, z, r, fn) => { for (let k = 0; k < 8; k++) if (fn(x + Math.cos(k * Math.PI / 4) * r, z + Math.sin(k * Math.PI / 4) * r)) return true; return false; };
+      const lip = (x, z) => { const g = L.groundHeight(x, z, 2.6); return ring8(x, z, 0.3, (a, b) => { const q = Math.abs(L.groundHeight(a, b, 2.6) - g); return q > 0.15 && q < 0.75; }); };
+      const cells = [], seen = new Set();
+      for (const i of nav.planIds) { const [cx, cz] = nav.xz(i); for (let k = 0; k < 12; k++) for (const d of [0, 1.5, 3, 4.5]) { const x = Math.round((cx + Math.cos(k * Math.PI / 6) * d) * 2) / 2, z = Math.round((cz + Math.sin(k * Math.PI / 6) * d) * 2) / 2, key = x + ',' + z; if (seen.has(key)) continue; seen.add(key); if (dry(x, z) && (ring8(x, z, 0.5, wet) || ring8(x, z, 1, wet) || lip(x, z))) cells.push([x, z]); } }
+      // o: { hz, T, at, boss: [x, z, yaw], mot: [m/s, rad/s], kind, drive(it, t) }: the scene once; ctl: the push a no-op
+      const run = (o, ctl) => {
+        const dt = 1 / o.hz, pd = L.spawnPads[me.team], it = me.intent, still = () => { it.move.set(0, 0, 0); it.fire = it.squid = it.sub = it.jump = it.special = false; };
+        noPush = ctl; mot = motions.stand; pose = false; me.bot = null; still();
+        if (!me.alive) me.respawn();
+        me.superJumpState = null; me.climbing = false; me.form = 'kid'; me.jumpBuffer = 0; me.weaponRunner.reset(); me.setWeapon(o.kind === 'roll' ? 'twins' : 'shooter'); me.setSub('dash'); me._bossEase = null; me._bossPush = null;
+        G.projectiles.clear?.(); G.subs?.clear?.();
+        const place = () => { boss.pos.set(o.boss[0], nav.floorAt(o.boss[0], o.boss[1]), o.boss[1]); boss.yaw = o.boss[2]; };
+        for (let i = 0; i < 2; i++) { place(); me.pos.set(pd.x + 3, pd.y + 0.05, pd.z); me.vel.set(0, 0, 0); fr(dt); }
+        place(); me.pos.set(o.at[0], L.groundHeight(o.at[0], o.at[1], 2.5) + 0.005, o.at[1]); me.vel.set(0, 0, 0); me.grounded = true; mot = o.mot; pose = true;
+        const r = { lava: 0, over: 0, solid: 0, fro: 0, deep: 0, went: 0, pressed: 0, tr: [] }; let last = null, lastN = null, px = me.pos.x, pz = me.pos.z, sp = 0, pairs = 0, x0 = px, z0 = pz;
+        for (let f = 0; f < o.T * o.hz; f++) {
+          still(); o.drive(it, f / o.hz); me.invuln = 99; me.hp = PLAYER.hp; me.ink = PLAYER.inkMax; if (m.time < 100) m.time = 150;
+          Fs = []; fr(dt);
+          if (me.weaponRunner.dodgeT > 0 || me.weaponRunner.dashT > 0) r.pressed = 1;
+          for (const F of Fs) {
+            const nx = F.x - px, nz = F.z - pz, nl = Math.hypot(nx, nz); px = F.x; pz = F.z;
+            if (F.len > F.bound + 0.02) r.over++;
+            if (F.p1 > F.p0 + 0.02) r.solid++;
+            if (last && last.len > 0.1 && F.len > 0.1 && (last.m[0] * F.m[0] + last.m[1] * F.m[1]) / (last.len * F.len) < -0.5) r.fro++;
+            if (lastN && nl > 0.1 && lastN[2] > 0.1 && (lastN[0] * nx + lastN[1] * nz) / (nl * lastN[2]) < -0.5 && F.d0 > 0 && ++pairs >= 3) r.fro++;
+            sp = F.d1 > 0.3 ? sp + F.dt : 0; r.deep = Math.max(r.deep, sp); last = F; lastN = [nx, nz, nl];
+          }
+          r.went = Math.max(r.went, Math.hypot(me.pos.x - x0, me.pos.z - z0));
+          if (r.tr.length < 60) { const w = me.weaponRunner, D = w.dashT > 0 ? w.dashDir : w.dodgeT > 0 ? w.dodgeDir : null; r.tr.push([f, r2(me.pos.x), r2(me.pos.y), r2(me.pos.z), me.grounded ? 'g' : 'a', 'v', r2(me.vel.x), r2(me.vel.z), D ? ['line', r2(D.x), r2(D.z)] : '-', 'k', me._bossEase?.k, 'boss', r2(boss.pos.x), r2(boss.pos.z), r2(boss.yaw)]); }
+          if (!me.alive || Lv.under(me.pos) || me.pos.y < -0.2) { r.lava = r2((f + 1) / o.hz); break; }
+        }
+        r.end = [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z)]; r.deep = r2(r.deep); noPush = false; me.bot = bot0; mot = motions.stand; return r;
+      };
+      const kinds = ['roll', 'dash'], MO = ['stand', 'walk', 'charge', 'turn'], AFTER = ['boss', 'free'];
+      for (const hz of HZS) {
+        const by = {}, bad = [], tot = { n: 0, pressed: 0, lava: 0, ctlLava: 0, only: 0, over: 0, solid: 0, fro: 0, deepest: 0, over05: 0 };
+        for (const kind of kinds) for (const mo of MO) for (const after of AFTER) {
+          const q = (by[kind + '/' + mo + '/' + after] = { n: 0, lava: 0, only: 0, deep: 0 }); let tries = 0;
+          while (q.n < N && tries++ < 20000) {
+            const c = cells[(rnd() * cells.length) | 0], x = c[0] + (rnd() - 0.5) * 0.45, z = c[1] + (rnd() - 0.5) * 0.45, a = rnd() * 6.283, dist = 2.3 + rnd() * 3.5, yr = rnd() * 6.283, off = (rnd() - 0.5) * 2.09, cv = rnd();
+            if (!dry(x, z)) continue;
+            const bx = x - Math.sin(a) * dist, bz = z - Math.cos(a) * dist, yaw = mo === 'walk' || mo === 'charge' ? a + yr / 6.283 - 0.5 : yr; if (!nav.poseOk(bx, bz, yaw)) continue;
+            const gap = Math.min(...C0.map(([cz, R]) => Math.hypot(x - bx - Math.sin(yaw) * cz, z - bz - Math.cos(yaw) * cz) - R)); if (gap < 0.1 || gap > 3) continue;
+            const to = Math.atan2(bx - x, bz - z) + off, dx = Math.sin(to), dz = Math.cos(to);
+            const drive = (it, t) => {
+              if (t < 0.12) it.move.set(dx, 0, dz); else if (after === 'boss') { const ex = boss.pos.x - me.pos.x, ez = boss.pos.z - me.pos.z, l = Math.hypot(ex, ez) || 1; it.move.set(ex / l, 0, ez / l); }
+              if (kind === 'dash') it.sub = t > 0.02 && t < 0.1; else { it.fire = t < 0.3; it.jump = t > 0.05 && t < 0.1; }
+            };
+            const o = { hz, T: 1.2, at: [x, z], boss: [bx, bz, yaw], kind, drive, mot: { stand: [0, 0], walk: [3.8, 0], charge: [14 + cv * 3, 0], turn: [0, [1.75, -1.75, 3.5, -3.5][(cv * 4) | 0]] }[mo] };
+            const r = run(o, false); q.n++; tot.n++; tot.pressed += r.pressed; let only = false;
+            if (r.lava) { tot.lava++; q.lava++; if (run(o, true).lava) tot.ctlLava++; else { only = true; tot.only++; q.only++; } }
+            for (const k of ['over', 'solid', 'fro']) if (r[k]) tot[k]++;
+            q.deep = Math.max(q.deep, r.deep); tot.deepest = Math.max(tot.deepest, r.deep); if (r.deep > 0.5) tot.over05++;
+            if (only || r.over || r.solid || r.fro || r.deep > 0.5) bad.push({ kind, mo, after, at: [r2(x), r2(z)], boss: [r2(bx), r2(bz), r2(yaw)], dir: [r2(dx), r2(dz)], lavaOnlyWithThePush: only ? r.lava : 0, over: r.over, solid: r.solid, fro: r.fro, deep: r.deep, end: r.end, trail: bad.length < 3 ? r.tr : undefined });
+          }
+        }
+        R(`rolls (${hz} Hz): a player's one roll or dash at the boss within 1 m of the lava or on a lip: no lava death that the same press without the push has not; no push over the bound, into a solid, to and fro; never over 0.3 m deep for more than 0.5 s`, bad.length === 0 && tot.n === N * 16 && tot.pressed > tot.n * 0.95, { seed, cells: cells.length, ...tot, by, bad: bad.slice(0, 12) });
+      }
+      // review 6's 8 scenes (adv3.mjs SEED=7201, 60 Hz): the stick at the boss, a roll / a dash pressed again and again for 1.5 s
+      const EIGHT = [
+        ['roll', [4.683, 19.292], [1.7709, 12.3626, 0.15985], [14.5157, 0]], ['roll', [15.798, 0.611], [13.0958, -3.2467, 0.47578], [3.8, 0]], ['dash', [13.724, 6.926], [13.8402, 1.1433, 6.0275], [14.1139, 0]], ['dash', [-10.18, -22.647], [-14.392, -24.8787, 1.3164], [3.8, 0]],
+        ['dash', [4.975, 12.114], [2.9053, 6.6518, 0.22471], [16.1636, 0]], ['dash', [-4.592, -21.396], [-2.7828, -14.661, 3.33921], [16.2796, 0]], ['dash', [4.398, 22.88], [7.6626, 26.2036, 4.08907], [3.8, 0]], ['roll', [17.129, 21.401], [9.6844, 26.1438, 2.05282], [16.1026, 0]]];
+      const rows = EIGHT.map(([kind, at, bs, mt], i) => {
+        const drive = (it, t) => { const dx = boss.pos.x - me.pos.x, dz = boss.pos.z - me.pos.z, l = Math.hypot(dx, dz) || 1; it.move.set(dx / l, 0, dz / l); me.aimYaw = Math.atan2(dx, dz); if (kind === 'roll') { it.fire = true; it.jump = (t * 5 | 0) % 2 === 1; } else it.sub = (t * 3 | 0) % 2 === 1; };
+        const o = { hz: 60, T: 1.5, at, boss: bs, kind, drive, mot: mt }, on = run(o, false), off = run(o, true);
+        return { scene: '7201-' + (i + 1), kind, at, lava: on.lava, end: on.end, withoutThePush: off.lava, deep: on.deep, over: on.over, solid: on.solid, fro: on.fro, trail: on.lava ? on.tr : undefined };
+      });
+      R('rolls: review 6\'s 8 scenes (SEED=7201: 3 rolls, 5 dashes at the boss, each in the lava at 938f088a and dry without the push): 0 in the lava', rows.every((r) => !r.lava && !r.over && !r.solid && !r.fro && r.deep <= 0.5), { dead: rows.filter((r) => r.lava).length, deadWithoutThePush: rows.filter((r) => r.withoutThePush).length, rows });
+      // along the north causeway's east lip (0.3 to 0.6 m in), the boss's flank beside it, the press along the lip and up to 30 degrees into the boss,
+      // against the same press by the boss 3.2 m further in, where the lava is out of a roll's reach
+      const al = [], ex = edgeAt(0, 17.5, 1, 1.2);
+      for (const hz of HZS) for (const kind of kinds) for (const sg of [1, -1]) for (const ins of [0.3, 0.45, 0.6]) for (const turn of [0, 0.25, 0.5]) for (const gap of [0.02, 0.15]) {
+        const kz = 17.5 - sg * 1.2, dx = -Math.sin(turn), dz = sg * Math.cos(turn);
+        const o = (kx) => ({ hz, T: 0.45, at: [kx, kz], boss: [kx - C0[1][1] - gap, 17.5 - C0[1][0], 0], kind, mot: [0, 0], drive: (it, t) => { if (t < 0.12) it.move.set(dx, 0, dz); if (kind === 'dash') it.sub = t > 0.02 && t < 0.1; else { it.fire = t < 0.3; it.jump = t > 0.05 && t < 0.1; } } });
+        const on = run(o(ex - ins), false), mid = run(o(ex - ins - 3.2), false); al.push({ hz, kind, sg, ins, turn, gap, lava: on.lava, went: r2(on.went), inTheMiddle: r2(mid.went), end: on.end, tr: on.tr });
+      }
+      const badA = al.filter((r) => r.lava || r.went < 0.8 * r.inTheMiddle);
+      R('rolls: along a lip beside the boss (the north causeway\'s east edge, 0.3-0.6 m in, up to 30 degrees into the boss) a roll or a dash goes on along the lip: at least 0.8 of the way the same press goes by the boss in the middle of the causeway, never into the lava', badA.length === 0, { n: al.length, edge: r2(ex), least: Math.min(...al.map((r) => r2(r.went / r.inTheMiddle))), ways: al.filter((r) => r.hz === HZS[0]).map((r) => [r.kind, r.sg, r.ins, r.turn, r.gap, r.went, r.inTheMiddle]), bad: badA.slice(0, 4) });
+      me.setWeapon(w0); if (s0) me.setSub(s0);
+    }
   }
 
   // [b5-caldera] fix round A6.3 (the lead's sharpened rule: the boss's body — push, slide, ram — never leaves a body where it
@@ -442,7 +543,7 @@
   // prop  the property scene: `n` (400) seeded placements (seed printed; PAGE_ARGS 'only=prop,seed=6303,from=0,n=400') of
   //       the boss in each of its moves in turn (walk, turn, charge, sweep, slam, barrage, frenzy; phase 2-3) and one actor
   //       (a bot or the kid; kid or squid form; standing, walking along the edge, walking at the edge — a bot as far as its
-  //       own edge guard lets it, the kid as far as a 0.6 m look ahead lets it) placed 0.25-3 m inside a lava edge of the
+  //       own edge guard lets it, the kid as far as a 0.6 m look ahead lets it (along the edge too, since A6.18); [A6.18] the kid rolling or dashing at the boss once) placed 0.25-3 m inside a lava edge of the
   //       boss's ground (a floor cell of the 1.2 / 1.8 tiers with the lava below beside it, within 4.5 m of its plan),
   //       the boss 2.3-5 m off (a charge 5-10 m), 3 s each
   async function A63() {
@@ -458,8 +559,8 @@
     const idleBots = () => { for (const a of m.actors) { if (a === me || a === bot) continue; if (a.bot) a.bot.update = idle; const pd = L.spawnPads[a.team]; a.pos.set(pd.x + (a.slot || 0) * 0.9, pd.y + 0.05, pd.z); a.vel.set(0, 0, 0); } };
     const parkActor = (a) => { const pd = L.spawnPads[a.team]; a.pos.set(pd.x + 3, pd.y + 0.05, pd.z); a.vel.set(0, 0, 0); };
     // the actor: placed, its form, and what it is asked to do each frame
-    const steerVec = new V3();
-    const setup = (A, kind, sq, beh, tx, tz, nx, nz) => {
+    const steerVec = new V3(), meBot = me.bot, meW = me.weaponId, meS = me.subId;
+    const setup = (A, kind, sq, beh, tx, tz, nx, nz, off) => {
       const a = kind === 'bot' ? bot : me, other = kind === 'bot' ? me : bot;
       parkActor(other); if (other === bot) B.update = idle;
       if (!a.alive) a.respawn();
@@ -470,14 +571,23 @@
         delete B.update; delete B._steer; B.reset(); B.setDifficulty('normal'); B.mode = 'boss';
         const st0 = Object.getPrototypeOf(B)._steer;
         B._steer = function () { this.a.intent.squid = sq; return beh === 'stand' ? st0.call(this, 1 / 60).set(0, 0, 0) : want().clone(); };
-        me.bot && (me.bot.update = idle);
+        me.bot = meBot; me.bot && (me.bot.update = idle);
       } else {
+        // [A6.18] (the autopilot's brain clears the kid's stick each frame before its update: the kid 'prop' told to walk stood. Off for
+        // its scenes; 'mac' keeps the kid that stands pressed against the block, which is what it is about)
+        me.bot = off === undefined ? meBot : null; a.weaponRunner.reset(); a.setWeapon(beh === 'roll' ? 'twins' : 'shooter'); if (beh === 'dash') a.setSub('dash');
         a.intent.move.set(0, 0, 0); a.intent.fire = a.intent.sub = a.intent.jump = a.intent.special = false; a.intent.squid = sq;
       }
+      let t = 0;
       return { a, drive: kind === 'bot' ? null : () => {
         const it = a.intent; it.squid = sq; it.fire = it.sub = it.jump = it.special = false;
+        if (beh === 'roll' || beh === 'dash') {   // [A6.18] a player's one press at the boss (within 60 degrees), the stick held at it afterwards
+          const dx = boss.pos.x - a.pos.x, dz = boss.pos.z - a.pos.z, q = Math.atan2(dx, dz) + (t < 0.12 ? off : 0); it.move.set(Math.sin(q), 0, Math.cos(q));
+          if (beh === 'dash') it.sub = t > 0.02 && t < 0.1; else { it.fire = t < 0.3; it.jump = t > 0.05 && t < 0.1; }
+          t += 1 / 60; return;
+        }
         const w = want(); let ok = true;
-        if (beh === 'at') { const look = 0.6 + Math.hypot(a.vel.x, a.vel.z) * 0.17; if (lowAt(a.pos.x + w.x * look, a.pos.z + w.z * look) || lowAt(a.pos.x + w.x * 0.45, a.pos.z + w.z * 0.45)) ok = false; }
+        if (beh === 'at' || (beh === 'along' && off !== undefined)) { const look = 0.6 + Math.hypot(a.vel.x, a.vel.z) * 0.17; if (lowAt(a.pos.x + w.x * look, a.pos.z + w.z * look) || lowAt(a.pos.x + w.x * 0.45, a.pos.z + w.z * 0.45)) ok = false; }
         it.move.set(ok ? w.x : 0, 0, ok ? w.z : 0);
       } };
     };
@@ -528,7 +638,7 @@
       boss._pushActors = body ? realPush : function () {};
       boss.hz._hurtLocal = body ? realHurt : function () {};
       G.projectiles.clear(); G.subs?.clear?.(); G.specials?.clear?.();
-      const S0 = setup(P.A, P.kind, P.sq, P.beh, P.tx, P.tz, P.nx, P.nz);
+      const S0 = setup(P.A, P.kind, P.sq, P.beh, P.tx, P.tz, P.nx, P.nz, P.off);
       const mvName = startBoss(P, S0.a, P.rs);
       const a = S0.a, y0 = a.pos.y;
       let lava = false, died = false, minY = Infinity, pushed = 0, nearest = Infinity, t = 0, ins = 0;
@@ -560,8 +670,9 @@
         const bx = ax + Math.sin(ang) * dB, bz = az + Math.cos(ang) * dB;
         const toA = Math.atan2(ax - bx, az - bz), yaw = mv === 'turn' ? r() * Math.PI * 2 : toA + (r() - 0.5) * (mv === 'walk' ? 1.6 : 0.5);
         if (!nav.poseOk(bx, bz, yaw)) continue;
-        const kind = r() < 0.5 ? 'bot' : 'kid', sq = r() < 0.35, beh = ['stand', 'along', 'at'][(r() * 3) | 0], sgn = r() < 0.5 ? 1 : -1;
-        return { i, mv, ph, A: [r2(ax), r2(az)], E: [r2(E[0]), r2(E[1])], nx: E[2], nz: E[3], tx: tx * sgn, tz: tz * sgn, bx: r2(bx), bz: r2(bz), yaw, dir: sgn, kind, sq, beh, rs: (seed * 31 + i) >>> 0 };
+        let kind = r() < 0.5 ? 'bot' : 'kid', sq = r() < 0.35; const beh = ['stand', 'along', 'at', 'roll', 'dash'][(r() * 5) | 0], press = beh === 'roll' || beh === 'dash'; if (press) { kind = 'kid'; sq = false; }
+        const sgn = r() < 0.5 ? 1 : -1;
+        return { i, mv, ph, A: [r2(ax), r2(az)], E: [r2(E[0]), r2(E[1])], nx: E[2], nz: E[3], tx: tx * sgn, tz: tz * sgn, bx: r2(bx), bz: r2(bz), yaw, dir: sgn, kind, sq, beh, off: press ? (((i * 7919) % 1000) / 1000 - 0.5) * 2.09 : 0, rs: (seed * 31 + i) >>> 0 };
       }
       return null;
     };
@@ -595,9 +706,11 @@
         rows.push({ i, mv: on.mv, ph: P.ph, kind: P.kind, sq: P.sq, beh: P.beh, A: P.A, E: P.E, boss: [P.bx, P.bz, r2(P.yaw)], on: { lava: on.lava, minY: on.minY, pushed: on.pushed, nearest: on.nearest, end: on.end }, ctl: { lava: ctl.lava, minY: ctl.minY, end: ctl.end }, trail: on.lava && !ctl.lava ? on.trail : undefined });
       }
       const bad = rows.filter((r) => r.on.lava && !r.ctl.lava);
+      const beh = {}; for (const r of rows) { const b = (beh[r.kind + '/' + r.beh] ||= { n: 0, onLava: 0, ctlLava: 0, only: 0 }); b.n++; b.onLava += +r.on.lava; b.ctlLava += +r.ctl.lava; b.only += +(r.on.lava && !r.ctl.lava); }
       const by = {}; for (const r of rows) { const k = r.mv.replace(/\(.*/, ''); by[k] ||= { n: 0, pushed: 0, onLava: 0, ctlLava: 0 }; by[k].n++; if (r.on.pushed) by[k].pushed++; if (r.on.lava) by[k].onLava++; if (r.ctl.lava) by[k].ctlLava++; }
-      R(`prop: seed ${seed}, placements ${from}-${from + count - 1} (${edges.length} edge cells): 0 lava deaths with the boss's body that the control (body off) does not have`, bad.length === 0 && rows.length >= count * 0.9, { seed, from, count, edges: edges.length, ran: rows.length, skipped, by, pushedRuns: rows.filter((r) => r.on.pushed > 0).length, bad, ctlOnly: rows.filter((r) => r.ctl.lava && !r.on.lava).map((r) => r.i), sample: rows.slice(0, 2) });
+      R(`prop: seed ${seed}, placements ${from}-${from + count - 1} (${edges.length} edge cells): 0 lava deaths with the boss's body that the control (body off) does not have`, bad.length === 0 && rows.length >= count * 0.9, { seed, from, count, edges: edges.length, ran: rows.length, skipped, by, beh, pushedRuns: rows.filter((r) => r.on.pushed > 0).length, bad, ctlOnly: rows.filter((r) => r.ctl.lava && !r.on.lava).map((r) => r.i), sample: rows.slice(0, 2) });
     }
     brain.update = realUpd; boss._pushActors = realPush; boss.hz._hurtLocal = realHurt;
+    me.bot = meBot; me.weaponRunner.reset(); me.setWeapon(meW); if (meS) me.setSub(meS);
   }
 })();
