@@ -86,9 +86,13 @@ module.exports = async ({ clients, R, wait, say, args }) => {
       for (const w of __G.specials.world) if (w.kind === 'return' && !w.done && w.owner) o.mk[w.owner.nid] = [r(w.pos.x), r(w.pos.y), r(w.pos.z)];
       for (const a of __G.match.actors) if (a.nid === ${ids.a} || a.nid === ${ids.b}) o.kid[a.nid] = { p: [r(a.pos.x), r(a.pos.y), r(a.pos.z)], alive: a.alive, sp: !!a.specialActive, sj: !!a.superJumpState, g: !!a.grounded };
       return o; })()`);
-    const go = (c, sp, id, x, z) => J(c, `(() => { const me = __G.local, L = __G.match.lava, R = L.riders.find((q) => q.r.id === '${id}'); me.pos.set(${x}, R.top + 0.03, ${z}); me.vel.set(0, 0, 0); me.grounded = true;
-      me.setSpecial('${sp}'); me.special = me.specialCost(); me._startSpecial(); const s = me.specialActive; return { t: +L.clock.t.toFixed(2), sp: s && s.id, top: +R.top.toFixed(2), phase: L.st.phase }; })()`);
-    const O = { b: await go(B, 'jetpack', 'organL', -9.4, -12.3), a: await go(A, 'zipcaster', 'organL~', 9.4, 12.3) };
+    // (put there, then half a second for the other screen's copy to follow the test's jump: its marker starts where the copy stands)
+    const put = (c, id, x, z) => c.js(`(() => { const me = __G.local, R = __G.match.lava.riders.find((q) => q.r.id === '${id}'); me.pos.set(${x}, R.top + 0.03, ${z}); me.vel.set(0, 0, 0); me.grounded = true; return 1; })()`);
+    const go = (c, sp, id) => J(c, `(() => { const me = __G.local, L = __G.match.lava, R = L.riders.find((q) => q.r.id === '${id}');
+      me.setSpecial('${sp}'); me.special = me.specialCost(); me._startSpecial(); const s = me.specialActive; return { t: +L.clock.t.toFixed(2), sp: s && s.id, top: +R.top.toFixed(2), y: +me.pos.y.toFixed(2), phase: L.st.phase }; })()`);
+    await Promise.all([put(B, 'organL', -9.4, -12.3), put(A, 'organL~', 9.4, 12.3)]);
+    await wait(500);
+    const O = { b: await go(B, 'jetpack', 'organL'), a: await go(A, 'zipcaster', 'organL~') };
     await wait(1000);
     await A.js(`(__G.local.pos.set(7.5, 1.25, 7.5), __G.local.vel.set(0, 0, 0), 1)`);
     const T = [], done = {};
@@ -100,11 +104,11 @@ module.exports = async ({ clients, R, wait, say, args }) => {
       await wait(200);
     }
     for (const [nid, who, sp, id, off, own] of [[ids.b, 'B', 'jetpack', 'organL', O.b, 1], [ids.a, 'A', 'zipcaster', 'organL~', O.a, 0]]) {
-      let n = 0, apart = 0, offTop = 0, lo = 99, hi = -99;
+      let n = 0, apart = 0, offTop = 0, lo = 99, hi = -99, worst = null;
       for (const s of T) { const m = s[own].mk[nid], o = s[1 - own].mk[nid]; if (!m || !o) continue; n++; lo = Math.min(lo, m[1]); hi = Math.max(hi, m[1]);
-        apart = Math.max(apart, Math.hypot(m[0] - o[0], m[1] - o[1], m[2] - o[2])); offTop = Math.max(offTop, Math.abs(m[1] - s[own].top[id]), Math.abs(o[1] - s[1 - own].top[id])); }
+        apart = Math.max(apart, Math.hypot(m[0] - o[0], m[1] - o[1], m[2] - o[2])); offTop = Math.max(offTop, Math.abs(m[1] - s[own].top[id]), Math.abs(o[1] - s[1 - own].top[id])); if (!worst && (apart > 0.3 || offTop > 0.1)) worst = { t: s[own].t, own: m, other: o, top: s[own].top[id] }; }
       R(`${who}'s ${sp} set off on ${id} at ${off.t} in the rise: on both screens the marker rides on the top (${lo} to ${hi}), the two within 0.3 m`, off.sp === sp && off.phase === 'rise' && n >= 10 && hi - lo > 0.2 && apart <= 0.3 && offTop <= 0.1,
-        { off, samples: n, apart: +apart.toFixed(3), offTop: +offTop.toFixed(3) });
+        { off, samples: n, apart: +apart.toFixed(3), offTop: +offTop.toFixed(3), worst });
       const E = T[T.length - 1], k = E[own].kid[nid], o = E[1 - own].kid[nid], d = Math.hypot(k.p[0] - o.p[0], k.p[1] - o.p[1], k.p[2] - o.p[2]);
       R(`${who} lands on the risen top of ${id}, alive, at the same spot on both screens within 0.3 m`, !!done[nid] && k.alive && Math.abs(k.p[1] - E[own].top[id]) < 0.1 && Math.hypot(k.p[0] - off0(id)[0], k.p[2] - off0(id)[1]) < 1 && d <= 0.3, { landedAt: done[nid] ? T[done[nid]][own].t : null, own: k, other: o, top: E[own].top[id], d: +d.toFixed(3) });
     }
