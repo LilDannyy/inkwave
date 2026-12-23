@@ -1265,3 +1265,21 @@ stands for the final head if no art file changes after the A6.11 recheck.
 ### Then
 Unchanged: when the boss round is back, merge b5-caldera-boss2 and b5-caldera-eng3 into this branch (the lead), the
 sanity set, the play half and the boss half of acceptance review 6, and the Mac mini's record (jobs from JOB-100).
+
+## Acceptance review 6, the play half (the lead, 2026-12-23, 13:25): ordered at the first merge, 32a1e04d
+- **The first merge (M1 = 32a1e04d):** this branch (the looks, final at 5eee16bb) + b5-caldera-eng3 (f81fc9aa: A6.6 the
+  bubble wall, A6.8 the bubble's size online) + new-stages (run.sh 73e58438, the net-karp-steps test fix). Both merges
+  were clean; no art file moved. Sanity at M1: check-maps caldera 1807 ok (its exit 1 is Halyard's ramp, older);
+  stage-mods 36/36; world-build 5/5; beta-content 9/9 (its first run printed no RESULT line while three runs queued for
+  the one slot; run again alone it passes).
+- **The boss branch b5-caldera-boss2 is NOT in M1.** Its third builder is still at work (the gate at its final code
+  e7aa2308 is the Mac mini's JOB-72). So that the day is not lost, the play half is reviewed at M1 now, by two
+  reviewers (workflow b5-highmark-accept6-play): `out/accept6-play/review-play.json` (the lava, the bots, Mitts, the
+  specials, the modes, the Carp Field by ruling 11, the hard limits) and `out/accept6-play/review-engine.json` (the
+  bubbles, online play, regressions outside the stage, counts). Each blocker or major is then checked by a second
+  reviewer (`verify-*.json`) before a fix round is ordered on it.
+- **What the boss half must add at the final merge (M2 = M1 + b5-caldera-boss2):** Boss Battle on four stages; and the
+  boss branch's three changes OUTSIDE the boss, against the play half's results at M1: the lava module's `pushOk` for a
+  body on a step's lip (asked by the body-to-body push in match.js, the Bubble Blower's and Dash Pellet's push in
+  specials.js, and lava-audit rule 47 part e), a bot's edge guard while the boss pushes it (bots.js), and the argument
+  passed through stageMods. The Mac mini's record (jobs from JOB-100) is at M2.
