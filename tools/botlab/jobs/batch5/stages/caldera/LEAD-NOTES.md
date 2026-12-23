@@ -1781,3 +1781,18 @@ id 661; SEED=62213 N=130 id 131): batch 6. (4) A second value after seed=, n=, f
 and one comment blamed the round for a deep spell: put right by the lead (d89b949b; in node: 'rolls' 7/7,
 `seed=44801,44802` refused loudly).
 The one complete "owed to the Mac mini" list for A6.18 and A6.21: section 4 of `LEAD-REPORT-A6-21.md`.
+
+
+## The smoke at 7a51ea1a: A6.21 meets A6.16; ruling 50, A6.23 ordered (the lead, 2026-12-24, 06:40)
+The merged tree's plain-node smoke at 7a51ea1a (logs `.botlab/b5-scratch/lead-merged/s5/`): boss-push 'rolls' 7/7
+and every default part 39/39, bosslava-trace 14/14 (the push 0.024 ms average, 0.147 ms p99), Boss matches with
+Dash Pellet squads on seeds 24, 31, 39, 119 and blade 4, 21, 42: 0 lava deaths each, lava-spret 24/24, lava-leap
+3/3, mitts-flight 2/2; and at 4475e80d (`s3/`): bubble-push 'stone' 6/6, whole caldera 84/84 at 60 and at 30 Hz,
+Halyard 82/82. **ONE row fails: sub-dash `boss` 2/3**: a dash a bot takes beside the boss comes down 0.77 m from
+where its check said (limit 0.5; 0.45 with 4475e80d's tree; the same twice: `s6/`). Nothing in the lava. The
+bot's flight check (A6.16, kits/dash.js) does not know that the boss's hand now keeps a shoved dash's line on its
+floor (A6.21). Neither A6.21's builder nor its review ran that page; the lead's order had not named it.
+- `LEAD-ORDER-A6-23.md` (branch b5-caldera-a6-16, fast-forwarded to 7a51ea1a): **ruling 50** (a dash a bot takes
+  beside the boss lands where its check said, within 0.5 m, as before A6.21: the check flies the line as the hand
+  will leave it; what the boss does is not changed by one bit; round **A6.23**; fallback: src/ untouched and the
+  row made to say what is true, the rest to batch 6).
