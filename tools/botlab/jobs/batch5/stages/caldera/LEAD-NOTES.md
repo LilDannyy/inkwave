@@ -1537,7 +1537,6 @@ Both branches are merged into b5-caldera-final after A6.13; the boss half of rev
 (its field is the boss; neither round touches `boss.js`, `bossBrain.js` or pushOk), and the Mac mini's record is taken
 at the final head with all three rounds in.
 
-<<<<<<< HEAD
 ## A6.13 came back (the lead, 2026-12-23, 20:20): accepted at 34b93868; ruling 25; section A6.16
 ### What came back, and what I accept
 - **Item 1, the boss's turn loop: accepted** (70fcd47f). The boss keeps the HEADING it picked and turns onto it, so the
@@ -1577,9 +1576,6 @@ Bots must still dash and still dodge: dashes asked and taken, the squad's downs 
 ### Then
 The boss half of review 6 starts now at this head (code 34b93868). A6.14, A6.15 and A6.16 are merged into a release
 branch b5-caldera-rc cut from here when they pass; the Mac mini's record is taken at that head.
-
-=======
->>>>>>> 1ee623fa
 ## THE MAC MINI IS PAUSED (the lead, 2026-12-23, 21:00): to the builders and reviewers of A6.14, A6.15 and A6.16
 The user has paused all testing on the Mac mini. Queued jobs do not run until the user lifts the pause, and a job
 frozen past its timeout comes back as "timed out" (JOB-92 was frozen in its block 4, the lava-bots specials). So:
@@ -1590,7 +1586,6 @@ frozen past its timeout comes back as "timed out" (JOB-92 was frozen in its bloc
   command lines and the job file's name. The lead has those lines run with the final record at the release head.
 - **"Done" no longer needs those lines.** Done = the mend is built, the new tests fail on the old code and pass on
   yours, and the node proof holds.
-<<<<<<< HEAD
 
 ## Review 6, the boss half came back (the lead, 2026-12-24, 01:25): the push REDO on one major (A6.18), the rest PASS; A6.14 and A6.17 accepted; rulings 27 to 34
 Files: `out/accept6-boss/review-boss-push.json`, `verify-push.json`, `review-boss-rest.json`; the reviewers' scripts in
@@ -1703,5 +1698,19 @@ measurement of the flight's cost on a quiet machine. After A6.18 (boss.js) is me
 section and the named seeds again at the merged head: the dash's reckoning leans on the boss's push.
 TELL THE USER: a bot's Dash Pellet checks where it really lands, in the air and on the ground, on every stage.
 
-=======
->>>>>>> 1ee623fa
+## A6.15 came back (the lead, 2026-12-24, 02:35): ACCEPTED at d878dfe0, merged here; rulings 36 to 38; A6.19 ordered
+The full text, with the rulings and the order for A6.19, is `LEAD-ORDER-A6-19.md` (it came in with the merge
+0fbe4513). In short: the squeeze through the lookout's crown is gone (the reviewer's 6960 trials and the builders'
+5040: nobody through the crown; before, 125 through and 37 dead in the 60 Hz half alone), a bubble is still a wall
+everywhere (0 through open floor, lanes and terrain; the old file let 24 and 28 of 480 through the lanes), no bubble
+no change, the cost under the limit; code review PASS with three minors. **Ruling 36:** the lookout's open north
+flat is an ordinary edge (a bubble may ease a kid over it onto Organ B's dry top). **Ruling 37:** a body held on a
+floor that sinks goes down with it (new with A6.15: a held kid stood 0.35 m in the air over the sinking lookout,
+then dropped in one frame; 1 of 320): round **A6.19** on the same branch, `bubbleHold.js` only. **Ruling 38:** a kid
+wedged in a pocket of the crown stays under the bubble (accepted); a bubble easing kids off Halyard's piers into the
+sea is older than the round (batch 6: a general pushOk for a stage's sea); the final record runs bubble-push on
+caldera as two calls (hz=60, hz=30) with WATCHDOG=1800000.
+(The lead's slip: the merge commit 0fbe4513 went in with this file's conflict markers still in it, because the
+resolving script stopped on its own check and the shell went on; this commit takes them out. No other file was
+touched by it.)
+
