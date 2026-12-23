@@ -718,29 +718,37 @@
         !short.took && long.took && long.z === 1 && short.ground === 1 && long.ground === 1 && short.cameY < 1 && long.cameY > 3.4 && Math.abs(long.said - long.came) < 0.1, { short, long });
     }
     // MAP=caldera MODE=boss PAGE_ARGS=boss: HULLBREAKER stands on the south causeway (seed 71403: a bot beside it, asked along (0.08, 1), was turned along its body
-    // into the lava) and, 3 m off it all round, a bot asks for a dash every 15 degrees: what it takes never ends in the lava, and past the body comes to where the check said
+    // into the lava) and, 3 m off it all round, a bot asks for a dash every 15 degrees: what it takes never ends in the lava, and past the body comes to where the check said; the same by a lip (A6.23)
     if (!G.boss && want.has('boss')) R('PAGE_ARGS names the boss section but this match has no boss: run it as MAP=caldera MODE=boss PAGE_ARGS=boss', false);   // (the lead, A6.16's review: it passed silently)
     if (G.boss && run('boss')) {
-      const BS = G.boss, B = mates[0], hold = BS.brain.update, T = m.time, S = { asked: 0, took: 0, met: 0, wet: [], worst: 0 }; let first = null;
+      const BS = G.boss, B = mates[0], hold = BS.brain.update, keep = BS._keepLine, T = m.time, ring = () => ({ asked: 0, took: 0, met: 0, wet: [], worst: 0, kept: 0, cut: 0, keptWorst: 0, no: {} }), S = ring(), S2 = ring(); let first = null, kl = 0, cut = 0;
       BS.brain.update = (dt) => { BS.bt += dt; BS.vel.set(0, 0, 0); BS.turn = 0; }; BS.move = null; BS.hz.moves.length = 0;
+      // (no: why it is not taken, from the last of the three lines tried; line = the look along the level line. A6.23: did the boss's hand turn or cut this body's line? told by what _keepLine did to it, not by the distance)
+      BS._keepLine = function (a, S0, D, ...x) { const l0 = Math.hypot(D.x, D.z), px = D.x, pz = D.z; keep.call(this, a, S0, D, ...x); if (a === B && (D.x !== px || D.z !== pz)) { kl++; if (Math.abs(px * D.z - pz * D.x) < 1e-9 * l0) cut++; } };
       m.actors.forEach((o) => { if (o !== B) { W.delete(o); o.invuln = 99; } });
-      BS.pos.set(-2.23, 1.2, -17.68); BS.yaw = -9.99; B.setSub('dash'); B.setWeapon('shooter'); W.set(B, {}); step(3);
-      const go = (x, z, dx, dz) => {
-        const y = L.groundHeight(x, z, 1.8); if (!(y > 1) || m.stage?.wet?.(x, z, y, 3)) return null;
+      B.setSub('dash'); B.setWeapon('shooter'); W.set(B, {});
+      const go = (x, z, dx, dz, S) => {
+        const y = L.groundHeight(x, z, BS.pos.y + 0.6); if (!(y > BS.pos.y - 0.2) || m.stage?.wet?.(x, z, y, 3)) return null;
         m.time = Math.max(m.time, 100); if (!B.alive) B.respawn(); put(B, x, y, z, 0); B.ink = 100; B.hp = 100; B.invuln = 9; B.weaponRunner.reset(); B._bossEase = null; step(2); W.set(B, {});
-        K.AIR_LAND.met = false; const d = askDash(B, dx, dz), at = { ...K.AIR_LAND }; S.asked++; if (!d) return { d };
-        S.took++; B.bot.dashDir = d; B.weaponRunner.subLatch = false; W.set(B, { sub: true }); const n = Math.max(1, Math.round(at.t * 60)); let e = null;
+        K.AIR_LAND.met = false; K.AIR_LAND.why = ''; const d = askDash(B, dx, dz), at = { ...K.AIR_LAND }; S.asked++; if (!d) { const w = at.why || 'line'; S.no[w] = (S.no[w] || 0) + 1; return { d }; }
+        S.took++; B.bot.dashDir = d; B.weaponRunner.subLatch = false; W.set(B, { sub: true }); const n = Math.max(1, Math.round(at.t * 60)); let e = null; kl = cut = 0;
         for (let i = 0; i < 60 && B.alive; i++) { step(1); W.set(B, {}); if (i === n - 1) e = Math.hypot(B.pos.x - at.x, B.pos.z - at.z); }
         const wet = !B.alive || B.pos.y < -0.2;   // (the floor below the causeway's side is at 0)
+        if (kl) { S.kept++; if (cut) S.cut++; S.keptWorst = Math.max(S.keptWorst, e === null ? 99 : r2(e)); }
         if (wet) S.wet.push([x, z, dx, dz].map(r2)); else if (at.met && !at.off) { S.met++; S.worst = Math.max(S.worst, r2(e)); }
         return { d, wet };
       };
+      const round = (S) => { for (let k = 0; k < 12; k++) { const w = k * Math.PI / 6, x = BS.pos.x + Math.sin(w) * 3, z = BS.pos.z + Math.cos(w) * 3; for (let j = 0; j < 24; j++) go(x, z, Math.sin(j * Math.PI / 12), Math.cos(j * Math.PI / 12), S); } };
       try {
-        first = go(-4.46, -18.03, 0.08, 1);
-        for (let k = 0; k < 12; k++) { const w = k * Math.PI / 6, x = BS.pos.x + Math.sin(w) * 3, z = BS.pos.z + Math.cos(w) * 3; for (let j = 0; j < 24; j++) go(x, z, Math.sin(j * Math.PI / 12), Math.cos(j * Math.PI / 12)); }
-      } finally { BS.brain.update = hold; m.time = T; }
+        BS.pos.set(-2.23, 1.2, -17.68); BS.yaw = -9.99; step(3);
+        first = go(-4.46, -18.03, 0.08, 1, S);
+        round(S);
+        // [b5-caldera] A6.23: the same ring where the boss stands by the crown's lip (floor 1.8) and its hand keeps many of these lines from running off it
+        BS.pos.set(-3.75, BS.nav.floorAt(-3.75, -0.25), -0.25); BS.yaw = 0.42; step(3); round(S2);
+      } finally { BS.brain.update = hold; delete BS._keepLine; m.time = T; }
       R('Boss Battle: a bot beside HULLBREAKER, its dash turned along the body into the lava at 938f088a, does not take it', first && !(first.d && first.wet), first);
       R('… and from all round it, no dash a bot takes ends in the lava; some go past the body, each to where the check said (0.5 m: its run-out is reckoned without the brake); some are refused', S.asked > 100 && S.took > 40 && S.took < S.asked && S.wet.length === 0 && S.met >= 5 && S.worst < 0.5, S);
+      R('… and by a lip, where the boss turns or cuts the line of a dash it has in hand to keep it on its floor, each of those comes to where the check said too (0.5 m)', S2.asked > 200 && S2.kept >= 15 && S2.cut >= 3 && S2.wet.length === 0 && S2.keptWorst < 0.5 && S.keptWorst < 0.5, S2);
     }
     if (run('bots')) {
       home();
