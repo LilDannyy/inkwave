@@ -41,7 +41,7 @@ import { SUB_ICONS } from '../../ui/ui-icons.js';
 import { SFX } from '../../audio/audio.js';
 import { THREAT_STATS, MELEE, CHARGES } from '../bots.js';
 import { tInAt } from '../botSpecials.js';
-import { Hit } from '../physics.js';
+import { Hit, GroundHit, makeContacts } from '../physics.js';
 
 const KIND = 'dash';
 const { Parts, C, M, at, latheZ, orient, decal, wrapZ, deformG, profR, led } = GEO_KIT;
@@ -492,7 +492,48 @@ function landing(b, a, yaw, L) {
     if (gy === -Infinity || gy < y0 - 2) return false;
     if (SM && SM.wet(x0 + sx * s, z0 + sz * s, gy, ahead)) return false;
   }
-  return true;
+  return a.grounded || airLanding(b, a, sx, sz, L);
+}
+// [b5-caldera] fix round A6.13: a dash begun in the air leaves it at endSpeed with height still to fall, and comes down past
+// the line looked at above (a bot thrown up by a boss charge died in the lava 4.76 m on, the line is 4.25 m). Its flight is
+// flown to the floor as actor.js flies the body: the dash (weapons.js dashVelocity; the fall × airGravMul), then the air's
+// drag with the stick let go, pushed out of what it meets. The floor under it from the dash's end to the landing, and
+// 0.75 m past it, is asked what the line is asked: is there any, no more than 2 m down, dry 1.5 s after the body is there
+const _fp = new V3(), _fc = makeContacts(), _fg = new GroundHit(), AIR_LAND = { x: 0, y: 0, z: 0, t: 0 };   // (AIR_LAND: the last flight's landing, for tests)
+function airLanding(b, a, sx, sz, L) {
+  const P = PLAYER, D = S(), SM = G.match?.stage, ph = G.physics, F = 1 / 60, T = D.dashTime, v0 = L / (0.7 * T), E = Math.min(D.endSpeed, 0.4 * v0);
+  const p = _fp.copy(a.pos), y0 = p.y, way = (u) => (u <= T ? v0 * (u - (0.3 * u * u) / T) : L + E * (u - T));
+  const bad = (x, z, t) => { const gy = G.level.groundHeight(x, z, y0 + 0.6); return gy === -Infinity || gy < y0 - 2 || !!(SM && SM.wet(x, z, gy, b._landAhead ? b._landAhead(t) : t + 1.5)); };
+  let vx = 0, vz = 0, vy = clamp(a.vel.y, D.airVyMin, D.airVyMax), ground = false;
+  for (let i = 0; i < 120; i++) {
+    const t = i * F, dash = t < T - 1e-6, h = Math.hypot(vx, vz);
+    if (dash) { const v = (way(t + F) - way(t)) / F; vx = sx * v; vz = sz * v; }
+    else { const k = h > 1e-4 ? Math.max(0, Math.min(h, E) - P.airDecel * F) / h : 0; vx *= k; vz *= k; }
+    const n = Math.max(1, Math.ceil((Math.hypot(vx, vz) * F) / D.substep)), dt = F / n;
+    for (let j = 0; j < n; j++) {
+      const prevY = p.y, stick = ground;
+      if (stick) vy = -(vx * _fg.normal.x + vz * _fg.normal.z) / Math.max(0.35, _fg.normal.y);   // (down before the dash is over: it runs on along the floor, or off its edge)
+      else {
+        let g = P.gravity; if (vy < 0) g *= P.fallGravityMul * (dash ? D.airGravMul : 1); if (Math.abs(vy) < P.apexBand) g *= P.apexGravityMul;
+        vy = Math.max(-P.maxFall, vy - g * dt);
+      }
+      p.x += vx * dt; p.y += vy * dt; p.z += vz * dt;
+      ph.collideBody(p, P.radius, P.stepUp, P.height, _fc, stick || dash, false, 3, prevY);
+      if (_fc.ceiling && vy > 0) vy = 0;
+      if (_fc.wall) { const q = _fc.wallNormal, vn = vx * q.x + vz * q.z; if (vn < 0) { vx -= q.x * vn; vz -= q.z * vn; } }
+      ground = false;
+      if (stick) { ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, _fg, false); ground = _fg.hit; if (!ground) vy = clamp(vy, D.airVyMin, D.airVyMax); }
+      else if (vy <= 0) { ph.groundProbe(p.x, p.y, p.z, Math.max(prevY, p.y) - p.y + P.ledgeAssist, 0.02, P.footRadius, _fg, false); ground = _fg.hit && _fg.y >= p.y - 0.02; }
+      if (ground) { p.y = _fg.y; vy = 0; }
+      if (!ground || dash) continue;
+      AIR_LAND.x = p.x; AIR_LAND.y = p.y; AIR_LAND.z = p.z; AIR_LAND.t = t + F;
+      const s = Math.hypot(vx, vz) || 1;
+      for (let d = 0; d <= 0.75; d += 0.25) if (bad(p.x + (vx / s) * d, p.z + (vz / s) * d, t + F)) return false;
+      return true;
+    }
+    if (!dash && bad(p.x, p.z, t + F)) return false;
+  }
+  return false;
 }
 // bossTh (the Boss Battle think passes it): the boss's telegraphs at this bot as it reads them (bossHazards threat(), after
 // the bot's reaction time) — a slam, a barrel, a charge lane or a frenzy on it: a dodge along its escape (ax, az)
@@ -626,7 +667,7 @@ SUB_KITS[KIND] = {
   },
   bot: { fight: () => false, paint: () => false },  // (every bot use lives in botAct)
   // test handles
-  _live: live, _ribbons: ribbons, _marks: marks, _pellets: pellets, why, dashFov, _lines: () => ({ el: linesEl, t: linesT }),
+  _live: live, _ribbons: ribbons, _marks: marks, _pellets: pellets, why, dashFov, airLanding, AIR_LAND, _lines: () => ({ el: linesEl, t: linesT }),
 };
 // a dasher who went into the sea within 2 s of a dash (bots must never: match.cjs counts it)
 on('splatted', ({ victim, cause }) => { if (victim && cause === 'water' && G.time - (lastDash.get(victim) ?? -99) < 2) DASH_STATS.seaAfter++; });
