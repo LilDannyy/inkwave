@@ -1,3 +1,62 @@
+# A6.11 — Highmark Foundry, fix round A6: the lids under the rounded edges, the North Head's outer corner — builder report (Opus, 2026-12-23)
+
+Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from 376aa7a8. **Code head 5eee16bb; one game file changed, `src/fx/floorJoints.js`.** Three columns in the pictures: d1b8feac (before the lids),
+2ec21baf (with the chips), mine. All shot by me with the same cameras. Every Electron run went through run.sh, one at a time, swap check before each (`runs.txt`: 3.8 to 4.6 GB, level 1). Scratch:
+`/Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-11/` (`gates.out`, `cpu.txt`, `uh-final.txt`, `jc-a/b/c.txt` the new test on the three trees, `v.json` 342 cameras, `a-* b-* e-*` the shots, `cards/`).
+
+**Verdict I would give myself:** items 1, 2 and 3 done; every must-pass line passed at 5eee16bb; the committed cards stay. The change is larger than "the lid": see the first point under item 1.
+
+## 1. The lids — MENDED (`a6-11-named.jpg`, `a6-11-lids-near.jpg`, `a6-11-player.jpg`, `a6-11-dusk.jpg`)
+- **The new test found more than the lids.** `joints-check.mjs` now holds ruling 15: each block's own triangles from `buildGeometry`, every vertex of every strip part and points 3 cm apart on its triangles, 1 mm allowed. At 2ec21baf it fails with 6283 points in turf.
+  At d1b8feac it already fails with 4573: strip ends of A6.9 stood out too, on 70 copings, the caldera wall, the terrace parapets, the Rim Head, the yard and the moorings. Since ruling 15 covers every strip part, I mended those as well.
+- **Fix** (`floorJoints.js`): `drawnStone` (:41) knows a block with its rounded edges off; `tuck` (:109) lowers a point until the drawn stone covers it. A strip's top and foot follow the neighbour's rounding (:226), the lid runs down with that rounding and wears the
+  neighbour's top (:235), a floor strip goes down with the neighbour's rounded edge at its two ends (:146). Which joints get a strip is unchanged; unbent strips that end under their block's top now have a lid too.
+- **The test, turf, worst point per piece ("up" = height over the drawn surface below it):**
+
+| lids on | reviewer | 2ec21baf: up / off the stone | 5eee16bb |
+|---|---|---|---|
+| cable drums, oil drums (drum-stack) | 0.9 cm | 9.5 mm / 5.2 mm | 0 points |
+| organ stumps, stilling drums, cupola stacks | 0.7 cm | 7.5 mm / 4.1 mm | 0 points |
+| horn steps | 2.7 cm | 27.5 mm / 15.1 mm | 0 points |
+| copings (worst: #96) | largest | 50.5 mm / 21.3 mm | 0 points |
+| *other strip parts* (worst: caldera wall #950) | not listed | 79.0 mm / 38.2 mm | 0 points |
+
+  Five modes at 5eee16bb: 0 points in each, PASS. The reviewer's own probe (`poke.mjs`, widened only to sloping lids): 0 over the drawn surface on all bent strips' lids (at 2ec21baf 118 lids with the figures of the review). With unbent strips' lids included it
+  marks six lids at the terrace parapets: they lie over the 1.7 cm crack between two parapets, where the surface below is the terrace 0.9 m down. They show as a small stone edge in the joint (`a6-11-other-pieces.jpg`, first pictures).
+- **Looked at, both halves unless said:** within 2 m: cable drums, oil drums, organ stumps, stilling drums, horn steps, copings #96, #100, #437, #573, #651 and twins, parapets, caldera wall, race kerbs (`a6-11-lids-near.jpg`, `a6-11-other-pieces.jpg`). No chip. Drums, stumps and
+  oil drums are the same as at d1b8feac to the eye (0.0 to 0.1 % of the crop's pixels differ). From a player's eye: `a6-11-player.jpg`.
+- **Not to be seen in the game:** the cupola stacks' lids lie under the copper cap (`a6-11-cupola.jpg`), the socket collars' joints behind the Organ's column. There only the test speaks.
+- **The A6.10 holes are still closed:** z-0 to z-5 on both halves by day at LOW (`a6-11-northhead.jpg`, with #437 / #1264) and at dusk at LOW (`a6-11-dusk.jpg`). upright-holes: turf 41695 → 41518 rays, boss 44878 → 44746, bazookarp 54264 → 54092, FOOT 0 in all.
+- **Small tabs that stay, not strips:** the upright tab at coping #96 and the flat one at the terrace's corner #1130, (14.4, 2.39, 31.3), are the same in all three columns. They are level.js' own squared ends of rounded edges (at #1130 checked by a ray against both meshes); level.js is closed to this round.
+
+## 2. The North Head's outer corner — CLOSED, both halves (`a6-11-corner.jpg`)
+- **Cause:** between coping #574's end, coping #567 and the head's narrow floor block #564 a wedge 2 to 6 cm wide and 18 cm long is open; no arris runs along it, so the strip pass cannot find it.
+- **Fix** (`floorJoints.js:23` `PLUGS`, `:264`): one small top across it, 1 cm under the head's floor, wearing that floor's stone, its lake end down with the floor's rounded edge. It is written as coordinates (and the twin place) and laid only if all its corners lie in drawn stone.
+- Proof: (-22.34, 4.1, 1.38) at fov 45, the standing eye (y 2.7) at fov 70 and one more camera, LOW and HIGH by day, both halves: no lava and no sky in the gap. It passes ruling 15's test.
+
+## 3. The report — DONE
+Section A6.10 below is corrected in its two lines (in italics).
+
+## Gates (code 5eee16bb)
+- **check-maps** 1807 / caldera.bazookarp 1869 / caldera.boss 1676, ok; block data hash as at d1b8feac in five modes. **stage-audit** 3/3, 3/3, 4/4, 3/3, 1/1, "lightmap applied, not stale" in five modes.
+- **probe-props2** totals 0 in five modes. **probe-cover2** 31/31, floorFight 0, wallFight 0. **caldera-art** 12/12 in five modes. Console errors: none.
+- **joints-check** PASS in five modes: ruling 15 0 points, 0 outside, 0 within 4 mm of a drawn top. *Allowances I wrote into it:* the groove a strip fills counts as covered where the neighbour's drawn stone begins straight across it; a flap may lie right under a block's foot; a foot
+  strip or the plug may span a gap with stone on both sides at most 25 cm apart; the plug may lie 5 cm from a block (foot strips 4, all others 1.2, as before).
+- **seams.js** 25/25, gated areas 0, stage 0.017. **slit-cpu** 1.8 m (Halyard 55.6), its rows the same as at 2ec21baf, the 24 listed joints 0. **level-frame** Halyard ee005213, 25f8c43b / 83ed7e83; Bluestone ea361e3d, d85d6e5b / 7abea1cc: as at 394a39f2.
+- **From below and from the lake** (`a6-11-below-lake.jpg`): the eight cameras, day and dusk: nothing new hangs.
+- **Cards: the committed ones stay.** My render differs by over 20/255 in 0.18 % (day) and 0.38 % (dusk) of the pixels, looked at on a map of them: the lava's cracks and flags. Mine reads 118.3 / 160.1 and 93.7; committed 118.2 / 160.0 and 93.6 (Halyard 118.4 / 174.4, 91.0).
+
+## Not done / uncertain
+1. **Triangles:** the strips are still one draw call, now 4984 triangles (2774 before). Frame time not measured. Working them out at load took about 1.3 s in Node on this busy laptop, against 1.2 s at 2ec21baf.
+2. The pictures were shot at the commit before 5eee16bb; that last commit only makes the calculation faster. A hash of all strip vertices, attributes and indices is the same in five modes.
+3. Full sweeps were not run (not ordered). In bazookarp and boss the strips are proven by the test, not by pictures.
+4. The dark notch at the terrace parapet's foot is still there (geometry, batch 6).
+
+## Commits
+df0004a7 the test; 789c42f2 the fix; 5eee16bb the same strips, faster. (scratch): this report and `out/fix-a6/a6-11-*.jpg`.
+
+---
+
 # A6.10 — Highmark Foundry, fix round A6: the two upright holes, the colour probe — builder report (Opus, 2026-12-23)
 
 Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-art`, branch `b5-caldera-art` (pushed to `fork`), started from e6e5a223. **Code head 2ec21baf; one game file changed, `src/fx/floorJoints.js`.** BEFORE is d1b8feac's code everywhere
@@ -32,7 +91,7 @@ Turf ROCK 62921 → 41695 rays, FOOT 1120 → 0; boss 65320 → 44878, 1120 → 
 | organ socket collars #129, #134 / #106, #111 | 1848 → 0 | nothing in the game: the Organ's column stands before it |
 | stilling drum #735 / #1562 | 78 → 0 | nothing I could see |
 
-- The same strip also lies in hairlines the probe does not count (under 2.4 cm): organ stumps, oil drums, cable drums, copings #96, #642 and twins, caldera wall #946. I looked at 70 cameras, both halves: no line, no z-fight. (My first version did show light lines there; 230957f3 mended it.)
+- The same strip also lies in hairlines the probe does not count (under 2.4 cm): organ stumps, oil drums, cable drums, copings #96, #642 and twins, caldera wall #946. I looked at 70 cameras, both halves, and wrote "no line, no z-fight". *Corrected in A6.11: wrong at the cable drums, organ stumps, oil drums, stilling drums, horn steps and copings #96, #100, #437, #642 with their twins: the new lids stood out of the rounded edges there as flat chips 5 to 10 cm long (up to 0.95 cm high on the drums, 0.75 on the stumps, 2.75 on the horn steps, 5 on #96). I had not looked from within 2 m.* (My first version did show light lines there; 230957f3 mended it.)
 - **What the 83 ROCK joints left are** (another kind, left alone as ordered): 39 k of the 41.7 k rays are the socket's wall at x ±11.63, a 15 cm gap between two collars whose back is not drawn. In my pictures from three cameras at LOW and HIGH the Organ's column and
   ladder stand in front and no sky shows. The rest are a few rays over block tops, the crate beside the gallery (#153 / #760), and in bazookarp the free-standing Karp posts.
 
@@ -59,7 +118,7 @@ I looked at the lava views marked: the spawn pad's rings, the floor's drain slot
 ## Not done / uncertain
 1. **Frame time not measured.** The strips are still one draw call, now 2774 triangles (A6.9: 1704). For the Mac mini.
 2. The dusk sweeps were not shot again (not ordered); dusk is proven at the named cameras and at 142 views at LOW, of which I looked at those on the sheets.
-3. **Found, not mine:** at the foot of the terrace parapet, near (6, 2.4, -28.6) and its twin, a dark triangle about 10 cm wide shows in the floor beside the wall, before and after alike (seen from (7.46, 3.9, -29.12)). It shows shaded stone, not sky.
+3. **Found, not mine:** at the foot of the terrace parapet, near (6, 2.4, -28.6) and its twin, a dark notch shows in the floor (*size corrected in A6.11: up to 0.09 m2, its sides 0.3 to 0.5 m, not "about 10 cm wide"; geometry, blocks #330 / #331, batch 6*) beside the wall, before and after alike (seen from (7.46, 3.9, -29.12)). It shows shaded stone, not sky.
 4. `a6-10-other-joints.jpg` uses close cameras at 30 to 50 degrees, from my probe, not committed sweep cameras.
 
 ## Commits
