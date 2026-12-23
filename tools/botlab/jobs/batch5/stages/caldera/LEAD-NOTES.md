@@ -1576,3 +1576,14 @@ Bots must still dash and still dodge: dashes asked and taken, the squad's downs 
 ### Then
 The boss half of review 6 starts now at this head (code 34b93868). A6.14, A6.15 and A6.16 are merged into a release
 branch b5-caldera-rc cut from here when they pass; the Mac mini's record is taken at that head.
+
+## THE MAC MINI IS PAUSED (the lead, 2026-12-23, 21:00): to the builders and reviewers of A6.14, A6.15 and A6.16
+The user has paused all testing on the Mac mini. Queued jobs do not run until the user lifts the pause, and a job
+frozen past its timeout comes back as "timed out" (JOB-92 was frozen in its block 4, the lava-bots specials). So:
+- **Do NOT wait for a job, and queue no more.** A job already queued may stay; do not count on its result.
+- Finish your proof with what this Mac gives: plain node for everything it can carry, and in Electron here ONE run of
+  each new or changed test (single runs, the slot and swap rules as before; no loops of Electron runs).
+- Whatever of your gate needed the Mac mini goes into your report under **"owed to the Mac mini"**, with the exact
+  command lines and the job file's name. The lead has those lines run with the final record at the release head.
+- **"Done" no longer needs those lines.** Done = the mend is built, the new tests fail on the old code and pass on
+  yours, and the node proof holds.
