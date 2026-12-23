@@ -9,4 +9,7 @@ Battle takes 10-25 s. `boss-push.js only=hook,ease` at c726edee gives the same c
     ROOT=<repo> node --import ./hook.mjs one.mjs <map> kx kz yaw ahead aside walk idle 0 40 [hz]   # one scene's trail
     ROOT=<repo> node --import ./hook.mjs cost.mjs                                 # ms a frame of the push, 8 bodies at an edge
     ROOT=<repo> node --import ./hook.mjs ins.mjs <map> <bosslava-trace logs>      # how far each traced body reached into a solid
+    SEED=n [WEAPON=mitts] ROOT=<repo> node --import ./hook.mjs deaths.mjs caldera # who dies in the lava, the body's last 100 frames
+    SEED=n ROOT=<repo> node --import ./hook.mjs stuck.mjs <map>                    # bots stuck over 5 s, and whether the push had a part
+    (page.mjs too takes SEED=, WEAPON= and SUB=: the whole squad's)
 Not a replacement for the Electron gate: no real frame loop, no HUD, no net.

@@ -24,6 +24,9 @@ the step over dt (53.9, 43.7, 40.3, 37.7 m/s). A super jump in a node match read
 
 **boss-check on kelpline: its rate is the old one.** 60 seeds each in node (kits not loaded): 4/6 or worse in 17 of 60 at c726edee, 16 of 60 at c1db6967; the idle line (JOB-59's failure) fails in 1 of 60 before the round and 0 of 60 after.
 
+**A bot stuck over 5 s on kelpline (JOB-71: Zest, 5.25 s at (12.8, 0, 8.4)) is an old bot fault, not the push's.** `node/stuck.mjs` counts as match.cjs does and adds the boss's distance and the frames its push touched the body. 80 seeds each:
+4 matches at c726edee, 1 at e7aa2308. One of the old ones is that very spot (12.7, 0, 8.4), the boss 11 m away, 0 frames pushed. Two of the old ones were bodies the push held (260 and 444 frames); at e7aa2308 none is.
+
 **Two mends in boss.js.**
 1. (987028e6) With the kits loaded, one of 12 traced Mitts matches (seed 401) failed ruling 13: Squiddo, 0.55 s. It walked along the boss while the boss stood throwing barrels, was 0.3 m in with its nearest way shut, and was led by a 4.4 m
 way along the INSIDE of the boss, 1.36 m deep. A body no deeper than 0.3 m is now never sent by a way over 0.48 s (3.8 m) while the boss stands; it stays at the rim (`LONG_T`, `_otherWay`). The first form of it, for a moving boss too, failed the unshaken 'ease' at 'edge4' and was dropped.
