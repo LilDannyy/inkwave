@@ -1,7 +1,7 @@
 // [b5-sub-dash] The Dash Pellet (src/game/kits/dash.js; tools/botlab/jobs/batch5/subs/SPEC.md §D, DECISIONS.md 19), every
 // rule of the spec's D10 but the stage audit (dash-reach.js) and the online one (net-sub-dash.cjs):
 //   MAP=testbox MODE=turf PAGE=tools/botlab/tests/sub-dash.js WATCHDOG=900000 tools/botlab/run.sh tools/botlab/page.cjs
-// PAGE_ARGS: a comma list of sections to run (default all): press, dir, height, limits, blast, walls, edges, hud, brolly, bots,
+// PAGE_ARGS: a comma list of sections to run (default all): press, dir, height, limits, blast, walls, edges, hud, brolly, bots, air,
 // reach ([b5-int3] the stage audit's finds: never out through a slab's top; a roof slide's way off)
 // Movement checks step the dasher alone through actor.update (any dt: 1/60, 1/30, 1/24); the blast's streak, the HUD and
 // the bots run whole frames (the debug stepper). Fails without the kit (the scaffold's stub refuses every press).
@@ -677,6 +677,24 @@
       { const xf = g.props?._xfCols?.bind(g.props), cs = [[-0.06, 0, -0.06, 0.06, 2.3, 0.06], [-0.1, 0, -0.1, 0.1, 4.1, 0.1], [-0.06, 0, -0.06, 0.06, 1.0, 0.06], [-0.05, 0, -0.05, 0.05, 2.2, 0.05, 2], [-0.06, 0, -0.85, 0.06, 2.2, 0.85]];
         const bx = xf ? xf(cs, [3, 0, 4], Math.PI / 2, 1) : [], fl = bx.map((b) => !!b.roof);
         R('a prop collider post (under 0.3 m across both ways, ≥ 1.5 m tall: a 2.3 m sign post, a 4.1 m pole) is an off-limits top; a 1.0 m post, a rail post and a 1.7 m-long panel are not', !!xf && fl.join() === 'true,true,false,false,false', { roof: fl }); }
+    }
+    // ================================================================================== [b5-caldera] fix round A6.13: a bot's dash begun in the air is checked to where it comes down
+    if (run('air')) {
+      // thrown up 0.9 m over a deck 2.5 m high: the level line ahead (asked every 0.5 m, to 4 m) is on the deck in both; the deck ends 4.2 m on (it
+      // flies past the end: refused) or 9 m on (taken). Then the dash itself, the stick let go: it comes down where the check said
+      home();
+      const B = foes[0], row = (len) => {
+        unbox(); box(0, 1.25, -8.5 + len / 2, 3, 1.25, len / 2 + 0.5);
+        put(B, 0, 2.5, -8, 0); B.ink = 100; B.grounded = false; B.coyote = 0; B.pos.y = 3.4; B.vel.set(0, 0, 0);
+        const ok = K.airLanding(B.bot, B, 0, 1, D.airDashDist), at = { ...K.AIR_LAND };
+        B.bot.dashDir = { x: 0, z: 1 }; const e0 = ev.length; let n = 0;
+        sim(B, 90, 1 / 60, (i) => ({ sub: i === 0 }), () => { n++; return !(B.grounded && !(B.weaponRunner.dashT > 0)); });
+        return { len, ok, said: r2(at.z + 8), saidY: r2(at.y), came: r2(B.pos.z + 8), cameY: r2(B.pos.y), air: since(e0, 'sub:dash', (e) => e.actor === B && e.air).length };
+      };
+      B.setSub('dash'); B.setWeapon('shooter');
+      const short = row(4.2), long = row(9); unbox();
+      R('a bot\'s air dash is flown to its landing: refused where it flies past the deck\'s end, taken on a longer deck, and it comes down where that says (0.1 m)',
+        !short.ok && long.ok && short.air === 1 && long.air === 1 && short.cameY < 1 && Math.abs(long.said - long.came) < 0.1 && Math.abs(long.saidY - long.cameY) < 0.1, { short, long });
     }
     if (run('bots')) {
       home();
