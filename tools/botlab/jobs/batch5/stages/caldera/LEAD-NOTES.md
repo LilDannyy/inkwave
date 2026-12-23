@@ -1442,3 +1442,97 @@ Then a read-only review of the diff. The final head for the boss half and the Ma
 Proof in plain node on the same seeds before (458cba1b's file) and after; in Electron once each: probe-bosscamp,
 boss-check and the new boss-wedge case on caldera, `tests/sub-dash.js`. Then a read-only code review; then the boss
 half of review 6 and the Mac mini's record at that head.
+
+## Review 6, the play half came back (the lead, 2026-12-23, 19:40): REDO on two majors; rulings 20 to 24; sections A6.14 and A6.15
+### What came back
+- Two reviewers at the first merge 32a1e04d (the looks + the bubbles, without the boss branch), each finding checked by
+  a second pair of eyes. Their files: `out/accept6-play/review-play.json` (lava, bots, Mitts, specials, modes),
+  `review-engine.json` (bubbles, online, shared files, cost), `verify-lava.json`, `verify-engine.json`; their trial
+  pages are kept in `review-tools/accept6-play/` (lava/, engine/, verify-lava/, verify-engine/); the logs are in the
+  lead's scratch `b5-scratch/accept6-play-*/`.
+- **What holds** (their own runs): lava.js 60/60; lava-audit rules 14 to 47 at all six levels; lava-spret 10/10,
+  lava-leap 3/3, lava-notch 3/3; the full lava-bots set at 30 Hz, 0 lava deaths in 840 bot-trials; all 23 specials x
+  120 bots, 0 lava deaths; the Mitts gate 0 deaths in 135 leaps and 480 trials of the reviewer's own at 17 edge
+  classes; net-spret 6/6; caldera-pocket 8/8 and 320 drives into the buttresses, 0 pinned; matches in four modes with 0
+  lava deaths, 0 sea falls, console 0; lookout-claim 7/7; lava-karp 10/10; check-maps 1807 x3 / 1869 / 1676; stage-audit
+  not stale in five modes; caldera-art 12/12. bubble-push Halyard 37/37 and Highmark 57/57 at 60 and 30 Hz; sub-dash
+  48/48, net-sub-dash 7/7; sp-rules 45/45; sub-bobber 84/84; net-blower-team 6/6; net-bubble-size 24/24 plain and
+  lagged; net-bubble-roll 7/7; net-lava 13/13 twice; an online Turf War 9/9; the HOST leaving with a bubble out 8/8
+  (A6.8's open case, now run); stage-mods 36/36, world-build 5/5, beta-content 9/9; Halyard and Bluestone matches
+  clean; perf6 inside the limits.
+- **Major 1 (lava), stands:** a special's return from a top that MOVES lands the kid in the lava. An Ink Jet set off on
+  a Pumice stone at t 71 to 73 (the fall): the marker moves to dry floor, then moves BACK over the open lake once the
+  stone has sunk more than 0.6 m, and the kid is flown there: 18 of 18 dead (the verifier, a player who presses
+  nothing). An Ink Jet set off on Organ L's lookout at t 34 to 40 (the rise): the return keeps the take-off height
+  and comes down inside the risen column: 12 of 18 dead, 6 pushed off the lookout. A teammate's super jump to that
+  player dies the same way (16 of 24). Cause, `src/game/lava.js`: `_landLost` applies the stone rule only while
+  |y - R.top| < 0.6 and takes a floor of -Infinity as "not lost"; `returnSpot` then moves the marker back; nothing in
+  `returnSpot` or `superJumpLanding` reads an Organ's risen top. The reviewer's mend, patched in the page: 0 dead in 54.
+- **Major 2 (bubbles), stands:** ruling 8 ("it throws nobody") fails on Organ L's lookout. An enemy bubble squeezes a kid
+  through the crown (gaps 0.51 m, a body 0.76 m) into the lava: 27 and 28 of 480 placed-bubble trials, 31 of 480 at
+  the verifier's; with a bubble really blown from Organ B (the step up to the lookout) 13 of 240 at 60 Hz and 20 of
+  360 at 30 Hz; 0 without the bubble. Cause, `src/game/bubbleHold.js`: `easeOut` asks the stage (pushOk: floor and
+  lava) but never whether the body FITS at the spot, so the next `Physics.collideBody` throws the body out on the
+  nearer side; and in the rise the hold takes back the rising floor's lift (feet 0.73 m under the deck, then one-frame
+  moves of 1.0 to 2.4 m). Some deaths come with no frame over 0.12 m: the body is squeezed through slowly. Better than
+  before the round (112 of 720 at acadd191), but it kills through a fence built to hold. The same missing question
+  moves a body 0.3 to 1.2 m in one frame beside two walls with a PLACED bubble (the Casting Floor's corner at
+  (5.0, 0, -11.3), the Ladle Road's bend at (21.5, 2.4, -7.1)); with a really blown one 0 of 80: minor on its own.
+- Minors: one Bazookarp bot stood 5.25 s at the ladle gantry's mouth (7.4, 1.3, -11.3) in 1 of 4 matches, not
+  reproduced in 430 steered bodies; lava-match turf's lookout line failed in 2 of 3 matches because the one long-range
+  kit was splatted on the way; the Sponge Mitts' "no landing" cross is drawn at the sea's height, under the lava; the
+  A5.3 report's "the kid lands dry in every case" was true of its own cases only; a new host's object numbers start
+  again at a leaver's (`registry.js:135`); the joint strips take 1.8 s of this stage's 4.3 s load (Halyard 2.4 to
+  2.7 s); `tower-match.cjs` and `karp-match.cjs` print no lava splats.
+- A fact for every test of a "player": page.cjs boots with ?autopilot, so the local player carries a bot brain. A trial
+  of "nothing pressed" must set `me.bot = null` (or still its brain) first. The reviewer's return trials did not, and
+  `tests/lava-spret.js` has no such line either.
+### Rulings
+20. **A special's return and a super jump never end in the lava, from a moving top either** (A4 section 3 stands as
+    written). A take-off spot over a Pumice stone is judged by whether the stone is up AT TOUCHDOWN, whatever its top
+    is now; a spot in the region with no floor under it is lost; the marker, once moved to dry floor, does not move
+    back to a spot that has no floor. A spot inside an Organ's footprint lands on that Organ's top as it will be at
+    touchdown, and the marker rides with it. Mended now: A6.14.
+21. **Ruling 8 holds at the crown and beside walls:** a bubble never puts a body where the body does not fit, and
+    never takes back the lift of the floor that carries it. Where no spot both fits and is allowed, the body stays (as
+    at a lava edge). If the rise cannot be made clean any other way, the fallback is allowed and must be reported: a
+    body standing on a floor that is rising is not held by a bubble for those frames. Mended now: A6.15.
+22. **The Mitts' cross on the lava** is mended with A6.14 (a small second item): on a stage with a liquid of its own the
+    cross lies on that liquid's surface, and it shows instead of the ring when the predicted spot is under it.
+23. **Batch 6, not tonight:** a new host's object counter (raise it past the numbers seen for adopted squidkids); the
+    joint strips' load cost (keep the computed strips per layout and mode, or bake them beside the lightmap: no change
+    of look); the lookout line of lava-match judged over a set of matches; lava splats in the cause lines of
+    tower-match.cjs and karp-match.cjs; the two placed-bubble wall spots if A6.15's fit question does not already
+    close them (it should: they are in its test).
+24. **The Bazookarp bot at the ladle gantry's mouth** is watched, not chased: the final record runs its Bazookarp
+    matches with DIAG=2; a second sighting at (7.4, 1.3, -11.3) makes it a batch 6 item with the trail.
+### A6.14 (one builder, worktree st-b5-caldera-ret, branch b5-caldera-a6-14; `src/game/lava.js`, `src/game/kits/mitts.js` showPreview, their tests; Mac mini jobs 92 to 95)
+1. `lava.js` `_landLost`, `returnSpot`, `superJumpLanding` by ruling 20. Tests: rider cases in `tests/lava-spret.js`
+   with the local player's brain OFF (Pumice stones set off at 66, 69, 71 and 73 on three stones of both halves; Organ L
+   and its twin at 24, 30, 34, 37, 40 and 45; five spots on the top; an Ink Jet, and a Zipline flown away from the
+   top; the kid lives, lands within 0.5 m of a floor that is there, on Organ L on the risen top; the marker is never
+   over open lava after its first move); a teammate's super jump to a player in an Ink Jet on a stone and on Organ L;
+   one Organ L case in `net-spret.cjs` (both screens' markers together and on the top). The old cases keep passing;
+   check that they too run with the brain off, and say what changes if they did not.
+2. `kits/mitts.js` showPreview by ruling 22, with a picture before and after from a kid aiming a leap at the lake at
+   LOW and at HIGH. No change on a stage without a liquid of its own (Halyard's cross lies on the sea as before).
+The report corrects A5.3's line. Then a read-only code review with its own trials.
+### A6.15 (one builder, worktree st-b5-caldera-crown, branch b5-caldera-a6-15; `src/game/bubbleHold.js`, `tests/bubble-push.js`; Mac mini jobs 96 to 99)
+1. `bubbleHold.js` by ruling 21: the fit question in `easeOut` (`G.physics.bodyFits`), the lift in `holdOut` /
+   `holdPiece`, and a backstop at the frame's end (a body a bubble touched this frame that ends on a spot pushOk refuses,
+   or where it does not fit, or farther from its mark than its own step plus the ease allows, goes back to its mark at
+   the floor's height). The reviewer's trial of the first two alone left 18 deaths in 480 (`engine/fix-trial.patch`),
+   13 of them in the rise: the lift is the larger part.
+2. Tests: a 'crown' part in `tests/bubble-push.js` (both L organs; LOW, the rise, HIGH; a kid standing and a kid
+   walking back to the middle; placed bubbles as `engine/trial-walls.js` only=lookout, 80 seeded trials a row, and
+   bubbles really blown by an enemy on Organ B as `verify-engine/trial-real.js`; it counts DEATHS and bodies outside the
+   crown, not only the one-frame move: 0 and 0) and a 'walls' part (the two spots above, placed bubbles: no frame over
+   the bound, nobody in a solid), at 60 and 30 Hz. Both parts must FAIL on 512a944f's bubbleHold.js.
+3. A bubble stays a wall: every line of bubble-push that passed still passes on Halyard and Highmark at 60 and 30 Hz;
+   caldera-pocket 8/8; sub-dash; sp-rules; net-bubble-roll 7/7; net-bubble-size 24/24; lava-audit rule 47 e; a match's
+   per-frame hash with no bubble in it does not change.
+Then a read-only code review with its own trials.
+### Then
+Both branches are merged into b5-caldera-final after A6.13; the boss half of review 6 runs at A6.13's head meanwhile
+(its field is the boss; neither round touches `boss.js`, `bossBrain.js` or pushOk), and the Mac mini's record is taken
+at the final head with all three rounds in.
