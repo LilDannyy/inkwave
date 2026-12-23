@@ -501,7 +501,7 @@ function landing(b, a, yaw, L) {
 // 0.75 m past it, is asked what the line is asked: is there any, no more than 2 m down, dry 1.5 s after the body is there
 // [b5-caldera] fix round A6.16: a dash begun on the ground is flown too, 0.75 m of its run-out with it. One that keeps to its floor
 // is the line looked at above: that answer stands. One that runs off an edge (off) comes down past the
-// line and is asked what an air dash is asked.
+// line and is asked what an air dash is asked. A landing on an off-limits roof is refused (it slides the body off, anywhere)
 const _fp = new V3(), _fc = makeContacts(), _fg = new GroundHit(), AIR_LAND = { x: 0, y: 0, z: 0, t: 0, off: false, why: '' };   // (AIR_LAND: the last flight's landing, for tests)
 function airLanding(b, a, sx, sz, L) {
   const P = PLAYER, D = S(), SM = G.match?.stage, ph = G.physics, F = 1 / 60, T = D.dashTime, v0 = L / (0.7 * T), E = Math.min(D.endSpeed, 0.4 * v0);
@@ -531,7 +531,7 @@ function airLanding(b, a, sx, sz, L) {
       ground = false;
       if (stick) { ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, _fg, false); ground = _fg.hit; if (!ground) { A.off = off = true; if (dash) vy = clamp(vy, D.airVyMin, D.airVyMax); } }
       else if (vy <= 0) { ph.groundProbe(p.x, p.y, p.z, Math.max(prevY, p.y) - p.y + P.ledgeAssist, 0.02, P.footRadius, _fg, false); ground = _fg.hit && _fg.y >= p.y - 0.02; }
-      if (ground) { p.y = _fg.y; vy = 0; }
+      if (ground) { p.y = _fg.y; vy = 0; if (off && _fg.block >= 0 && a.isRoofFor(G.level.blocks[_fg.block])) return no('roof'); }
       if (!ground || dash) continue;
       A.x = p.x; A.y = p.y; A.z = p.z; A.t = t + F;
       if (!off && run < 0.75) continue;
