@@ -6,6 +6,44 @@ Worktree `/Users/danielosling/Desktop/1/st-b5-caldera-crown`, branch `b5-caldera
 **Verdict I would give myself:** the squeeze is gone: 0 bodies through the crown where 19 to 71 a run went before. **The fallback is NOT in:** a bubble holds a body on a rising floor as on any other.
 **Point a is not met to the letter:** the reviewers' trial still counts 0 to 2 lava deaths in 480. Those kids leave by the open north flat, stand on dry floor, and the trial's own "walk home" then steers them into the lake (section a).
 
+## Addendum by the second builder (2026-12-24, 01:00 to 02:00): what was left
+**No code under src/ changed since cc3a52a9.** One test commit, 8ae5cf1b. The sections below stand, except where this one says otherwise.
+
+1. **net-bubble-roll is settled: the test's fault, not the mend's.** The autopilot's brain has its special full from the first frame and
+   sometimes sets it off before the test stills the brain. A Zooka then holds A's trigger for 8 s, into the first of the three attempts;
+   there the first press is a jump, not a roll. A frame trace caught it (`runs/g-rolltr31.txt`: `active zooka` at the start, still active at the press).
+   - A Zooka forced on: the old test on **eeda2456's tree** fails the same line the same way, rolls 1, 2, 2 (`g-roll-before-oldtest-forced`).
+   - The test now ends that special first. A Zooka forced on: 7/7; plain: 7/7 (`g-roll-after-newtest-forced`, `g-roll-after-newtest`).
+2. **Point a, at the final bubbleHold.js, all four seeds and both rates** (the *-stay check below ran one commit earlier and on fewer seeds):
+
+   | trial | died | through the crown | left by the north flat, alive |
+   |---|---|---|---|
+   | the reviewers' own (section a) | 9 of 5040 | 0 | 516 |
+   | the same, the walk to the middle stopped once the kid is off the top (`g1-stay-*`) | **0 of 5040** | 0 | 533 |
+
+   - **Still not the letter of the order.** It allows the north flat only "under the kid's own steps", and 389 of the 2520 STANDING kids were
+     carried out over it by the bubble (that, or the kid's own walk, for the 2520 who walk: 144). They stand on Organ B's dry top, alive.
+   - I did not shut the flat: a drop of up to 0.5 m onto dry floor is what pushOk allows everywhere, so that is a new rule, not a mend.
+   - The rise is clean at the crown (0 through it, 0 feet under the deck), so ruling 21's fallback is still not in.
+3. **Single Electron runs here** that were missing (swap 5.6 GB, level 1):
+
+   | run | result | log in `runs/` |
+   |---|---|---|
+   | caldera-pocket at the final code | 8/8, console errors none | `g-pocket` |
+   | net-bubble-size with lag | 24/24 | `g-size-lag` |
+   | parts `crown` and `walls` on eeda2456's bubbleHold.js, 60 Hz | 2/23: every row of both parts fails, the 2 are set-up lines | `g-old-parts60` |
+   | the reviewers' trial-walls only=lookout, seed 3, 60 Hz | 7/7 (0 of 480 died) | `g-el-look3-60` |
+
+### Owed to the Mac mini (paused by the user; nothing waits on it)
+- **JOB-98** (queued, pinned at cc3a52a9, same src): the whole gate again, plus what ran in node only: the two parts on the old file at 30 Hz,
+  the lookout trial at 30 Hz, trial-real at 60 and 30 Hz. It carries the OLD net-bubble-roll: a 6/7 there with rolls 1, 2, 2 is the fault in 1.
+- **JOB-99** is withdrawn: its question is answered.
+- If JOB-98 does not run, in Electron at the release head (`tools/botlab/run.sh tools/botlab/page.cjs`, `MAP=caldera MODE=turf`; RV = `tools/botlab/jobs/batch5/stages/caldera/review-tools/accept6-play`):
+  - `PAGE=$RV/engine/trial-walls.js PAGE_ARGS="only=lookout;n=80;seed=3;hz=30"`
+  - `PAGE=$RV/verify-engine/trial-real.js PAGE_ARGS="only=look;n=20;seed=77;hz=60"`, and `n=30;seed=77;hz=30`
+  - on a tree with eeda2456's bubbleHold.js: `PAGE=tools/botlab/tests/bubble-push.js PAGE_ARGS="only=crown,walls;hz=30"`
+  - The two trials at 30 Hz and trial-real can show the few deaths of section a.
+
 ## What changed in bubbleHold.js, and which trace asked for it
 | line | piece | the trace that asked for it | without it (the rest in) |
 |---|---|---|---|
@@ -86,9 +124,11 @@ Turf War, 180 s, seeds 5 and 6, on caldera and Halyard, no Bubble Blower: the ha
 Added: 0.01 to 0.10 ms at the median, 0.13 ms at the 99th percentile. The worst frames are the highest of three passes on a busy Mac and jump about (the rise: 0.15, 0.16 and 0.42 ms; one earlier pass 0.65), so I do not read the single 0.34 ms over as the code's.
 
 ## Open
-1. Point a to the letter: 9 deaths left in 5040 trials, by the trial's walk (section a). Yours to rule: accept, or have the trial's walker stop once it is off the top.
-2. net-bubble-roll: read JOB-99.
-3. JOB-98 has not run: read it when the runner is back (it also runs the new parts on the old file and the lookout trials in Electron, and net-bubble-size with lag). The lookout trials and the "fails on the old file" runs are proved in node only.
-4. A kid wedged in a pocket of the crown now stands still with the bubble over them until it has drifted off or popped. That is ruling 21's "the body stays"; nobody has looked at it in the game.
+1. **Yours to rule:** may a bubble carry a kid out over the lookout's open north flat onto Organ B's dry top? It does now, as before the round.
+   If not, that is a new rule in `easeOut`; if so, point a is met but for the trial's own walk into the lake (9 of 5040).
+2. Owed to the Mac mini: see the addendum.
+3. A kid wedged in a pocket of the crown now stands still with the bubble over them until it has drifted off or popped. That is
+   ruling 21's "the body stays"; nobody has looked at it in the game.
+4. Halyard has no pushOk: bubbles still carry kids off its piers (standing kids 4 of 75 before, 7 now; all modes 46 before, 42 now).
 5. The ablation figures in the first table are from the commits before the last; `lift`'s from the final test file on the code before it.
-6. The round took about five hours, not three; the last hour and a half was the gate run here.
+6. The round took about six hours, not three.
