@@ -131,3 +131,11 @@ The lookout trials can show the few deaths of the trial's own walk into the lake
 2. Causes A and B at static lips, older than the round: batch 6. B is the one a player would notice.
 3. A squid pressed at a static step's face, 0.29 m (section 2).
 4. The online tests and the other Electron pages have not run on this code.
+
+## Addendum: a second builder's check (Opus, 2026-12-24; no code changed)
+Taken over at dfaa56d8, clean and pushed. I ran two things again and read the logs behind the two open rulings.
+- **Part `stone`, a fresh SEED (9101):** 65da4611 2/6, the worktree 6/6 (`runs/v-stone-old`, `runs/v-stone-new`).
+- **The 0.117 s trial (Open 1) is as section 3 says.** It is trial 10 of `sink.js` seed 407, 60 Hz: a kid at (-21.24, 0.60) who had stepped up onto the coping at y 1.3 beside race6. The seven frames, 0.317 to 0.417 s, are the same in every number on 65da4611 and now (`runs/t407b`, `runs/t407`, lines `T10`; the page is now `review-tools/a6-20/sink3.js`, `PAGE_ARGS` `hz=60;seed=407;stone=1;tr=1`). On 65da4611 the same kid then hangs a second time, over the sinking stone, from 0.917 s; now it does not.
+- **The mend does not act in those frames:** the mark stands on the coping, and `easeOut` sets the kid 0.1 m off it each frame. Ending them means a change to `easeOut`, which rulings 39 to 41 do not order. So item 3's "0 over 0.1 s" stays missed by that one trial, unless the lead accepts it.
+- **The cost row (Open 1):** the logs carry the numbers of section 4. I did not measure again.
+- The order's closing read-only review is still to be done, by somebody who did not build this.
