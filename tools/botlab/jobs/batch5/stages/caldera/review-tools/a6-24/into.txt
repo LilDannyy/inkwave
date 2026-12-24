@@ -1,0 +1,9 @@
+into1 SEED=1 N=600 into.mjs
+into2 SEED=2 N=600 into.mjs
+into3 SEED=3 N=600 into.mjs
+into4 SEED=4 N=600 into.mjs
+into5 SEED=5 N=600 into.mjs
+into6 SEED=6 N=600 into.mjs
+into7 SEED=7 N=600 HZ=30 into.mjs
+into8 SEED=8 N=400 HZ=120 into.mjs
+into9 SEED=9 N=600 HZ=120 into.mjs
