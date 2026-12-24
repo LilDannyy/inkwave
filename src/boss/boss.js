@@ -331,10 +331,10 @@ export class Boss {
       // [b5-caldera] fix round A6.24 (ruling 54): a Mitts leap in the air is asked for the whole of its flight, not for 0.25 s along a floor it
       // is not on. Dry, it goes on: on the kid's own line but for the part into the boss, or else (it leads against the way out the push
       // is on) as the push left it. Neither dry: in the last frame the boss has it the same two cuts as below, each only where THAT
-      // flight is dry; before that, or with nothing dry, as any other body. One aimed AT the boss (within 60 degrees of straight into it where it
+      // flight is dry; before that, or with nothing dry, as any other body. One aimed AT the boss (within 45 degrees of straight into it where it
       // touches it) is stopped as any other body is, and what is left of it asked and cut in that last frame
       let ruled = false;
-      if (leap && !kit.atBoss && kit.leapV.x * ux + kit.leapV.z * uz < -0.5 * kit.leapH) kit.atBoss = true;
+      if (leap && !kit.atBoss && kit.leapV.x * ux + kit.leapV.z * uz < -0.7 * kit.leapH) kit.atBoss = true;
       if (leap && moving && !kit.atBoss) ruled = this._flies(a, S, tx, tz, vx1, vz1) || ((v.x !== vx1 || v.z !== vz1) && this._flies(a, S, tx, tz, v.x, v.z)) || (!this._handNext(a, S, tx, tz, s, c, dt) && this._cutLeap(a, S, tx, tz, rx, rz));
       if (moving && !ruled && !this._keeps(a, S, tx, tz, rx, rz)) {
         this._offMissing(a, S, tx, tz, rx, rz);
