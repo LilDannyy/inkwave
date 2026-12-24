@@ -335,12 +335,12 @@ export class Boss {
       // touches it) is stopped as any other body is, and what is left of it asked and cut in that last frame
       let ruled = false;
       if (leap && !kit.atBoss && kit.leapV.x * ux + kit.leapV.z * uz < -0.7 * kit.leapH) kit.atBoss = true;
-      if (leap && moving && !kit.atBoss) ruled = this._flies(a, S, tx, tz, vx1, vz1) || ((v.x !== vx1 || v.z !== vz1) && this._flies(a, S, tx, tz, v.x, v.z)) || (!this._handNext(a, S, tx, tz, s, c, dt) && this._cutLeap(a, S, tx, tz, rx, rz));
+      if (leap && moving && !kit.atBoss) ruled = this._flies(a, S, tx, tz, vx1, vz1, dt) || ((v.x !== vx1 || v.z !== vz1) && this._flies(a, S, tx, tz, v.x, v.z, dt)) || (!this._handNext(a, S, tx, tz, s, c, dt) && this._cutLeap(a, S, tx, tz, rx, rz, dt));
       if (moving && !ruled && !this._keeps(a, S, tx, tz, rx, rz)) {
         this._offMissing(a, S, tx, tz, rx, rz);
         if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
       }
-      if (leap && kit.atBoss && (v.x !== 0 || v.z !== 0) && !this._handNext(a, S, tx, tz, s, c, dt) && !this._flies(a, S, tx, tz, v.x, v.z)) this._cutLeap(a, S, tx, tz, rx, rz);   // [b5-caldera] A6.24
+      if (leap && kit.atBoss && (v.x !== 0 || v.z !== 0) && !this._handNext(a, S, tx, tz, s, c, dt) && !this._flies(a, S, tx, tz, v.x, v.z, dt)) this._cutLeap(a, S, tx, tz, rx, rz, dt);   // [b5-caldera] A6.24
       // [b5-caldera] fix rounds A6.18, A6.21 (rulings 28, 43): the same for the line of a roll or a dash, in every frame the boss has
       // the body in hand: whether it bent that line or only shoved the body along it. (E.lx, E.lz: the line as the push left it, so
       // another one is a new press; E.ox, E.oz: as the kid pressed it. A roll the boss never has in hand is the kid's own)
@@ -377,14 +377,14 @@ export class Boss {
     if (ve > 0) { v.x -= (ve * ex) / el; v.z -= (ve * ez) / el; }
   }
   // [b5-caldera] A6.24: does a's leap come down dry from (x, z) at (vx, vz)? Then that is its velocity. And the two cuts for one that does not
-  _flies(a, S, x, z, vx, vz) { if (!MAIN_KITS.mitts.leapDry(S, a, x, z, vx, vz, !a.weaponRunner.kit.atBoss)) return false; a.vel.x = vx; a.vel.z = vz; return true; }
+  _flies(a, S, x, z, vx, vz, dt) { if (!MAIN_KITS.mitts.leapDry(S, a, x, z, vx, vz, !a.weaponRunner.kit.atBoss, dt)) return false; a.vel.x = vx; a.vel.z = vz; return true; }
   _handNext(a, S, x, z, s, c, dt) {   // will the push have a in hand again in the next frame (as the boss moves now, and over floor)?
     const nx = x + a.vel.x * dt, nz = z + a.vel.z * dt;
     return PUSH_C.some((p, i) => { const q = this._bodyPrev[i], w = q.jump ? 0 : dt; return Math.hypot(nx - this.pos.x - s * p.z - q.vx * w, nz - this.pos.z - c * p.z - q.vz * w) < p.r - 0.03; }) && S.pushOk(a, nx, nz);
   }
-  _cutLeap(a, S, x, z, rx, rz) {
+  _cutLeap(a, S, x, z, rx, rz, dt) {
     const v = a.vel, vx = v.x, vz = v.z; this._offMissing(a, S, x, z, rx, rz);
-    if (((v.x !== vx || v.z !== vz) && this._flies(a, S, x, z, v.x, v.z)) || this._flies(a, S, x, z, 0, 0)) return true;
+    if (((v.x !== vx || v.z !== vz) && this._flies(a, S, x, z, v.x, v.z, dt)) || this._flies(a, S, x, z, 0, 0, dt)) return true;
     v.x = vx; v.z = vz; return false;
   }
   // may the push take the body out along (kx, kz)? → W: this frame's step, the length out, and the way still to go in the next

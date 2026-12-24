@@ -786,9 +786,9 @@ function botFlightOk(a, k, c, count = true) {
 }
 // one flight: why it is refused, or (dry) whether a face turned it on the way
 // [b5-caldera] fix round A6.24: st = a leap already under way (leapDry below): { vx, vz: its velocity now (hx, hz: the launch's, as
-// kit.leapV holds it), slid, t: s since the launch, ahead: s the floor it lands on must stay, walk: how its run-out ends }; none: a leap from its launch
+// kit.leapV holds it), slid, t: s since the launch, ahead: s the floor it lands on must stay, walk: how its run-out ends, dt: the frame's time }; none: a leap from its launch
 function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan, st = null) {
-  const P = PLAYER, ph = G.physics, w = W(), cc = _fc, gh = _fg, p = _fp.set(x0, y0, z0), F = PRED_DT, walk = st ? st.walk : w.moveSpeedCharging * 2, t0 = st ? st.t : 0, ahead = st ? st.ahead : 1.5;   // [b5-caldera] A6.24 (st)
+  const P = PLAYER, ph = G.physics, w = W(), cc = _fc, gh = _fg, p = _fp.set(x0, y0, z0), F = st ? st.dt : PRED_DT, walk = st ? st.walk : w.moveSpeedCharging * 2, t0 = st ? st.t : 0, ahead = st ? st.ahead : 1.5;   // [b5-caldera] A6.24 (st)
   let vx = st ? st.vx : hx, vy = hy, vz = st ? st.vz : hz, slid = !!st && st.slid, leaping = true, ground = false, tLand = -1, slow = 0;
   for (let t = F; t <= 4 + 1e-6; t += F) {
     const s = Math.hypot(vx, vz);
@@ -846,10 +846,10 @@ function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan, st = null) {
 // what it is, the stick let go: the floor dry as it lands, the run-out braked to a stop, a wall it sticks to its own choice. One the hand has
 // bent must be surer, as a bot's: from 0.12 m to each side and on too, with the air's drag and without, the floor there for 1.5 s more (sure = false: not so,
 // for one the boss has stopped: only what surely ends in the lava)
-const _st = { a: null, vx: 0, vz: 0, slid: false, t: 0, ahead: 0, walk: 0 };
-function leapDry(SM, a, x, z, vx, vz, sure = true) {
+const _st = { a: null, vx: 0, vz: 0, slid: false, t: 0, ahead: 0, walk: 0, dt: PRED_DT };
+function leapDry(SM, a, x, z, vx, vz, sure = true, dt = PRED_DT) {
   const k = a.weaponRunner.kit, L = k.leapV, own = !sure || (!k.slid && Math.hypot(vx - L.x, vz - L.z) < 2), h = Math.hypot(vx, vz);
-  _st.a = a; _st.vx = vx; _st.vz = vz; _st.slid = k.slid; _st.t = k.leapT; _st.ahead = own ? 0 : 1.5; _st.walk = own ? 0 : W().moveSpeedCharging * 2;
+  _st.a = a; _st.vx = vx; _st.vz = vz; _st.slid = k.slid; _st.t = k.leapT; _st.dt = clamp(dt, 1 / 150, 1 / 25); _st.ahead = own ? 0 : 1.5; _st.walk = own ? 0 : W().moveSpeedCharging * 2;
   for (const [side, on] of _FOFF) {
     for (const drag of [true, false]) {
       const q = flyLeap(SM, x + (h > 0.3 ? (vx * on - vz * side) / h : side), a.pos.y, z + (h > 0.3 ? (vz * on + vx * side) / h : on), L.x, a.vel.y, L.z, drag, own, _st);
