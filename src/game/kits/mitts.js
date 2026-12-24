@@ -59,7 +59,7 @@ function K(r) {
       // leap charge
       charging: false, charge: 0, chargeT: 0, chargeAir: 0, full: false, loop: null,
       // leap in flight
-      leaping: false, leapT: 0, leapV: new THREE.Vector3(), leapH: 0, slid: false, trail: 0, trailP: new THREE.Vector3(), predT: 0,
+      leaping: false, leapT: 0, leapV: new THREE.Vector3(), leapH: 0, slid: false, atBoss: false, trail: 0, trailP: new THREE.Vector3(), predT: 0,
       land: { kind: 'none', pos: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0), hitPt: new THREE.Vector3(), block: -1, t: 0, n: 0 },
       landT: 9,
       // wall cling
@@ -393,7 +393,7 @@ function releaseLeap(r, k) {
   if (k.botWant >= 0) MITTS_BOT.taken++;   // [b5-caldera] (a bot's leap: lava-bots mitts counts them)
   k.botWant = -1;
   a.vel.copy(v); a.grounded = false; a.coyote = 0; a.jumpBuffer = 0;
-  k.leaping = true; k.leapT = 0; k.slid = false; k.leapV.set(v.x, 0, v.z); k.leapH = Math.hypot(v.x, v.z);
+  k.leaping = true; k.leapT = 0; k.slid = false; k.leapV.set(v.x, 0, v.z); k.leapH = Math.hypot(v.x, v.z); k.atBoss = false;   // [b5-caldera] A6.24 (atBoss: boss.js _pushOne)
   k.trail = 0; k.trailP.copy(a.pos); k.predT = 0;
   predictLeap(a.pos, v, k.land, null);
   a.character.trigger('jump');
@@ -785,15 +785,18 @@ function botFlightOk(a, k, c, count = true) {
   return true;
 }
 // one flight: why it is refused, or (dry) whether a face turned it on the way
-function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan) {
-  const P = PLAYER, ph = G.physics, w = W(), cc = _fc, gh = _fg, p = _fp.set(x0, y0, z0), F = PRED_DT, walk = w.moveSpeedCharging * 2;
-  let vx = hx, vy = hy, vz = hz, slid = false, leaping = true, ground = false, tLand = -1, slow = 0;
+// [b5-caldera] fix round A6.24: st = a leap already under way (leapDry below): { vx, vz: its velocity now (hx, hz: the launch's, as
+// kit.leapV holds it), slid, t: s since the launch, ahead: s the floor it lands on must stay, walk: how its run-out ends }; none: a leap from its launch
+function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan, st = null) {
+  const P = PLAYER, ph = G.physics, w = W(), cc = _fc, gh = _fg, p = _fp.set(x0, y0, z0), F = PRED_DT, walk = st ? st.walk : w.moveSpeedCharging * 2, t0 = st ? st.t : 0, ahead = st ? st.ahead : 1.5;   // [b5-caldera] A6.24 (st)
+  let vx = st ? st.vx : hx, vy = hy, vz = st ? st.vz : hz, slid = !!st && st.slid, leaping = true, ground = false, tLand = -1, slow = 0;
   for (let t = F; t <= 4 + 1e-6; t += F) {
     const s = Math.hypot(vx, vz);
     if (ground) {   // the brake, down to the landing walk (actor.js _horizontal, over speed)
       const ns = s > walk ? Math.max(walk, s - P.runDecel * (P.runDecelMin + (1 - P.runDecelMin) * smoothstep(0, P.runDecelKnee, s - walk)) * F) : s, m = s > 1e-4 ? ns / s : 0;
       vx *= m; vz *= m;
-    } else if (!leaping || (slid && drag)) { const m = s > 1e-4 ? Math.max(0, s - P.airDecel * F) / s : 0; vx *= m; vz *= m; }
+    } else if (!leaping || ((slid || st) && drag)) {   // ([b5-caldera] A6.24, st: the air's drag of each frame, which update() takes back only after the step)
+      const m = s > 1e-4 ? Math.max(0, s - P.airDecel * F) / s : 0; vx *= m; vz *= m; }
     const n = leaping ? Math.max(1, Math.ceil((Math.hypot(vx, vz) * F) / 0.2)) : 1, dt = F / n;
     for (let i = 0; i < n; i++) {
       const stick = ground, prevY = p.y;
@@ -817,15 +820,16 @@ function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan) {
     if (SM.wet(p.x, p.z, p.y, t)) return slid ? 'refSlide' : tLand < 0 ? 'refUnder' : 'refRun';
     if (ground) {
       tLand = t;
+      if (st && gh.block >= 0 && st.a.isRoofFor(G.level.blocks[gh.block])) return slid;   // [b5-caldera] A6.24 (a roof slides it off, never into the lava: actor.js _roofExit)
       // (the floor under it, as it will be 1.5 s on: the bots' _landAhead)
-      if (SM.wet(p.x, p.z, p.y, t + 1.5)) return slid ? 'refSlide' : leaping ? 'refLand' : 'refRun';
+      if (SM.wet(p.x, p.z, p.y, t + ahead)) return slid ? 'refSlide' : leaping ? 'refLand' : 'refRun';
       leaping = false;
       // it walks: 0.6 m more on, then the brain has it
       if (Math.hypot(vx, vz) <= walk + 1e-3 && (slow += Math.hypot(vx, vz) * F) >= (Math.hypot(vx, vz) > 0.3 ? 0.6 : 0)) return slid;
     } else if (leaping) {
       // (update(), at the frame's end: a face it can stick to clings — a wall leap's plan, judged by wallOverHazard there;
       // any other lets go of the launch's speed; else the kit holds it)
-      if (!slid && cc.wall && t > 0.03) {
+      if (!slid && cc.wall && t0 + t > 0.03) {
         if (-(hx * cc.wallNormal.x + hz * cc.wallNormal.z) > 1.5 && clingableAt(p, cc.wallNormal, cc.wallBlock)) return wallPlan || !wallOverHazard(p) ? slid : 'refSlide';
         slid = true;
       }
@@ -835,6 +839,26 @@ function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan) {
     if (p.y < P.waterY) return 'refNone';
   }
   return 'refNone';
+}
+// [b5-caldera] fix round A6.24 (ruling 54): the boss's hand (boss.js _pushOne) asks: does a's leap, under way, come down dry if it goes on from
+// (x, z) at (vx, vz) and the vertical speed it has? Flown as update() flies it: under 2.2 m/s off the launch's speed it is back on that
+// in the next frame, more and the kit has let go of it (slid). The kid's own line (own: the hand took nothing that stays) is judged for
+// what it is, the stick let go: the floor dry as it lands, the run-out braked to a stop, a wall it sticks to its own choice. One the hand has
+// bent must be surer, as a bot's: from 0.12 m to each side and on too, with the air's drag and without, the floor there for 1.5 s more (sure = false: not so,
+// for one the boss has stopped: only what surely ends in the lava)
+const _st = { a: null, vx: 0, vz: 0, slid: false, t: 0, ahead: 0, walk: 0 };
+function leapDry(SM, a, x, z, vx, vz, sure = true) {
+  const k = a.weaponRunner.kit, L = k.leapV, own = !sure || (!k.slid && Math.hypot(vx - L.x, vz - L.z) < 2), h = Math.hypot(vx, vz);
+  _st.a = a; _st.vx = vx; _st.vz = vz; _st.slid = k.slid; _st.t = k.leapT; _st.ahead = own ? 0 : 1.5; _st.walk = own ? 0 : W().moveSpeedCharging * 2;
+  for (const [side, on] of _FOFF) {
+    for (const drag of [true, false]) {
+      const q = flyLeap(SM, x + (h > 0.3 ? (vx * on - vz * side) / h : side), a.pos.y, z + (h > 0.3 ? (vz * on + vx * side) / h : on), L.x, a.vel.y, L.z, drag, own, _st);
+      if (typeof q === 'string') return false;
+      if (!q || own || h < 0.3) break;   // (no face, no slide: the drag changes nothing)
+    }
+    if (own) break;
+  }
+  return true;
 }
 // a planned leap (botPlan's prediction in _bp) a bot may take: landingOk, and its flight as the body flies it
 function botGo(r, k, c, yaw, pitch, kind = 'ground') {
@@ -1058,6 +1082,7 @@ MAIN_KITS.mitts = {
   update,
   jump,
   busy: (r) => !!(r.kit && r.kit.mitts && r.kit.leaping),
+  leapDry,   // [b5-caldera] fix round A6.24 (boss.js _leapDry)
   // [b5-sub-dash] a dash (kits/dash.js, SPEC §0.5 / D1.5): let go of the wall first; a leap charge is dropped, no leap
   letGo: (r, why) => { if (r.kit && r.kit.mitts) dropCling(r, r.kit, why); },
   dropCharge: (r) => { const k = r.kit && r.kit.mitts ? r.kit : null; if (!k || !k.charging) return false; cancelCharge(r, k); return true; },
