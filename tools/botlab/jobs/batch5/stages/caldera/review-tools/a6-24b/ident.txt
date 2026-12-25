@@ -1,0 +1,19 @@
+i-mine0-5 HASHES=1 SEED=44105 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b/h/mine0.mjs
+i-mine0-6 HASHES=1 SEED=44106 N=700 HZ=60 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b/h/mine0.mjs
+i-mine-2 HASHES=1 SEED=44102 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b/h/mine.mjs
+i-mine-3 HASHES=1 SEED=44103 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b/h/mine.mjs
+i-rv-1 HASHES=1 SEED=62211 N=60 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b/h/rv.mjs
+i-rv-3 HASHES=1 SEED=62213 N=60 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b/h/rv.mjs
+i-far N=90 /Users/danielosling/Desktop/1/st-b5-caldera-dash/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-18/far.mjs
+i-kin SEED=11 N=250 KIND=roll,dual,dash,air,hopdash,hop,walk,blade,kraken,stamp,slam,sj,jet kinds.mjs
+i-roll2 SEED=1 N=100 roll2.mjs
+i-mbot N=200 SEED=5 mbot.mjs
+h-cald-dash MAP=caldera SEED=62405 WEAPON=twins SUB=dash /Users/danielosling/Desktop/1/st-b5-caldera-dash/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-18/hash.mjs
+h-cald-def MAP=caldera SEED=62406 SUB=bomb /Users/danielosling/Desktop/1/st-b5-caldera-dash/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-18/hash.mjs
+h-cald-mitts MAP=caldera SEED=62407 WEAPON=mitts /Users/danielosling/Desktop/1/st-b5-caldera-dash/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-18/hash.mjs
+h-calamari MAP=calamari SEED=62401 WEAPON=mitts SUB=dash /Users/danielosling/Desktop/1/st-b5-caldera-dash/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-18/hash.mjs
+h-treehills MAP=treehills SEED=62402 WEAPON=mitts SUB=dash /Users/danielosling/Desktop/1/st-b5-caldera-dash/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-18/hash.mjs
+h-kelpline MAP=kelpline SEED=62403 WEAPON=mitts SUB=dash /Users/danielosling/Desktop/1/st-b5-caldera-dash/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-18/hash.mjs
+h-bluestone MAP=bluestone SEED=62404 WEAPON=mitts SUB=dash /Users/danielosling/Desktop/1/st-b5-caldera-dash/tools/botlab/jobs/batch5/stages/caldera/review-tools/a6-18/hash.mjs
+t-mitts MODE=turf MAP=caldera SEED=62408 WEAPON=mitts turf.mjs
+t-mitts2 MODE=turf MAP=caldera SEED=62409 WEAPON=mitts turf.mjs
