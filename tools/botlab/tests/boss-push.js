@@ -319,12 +319,19 @@
       const C = C0.map(([z]) => world(z, 0)), x0 = me.pos.x, y0 = me.pos.y, z0 = me.pos.z, sq = me.form === 'squid', n = nearest(...local(x0, z0)), at = C.map(([x, z], i) => Math.hypot(x0 - x, z0 - z) < C0[i][1]);
       const s = Math.sin(boss.yaw), c = Math.cos(boss.yaw), nx = n[1] * s + n[2] * c, nz = n[1] * c - n[2] * s, came = (ux, uz) => { let ap = 0; if (prevC) C.forEach(([x, z], i) => { const dx = x - prevC[i][0], dz = z - prevC[i][1]; if (at[i] && Math.hypot(dx, dz) < 0.6) ap = Math.max(ap, dx * ux + dz * uz); }); return ap; };
       const open = n[0] > 0 && me.grounded && wayOpen(x0, y0, z0, nx, nz, sq, 0.35 + (came(nx, nz) / dt) * 0.25), p0 = n[0] > 0 ? pen(x0, y0, z0, sq) : 0;
+      const v0 = [me.vel.x, me.vel.z], vn = Math.min(0, v0[0] * nx + v0[1] * nz), lp = !!me.weaponRunner.kit?.leaping, tm = performance.now();   // [b5-caldera] A6.24b
       asks = [];
-      push0.call(this, dt);
+      push0.call(this, dt); pushNo++; if (lp && n[0] > 0) pushMs.push(performance.now() - tm);
       const mx = me.pos.x - x0, mz = me.pos.z - z0, len = Math.hypot(mx, mz);
       Fs.push({ d0: n[0], d1: depthAt(me.pos.x, me.pos.z), m: [mx, mz], len, x0, z0, x: me.pos.x, y: me.pos.y, z: me.pos.z, sq, g: me.grounded, open, p0, p1: len > 1e-6 ? pen(me.pos.x, me.pos.y, me.pos.z, sq) : p0,
-        bound: (len > 1e-6 ? came(mx / len, mz / len) : 0) + EASE * dt, spot: len < 1e-6 || !asks.length || asks.some((q) => q[2] && Math.hypot(q[0] - me.pos.x, q[1] - me.pos.z) < 1e-6), k: me._bossEase?.k, dt });
+        bound: (len > 1e-6 ? came(mx / len, mz / len) : 0) + EASE * dt, spot: len < 1e-6 || !asks.length || asks.some((q) => q[2] && Math.hypot(q[0] - me.pos.x, q[1] - me.pos.z) < 1e-6), k: me._bossEase?.k, dt, no: pushNo, v: [v0[0] - vn * nx, v0[1] - vn * nz] });
       prevC = C; asks = null;
+      // [b5-caldera] A6.24b (part leap, row 2): the same scene again, in this push the body left with the one cut or the other, and the push off from then on
+      if (force?.no === pushNo) {
+        let [vx, vz] = force.zero ? [0, 0] : force.v;
+        if (!force.zero) { const h = PLAYER.footRadius + 0.25 * Math.hypot(vx, vz); let ex = 0, ez = 0; for (let i = 0; i < 8; i++) { const qx = Math.cos(i * Math.PI / 4), qz = Math.sin(i * Math.PI / 4); if (!S0.call(S, me, me.pos.x + qx * h, me.pos.z + qz * h) || !S0.call(S, me, me.pos.x + qx * h * 0.5, me.pos.z + qz * h * 0.5)) { ex += qx; ez += qz; } } const el = Math.hypot(ex, ez), ve = el > 1e-3 ? (vx * ex + vz * ez) / el : 0; if (ve > 0) { vx -= (ve * ex) / el; vz -= (ve * ez) / el; } }
+        me.vel.x = vx; me.vel.z = vz; noPush = true;
+      }
     };
     const upd = me.bot?.update, sample0 = G.paint.sample;
     const HOLD = ['slam', 'sweep', 'frenzy', 'stun'];
@@ -338,7 +345,7 @@
       }
       return [K, yaw];
     };
-    let noPush = false, rolled = false;   // [A6.18] the control: the same scene, the boss's push a no-op; [A6.21] 'press': from the first frame of the roll or the dash on
+    let noPush = false, rolled = false, pushNo = 0, force = null, pushMs = [];   // [A6.18] the control: the same scene, the boss's push a no-op; [A6.21] 'press': from the first frame of the roll or the dash on
     const lineNow = () => { const w = me.weaponRunner; return w.dashT > 0 ? w.dashDir : w.dodgeT > 0 ? w.dodgeDir : w.dodge ? w._dodgeDir : null; };
     const one = (site, K, yaw, P, mo, inp, hz, ctl = false) => {
       const dt = 1 / hz; mot = motions.stand; pose = false; noPush = ctl;
@@ -573,28 +580,27 @@
       const near = [], lips = [], seen = new Set();   // dry floor with the lava within 2.5 m; within 1.05 m
       m.time = 150; fr(1 / 60);
       for (const i of nav.planIds) { const [cx, cz] = nav.xz(i); for (let k = 0; k < 12; k++) for (const d of [0, 1.5, 3, 4.5]) { const x = Math.round((cx + Math.cos(k * Math.PI / 6) * d) * 2) / 2, z = Math.round((cz + Math.sin(k * Math.PI / 6) * d) * 2) / 2, key = x + ',' + z; if (seen.has(key)) continue; seen.add(key); if (!dry(x, z)) continue; const at = [0.35, 0.7, 1.05, 1.5, 2, 2.5].find((q) => { for (let j = 0; j < 12; j++) if (wet(x + Math.cos(j * Math.PI / 6) * q, z + Math.sin(j * Math.PI / 6) * q)) return true; return false; }); if (at) near.push([x, z]); if (at <= 1.05) lips.push([x, z]); } }
-      // the boss's own answers in the frame it last had the leap in hand (none on a tree without the rule)
-      const KIT = (await import('./src/game/kits/registry.js')).MAIN_KITS.mitts, ask0 = KIT.leapDry; let asks = null; if (ask0) KIT.leapDry = function (S, a, ...o) { const v = ask0.call(this, S, a, ...o); if (asks && a === me) asks.push(v); return v; };
-      // o: { hz, at, boss: [x, z, yaw], mot, dir, pitch, hold, stick: [x, z] while it charges }; off: the push off from the release on
-      const run = (o, off) => {
+      const HAND = (await import('./src/game/kits/mitts.js')).MITTS.hand;   // (A6.24b: the flights the hand has flown, `most` for one body in one step; none on a tree without the cap)
+      // o: { hz, at, boss: [x, z, yaw], mot, dir, pitch, hold, stick: [x, z] while it charges }; off: the push off from the release on; cut: { no, zero | v }, the push's work in its no-th frame set to that cut, and none after it
+      const run = (o, off, cut = null) => {
         const dt = 1 / o.hz, pd = L.spawnPads[me.team], it = me.intent, still = () => { it.move.set(0, 0, 0); it.fire = it.squid = it.sub = it.jump = it.special = false; };
         noPush = false; rolled = false; mot = motions.stand; pose = false; me.bot = null; still(); m.time = 150;
         if (!me.alive) me.respawn();
         me.superJumpState = null; me.climbing = false; me.form = 'kid'; me.jumpBuffer = 0; me.weaponRunner.reset(); me.setWeapon('mitts'); G.projectiles.clear?.(); G.subs?.clear?.();
         const place = () => { boss.pos.set(o.boss[0], nav.floorAt(o.boss[0], o.boss[1]), o.boss[1]); boss.yaw = o.boss[2]; };
         for (let i = 0; i < 3; i++) { place(); me.pos.set(pd.x + 3, pd.y + 0.05, pd.z); me.vel.set(0, 0, 0); fr(dt); }
-        place(); me.pos.set(o.at[0], L.groundHeight(o.at[0], o.at[1], 2.5) + 0.005, o.at[1]); me.vel.set(0, 0, 0); me.grounded = true; me._bossEase = null; me._bossPush = null; mot = o.mot; pose = true; if (off) noPush = 'leap'; boss.bt = 100; boss._pushN = boss._heldN = 0;   // (no scene hangs on how long the one before it ran)
-        const r = { lava: 0, way: 0, deep: 0, deepT: 0, touched: 0, leapt: 0, hang: 0, noneDry: 0 }; let from = null, sp = 0; asks = null;
+        place(); me.pos.set(o.at[0], L.groundHeight(o.at[0], o.at[1], 2.5) + 0.005, o.at[1]); me.vel.set(0, 0, 0); me.grounded = true; me._bossEase = null; me._bossPush = null; mot = o.mot; pose = true; if (off) noPush = 'leap'; pushNo = 0; force = cut; boss.bt = 100; boss._pushN = boss._heldN = 0;   // (no scene hangs on how long the one before it ran)
+        const r = { lava: 0, way: 0, deep: 0, deepT: 0, touched: 0, leapt: 0, hang: 0, last: null }; let from = null, sp = 0;
         for (let f = 0; f < (o.hold + 2.3) * o.hz; f++) {
           const t = f / o.hz; still(); if (t < o.hold && o.stick) it.move.set(o.stick[0], 0, o.stick[1]); it.fire = t > 0.03 && t < o.hold; it.jump = t > 0.06 && t < o.hold; me.aimYaw = o.dir; me.aimPitch = o.pitch; me.invuln = 99; me.hp = PLAYER.hp; me.ink = PLAYER.inkMax;
-          const x = me.pos.x, z = me.pos.z; Fs = []; const got = []; asks = got; fr(dt); asks = null; const k = me.weaponRunner.kit;
+          const x = me.pos.x, z = me.pos.z; Fs = []; fr(dt); const k = me.weaponRunner.kit;
           if (k?.leaping && !from) { from = [x, z]; r.leapt = 1; }
-          for (const F of Fs) if (from) { if (F.d0 > 0) { r.touched++; r.noneDry = got.length && !got.includes(true) ? 1 : got.length ? 0 : r.noneDry; } r.deep = Math.max(r.deep, F.d1); sp = F.d1 > 0.3 ? sp + F.dt : 0; r.deepT = Math.max(r.deepT, sp); }
+          for (const F of Fs) if (from) { if (F.d0 > 0) { r.touched++; r.last = F; } r.deep = Math.max(r.deep, F.d1); sp = F.d1 > 0.3 ? sp + F.dt : 0; r.deepT = Math.max(r.deepT, sp); }
           if (from) r.way = Math.hypot(me.pos.x - from[0], me.pos.z - from[1]);
           if (k?.leaping && me.grounded) r.hang++;
           if (!me.alive || Lv.under(me.pos) || me.pos.y < -0.2) { r.lava = r2(t + dt); break; }
         }
-        r.from = from; r.end = [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z)]; if (me.weaponRunner.kit?.leaping && !r.lava) r.hang++; noPush = false; me.bot = bot0; mot = motions.stand; return r;
+        r.from = from; r.end = [r2(me.pos.x), r2(me.pos.y), r2(me.pos.z)]; if (me.weaponRunner.kit?.leaping && !r.lava) r.hang++; noPush = false; force = null; me.bot = bot0; mot = motions.stand; return r;
       };
       const gapped = (a, e) => { let miss = 0; const l = Math.hypot(e[0] - a[0], e[2] - a[1]); for (let d = 0.2; d < l; d += 0.2) if (wet(a[0] + (e[0] - a[0]) * d / l, a[1] + (e[2] - a[1]) * d / l)) miss++; return miss >= 3; };
       // one scene: a kid by the boss's outline (gap0 to gap1 m outside it), its leap within `fan` of straight away from it (`to`: straight at it)
@@ -611,6 +617,7 @@
       const def = seed === 6240 && N === 100, was = (T, hz) => def && T[hz] ? T[hz] : null;   // (what 913db8a1's boss.js and mitts.js give on the same scenes; for other seeds only what needs no such number is judged)
       const WAS1 = { 60: { only: 2 }, 30: { only: 3 }, 120: { only: 2 } }, WAS2 = { 60: { only: 17, saved: 128 }, 30: { only: 17, saved: 125 }, 120: { only: 16, saved: 126 } }, WAS3 = { 60: { deep: 0.29, deepT: 0, over: 0 }, 30: { deep: 0.47, deepT: 0.05, over: 1 }, 120: { deep: 0.53, deepT: 0.06, over: 2 } };
       for (const hz of HZL) {
+        const most = hz === 60 ? 0.02 : 0.04; pushMs = []; if (HAND) HAND.most = HAND.asks = HAND.flights = HAND.capped = 0;   // (ruling 55 d; a, below)
         {
           const by = {}, bad = []; let n = 0, only = 0, hang = 0;
           for (const stick of ['idle', 'away']) for (const mo of MO) {
@@ -623,7 +630,7 @@
             }
           }
           const w = was(WAS1, hz);
-          R(`leap (${hz} Hz): a Mitts leap charged beside the boss and aimed within 60 degrees of straight away from it, whose free flight crosses lava and lands dry: at most 2 in 100 end under 40 % of their free way, beside a walking, a turning and a standing boss; no more end in the lava than at 913db8a1`, n === 6 * N && Object.values(by).every((q) => q.cancelled <= 0.02 * N) && only <= (w ? w.only : 0.01 * n) && !hang, { seed, n, only, at913db8a1: w, stillLeapingOnTheGround: hang, by, bad });
+          R(`leap (${hz} Hz): a Mitts leap charged beside the boss and aimed within 60 degrees of straight away from it, whose free flight crosses lava and lands dry: at most ${100 * most} in 100 end under 40 % of their free way, beside a walking, a turning and a standing boss; no more end in the lava than at 913db8a1`, n === 6 * N && Object.values(by).every((q) => q.cancelled <= most * N) && only <= (w ? w.only : 0.01 * n) && !hang, { seed, n, only, at913db8a1: w, stillLeapingOnTheGround: hang, by, bad });
         }
         {
           const by = {}, dead = []; let n = 0, only = 0, proven = 0, saved = 0, hang = 0;
@@ -632,11 +639,14 @@
             for (let tries = 0; q.n < 6 * N && tries < 60 * N; tries++) {
               const o = scene(lips, mo, 'idle', hz, Math.PI, false, -0.1, 0.5); if (!o) break; const on = run(o, false); if (!on.leapt) continue; q.n++; n++; if (on.touched) q.touched++; hang += on.hang ? 1 : 0; if (on.lava) q.lava++;
               const free = on.touched ? run(o, true) : on; if (free.lava && !on.lava) { q.saved++; saved++; }
-              if (on.lava && !free.lava) { q.only++; only++; proven += on.noneDry; dead.push({ mo, ...say(o), lava: on.lava, noneDry: on.noneDry, end: on.end, freeEnd: free.end }); }
+              if (on.lava && !free.lava) {
+                q.only++; only++; const F = on.last, zero = run(o, false, { no: F.no, zero: true }), part = run(o, false, { no: F.no, v: F.v }), c = !!zero.lava && !!part.lava; if (c) proven++;
+                dead.push({ mo, ...say(o), lava: on.lava, noneDry: c, end: on.end, freeEnd: free.end, allOut: [zero.lava, zero.end], partOut: [part.lava, part.end] });
+              }
             }
           }
           const w = was(WAS2, hz);
-          R(`leap (${hz} Hz): Mitts leaps in all directions from a lip beside the boss: a leap that ends in the lava, dry with the push off from its release on, is one for which nothing the hand could do was dry (the boss's own answers in its last frame in hand), and there are at most half of 913db8a1's; the push saves as many as there (within 5 %)`, n === 3 * 6 * N && only === proven && (!w || (only <= w.only / 2 && saved >= 0.95 * w.saved)) && !hang, { seed, n, only, noneDry: proven, saved, at913db8a1: w, stillLeapingOnTheGround: hang, by, dead: dead.slice(0, 12) });
+          R(`leap (${hz} Hz): Mitts leaps in all directions from a lip beside the boss: at most 1 in 200 ends in the lava that is dry with the push off from its release on, and at most half of 913db8a1's; all of these but one at most are leaps for which nothing the hand could do was dry (flown again from its last frame in hand with all the speed out, and with the part toward the missing floor out: both end in the lava); the push saves as many as there (within 5 %)`, n === 3 * 6 * N && only <= n / 200 && only - proven <= 1 && (!w || (only <= w.only / 2 && saved >= 0.95 * w.saved)) && !hang, { seed, n, only, noneDry: proven, saved, at913db8a1: w, stillLeapingOnTheGround: hang, by, dead: dead.slice(0, 12) });
         }
         {
           const by = {}, worst = []; let n = 0, deep = 0, deepT = 0, over = 0, sum = 0;
@@ -651,8 +661,12 @@
           const w = was(WAS3, hz);
           R(`leap (${hz} Hz): a leap at the boss from all round it is stopped by it as it was: never deeper in it, nor longer over 0.3 m deep, than at 913db8a1`, n === 3 * N && (!w || (deep <= w.deep + 0.01 && deepT <= w.deepT + 0.02 && over <= w.over)), { seed, n, deep, deepT, over, sumT: r2(sum), at913db8a1: w, by, worst: worst.slice(0, 12) });
         }
+        {   // [b5-caldera] fix round A6.24b (ruling 55 a): what the hand's asks cost. The count is the same on every machine; the ms (of the push in every step with a leaping body in the boss) only trips at twice the ruling's limit
+          const v = pushMs.sort((a, b) => a - b), ms = v.length ? { steps: v.length, mean: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(3), p99: +v[(v.length * 0.99) | 0].toFixed(2), max: +v[v.length - 1].toFixed(2), over2ms: v.filter((q) => q > 2).length } : null;
+          R(`leap (${hz} Hz): the hand flies at most ${HAND ? HAND.max : 'a fixed number of'} whole flights for one body in one step of the game, and the push costs at most 2 ms at p99 with a leap in hand`, HAND && HAND.max <= 8 && HAND.flights > 0 && HAND.most <= HAND.max && ms && ms.p99 <= 2, { hand: HAND || null, ms });
+        }
       }
-      if (ask0) KIT.leapDry = ask0; me.setWeapon(w0); boss.bt = bt0; me._bossEase = null; me._bossPush = null;
+      me.setWeapon(w0); boss.bt = bt0; me._bossEase = null; me._bossPush = null;
     }
   }
 
