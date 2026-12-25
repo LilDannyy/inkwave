@@ -36,7 +36,7 @@ const _pvOut = new THREE.Vector3(), _pp = new THREE.Vector3();
 // kid's room), and the points where two of them cross, in the boss's frame [ahead, aside]
 const PUSH_C = FLOOR_BODY.map((b) => ({ z: b.z, r: b.r + 0.75 })), NOTCH = [];
 PUSH_C.forEach((p, i) => { for (let j = i + 1; j < PUSH_C.length; j++) { const q = PUSH_C[j], l = q.z - p.z, t = (l * l + p.r * p.r - q.r * q.r) / (2 * l), h2 = p.r * p.r - t * t; if (h2 > 0) for (const sg of [1, -1]) NOTCH.push([p.z + t, sg * Math.sqrt(h2), i, j]); } });
-const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, CONTACT = 0.04, PASS_BY = 1.6, LONG_T = 0.48;   // s a body the push moved is not sent the opposite way; m (_otherWay)
+const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, CONTACT = 0.04, PASS_BY = 1.6, LONG_T = 0.48, AGAINST = 0.012;   // s a body the push moved is not sent the opposite way; m (_otherWay)
 const PUSH_R2 = Math.max(...PUSH_C.map((p) => Math.abs(p.z) + p.r)) ** 2;
 const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.sin((i * Math.PI) / 48)]), PASS = [4, 2, 4, 1, 3, 2];   // (every 3.75 degrees)
 const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w2 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24), _ct = new Float64Array(24);
@@ -233,12 +233,13 @@ export class Boss {
     for (const a of G.actors) {
       i++;
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
-      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false, lx: 9, lz: 9, ox: 0, oz: 0 });   // where it was left and when, its way, its last move, [b5-caldera] A6.18: its roll line (as the push left it; as pressed)
+      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false, lx: 9, lz: 9, ox: 0, oz: 0, uncut: null });   // where it was left and when, its way, its last move, [b5-caldera] A6.18: its roll line (as the push left it; as pressed)
       const x0 = a.pos.x, z0 = a.pos.z, dx = x0 - this.pos.x, dz = z0 - this.pos.z;
       const n = dx * dx + dz * dz < PUSH_R2 ? this._wayOut(x0, z0, s, c, _way) : null;
       const seen = this.bt - E.at < 0.1 && Math.hypot(x0 - E.x, z0 - E.z) < 1.5;   // (put somewhere else since: a respawn, a jump: a new start)
       if (!seen) E.bt = -9;
       if (!seen || !n) { E.k = -1; E.wx = E.wz = 0; }
+      const U = E.uncut; E.uncut = null; if (!n && U && SR) this._lateCut(a, SR, U, dt);   // [b5-caldera] A6.24b
       if (!n) { E.x = x0; E.z = z0; E.at = this.bt; continue; }
       this._pushOne(a, SR, n[0], n[1], n[2], seen, s, c, dt, idt, E, i % turns === 0);
       if (E.k === 0) heldN++;
@@ -335,7 +336,14 @@ export class Boss {
       // touches it) is stopped as any other body is, and what is left of it asked and cut in that last frame
       let ruled = false;
       if (leap && !kit.atBoss && kit.leapV.x * ux + kit.leapV.z * uz < -0.7 * kit.leapH) kit.atBoss = true;
-      if (leap && moving && !kit.atBoss) ruled = this._flies(a, S, tx, tz, vx1, vz1, dt) || ((v.x !== vx1 || v.z !== vz1) && this._flies(a, S, tx, tz, v.x, v.z, dt)) || (!this._handNext(a, S, tx, tz, s, c, dt) && this._cutLeap(a, S, tx, tz, rx, rz, dt));
+      // [b5-caldera] A6.24b (ruling 55 c): nor has one the free pass that flies within 45 degrees of straight against the way the push takes it out, once it
+      // has for AGAINST s: the boss turns into it as fast as the push eases it out, and it runs on along the body, deeper and deeper (0.56 m for 0.06 m)
+      const bent = v.x !== vx1 || v.z !== vz1, against = leap && bent && vx1 * W.x + vz1 * W.z < -0.7 * Math.hypot(vx1, vz1);
+      if (against && kit.against > AGAINST) kit.atBoss = true;
+      if (leap && moving && !kit.atBoss) {
+        if (this._flies(a, S, tx, tz, vx1, vz1, dt)) { ruled = true; if (against) kit.against += dt; } else ruled = bent && this._flies(a, S, tx, tz, v.x, v.z, dt);
+        if (!ruled) { if (this._handNext(a, S, tx, tz, s, c, dt)) E.uncut = kit; else ruled = this._cutLeap(a, S, tx, tz, rx, rz, dt); }
+      }
       if (moving && !ruled && !this._keeps(a, S, tx, tz, rx, rz)) {
         this._offMissing(a, S, tx, tz, rx, rz);
         if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
@@ -386,6 +394,11 @@ export class Boss {
     const v = a.vel, vx = v.x, vz = v.z; this._offMissing(a, S, x, z, rx, rz);
     if (((v.x !== vx || v.z !== vz) && this._flies(a, S, x, z, v.x, v.z, dt)) || this._flies(a, S, x, z, 0, 0, dt)) return true;
     v.x = vx; v.z = vz; return false;
+  }
+  // [b5-caldera] fix round A6.24b: a leap found wet was not cut, for the push was to have it again in this frame, and it did not (E.uncut): asked and cut now
+  _lateCut(a, S, kit, dt) {
+    const v = a.vel; if (a.grounded || a.weaponRunner?.kit !== kit || !kit.leaping || kit.seen !== G.time || v.x * v.x + v.z * v.z < 1e-4) return;
+    if (!this._flies(a, S, a.pos.x, a.pos.z, v.x, v.z, dt)) this._cutLeap(a, S, a.pos.x, a.pos.z, 0, 0, dt);
   }
   // may the push take the body out along (kx, kz)? → W: this frame's step, the length out, and the way still to go in the next
   // 0.25 s (to the outline, or as far as the boss comes on that way). The whole way is asked: a way that ends at a wall or at

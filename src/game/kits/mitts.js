@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { G, emit, clamp, lerp, smoothstep } from '../../core/ctx.js';   // [b5-caldera] smoothstep: botFlightOk's run-out
 import { WEAPONS, PLAYER } from '../../config.js';
-import { Physics, Hit, GroundHit, makeContacts } from '../physics.js';   // [b5-caldera] GroundHit, makeContacts: botFlightOk
+import { Physics, Hit, GroundHit, makeContacts, WALKABLE } from '../physics.js';   // [b5-caldera] GroundHit, makeContacts: botFlightOk
 import { superEllipsoid } from '../character-geo.js';
 import { MAIN_KITS, SUB_KITS, netRec } from './registry.js';
 import { MELEE } from '../bots.js';
@@ -59,7 +59,7 @@ function K(r) {
       // leap charge
       charging: false, charge: 0, chargeT: 0, chargeAir: 0, full: false, loop: null,
       // leap in flight
-      leaping: false, leapT: 0, leapV: new THREE.Vector3(), leapH: 0, slid: false, atBoss: false, trail: 0, trailP: new THREE.Vector3(), predT: 0,
+      leaping: false, leapT: 0, leapV: new THREE.Vector3(), leapH: 0, slid: false, atBoss: false, against: 0, handT: -1, handN: 0, handM: [], trail: 0, trailP: new THREE.Vector3(), predT: 0,
       land: { kind: 'none', pos: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0), hitPt: new THREE.Vector3(), block: -1, t: 0, n: 0 },
       landT: 9,
       // wall cling
@@ -393,7 +393,7 @@ function releaseLeap(r, k) {
   if (k.botWant >= 0) MITTS_BOT.taken++;   // [b5-caldera] (a bot's leap: lava-bots mitts counts them)
   k.botWant = -1;
   a.vel.copy(v); a.grounded = false; a.coyote = 0; a.jumpBuffer = 0;
-  k.leaping = true; k.leapT = 0; k.slid = false; k.leapV.set(v.x, 0, v.z); k.leapH = Math.hypot(v.x, v.z); k.atBoss = false;   // [b5-caldera] A6.24 (atBoss: boss.js _pushOne)
+  k.leaping = true; k.leapT = 0; k.slid = false; k.leapV.set(v.x, 0, v.z); k.leapH = Math.hypot(v.x, v.z); k.atBoss = false; k.against = 0;   // [b5-caldera] A6.24 (atBoss, against: boss.js _pushOne)
   k.trail = 0; k.trailP.copy(a.pos); k.predT = 0;
   predictLeap(a.pos, v, k.land, null);
   a.character.trigger('jump');
@@ -784,14 +784,55 @@ function botFlightOk(a, k, c, count = true) {
   }
   return true;
 }
+// [b5-caldera] fix round A6.24b (ruling 55 a): four fifths of a flight's time was the nine rays under the feet, cast in every step of
+// it, most of them through empty air. For the boss's hand (st below) the blocks round the body are gathered once every few metres, and a
+// step asks the level only where one of them reaches the body, or the rays; those then skip every block they cannot meet. The
+// answers are the level's own, to the last bit (no block's box there: neither call would have found or moved anything)
+const _nb = { x0: 1, x1: 0, z0: 0, z1: 0, n: 0, box: new Float64Array(6 * 512), ids: [] }, NB = 3, _ny = [0, 0], _fo = new THREE.Vector3(), _fh = new Hit();
+const _pv = new Physics({ get blocks() { return G.level.blocks; }, get faces() { return G.level.faces; }, queryBlocks(x0, z0, x1, z1, out) {
+  const L = G.level, B = L.blocks; L.queryBlocks(x0, z0, x1, z1, out); let n = 0;
+  for (let i = 0; i < out.length; i++) { const lo = B[out[i]].aabbMin, hi = B[out[i]].aabbMax; if (hi.y >= _ny[0] && lo.y <= _ny[1] && hi.x >= x0 - 1e-3 && lo.x <= x1 + 1e-3 && hi.z >= z0 - 1e-3 && lo.z <= z1 + 1e-3) out[n++] = out[i]; }
+  out.length = n; return out;
+} });
+function nearAt(x, z, r, y0, y1) {   // does the box of a solid block reach into the square of half-size r round (x, z), y0 to y1?
+  const q = _nb, b = q.box;
+  if (!(x - r >= q.x0 && x + r <= q.x1 && z - r >= q.z0 && z + r <= q.z1)) {
+    const L = G.level; q.x0 = x - NB; q.x1 = x + NB; q.z0 = z - NB; q.z1 = z + NB; q.n = 0;
+    for (const id of L.queryBlocks(q.x0, q.z0, q.x1, q.z1, q.ids)) {
+      const k = L.blocks[id], lo = k.aabbMin, hi = k.aabbMax; if (!k.solid || lo.x > q.x1 || hi.x < q.x0 || lo.z > q.z1 || hi.z < q.z0) continue;
+      if (q.n >= 512) { q.x1 = -Infinity; return true; }   // (more than there is room for: ask the level)
+      const i = 6 * q.n++; b[i] = lo.x; b[i + 1] = hi.x; b[i + 2] = lo.y; b[i + 3] = hi.y; b[i + 4] = lo.z; b[i + 5] = hi.z;
+    }
+  }
+  for (let i = 0, n = 6 * q.n; i < n; i += 6) if (b[i + 3] >= y0 && b[i + 2] <= y1 && b[i] <= x + r && b[i + 1] >= x - r && b[i + 4] <= z + r && b[i + 5] >= z - r) return true;
+  return false;
+}
+const nearBody = (p) => nearAt(p.x, p.z, PLAYER.radius + 0.01, p.y + PLAYER.stepUp - 0.06, p.y + PLAYER.height + 0.06);
+// physics.js groundProbe(p, up, down, the kid's foot, its step of 0.12 m), ray for ray, but that a ray is cast only where a block reaches it
+// high enough to count: round a floor under the middle, one that stands more than the step over that
+const _FR = Array.from({ length: 8 }, (_, i) => [Math.cos((i / 8) * Math.PI * 2) * PLAYER.footRadius, Math.sin((i / 8) * Math.PI * 2) * PLAYER.footRadius]);
+function feetAt(p, up, down, gh) {
+  const y0 = (_ny[0] = p.y - down - 0.01), y1 = (_ny[1] = p.y + up + 0.01), len = up + down; gh.hit = false; gh.center = false;
+  if (!nearAt(p.x, p.z, PLAYER.footRadius + 0.01, y0, y1)) return;
+  let by = -Infinity; _pv.raycast(_fo.set(p.x, p.y + up, p.z), DOWN, len, _fh, false);
+  if (_fh.hit && _fh.normal.y >= WALKABLE) { gh.hit = true; by = _fh.point.y + 0.12; _pv._fillGround(gh, _fh, true); }
+  if (gh.hit && !nearAt(p.x, p.z, PLAYER.footRadius + 0.01, by - 1e-3, y1)) return;
+  for (const [ox, oz] of _FR) {
+    if (!nearAt(p.x + ox, p.z + oz, 1e-3, Math.max(y0, by - 1e-3), y1)) continue;
+    _pv.raycast(_fo.set(p.x + ox, p.y + up, p.z + oz), DOWN, len, _fh, false);
+    if (_fh.hit && _fh.normal.y >= WALKABLE && _fh.point.y > by) { by = _fh.point.y; _pv._fillGround(gh, _fh, false); gh.hit = true; }
+  }
+}
 // one flight: why it is refused, or (dry) whether a face turned it on the way
 // [b5-caldera] fix round A6.24: st = a leap already under way (leapDry below): { vx, vz: its velocity now (hx, hz: the launch's, as
 // kit.leapV holds it), slid, t: s since the launch, ahead: s the floor it lands on must stay, walk: how its run-out ends, dt: the frame's time }; none: a leap from its launch
 function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan, st = null) {
-  const P = PLAYER, ph = G.physics, w = W(), cc = _fc, gh = _fg, p = _fp.set(x0, y0, z0), F = st ? st.dt : PRED_DT, walk = st ? st.walk : w.moveSpeedCharging * 2, t0 = st ? st.t : 0, ahead = st ? st.ahead : 1.5;   // [b5-caldera] A6.24 (st)
-  let vx = st ? st.vx : hx, vy = hy, vz = st ? st.vz : hz, slid = !!st && st.slid, leaping = true, ground = false, tLand = -1, slow = 0;
+  const P = PLAYER, ph = G.physics, w = W(), cc = _fc, gh = _fg, p = _fp.set(x0, y0, z0), F0 = st ? st.dt : PRED_DT, walk = st ? st.walk : w.moveSpeedCharging * 2, t0 = st ? st.t : 0, ahead = st ? st.ahead : 1.5;   // [b5-caldera] A6.24 (st)
+  let vx = st ? st.vx : hx, vy = hy, vz = st ? st.vz : hz, slid = !!st && st.slid, leaping = true, ground = false, tLand = -1, slow = 0, F = F0;
   for (let t = F; t <= 4 + 1e-6; t += F) {
     const s = Math.hypot(vx, vz);
+    // [b5-caldera] A6.24b (st: the last 0.6 m, at the landing walk or slower, in steps of 5 cm, 0.1 s at most: at 0.4 m/s they were 100 frames, two thirds of the longest flights)
+    if (st) { const G0 = F; F = ground && s <= walk + 1e-3 ? Math.max(F0, Math.min(0.1, 0.05 / Math.max(s, 0.01))) : F0; t += F - G0; }
     if (ground) {   // the brake, down to the landing walk (actor.js _horizontal, over speed)
       const ns = s > walk ? Math.max(walk, s - P.runDecel * (P.runDecelMin + (1 - P.runDecelMin) * smoothstep(0, P.runDecelKnee, s - walk)) * F) : s, m = s > 1e-4 ? ns / s : 0;
       vx *= m; vz *= m;
@@ -806,13 +847,13 @@ function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan, st = null) {
         vy = Math.max(-P.maxFall, vy - g * dt);
       }
       p.x += vx * dt; p.y += vy * dt; p.z += vz * dt;
-      ph.collideBody(p, P.radius, P.stepUp, P.height, cc, stick, false, 3, prevY);
+      if (!st || nearBody(p)) ph.collideBody(p, P.radius, P.stepUp, P.height, cc, stick, false, 3, prevY); else cc.wall = cc.ceiling = cc.ground = false;   // [b5-caldera] A6.24b (st: asked only where a block is near)
       if (cc.ceiling && vy > 0) vy = 0;
       if (cc.wall) { const q = cc.wallNormal, vn = vx * q.x + vz * q.z; if (vn < 0) { vx -= q.x * vn; vz -= q.z * vn; } }
       ground = false;
-      if (stick) { ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, gh, false); ground = gh.hit; }
+      if (stick) { if (st) feetAt(p, P.stepUp, P.stepDown, gh); else ph.groundProbe(p.x, p.y, p.z, P.stepUp, P.stepDown, P.footRadius, gh, false); ground = gh.hit; }
       else if (vy <= 0.5) {
-        ph.groundProbe(p.x, p.y, p.z, Math.max(prevY, p.y) - p.y + P.ledgeAssist, 0.02, P.footRadius, gh, false);
+        if (st) feetAt(p, Math.max(prevY, p.y) - p.y + P.ledgeAssist, 0.02, gh); else ph.groundProbe(p.x, p.y, p.z, Math.max(prevY, p.y) - p.y + P.ledgeAssist, 0.02, P.footRadius, gh, false);
         ground = gh.hit && gh.y >= p.y - 0.02 && (vy <= 0 || gh.y - p.y < 0.02);
       }
       if (ground) { p.y = gh.y; vy = 0; }
@@ -847,18 +888,27 @@ function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan, st = null) {
 // bent must be surer, as a bot's: from 0.12 m to each side and on too, with the air's drag and without, the floor there for 1.5 s more (sure = false: not so,
 // for one the boss has stopped: only what surely ends in the lava)
 const _st = { a: null, vx: 0, vz: 0, slid: false, t: 0, ahead: 0, walk: 0, dt: PRED_DT };
+// [b5-caldera] fix round A6.24b (ruling 55 a): a bent line is flown four times: from its spot with the drag and without, and from 0.12 m to each side
+// without (of 750 wet ones in 7,200 leaps the other four of botFlightOk's eight found ten more); straight down from the four spots; the same question put
+// twice in a frame is flown once; and no body has more than HAND.max flights in one step of the game (one frame, at 45 a second and over): what cannot be asked within them is not dry
+const HAND = { max: 8, asks: 0, flights: 0, most: 0, capped: 0 }, _HOWN = [[0, 0, true]], _HBENT = [[0, 0, true], [0, 0, false], [0.12, 0, false], [-0.12, 0, false]], _HDOWN = _FOFF.map(([s, o]) => [s, o, true]);   // (most: of one body in one step; counts: boss-push.js leap)
 function leapDry(SM, a, x, z, vx, vz, sure = true, dt = PRED_DT) {
-  const k = a.weaponRunner.kit, L = k.leapV, own = !sure || (!k.slid && Math.hypot(vx - L.x, vz - L.z) < 2), h = Math.hypot(vx, vz);
+  const k = a.weaponRunner.kit, L = k.leapV, own = !sure || (!k.slid && Math.hypot(vx - L.x, vz - L.z) < 2), h = Math.hypot(vx, vz), M = k.handM;
+  if (k.handT !== G.time + k.leapT) { k.handT = G.time + k.leapT; k.handN = 0; M.length = 0; }   // (main.js: a frame longer than 1/45 s is two steps)
+  HAND.asks++;
+  for (const q of M) if (q[0] === x && q[1] === z && q[2] === vx && q[3] === vz && q[4] === own) return q[5];
   _st.a = a; _st.vx = vx; _st.vz = vz; _st.slid = k.slid; _st.t = k.leapT; _st.dt = clamp(dt, 1 / 150, 1 / 25); _st.ahead = own ? 0 : 1.5; _st.walk = own ? 0 : W().moveSpeedCharging * 2;
-  for (const [side, on] of _FOFF) {
-    for (const drag of [true, false]) {
-      const q = flyLeap(SM, x + (h > 0.3 ? (vx * on - vz * side) / h : side), a.pos.y, z + (h > 0.3 ? (vz * on + vx * side) / h : on), L.x, a.vel.y, L.z, drag, own, _st);
-      if (typeof q === 'string') return false;
-      if (!q || own || h < 0.3) break;   // (no face, no slide: the drag changes nothing)
-    }
-    if (own) break;
+  _nb.x1 = -Infinity;   // (the blocks as they are now)
+  let dry = true, face = true;
+  for (const [side, on, drag] of own ? _HOWN : h < 0.3 ? _HDOWN : _HBENT) {
+    if (!drag && !side && !face) continue;   // (it met no face, no slide: the drag changes nothing)
+    if (k.handN >= HAND.max) { HAND.capped++; dry = false; break; }
+    k.handN++; HAND.flights++; if (k.handN > HAND.most) HAND.most = k.handN;
+    const q = flyLeap(SM, x + (h > 0.3 ? (vx * on - vz * side) / h : side), a.pos.y, z + (h > 0.3 ? (vz * on + vx * side) / h : on), L.x, a.vel.y, L.z, drag, own, _st);
+    if (typeof q === 'string') { dry = false; break; }
+    if (!side) face = q;
   }
-  return true;
+  M.push([x, z, vx, vz, own, dry]); return dry;
 }
 // a planned leap (botPlan's prediction in _bp) a bot may take: landingOk, and its flight as the body flies it
 function botGo(r, k, c, yaw, pitch, kind = 'ground') {
@@ -1082,7 +1132,7 @@ MAIN_KITS.mitts = {
   update,
   jump,
   busy: (r) => !!(r.kit && r.kit.mitts && r.kit.leaping),
-  leapDry,   // [b5-caldera] fix round A6.24 (boss.js _leapDry)
+  leapDry,   // [b5-caldera] fix round A6.24 (boss.js _flies)
   // [b5-sub-dash] a dash (kits/dash.js, SPEC §0.5 / D1.5): let go of the wall first; a leap charge is dropped, no leap
   letGo: (r, why) => { if (r.kit && r.kit.mitts) dropCling(r, r.kit, why); },
   dropCharge: (r) => { const k = r.kit && r.kit.mitts ? r.kit : null; if (!k || !k.charging) return false; cancelCharge(r, k); return true; },
@@ -1148,4 +1198,4 @@ MAIN_KITS.mitts = {
 };
 
 // test / debug handle (page tests read the tuning + the prediction)
-export const MITTS = { predictLeap, leapVelocity, K, fists, botStats: MITTS_BOT, botFlightOk };   // [b5-caldera] botStats, botFlightOk (lava-bots mitts)
+export const MITTS = { predictLeap, leapVelocity, K, fists, botStats: MITTS_BOT, botFlightOk, hand: HAND };   // [b5-caldera] botStats, botFlightOk (lava-bots mitts), hand (boss-push leap)
