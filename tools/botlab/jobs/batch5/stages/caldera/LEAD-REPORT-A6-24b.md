@@ -4,9 +4,9 @@
 
 For you to weigh:
 1. **30 Hz is close to the line if both steps count.** main.js splits a frame longer than 1/45 s into two steps, and the hand runs in each. One step: p99 0.61 to 0.64 ms. Both summed: p99 1.004, 0.987 and 0.984 ms in the three runs, max 2.6. The first is over 1.0 by 0.004.
-2. **A bigger set finds frames over 2 ms in which the hand asks nothing.** With N=600 (SEED=21), a kid held beside the boss at (-9.3, -6.6) costs 2 to 2.8 ms a step for about 17 steps in the push's own search for a way out. Two steps make up to 5.2 ms at 30 Hz. 913db8a1 does the same (max 2.9 a step, 5.3 a frame). I left it: the order lets nothing change for bodies that are not in a leap.
+2. **A bigger set finds frames over 2 ms in which the hand asks nothing.** With N=600 (SEED=21), a kid held beside the boss at (-9.3, -6.6) costs 2 to 3 ms a step for about 17 steps in the push's own search for a way out. Two steps make up to 5.2 ms at 30 Hz. 913db8a1 does the same (max 3.0 a step, 5.3 a frame). I measured this one step before the final code; nothing in that search changed since. I left it: the order lets nothing change for bodies that are not in a leap.
 3. **The cap is 12 flights a step, not 3 or 4.** A flight now costs a tenth of what it did. The last four are kept for the way straight down.
-4. **Cancelled leaps in the kinds sets rise by 2 to 4 %** (3,384 to 3,477 over all sets, 5,782 at 913db8a1). That is the price of the mend for the stray deep leap. Natural and away sets move by one leap at most.
+4. **Cancelled leaps in the kinds sets rise by 2 to 4 %**, with the charge ram from 50 to 53 (3,384 to 3,477 over all sets, 5,782 at 913db8a1). That is the price of the mend for the stray deep leap. Natural and away sets move by one leap at most.
 
 "Before" is 913db8a1, "A6.24" is b2670828, "now" is 79b4c9ad. Plain node unless it says Electron. Logs: `.botlab/b5-scratch/caldera-a6-24b/log/`; scripts: `review-tools/a6-24b/`.
 
@@ -42,7 +42,7 @@ I did not use an answer from one frame to the next, nor a cheaper ask before the
 
 **The stray deep leap (minor 3), mended.** The boss turned into it as fast as the push eased it out. A leap that flies within 45 degrees of straight against the way the push takes it, for more than 0.012 s, now counts as one at the boss. turn-339: 0.062 m before, 0.561 at A6.24, 0.061 now.
 
-**The missed cut (minor 1), mended within the cap.** It happens where the boss stops short at a pose it cannot stand in. The hand remembers that it left a leap uncut because a touch was foreseen; if the touch does not come, it asks and cuts in the next frame. oracle3 SEED=9341 N=300: 1 dead before, 0 now. A second such scene (boss-push seed 62411), met 81 slightly different ways: 54 die at A6.24, 0 now.
+**The missed cut (minor 1), mended within the cap.** It happens where the boss stops short at a pose it cannot stand in. The hand remembers that it left a leap uncut because a touch was foreseen; if the touch does not come, it asks and cuts in the next frame. oracle3 SEED=9341 N=300: 1 dead at A6.24, 0 now. A second such scene (boss-push seed 62411), met 81 slightly different ways: 54 die at A6.24, 0 now.
 
 ## 3. Cost
 `cost.mjs` (the measure of `leapcost.mjs`, and the frame at 30 Hz), N=300 x stand / walk / turn, each run alone, three times. ms of the whole push in frames with a leap in hand.
