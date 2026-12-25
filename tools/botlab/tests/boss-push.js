@@ -663,7 +663,7 @@
         }
         {   // [b5-caldera] fix round A6.24b (ruling 55 a): what the hand's asks cost. The count is the same on every machine; the ms (of the push in every step with a leaping body in the boss) only trips at twice the ruling's limit
           const v = pushMs.sort((a, b) => a - b), ms = v.length ? { steps: v.length, mean: +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(3), p99: +v[(v.length * 0.99) | 0].toFixed(2), max: +v[v.length - 1].toFixed(2), over2ms: v.filter((q) => q > 2).length } : null;
-          R(`leap (${hz} Hz): the hand flies at most ${HAND ? HAND.max : 'a fixed number of'} whole flights for one body in one step of the game, and the push costs at most 2 ms at p99 with a leap in hand`, HAND && HAND.max <= 8 && HAND.flights > 0 && HAND.most <= HAND.max && ms && ms.p99 <= 2, { hand: HAND || null, ms });
+          R(`leap (${hz} Hz): the hand flies at most ${HAND ? HAND.max : 'a fixed number of'} whole flights for one body in one step of the game, and the push costs at most 2 ms at p99 with a leap in hand`, HAND && HAND.max <= 12 && HAND.flights > 0 && HAND.most <= HAND.max && ms && ms.p99 <= 2, { hand: HAND || null, ms });
         }
       }
       me.setWeapon(w0); boss.bt = bt0; me._bossEase = null; me._bossPush = null;

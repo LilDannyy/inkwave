@@ -348,7 +348,7 @@ export class Boss {
         this._offMissing(a, S, tx, tz, rx, rz);
         if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
       }
-      if (leap && kit.atBoss && (v.x !== 0 || v.z !== 0) && !this._handNext(a, S, tx, tz, s, c, dt) && !this._flies(a, S, tx, tz, v.x, v.z, dt)) this._cutLeap(a, S, tx, tz, rx, rz, dt);   // [b5-caldera] A6.24
+      if (leap && kit.atBoss && (v.x !== 0 || v.z !== 0)) { if (this._handNext(a, S, tx, tz, s, c, dt)) E.uncut = kit; else if (!this._flies(a, S, tx, tz, v.x, v.z, dt)) this._cutLeap(a, S, tx, tz, rx, rz, dt); }   // [b5-caldera] A6.24, A6.24b (uncut)
       // [b5-caldera] fix rounds A6.18, A6.21 (rulings 28, 43): the same for the line of a roll or a dash, in every frame the boss has
       // the body in hand: whether it bent that line or only shoved the body along it. (E.lx, E.lz: the line as the push left it, so
       // another one is a new press; E.ox, E.oz: as the kid pressed it. A roll the boss never has in hand is the kid's own)
@@ -395,7 +395,8 @@ export class Boss {
     if (((v.x !== vx || v.z !== vz) && this._flies(a, S, x, z, v.x, v.z, dt)) || this._flies(a, S, x, z, 0, 0, dt)) return true;
     v.x = vx; v.z = vz; return false;
   }
-  // [b5-caldera] fix round A6.24b: a leap found wet was not cut, for the push was to have it again in this frame, and it did not (E.uncut): asked and cut now
+  // [b5-caldera] fix round A6.24b: a leap found wet (or one at the boss, not asked yet) was not cut, for the push was to have it again in this frame, and it
+  // did not (E.uncut: the boss stopped short at a pose it cannot stand in): asked and cut now
   _lateCut(a, S, kit, dt) {
     const v = a.vel; if (a.grounded || a.weaponRunner?.kit !== kit || !kit.leaping || kit.seen !== G.time || v.x * v.x + v.z * v.z < 1e-4) return;
     if (!this._flies(a, S, a.pos.x, a.pos.z, v.x, v.z, dt)) this._cutLeap(a, S, a.pos.x, a.pos.z, 0, 0, dt);

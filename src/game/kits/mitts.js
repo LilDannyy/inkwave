@@ -890,8 +890,9 @@ function flyLeap(SM, x0, y0, z0, hx, hy, hz, drag, wallPlan, st = null) {
 const _st = { a: null, vx: 0, vz: 0, slid: false, t: 0, ahead: 0, walk: 0, dt: PRED_DT };
 // [b5-caldera] fix round A6.24b (ruling 55 a): a bent line is flown four times: from its spot with the drag and without, and from 0.12 m to each side
 // without (of 750 wet ones in 7,200 leaps the other four of botFlightOk's eight found ten more); straight down from the four spots; the same question put
-// twice in a frame is flown once; and no body has more than HAND.max flights in one step of the game (one frame, at 45 a second and over): what cannot be asked within them is not dry
-const HAND = { max: 8, asks: 0, flights: 0, most: 0, capped: 0 }, _HOWN = [[0, 0, true]], _HBENT = [[0, 0, true], [0, 0, false], [0.12, 0, false], [-0.12, 0, false]], _HDOWN = _FOFF.map(([s, o]) => [s, o, true]);   // (most: of one body in one step; counts: boss-push.js leap)
+// twice in a frame is flown once; and no body has more than HAND.max flights in one step of the game (one frame, at 45 a second and over): what cannot be asked within them is not dry.
+// The last four are kept for the way straight down, the cut that is asked last (with 8 in all one leap of 3,000 died for want of that answer)
+const HAND = { max: 12, down: 4, asks: 0, flights: 0, most: 0, capped: 0 }, _HOWN = [[0, 0, true]], _HBENT = [[0, 0, true], [0, 0, false], [0.12, 0, false], [-0.12, 0, false]], _HDOWN = _FOFF.map(([s, o]) => [s, o, true]);   // (most: of one body in one step; counts: boss-push.js leap)
 function leapDry(SM, a, x, z, vx, vz, sure = true, dt = PRED_DT) {
   const k = a.weaponRunner.kit, L = k.leapV, own = !sure || (!k.slid && Math.hypot(vx - L.x, vz - L.z) < 2), h = Math.hypot(vx, vz), M = k.handM;
   if (k.handT !== G.time + k.leapT) { k.handT = G.time + k.leapT; k.handN = 0; M.length = 0; }   // (main.js: a frame longer than 1/45 s is two steps)
@@ -902,7 +903,7 @@ function leapDry(SM, a, x, z, vx, vz, sure = true, dt = PRED_DT) {
   let dry = true, face = true;
   for (const [side, on, drag] of own ? _HOWN : h < 0.3 ? _HDOWN : _HBENT) {
     if (!drag && !side && !face) continue;   // (it met no face, no slide: the drag changes nothing)
-    if (k.handN >= HAND.max) { HAND.capped++; dry = false; break; }
+    if (k.handN >= (h < 0.3 ? HAND.max : HAND.max - HAND.down)) { HAND.capped++; dry = false; break; }
     k.handN++; HAND.flights++; if (k.handN > HAND.most) HAND.most = k.handN;
     const q = flyLeap(SM, x + (h > 0.3 ? (vx * on - vz * side) / h : side), a.pos.y, z + (h > 0.3 ? (vz * on + vx * side) / h : on), L.x, a.vel.y, L.z, drag, own, _st);
     if (typeof q === 'string') { dry = false; break; }
