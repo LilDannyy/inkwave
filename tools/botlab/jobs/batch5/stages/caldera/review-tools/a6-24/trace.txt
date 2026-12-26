@@ -1,0 +1,6 @@
+trcancel SEED=4 N=300 KIND=mitts MO=walk SCRIPT=./away.mjs ONLY=mitts-walk-1,mitts-walk-2 trace.mjs
+trbent SEED=21 N=900 KIND=mitts MO=stand SCRIPT=./kinds.mjs ONLY=mitts-stand-27 trace.mjs
+traway3 SEED=3 N=300 KIND=mitts MO=stand,walk SCRIPT=./away.mjs TRAIL= trace.mjs
+trnat N=100 SEED=7001 STICK=idle MO=walk SCRIPT=./natural.mjs trace.mjs
+trnat2 N=300 SEED=9001 STICK=idle MO=walk SCRIPT=./naturalall.mjs trace.mjs
+trnat3 N=300 SEED=9001 STICK=idle MO=turn SCRIPT=./naturalall.mjs trace.mjs

@@ -12,6 +12,7 @@ import { BossNav, FLOOR_BODY } from './bossNav.js';
 import { BossHazards, movePhaseAt, moveTimes, beamAngle, HZ } from './bossHazards.js';
 import { BossBrain } from './bossBrain.js';
 import { PLAYER, BOSS_PUSH_EASE } from '../config.js';   // [b5-caldera] fix rounds A6.3 – A6.5 (the push)
+import { MAIN_KITS } from '../game/kits/registry.js';   // [b5-caldera] fix round A6.24 (a Mitts leap's flight)
 
 export const BOSS = {
   name: 'HULLBREAKER',
@@ -35,7 +36,7 @@ const _pvOut = new THREE.Vector3(), _pp = new THREE.Vector3();
 // kid's room), and the points where two of them cross, in the boss's frame [ahead, aside]
 const PUSH_C = FLOOR_BODY.map((b) => ({ z: b.z, r: b.r + 0.75 })), NOTCH = [];
 PUSH_C.forEach((p, i) => { for (let j = i + 1; j < PUSH_C.length; j++) { const q = PUSH_C[j], l = q.z - p.z, t = (l * l + p.r * p.r - q.r * q.r) / (2 * l), h2 = p.r * p.r - t * t; if (h2 > 0) for (const sg of [1, -1]) NOTCH.push([p.z + t, sg * Math.sqrt(h2), i, j]); } });
-const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, CONTACT = 0.04, PASS_BY = 1.6, LONG_T = 0.48;   // s a body the push moved is not sent the opposite way; m (_otherWay)
+const _way = [0, 0, 0], TURN_BACK = 0.1, DEEP = 0.3, CONTACT = 0.04, PASS_BY = 1.6, LONG_T = 0.48, AGAINST = 0.012;   // s a body the push moved is not sent the opposite way; m (_otherWay)
 const PUSH_R2 = Math.max(...PUSH_C.map((p) => Math.abs(p.z) + p.r)) ** 2;
 const TURN = [...Array(49)].map((_, i) => [Math.cos((i * Math.PI) / 48), Math.sin((i * Math.PI) / 48)]), PASS = [4, 2, 4, 1, 3, 2];   // (every 3.75 degrees)
 const _w0 = { x: 0, z: 0, step: 0, len: 0, rest: 0, t: 0 }, _w1 = { ..._w0 }, _w2 = { ..._w0 }, _ov = { m: 0, f: -1 }, _cq = new Float64Array(24), _cx = new Float64Array(24), _cz = new Float64Array(24), _ct = new Float64Array(24);
@@ -232,12 +233,13 @@ export class Boss {
     for (const a of G.actors) {
       i++;
       if (a.remote || !a.alive || a.pos.y > this.pos.y + 4.2) continue;
-      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false, lx: 9, lz: 9, ox: 0, oz: 0 });   // where it was left and when, its way, its last move, [b5-caldera] A6.18: its roll line (as the push left it; as pressed)
+      const E = (a._bossEase ||= { x: 0, z: 0, at: -9, wx: 0, wz: 0, k: -1, mx: 0, mz: 0, bt: -9, look: -9, rev: -9, pass: 0, own: false, lx: 9, lz: 9, ox: 0, oz: 0, uncut: null });   // where it was left and when, its way, its last move, [b5-caldera] A6.18: its roll line (as the push left it; as pressed)
       const x0 = a.pos.x, z0 = a.pos.z, dx = x0 - this.pos.x, dz = z0 - this.pos.z;
       const n = dx * dx + dz * dz < PUSH_R2 ? this._wayOut(x0, z0, s, c, _way) : null;
       const seen = this.bt - E.at < 0.1 && Math.hypot(x0 - E.x, z0 - E.z) < 1.5;   // (put somewhere else since: a respawn, a jump: a new start)
       if (!seen) E.bt = -9;
       if (!seen || !n) { E.k = -1; E.wx = E.wz = 0; }
+      const U = E.uncut; E.uncut = null; if (!n && U && SR) this._lateCut(a, SR, U, dt);   // [b5-caldera] A6.24b
       if (!n) { E.x = x0; E.z = z0; E.at = this.bt; continue; }
       this._pushOne(a, SR, n[0], n[1], n[2], seen, s, c, dt, idt, E, i % turns === 0);
       if (E.k === 0) heldN++;
@@ -255,6 +257,7 @@ export class Boss {
     // (a dodge roll or a dash sets the velocity anew every frame, along its own direction: the part into the boss is taken out
     // of that, and it runs on along the body as along a wall. A Twinfire roll at 15 m/s stood 1.1 m in it for 0.75 s)
     offRoll(a.weaponRunner, ux, uz);
+    const kit = !S || a.grounded ? null : a.weaponRunner?.kit, leap = !!(kit?.mitts && kit.leaping && kit.seen === G.time), vx1 = v.x, vz1 = v.z;   // [b5-caldera] A6.24 (seen: the kit flew it this frame; a special or a super jump that took the body over leaves the bit standing)
     this._overlap(a);
     const recent = this.bt - E.bt < TURN_BACK, on = seen && (E.wx !== 0 || E.wz !== 0); let W = _w0;
     // the way it is on, while it is another way than the nearest or the nearest has swung round since; the nearest; another
@@ -326,13 +329,26 @@ export class Boss {
       // the velocity it keeps never leads off its floor, by itself or with the rest of its way: where it would, the part toward
       // the missing floor is taken away, and if that is not enough all of it (the way itself has been asked)
       const moving = v.x * v.x + v.z * v.z > 1e-4;
-      if (moving && !this._keeps(a, S, tx, tz, rx, rz)) {
-        const m = PLAYER.footRadius + 0.25 * Math.max(Math.hypot(v.x, v.z), Math.hypot(v.x + rx, v.z + rz)); let ex = 0, ez = 0;
-        for (const [qx, qz] of _RING) if (!S.pushOk(a, tx + qx * m, tz + qz * m) || !S.pushOk(a, tx + qx * m * 0.5, tz + qz * m * 0.5)) { ex += qx; ez += qz; }
-        const el = Math.hypot(ex, ez), ve = el > 1e-3 ? (v.x * ex + v.z * ez) / el : 0;
-        if (ve > 0) { v.x -= (ve * ex) / el; v.z -= (ve * ez) / el; }
+      // [b5-caldera] fix round A6.24 (ruling 54): a Mitts leap in the air is asked for the whole of its flight, not for 0.25 s along a floor it
+      // is not on. Dry, it goes on: on the kid's own line but for the part into the boss, or else (it leads against the way out the push
+      // is on) as the push left it. Neither dry: in the last frame the boss has it the same two cuts as below, each only where THAT
+      // flight is dry; before that, or with nothing dry, as any other body. One aimed AT the boss (within 45 degrees of straight into it where it
+      // touches it) is stopped as any other body is, and what is left of it asked and cut in that last frame
+      let ruled = false;
+      if (leap && !kit.atBoss && kit.leapV.x * ux + kit.leapV.z * uz < -0.7 * kit.leapH) kit.atBoss = true;
+      // [b5-caldera] A6.24b (ruling 55 c): nor has one the free pass that flies within 45 degrees of straight against the way the push takes it out, once it
+      // has for AGAINST s: the boss turns into it as fast as the push eases it out, and it runs on along the body, deeper and deeper (0.56 m for 0.06 m)
+      const bent = v.x !== vx1 || v.z !== vz1, against = leap && bent && vx1 * W.x + vz1 * W.z < -0.7 * Math.hypot(vx1, vz1);
+      if (against && kit.against > AGAINST) kit.atBoss = true;
+      if (leap && moving && !kit.atBoss) {
+        if (this._flies(a, S, tx, tz, vx1, vz1, dt)) { ruled = true; if (against) kit.against += dt; } else ruled = bent && this._flies(a, S, tx, tz, v.x, v.z, dt);
+        if (!ruled) { if (this._handNext(a, S, tx, tz, s, c, dt)) E.uncut = kit; else ruled = this._cutLeap(a, S, tx, tz, rx, rz, dt); }
+      }
+      if (moving && !ruled && !this._keeps(a, S, tx, tz, rx, rz)) {
+        this._offMissing(a, S, tx, tz, rx, rz);
         if (!this._keeps(a, S, tx, tz, rx, rz)) { v.x = 0; v.z = 0; }
       }
+      if (leap && kit.atBoss && (v.x !== 0 || v.z !== 0)) { if (this._handNext(a, S, tx, tz, s, c, dt)) E.uncut = kit; else if (!this._flies(a, S, tx, tz, v.x, v.z, dt)) this._cutLeap(a, S, tx, tz, rx, rz, dt); }   // [b5-caldera] A6.24, A6.24b (uncut)
       // [b5-caldera] fix rounds A6.18, A6.21 (rulings 28, 43): the same for the line of a roll or a dash, in every frame the boss has
       // the body in hand: whether it bent that line or only shoved the body along it. (E.lx, E.lz: the line as the push left it, so
       // another one is a new press; E.ox, E.oz: as the kid pressed it. A roll the boss never has in hand is the kid's own)
@@ -361,6 +377,30 @@ export class Boss {
   }
   // (with the rest of its way only where it turns that way by more than a little: the way alone has been asked)
   _keeps(a, S, x, z, rx, rz) { const v = a.vel; return S.pushOk(a, x, z, v.x, v.z) && ((!rx && !rz) || v.x * v.x + v.z * v.z < 0.25 || S.pushOk(a, x, z, v.x + rx, v.z + rz)); }
+  // [b5-caldera] A6.24 (moved out of _pushOne as it was): the part of its velocity toward the missing floor round (tx, tz) taken away
+  _offMissing(a, S, tx, tz, rx, rz) {
+    const v = a.vel, m = PLAYER.footRadius + 0.25 * Math.max(Math.hypot(v.x, v.z), Math.hypot(v.x + rx, v.z + rz)); let ex = 0, ez = 0;
+    for (const [qx, qz] of _RING) if (!S.pushOk(a, tx + qx * m, tz + qz * m) || !S.pushOk(a, tx + qx * m * 0.5, tz + qz * m * 0.5)) { ex += qx; ez += qz; }
+    const el = Math.hypot(ex, ez), ve = el > 1e-3 ? (v.x * ex + v.z * ez) / el : 0;
+    if (ve > 0) { v.x -= (ve * ex) / el; v.z -= (ve * ez) / el; }
+  }
+  // [b5-caldera] A6.24: does a's leap come down dry from (x, z) at (vx, vz)? Then that is its velocity. And the two cuts for one that does not
+  _flies(a, S, x, z, vx, vz, dt) { if (!MAIN_KITS.mitts.leapDry(S, a, x, z, vx, vz, !a.weaponRunner.kit.atBoss, dt)) return false; a.vel.x = vx; a.vel.z = vz; return true; }
+  _handNext(a, S, x, z, s, c, dt) {   // will the push have a in hand again in the next frame (as the boss moves now, and over floor)?
+    const nx = x + a.vel.x * dt, nz = z + a.vel.z * dt;
+    return PUSH_C.some((p, i) => { const q = this._bodyPrev[i], w = q.jump ? 0 : dt; return Math.hypot(nx - this.pos.x - s * p.z - q.vx * w, nz - this.pos.z - c * p.z - q.vz * w) < p.r - 0.03; }) && S.pushOk(a, nx, nz);
+  }
+  _cutLeap(a, S, x, z, rx, rz, dt) {
+    const v = a.vel, vx = v.x, vz = v.z; this._offMissing(a, S, x, z, rx, rz);
+    if (((v.x !== vx || v.z !== vz) && this._flies(a, S, x, z, v.x, v.z, dt)) || this._flies(a, S, x, z, 0, 0, dt)) return true;
+    v.x = vx; v.z = vz; return false;
+  }
+  // [b5-caldera] fix round A6.24b: a leap found wet (or one at the boss, not asked yet) was not cut, for the push was to have it again in this frame, and it
+  // did not (E.uncut: the boss stopped short at a pose it cannot stand in): asked and cut now
+  _lateCut(a, S, kit, dt) {
+    const v = a.vel; if (a.grounded || a.weaponRunner?.kit !== kit || !kit.leaping || kit.seen !== G.time || v.x * v.x + v.z * v.z < 1e-4) return;
+    if (!this._flies(a, S, a.pos.x, a.pos.z, v.x, v.z, dt)) this._cutLeap(a, S, a.pos.x, a.pos.z, 0, 0, dt);
+  }
   // may the push take the body out along (kx, kz)? → W: this frame's step, the length out, and the way still to go in the next
   // 0.25 s (to the outline, or as far as the boss comes on that way). The whole way is asked: a way that ends at a wall or at
   // the lava before the body is out is no way out

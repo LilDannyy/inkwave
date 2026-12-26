@@ -1,0 +1,7 @@
+// boss-stops.mjs: the leap of boss-push seed 62411 whose boss stops short in the frame after the last touch, met 81 slightly different ways: how many die (run from r2: roof.sh)
+import { run, r, B, me, G } from './lab.mjs';
+const KIT = (await import(process.env.ROOT + '/src/game/kits/registry.js')).MAIN_KITS.mitts, L0 = KIT.leapDry; let on = false;
+KIT.leapDry = function (SM, a, x, z, vx, vz, s, dt) { const q = L0.call(this, SM, a, x, z, vx, vz, s, dt), k = a.weaponRunner.kit; if (on) console.log('   ask', r([x, z, vx, vz]), s, q, 'n', k.handN, 'slid', k.slid, 'atBoss', k.atBoss, 'uncut', !!me._bossEase?.uncut); return q; };
+const O = (jx, jy, jd, jh) => { const hold = 0.22 + jh, q = (hold - 0.15) / 0.45; return { boss: [-8.42, -1.91, 4.05], at: [-11.64 + jx, -5.03 + jy], yaw: 6.07 + jd, pitch: (q - 0.4) * 0.6, weapon: 'mitts', mot: { v: 3.8, w: 0 }, T: hold + 2.3, drive: (it, t) => { it.fire = t > 0.03 && t < hold; it.jump = t > 0.06 && t < hold; } }; };
+let n = 0, first = null; for (const jx of [0, -0.004, 0.004]) for (const jy of [0, -0.004, 0.004]) for (const jd of [0, -0.004, 0.004]) for (const jh of [0, -0.004, 0.004]) { const o = O(jx, jy, jd, jh), q = run(o); if (q.lava) { n++; first ||= o; } } console.log('dead of 81:', n);
+const o = first || O(0, 0, 0, 0); on = true; B.bt = 100; const P = B._pushActors; const q = run({ ...o, trail: 1 }); on = false; for (const l of q.trail.filter((l) => / in (-0\.[01]|0)/.test(l)).slice(-22)) console.log(l); console.log(q.lava, q.end); process.exit(0);

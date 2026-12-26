@@ -1,0 +1,22 @@
+nat60 N=100 SEED=7001 natural.mjs
+away4 N=300 SEED=4 KIND=mitts away.mjs
+kin21 SEED=21 N=900 KIND=mitts MO=stand,walk,turn kinds.mjs
+nat30 N=60 SEED=7001 HZ=30 MO=walk natural.mjs
+nat120 N=60 SEED=7001 HZ=120 MO=walk natural.mjs
+natany ANY=1 FAN=180 SEED=7003 natural.mjs
+away3 N=300 SEED=3 KIND=mitts away.mjs
+kin11 SEED=11 N=900 KIND=mitts MO=stand,walk,turn kinds.mjs
+nat241 N=100 SEED=8241 natural.mjs
+nat242 N=100 SEED=8242 natural.mjs
+natany1 ANY=1 FAN=180 SEED=8243 natural.mjs
+natany2 ANY=1 FAN=180 SEED=8244 natural.mjs
+away241 N=300 SEED=8241 KIND=mitts away.mjs
+away242 N=300 SEED=8242 KIND=mitts away.mjs
+kin241 SEED=8241 N=900 KIND=mitts MO=stand,walk,turn kinds.mjs
+kin242 SEED=8242 N=900 KIND=mitts MO=stand,walk,turn kinds.mjs
+natanyC ANY=1 FAN=180 SEED=7003 STICK=idle MO=stand,walk N=300 natural.mjs
+nat30C N=60 SEED=7002 HZ=30 MO=walk natural.mjs
+nat120C N=60 SEED=7002 HZ=120 MO=walk natural.mjs
+kinch21 SEED=21 N=900 KIND=mitts MO=charge kinds.mjs
+kin30 SEED=8245 N=900 HZ=30 KIND=mitts MO=stand,walk,turn kinds.mjs
+kin120 SEED=8246 N=600 HZ=120 KIND=mitts MO=stand,walk,turn kinds.mjs
