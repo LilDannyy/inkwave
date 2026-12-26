@@ -1,0 +1,7 @@
+or60a SEED=93301 N=400 SAMP=2 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b-review/h2/oracle3.mjs
+or60b SEED=93302 N=400 SAMP=2 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b-review/h2/oracle3.mjs
+or30 SEED=93303 HZ=30 N=130 SAMP=2 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b-review/h2/oracle3.mjs
+or120 SEED=93304 HZ=120 N=130 SAMP=2 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b-review/h2/oracle3.mjs
+rf SCRIPT=./kinds.mjs SEED=93106 N=900 KIND=mitts MO=stand,walk,turn /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b-review/h2/roof.mjs
+rf30 SCRIPT=./kinds.mjs SEED=93112 HZ=30 N=600 KIND=mitts MO=stand,walk,turn /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b-review/h2/roof.mjs
+rfn SCRIPT=./natural.mjs ANY=1 FAN=180 SEED=93103 /Users/danielosling/Desktop/1/inkwave-upstream/.botlab/b5-scratch/caldera-a6-24b-review/h2/roof.mjs

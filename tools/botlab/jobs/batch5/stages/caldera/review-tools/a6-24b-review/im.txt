@@ -1,0 +1,3 @@
+im1 SEED=93124 N=600 into.mjs
+im2 SEED=93125 N=600 into.mjs
+im3 SEED=93126 N=600 HZ=30 into.mjs

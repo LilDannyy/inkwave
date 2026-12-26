@@ -1,0 +1,4 @@
+nc60 N=300 SEED=93410 STICK=idle MO=walk,turn natc.mjs
+nc30 N=100 SEED=93410 HZ=30 STICK=idle MO=walk,turn natc.mjs
+nc120 N=100 SEED=93410 HZ=120 STICK=idle MO=walk,turn natc.mjs
+ncold N=100 SEED=93101 STICK=idle MO=walk,turn natc.mjs

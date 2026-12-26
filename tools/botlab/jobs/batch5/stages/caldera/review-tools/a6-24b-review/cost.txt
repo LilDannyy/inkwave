@@ -1,0 +1,12 @@
+c60a-1 SEED=51731 HZ=60 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c60b-1 SEED=51732 HZ=60 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c30-1 SEED=51733 HZ=30 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c120-1 SEED=51734 HZ=120 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c60a-2 SEED=51731 HZ=60 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c60b-2 SEED=51732 HZ=60 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c30-2 SEED=51733 HZ=30 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c120-2 SEED=51734 HZ=120 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c60a-3 SEED=51731 HZ=60 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c60b-3 SEED=51732 HZ=60 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c30-3 SEED=51733 HZ=30 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs
+c120-3 SEED=51734 HZ=120 N=300 KIND=mitts MO=stand,walk,turn SCRIPT=./kinds.mjs LIST=1 cost.mjs

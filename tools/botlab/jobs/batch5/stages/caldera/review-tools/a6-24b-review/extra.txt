@@ -1,0 +1,2 @@
+st1 SCRIPT=./natural.mjs ANY=1 FAN=180 SEED=93401 N=100 stale.mjs
+st2 SCRIPT=./natup.mjs UP=1 ANY=1 FAN=180 SEED=93402 N=100 stale.mjs
