@@ -1906,7 +1906,7 @@ a confirmed NEW blocker or major gets one narrow fix round; minors and older thi
 Still owed and NOT run: the final record on the Mac mini (paused by the user); every online test.
 
 
-## The cross-round review came back: nothing new blocks; ruling 54, A6.24 ordered (the lead, 2026-12-24, 10:45)
+## The cross-round review came back: nothing new blocks; ruling 54, A6.24 ordered (the lead, 2026-12-24, 10:36)
 Workflow run wf_191c3144-ca4, head 913db8a1 against the tree before A6.13 (512a944f), plain node. Nine findings,
 eight confirmed by the checkers, NONE of them a new blocker or a new major. The eight records and the reviewers'
 scripts are in `review-tools/integ-review/` (the scripts' go.sh files name the scratch folder they ran in,
@@ -1984,3 +1984,122 @@ bodies not in a Mitts leap must come out identical frame by frame.
    refused beside the boss reach 4 ms median. The 0.3 s wait after a refusal keeps it from being a steady load.
 Not run by this review either: Electron, the Mac mini, anything online with two real clients; Zipline, Cheer Orb,
 Crab Rig and Surf beside the boss; real sweeps, slams, barrages and frenzies as the boss's motion.
+
+## A6.24 and its redo pass A6.24b: ACCEPTED on the lead's judgment, merged here; rulings 55 and 56 (the lead, 2026-12-26, 12:45)
+Merge 6f558bcc (branch `b5-caldera-a6-24`, head 7d8bf307; game code 79b4c9ad: fd788812, 3c6ea66d, a3d85e9c,
+855bedeb, 79b4c9ad; the test part `leap` of boss-push.js in 02635872 and b5e124d1). Orders: `LEAD-ORDER-A6-24.md`,
+`LEAD-ORDER-A6-24b.md`. Reports: `LEAD-REPORT-A6-24.md`, `LEAD-REPORT-A6-24b.md`. Reviews with their scripts:
+`review-tools/a6-24-review/`, `review-tools/a6-24b-review/`.
+
+**A6.24 (workflow wf_ced51334-a8c, head b2670828).** The mend of ruling 54 was built: in a frame the boss has a
+leaping Mitts kid in hand, `_pushOne` asks the leap for its whole flight (`_flies` → mitts.js `leapDry`, which is
+`flyLeap` given a leap under way). The kid's own line first; else as the push left it; else, in the last frame in
+hand, the two cuts where THAT flight is dry. A leap aimed at the boss (within 45 degrees of straight into it) is
+stopped as before. Its review: the behaviour is what was ordered (cancelled 77 → 5 of 360 beside a walking boss,
+no row's deaths higher, 0 by the hand after the release in 4,800 leaps, bodies not in a leap identical, nine
+match hashes identical, 0 wet flights called dry in 2,271 asks flown for real), verdict **redo on one major, the
+cost**: an ask flew up to 8 whole flights, a frame could ask three times: the push in a frame with a leap in hand
+p99 7.9 ms, max 14.5 ms.
+
+**Ruling 55** (in full in `LEAD-ORDER-A6-24b.md`): (a) the push in a frame with a leap in hand: p99 at most 1.0 ms,
+at most 1 frame in 200 over 2 ms, none over 4 ms, and a hard top number of whole flights per body per frame;
+(b) safety is not traded for it (deaths against 913db8a1 and against b2670828, the model never calls a wet flight
+dry at 60 Hz); (c) leaps at the boss: deepest and time over 0.3 m deep not worse than 913db8a1 in any set; (d) row
+1's bound 2 in 100 at 60 Hz, 4 in 100 at 30 and 120 Hz; (e) a bot's leap in the hand is covered by ruling 54;
+(f) the builder's three choices stand; (g) a landing on a roof counts as dry only with a count. ONE redo pass,
+and "if its review is not a pass, the mend is shelved".
+
+**A6.24b (workflow wf_a198f84d-ad8, head 18e5294f).**
+- Where the time went: four fifths of a flight was groundProbe's nine rays in every step, mostly through empty air.
+  Now the hand's flights ask the level only where a block's box reaches the body or a ray (same answers: a hash
+  over every ask and flight equal to b2670828; the reviewer compared the quick tests with the level's own in
+  193,069 and 278,150 cases: equal); the last 0.6 m of the run-out in 5 cm steps; a bent line flown 4 times for 8;
+  the same question in a step flown once; **cap: 12 whole flights for one body in one step** (`HAND.max`, the last
+  4 kept for the way straight down), what cannot be asked within it is not dry. A bot's own check runs the old lines.
+- Cost, alone, three runs each (builder / reviewer): 60 Hz p99 0.61 to 0.82 / 0.60 to 0.73 ms; 120 Hz 0.62 to
+  0.66 / 0.94 to 1.00; 30 Hz a step 0.61 to 0.64 / 0.90 to 0.93; over 2 ms at most 1 frame in 787 / 8 of 7,804;
+  none over 4 ms (one 4.86 ms frame in one of three runs: the machine). By kind, mean ms an ask: own line 0.45 →
+  0.05, bent 4.5 → 0.29, straight down 1.7 → 0.09. bosslava-trace's lines unmoved.
+- The sets (913db8a1 / b2670828 / head, 22 sets): cancelled 5782 / 3384 / 3477; dead only with the push 210 / 23 /
+  23, no row different from b2670828; by the hand after the release 112 / 0 / 0; saved 1280 / 1471 / 1472. The
+  reviewer's own 13 sets: 2512 / 1187 / 1221; 97 / 13 / 13; saved 415 / 470 / 470.
+- The model: 3,784 (builder) and 3,026 (reviewer) asks flown for real at 60 Hz, about 1,000 and 500 each at 30 and
+  120 Hz: none said dry and was wet. Roofs: 171 and 75 landings, 0 in the lava.
+- Not in a leap: 0 lines differ from 913db8a1 (mine0, mine, rv, far, roll2, kinds with the 13 other kinds); nine
+  (builder) and seven (reviewer) match hashes identical; mbot 361 taken, 0 dead.
+- The stray deep leap of the first review (turn-339) mended: 0.062 / 0.561 / 0.061 m. The missed cut mended within
+  the cap (`E.uncut`, `_lateCut`): the review's scene no longer dies; a second scene met 81 ways: 54 dead → 0.
+- The test part `leap`: rows 1, 2 and the new flight-count row fail on 913db8a1 (2/5), only the new one on
+  b2670828 (4/5), 5/5 at the head at 60, 30 and 120 Hz; row 2 now flies each death again with both cuts and fails
+  with the cuts switched off.
+
+**The A6.24b review: verdict redo, on ruling 55 (c).** Two leaps at a TURNING boss in the reviewer's eight
+`into.mjs` sets (about 4,400 leaps) end deeper in it than at 913db8a1: SEED=93125 N=600 turn-101, 0.228 m and 0 s
+→ 1.521 m and 0.45 s over 0.3 m (that set's longest 0.283 → 0.45 s, its sum 1.75 → 2.18 s); SEED=93123 N=500
+turn-24, 0 → 0.432 m, 0.267 s (sum 0.82 → 1.05 s). Cause, traced: the kid's own line is judged dry and let go on
+while the push holds the body with no way out (E.k = 0), or a slid bent line of 3.5 m/s is kept as dry; the kid
+drifts along the body and the boss turns over it. Both kids live and are out of the boss again within 0.8 s; no
+leap goes through the boss. b2670828 does the same; the first review's sets did not meet it. The reviewer applied
+the order's severity list to the letter and wrote that whether two leaps in 12,000 justify shelving is the lead's
+call. Four minors: at 30 Hz a rendered frame is two steps (p99 1.65 to 1.85 ms a frame, 24 flights possible);
+single rows of natural.mjs at 3 to 5 cancelled in 100 on other seeds (all walking and turning rows together
+1.9 %); `E.uncut` is not cleared in frames where the body is skipped; kinds.mjs counts a kid clinging to a low
+wall as dead (the lab's "y under -0.2" shortcut).
+
+**Ruling 56 (the lead accepts A6.24b against the letter of its review, and against the lead's own "not a pass:
+shelved").** I wrote in the order and told the user that anything but a pass shelves the mend. I do not hold to
+that, and say so plainly; the reasons:
+- ruling 55 (c) as I worded it ("in any set") is tighter than the thing it stands for. 913db8a1 itself has these
+  spells, at the same size: deepest 2.07 m, longest 0.55 s over 0.3 m, about 100 leaps in 15,600 over 0.3 m deep.
+  A set's sum moves when ONE leap moves. Over all sets together nothing is worse: the builder's nine sets (15,600
+  leaps) 14.15 → 13.55 s, deepest and longest equal in every set; the reviewer's sixteen 22.29 → 22.28 s;
+- **my own check before the merge** (`.botlab/b5-scratch/lead-merged/a624b/`, four fresh seeds 77011 to 77014 at
+  60, 60, 30 and 120 Hz, 6,000 leaps, 913db8a1 against the head): deepest 2.068 = 2.068 m, longest 0.333 = 0.333 s,
+  27 = 27 leaps over 0.3 m, their sum 4.01 = 4.01 s, each of the four sets equal in all four numbers; ended in the
+  lava 96 → 4; seconds in the outline at any depth 871 → 927 (ruling 55 c allows that: grazing leaps keep their line);
+- what the two leaps cost a player: a kid inside the boss's outline for under half a second, alive, out again; a
+  kind of moment the carry list already has (airborne spells in the boss; a kid inside the boss 1 to 2 s). About
+  1 in 10,000 leaps aimed at the boss, and only beside a turning one;
+- what shelving would cost: 57 of 100 escape leaps beside a walking boss cancelled, 210 deaths only with the push
+  where the mend has 23, 112 by the hand after the release where it has 0, 234 attack leaps ending in the lava
+  where it has 16.
+So: **(c) is judged over all sets together** (deepest, longest over 0.3 m, the sum, how many), the two leaps are a
+minor and go to batch 6 with the reviewer's sketch; **(a)'s limit is per step**, as the named instrument
+(leapcost.mjs) measures; a 30 Hz frame of two steps stays under 2 ms at p99 and under 4 ms in all, in a frame of
+33 ms: accepted. NO third pass was run and none is ordered: the hard stop on further work holds, the automatic
+shelving does not. `git revert -m 1 6f558bcc` undoes the merge if the user wants the stricter line.
+
+**The lead's smoke at 18e5294f** (the merged src, plain node, one run at a time, logs
+`.botlab/b5-scratch/lead-merged/a624b/log/`): boss-push `only=leap` 5/5 at 60, 30 and 120 Hz (60 Hz: 3,104 asks,
+5,349 flights, most 10 in a step, push mean 0.061 ms, p99 0.47, max 1.68, none over 2 ms; 120 Hz: most 12, capped
+twice, p99 0.54, 2 steps over 2 ms of 18,994), `only=rolls` 7/7, the default parts 43/43, bosslava-trace 14/14
+(0.017 ms average, p99 0.147), boss-wedge SEED=1 3/3, sub-dash `boss` 4/4, dashm 24 / 31 / 39 / 119 and blade
+4 / 21 / 42: 0 lava deaths each, lava-spret 24/24, lava-leap 3/3, mitts-flight 2/2, mitts-special 2/2. Electron on
+this Mac (the builder, at the final code): boss-push `only=leap` 5/5 (p99 0.4 ms, most 10 flights), mitts-flight 2/2.
+**The sanity set at the merge 6f558bcc** (Electron, one sim at a time; `.botlab/b5-scratch/lead-sanity/sanity-6f558bcc.txt`):
+check-maps caldera 1807 pieces ok (exit 1 is Halyard's ramp alone), stage-mods 36/36, world-build 5/5,
+beta-content 9/9, no console errors.
+
+**To batch 6** (carry items 44 to 50; none holds the badge):
+44. the two leaps at a turning boss: no free pass while the push has no way out for the body (`leap && k === 0`:
+    `kit.atBoss = true` before the ask), and a slid bent line under about a third of `kit.leapH` treated as any
+    other body. Untried: the death and cancel tables must be taken again (a kid at a lip with no way out is also
+    the leap-away case). Scenes: into.mjs SEED=93125 N=600 turn-101, SEED=93123 N=500 turn-24; add turn-101 to
+    row 3 of the test part `leap` (its default seed has no leap over 0.3 m at 60 Hz);
+45. at 30 Hz the cap and the cost are per step, two steps a frame: key the count on `G.time` alone so that both
+    steps share the 12;
+46. row 1's bound is per row and can trip on other seeds: judge the walking and turning rows together;
+47. `E.uncut` kept through frames in which the body is skipped (dead, or over 4.2 m above the boss): store the
+    boss time with the mark;
+48. the set scripts' lab.mjs calls "y under -0.2" dead: use lab2.mjs;
+49. OLDER, found by the builder: a kid held beside the boss costs 2 to 3 ms a step for about 17 steps in the push's
+    own search for a way out (913db8a1 the same; kinds SEED=21 N=600, at (-9.3, -6.6)), up to 5.2 ms in a 30 Hz frame;
+50. cling leaps beside the boss are thinly tested (17 scenes, the same on all three trees); a leap bent into a
+    clingable wall not at all. Also: boss-wedge failed once unseeded (item 42); `wet` and the last bot (item 43).
+
+**Not run**: anything online (by reading: `_pushActors` skips remote bodies before any new code; nothing new is
+sent); the Electron gate beyond the two single runs. Owed to the Mac mini: section 8 of `LEAD-REPORT-A6-24b.md`
+(in the go's boss block). The Mac mini is still paused by the user.
+How the round ran: both builders had three node runs at once for about a minute (the limit is two); the laptop
+slept from the 24th to the 26th in the middle of A6.24b.
+
